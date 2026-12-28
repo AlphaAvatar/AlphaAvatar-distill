@@ -1,6 +1,6 @@
 {
  "schema": "aadistill.stage1.multi_operator_initialization.quote/v1",
- "computed_utc": "2026-12-28T09:40:52Z",
+ "computed_utc": "2026-12-28T10:05:16Z",
  "price_bound_usd_per_hour": 1.11,
  "prep": {
   "kind": "moi_prep",
@@ -11,7 +11,12 @@
    "adopted_problems": null,
    "frozen": false,
    "frozen_problems": null,
-   "sessions": [],
+   "sessions": [
+    {
+     "run": "moi_prep_20261228_094253",
+     "status": "INCOMPLETE"
+    }
+   ],
    "persisted_inits": [],
    "rule": "nothing: no prep request; analysis: $0 on the dev box; measurement: the build, its gates and its relay copy are not priced again (the init is durable), its relay bytes already in the live usage; everything: the whole session"
   },
@@ -19,17 +24,37 @@
   "price_per_hour": 1.11,
   "container_disk_gb": 100,
   "parts_minutes_expected": {
-   "contract_and_host": 1.0,
+   "contract_and_host": 0.12,
    "q24_gates": 1.0,
    "recurrent_reload_and_layout": 1.0,
    "report": 0.5,
-   "fetch_q24_init_and_pack": 0.68,
+   "fetch_q24_init_and_pack": 0.42,
    "teacher_load_materialize_keep_save": 1.91,
    "relay_put_verify": 0.95,
    "vllm_smoke_recurrent": 3.39,
    "calibration_load": 0.48,
    "calibration_passes_8_batches": 3.74,
    "engineering_typical_and_worst": 3.23
+  },
+  "own_measurements": {
+   "parts": {
+    "contract_and_host": {
+     "minutes": 0.12,
+     "run": "moi_prep_20261228_094253"
+    },
+    "fetch_q24_init_and_pack": {
+     "minutes": 0.42,
+     "run": "moi_prep_20261228_094253"
+    }
+   },
+   "attempts": [
+    {
+     "run": "moi_prep_20261228_094253",
+     "usd": 0.1509,
+     "status": "INCOMPLETE"
+    }
+   ],
+   "spent_usd": 0.1509
   },
   "basis": {
    "measured": [
@@ -44,20 +69,20 @@
     "report": 0.5
    }
   },
-  "driver_minutes_expected": 17.9,
+  "driver_minutes_expected": 16.7,
   "bound_factor": 1.5,
-  "driver_minutes": 26.8,
-  "expected_minutes_billed": 33.7,
-  "expected_usd": 0.63,
+  "driver_minutes": 25.0,
+  "expected_minutes_billed": 32.5,
+  "expected_usd": 0.61,
   "cap": {
-   "hard_terminate_minutes": 80.1,
+   "hard_terminate_minutes": 78.2,
    "disk_gb": 100,
-   "billable_minutes": 81.39,
+   "billable_minutes": 79.5,
    "price_per_hour": 1.11,
    "container_disk_gb": 100,
-   "gpu_usd": 1.5057,
-   "disk_usd": 0.0186,
-   "all_in_usd": 1.5243
+   "gpu_usd": 1.4708,
+   "disk_usd": 0.0181,
+   "all_in_usd": 1.4889
   }
  },
  "train": {
@@ -302,27 +327,35 @@
   }
  },
  "funding": {
-  "prep_need_usd": 2.5243,
+  "prep_need_usd": 2.4889,
   "train_need_usd": 67.1483,
-  "both_usd": 69.6726,
+  "both_usd": 69.6372,
   "prep_owed": "everything",
+  "prep_kind": {
+   "spent_usd": 0.1509,
+   "next_attempt_cap_usd": 1.4889,
+   "cumulative_need_usd": 1.6398,
+   "granted_ceiling_usd": 1.5243,
+   "ceiling_gap_usd": 0.1155,
+   "rule": "the kind's cumulative ceiling carries every attempt's recorded cost: the next attempt's cap at the registered bound plus what was spent, against the grant"
+  },
   "rule": "each request's cap (the launcher's all-in at its driver-minute bound) + the $1.00 teardown reserve; a prep that owes nothing on a GPU needs nothing (a completed session's cost is in committed); the closed mos_train kind's remainder funds nothing",
   "live": {
-   "fetched_utc": "2026-12-28T09:40:18+00:00",
+   "fetched_utc": "2026-12-28T10:04:40+00:00",
    "provider_billed_usd": 1568.0619,
-   "committed_usd": 1568.0867,
+   "committed_usd": 1568.2376,
    "project_cap_usd": 1585.0,
-   "project_remaining_usd": 16.9133,
-   "balance_usd": 16.9376075573,
+   "project_remaining_usd": 16.7624,
+   "balance_usd": 16.7895670091,
    "account_pods": [],
    "account_volumes": []
   },
   "prep_fits_cap": true,
   "prep_fits_balance": true,
-  "shortfall_under_cap_usd": 52.76,
-  "shortfall_against_balance_usd": 52.73,
+  "shortfall_under_cap_usd": 52.87,
+  "shortfall_against_balance_usd": 52.85,
   "project_cap_needed_usd": 1638.0,
-  "expected_both_usd": 53.11
+  "expected_both_usd": 53.09
  },
  "storage": {
   "relay": {
@@ -356,9 +389,9 @@
     "added_bytes": 20253244416
    },
    "live": {
-    "headroom_gib": 39.094,
-    "used_gib": 48.43,
-    "utc": "2026-12-28T09:40:50Z",
+    "headroom_gib": 39.016,
+    "used_gib": 48.502,
+    "utc": "2026-12-28T10:05:14Z",
     "prep_fits": true,
     "pair_fits_after_prep": false
    }
@@ -366,8 +399,8 @@
   "container_disk": {
    "inputs": {
     "setup": {
-     "bytes": 55778963456,
-     "source": "MEASURED: logs/stages/stage-1/module_output_supervision/runs/mos_numerics_20261226_170807/evidence/module_output_supervision_numerics/report.json (container disk total less free at the driver's gate, before any fetch; the largest of the recorded readings; it includes the teacher's weights setup downloads)"
+     "bytes": 55801733120,
+     "source": "MEASURED: logs/stages/stage-1/multi_operator_initialization/runs/moi_prep_20261228_094253/evidence/report.json (container disk total less free at the driver's gate, before any fetch; the largest of the recorded readings; it includes the teacher's weights setup downloads)"
     },
     "teacher_inside_setup": {
      "bytes": 8044982000,
@@ -403,7 +436,7 @@
     }
    },
    "pair": {
-    "peak_bytes": 191075115198,
+    "peak_bytes": 191097884862,
     "peak_gb": 191.1,
     "registered_gb": 200,
     "per_arm_gb": {
@@ -419,13 +452,13 @@
      "fits": true
     },
     "mos_q24": {
-     "peak_gb": 123.5,
+     "peak_gb": 123.6,
      "registered_gb": 150,
      "fits": true
     }
    },
    "prep": {
-    "peak_bytes": 73260593806,
+    "peak_bytes": 73283363470,
     "peak_gb": 73.3,
     "registered_gb": 100,
     "fits": true,
@@ -489,18 +522,18 @@
    "disk": {
     "peak_bytes": 12481630350,
     "need_free_bytes": 17481630350,
-    "quota_need_bytes": 73260593806,
+    "quota_need_bytes": 73283363470,
     "rule": "the fetched Q24 init and pack, the saved init and the relay put's verification download of it (a temporary copy under the work directory), with the reused disk margin; a resumed attempt fetches the init instead of building it (the same bytes)"
    },
    "rule": "the driver's gate demands host_need_bytes of the container's headroom (its cgroup limit less its usage, setup's page cache counted as used) and disk.need_free_bytes free; the runner's admission demands container_min_bytes of the drawn container (memoryInGb, read as 10^9 bytes) before setup; the kind's Container Disk is at least disk.quota_need_bytes"
   },
   "relay_plan": {
-   "headroom_now_gib": 39.09,
+   "headroom_now_gib": 39.02,
    "prep_adds_gib": 3.77,
-   "headroom_after_prep_gib": 35.32,
+   "headroom_after_prep_gib": 35.24,
    "pair_need_gib": 60.26,
-   "shortfall_bytes": 26777125888,
-   "shortfall_gib": 24.94,
+   "shortfall_bytes": 26861011968,
+   "shortfall_gib": 25.02,
    "candidates": [
     {
      "name": "faa_q8_final",
@@ -583,31 +616,31 @@
       "freed_gib": 26.322,
       "shared_objects_kept": {}
      },
-     "slack_gib": 1.38,
+     "slack_gib": 1.31,
      "closes_the_gap": true,
      "to_dev_box_bytes": 28262727069,
-     "dev_box_free_after_gib": 30.87,
+     "dev_box_free_after_gib": 30.79,
      "dev_box_keeps_reserve": true,
      "stages": {
       "now": {
-       "relay_used_gib": 48.43,
-       "relay_headroom_gib": 39.09,
-       "dev_box_free_gib": 57.19
+       "relay_used_gib": 48.5,
+       "relay_headroom_gib": 39.02,
+       "dev_box_free_gib": 57.11
       },
       "after_prep": {
-       "relay_headroom_gib": 35.32,
-       "dev_box_free_gib": 56.69
+       "relay_headroom_gib": 35.24,
+       "dev_box_free_gib": 56.61
       },
       "after_storage_option": {
-       "relay_headroom_gib": 61.64,
-       "dev_box_free_gib": 30.37
+       "relay_headroom_gib": 61.57,
+       "dev_box_free_gib": 30.29
       },
       "pair_peak": {
-       "relay_headroom_left_gib": 1.38,
-       "dev_box_free_left_gib": 28.87
+       "relay_headroom_left_gib": 1.31,
+       "dev_box_free_left_gib": 28.79
       },
       "after_the_round": {
-       "relay_headroom_gib": 46.55
+       "relay_headroom_gib": 46.48
       }
      },
      "relocation_dry_run": {
@@ -629,7 +662,7 @@
          "present": 4,
          "weights_lfs_sha256_match": true,
          "problems": [],
-         "utc": "2026-12-28T09:40:51Z"
+         "utc": "2026-12-28T10:05:14Z"
         }
        },
        {
@@ -647,7 +680,7 @@
          "present": 2,
          "weights_lfs_sha256_match": true,
          "problems": [],
-         "utc": "2026-12-28T09:40:51Z"
+         "utc": "2026-12-28T10:05:15Z"
         }
        },
        {
@@ -667,7 +700,7 @@
          "present": 4,
          "weights_lfs_sha256_match": true,
          "problems": [],
-         "utc": "2026-12-28T09:40:51Z"
+         "utc": "2026-12-28T10:05:15Z"
         }
        },
        {
@@ -687,16 +720,16 @@
          "present": 4,
          "weights_lfs_sha256_match": true,
          "problems": [],
-         "utc": "2026-12-28T09:40:51Z"
+         "utc": "2026-12-28T10:05:15Z"
         }
        }
       ],
-      "free_gib": 57.19,
+      "free_gib": 57.11,
       "to_fetch_gib": 26.32,
       "reserve_gib": 3.5,
-      "free_after_gib": 30.87,
+      "free_after_gib": 30.79,
       "fits": true,
-      "utc": "2026-12-28T09:40:51Z",
+      "utc": "2026-12-28T10:05:15Z",
       "ok": true,
       "tool": "scripts/maintenance/consolidation/relocate_dms_option_a.py :: plan (its dry run)",
       "not_done": "--fetch / --retire never run here; each object's own decision names it before either runs"
@@ -720,31 +753,31 @@
       "freed_gib": 26.322,
       "shared_objects_kept": {}
      },
-     "slack_gib": 1.38,
+     "slack_gib": 1.31,
      "closes_the_gap": true,
      "to_dev_box_bytes": 16231009014,
-     "dev_box_free_after_gib": 42.07,
+     "dev_box_free_after_gib": 41.99,
      "dev_box_keeps_reserve": true,
      "stages": {
       "now": {
-       "relay_used_gib": 48.43,
-       "relay_headroom_gib": 39.09,
-       "dev_box_free_gib": 57.19
+       "relay_used_gib": 48.5,
+       "relay_headroom_gib": 39.02,
+       "dev_box_free_gib": 57.11
       },
       "after_prep": {
-       "relay_headroom_gib": 35.32,
-       "dev_box_free_gib": 56.69
+       "relay_headroom_gib": 35.24,
+       "dev_box_free_gib": 56.61
       },
       "after_storage_option": {
-       "relay_headroom_gib": 61.64,
-       "dev_box_free_gib": 41.57
+       "relay_headroom_gib": 61.57,
+       "dev_box_free_gib": 41.49
       },
       "pair_peak": {
-       "relay_headroom_left_gib": 1.38,
-       "dev_box_free_left_gib": 40.07
+       "relay_headroom_left_gib": 1.31,
+       "dev_box_free_left_gib": 39.99
       },
       "after_the_round": {
-       "relay_headroom_gib": 46.55
+       "relay_headroom_gib": 46.48
       }
      },
      "relocation_dry_run": {
@@ -766,7 +799,7 @@
          "present": 4,
          "weights_lfs_sha256_match": true,
          "problems": [],
-         "utc": "2026-12-28T09:40:52Z"
+         "utc": "2026-12-28T10:05:15Z"
         }
        },
        {
@@ -786,16 +819,16 @@
          "present": 4,
          "weights_lfs_sha256_match": true,
          "problems": [],
-         "utc": "2026-12-28T09:40:52Z"
+         "utc": "2026-12-28T10:05:16Z"
         }
        }
       ],
-      "free_gib": 57.19,
+      "free_gib": 57.11,
       "to_fetch_gib": 15.12,
       "reserve_gib": 3.5,
-      "free_after_gib": 42.07,
+      "free_after_gib": 41.99,
       "fits": true,
-      "utc": "2026-12-28T09:40:52Z",
+      "utc": "2026-12-28T10:05:16Z",
       "ok": true,
       "tool": "scripts/maintenance/consolidation/relocate_dms_option_a.py :: plan (its dry run)",
       "not_done": "--fetch / --retire never run here; each object's own decision names it before either runs"
@@ -814,8 +847,10 @@
    },
    "dev_box_writes": {
     "moi_prep": {
-     "sessions_on_disk": [],
-     "written_bytes": 0,
+     "sessions_on_disk": [
+      "moi_prep_20261228_094253"
+     ],
+     "written_bytes": 24345,
      "still_to_write_bytes": 536870912,
      "rule": "written: measured, already in the live free space; still to write: the kind's evidence bound while a session of it is owed"
     },
@@ -836,8 +871,8 @@
   },
   "dev_box": {
    "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-   "free_gib": 57.19,
-   "utc": "2026-12-28T09:40:50Z",
+   "free_gib": 57.11,
+   "utc": "2026-12-28T10:05:14Z",
    "note": "the filesystem is shared with another project; its use moves without this project"
   }
  },

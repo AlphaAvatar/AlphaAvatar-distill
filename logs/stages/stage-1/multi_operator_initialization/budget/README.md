@@ -4,4 +4,14 @@
 
 This experiment's money and permission records (`logs/stages/stage-1/multi_operator_initialization/budget/`). The root index is [`logs/budget.md`](../../../../budget.md). Nothing here authorizes anything; a grant is read by the launcher that funds it, never from this page.
 
-* [`decisions.md`](decisions.md) — decision records: 2 entries, 2026-12-27 .. 2026-12-28
+## approvals/
+
+* [`approvals/moi_prep_grant.json`](approvals/moi_prep_grant.json) — granted; project cap $1585.0
+
+* [`decisions.md`](decisions.md) — decision records: 4 entries, 2026-12-27 .. 2026-12-28
+
+## Runs: each cost is its own closeout
+
+| run | all-in (its `closeout/outcome.json`) | status |
+| --- | --- | --- |
+| [`moi_prep_20261228_094253`](../runs/moi_prep_20261228_094253/closeout/outcome.json) | $0.1509 | INCOMPLETE |

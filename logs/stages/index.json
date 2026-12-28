@@ -152,7 +152,7 @@
     "pipeline_activity": 4,
     "experiments": 28,
     "experiments_with_logs": 28,
-    "runs": 310,
+    "runs": 311,
     "canonical_configs": 31,
     "canonical_data_manifests": 1,
     "_note": "a stage with 0 experiments is not an empty stage: its material may be configs, datasets and artifacts, whose canonical owners are outside logs/"
@@ -2195,7 +2195,7 @@
    "experiment_id": "multi_operator_initialization",
    "stage_id": "1",
    "classification": "experiment",
-   "status": "PREPARED at $0 2026-12-27, REVISED 2026-12-28, READY_FOR_REVIEW: round 1 = the hybrid (Q24's attention + FFN 4,864 -> U-FL 28 blocks on 36 logical positions, 2,022,266,368 parameters; the 22-block candidate superseded, never built) and Q24 + MOS seed 20260801 as one pair session; the hybrid's init NOT BUILT and its coefficient NOT MEASURED (moi_prep requested); the second seed's formal plan derived at MOS's frozen 3.8; nothing granted or issued; round 2 registered (three candidates)",
+   "status": "moi_prep AUTHORIZED 2026-12-28 ($1.5243 per session and cumulative); attempt 1 moi_prep_20261228_094253 FAILED before the build ($0.1509: an empty adapter registry), repaired at $0; attempt 2 awaits +$0.1155 on the kind's ceiling (its registered bound $1.4889); the 28-block hybrid's init NOT BUILT, lambda NOT MEASURED; moi_train NOT authorized; round 2 registered (three candidates)",
    "title": "Multi-operator initialization: how width and depth share the parameter deletion at a fixed budget",
    "question": "With the final parameter budget fixed, how should width (the existing attention + FFN initialization) and depth (U-FL's uniform selection, previous-kept fill and recurrent sharing) share the deletion?",
    "canonical_path": "logs/stages/stage-1/multi_operator_initialization",
@@ -2233,7 +2233,7 @@
     },
     {
      "path": "logs/stages/stage-1/multi_operator_initialization/results/moi_quote.json",
-     "says": "the prep and pair requests' terms, caps, storage and funding (live read 2026-12-28T07:58Z)",
+     "says": "the prep and pair requests' terms, caps, storage and funding (live read 2026-12-28T10:05Z)",
      "field": "authorizes",
      "equals": "nothing"
     }
@@ -2243,7 +2243,8 @@
    ],
    "decisions": [
     "the maintainer's brief of 2026-12-27 (round 1: one hybrid at ~2B and Q24 + MOS seed 20260801 in parallel; round 2 registered; $0 preparation only; deletions approximate, query heads >= 24)",
-    "the maintainer's brief of 2026-12-28 (round 1's hybrid: 24 heads, FFN 4,864, 28 blocks; round 2: width-only ~1B, hybrid 2:1 and 3:1 registered; the preparation chain's limited repairs; $0 only)"
+    "the maintainer's brief of 2026-12-28 (round 1's hybrid: 24 heads, FFN 4,864, 28 blocks; round 2: width-only ~1B, hybrid 2:1 and 3:1 registered; the preparation chain's limited repairs; $0 only)",
+    "the maintainer's second brief of 2026-12-28 (the takeover's source verification and the quote's accounting first; moi_prep authorized at $1.5243 cumulative; attempt 1 failed, the next one over the ceiling by $0.1155: stopped)"
    ],
    "classification_reason": "Stage 1 by subject: a structural initialization composed of the width and depth operators (AGENTS.md 4.3), recurrent sharing used as an initialization before any recovery (4.8's boundary); its recovery runs under the stage3_recovery entry without changing the study's stage.",
    "canonical_scripts": "scripts/stages/stage-1/multi_operator_initialization",

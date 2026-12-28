@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. MOI round 1 REVISED at $0 for review (the 28-block hybrid); its init NOT BUILT, its lambda NOT MEASURED; nothing granted. Owner: multi_operator_initialization/budget/decisions.md.",
+ "blocker": "BLOCKED NO. MOI moi_prep attempt 1 failed before the build ($0.1509), repaired; attempt 2 awaits the maintainer's decision on the kind's ceiling (+$0.1155). Owner: multi_operator_initialization/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",
@@ -42,20 +42,20 @@
   "planning_floor_usd": 13.4401,
   "remaining_is_not_permission": true,
   "terms": "configs/experiments/phase_c1/authorization.json:execution_package",
-  "records_cumulative_spend_usd": 1516.6735,
-  "records_remaining_under_cap_usd": 68.3265,
+  "records_cumulative_spend_usd": 1516.8244,
+  "records_remaining_under_cap_usd": 68.1756,
   "provider_snapshot": {
    "file": "logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json",
    "fetched_utc": "2026-12-03T08:01:37+00:00",
-   "committed_usd": 1568.5519,
-   "remaining_under_cap_usd": 16.4481
+   "committed_usd": 1568.7028,
+   "remaining_under_cap_usd": 16.2972
   },
   "latest_live_read": {
-   "utc": "2026-12-26T18:56:16+00:00",
-   "record": "logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111/runtime/session.json :: live_position",
-   "committed_usd": 1546.3552,
-   "remaining_under_cap_usd": 38.6448,
-   "balance_usd": 38.6691089659
+   "utc": "2026-12-28T09:45:00+00:00",
+   "record": "logs/stages/stage-1/multi_operator_initialization/runs/moi_prep_20261228_094253/runtime/session.json :: live_position",
+   "committed_usd": 1568.0867,
+   "remaining_under_cap_usd": 16.9133,
+   "balance_usd": 16.9376075573
   },
   "_three_positions": "records_* = anchor + closeouts, below the bill, NOT headroom; provider_snapshot as of its fetch; latest_live_read newest recorded. A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.",
   "_package_fields": "formal_*, engineering_*, package_*, per_session_*, planning_floor, fundable: C1 package 2026-09, historical"
@@ -118,13 +118,13 @@
  "history": "per-attempt records, failure patterns and costs: each experiment's budget/ (logs/budget.md) and its run dirs.",
  "latest_run": {
   "_derived_by": "scripts/maintenance/consolidation/render_log_navigation.py, from logs/index.json and the run's own closeout",
-  "experiment_id": "module_output_supervision",
+  "experiment_id": "multi_operator_initialization",
   "index": "logs/index.json",
-  "outcome": "not recorded; COMPLETE, $21.7303",
-  "root": "logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111",
-  "run_id": "mos_train_20261226_185111",
-  "state": "no run manifest; its closeout states: COMPLETE",
-  "recorded_utc": "2026-12-27T14:30:30+00:00",
+  "outcome": "not recorded; INCOMPLETE, $0.1509",
+  "root": "logs/stages/stage-1/multi_operator_initialization/runs/moi_prep_20261228_094253",
+  "run_id": "moi_prep_20261228_094253",
+  "state": "no run manifest; its closeout states: INCOMPLETE",
+  "recorded_utc": "2026-12-28T09:58:19+00:00",
   "_rule": "newest index entry by its own records' latest time (render_log_navigation.RUN_TIME_FIELDS); 69 older state none"
  },
  "latest_verification": {
@@ -139,12 +139,12 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 OPEN. The maintainer reviews MOI's revised preparation (moi_prep first, then moi_train).",
+ "next": "Stage 1 OPEN. The maintainer decides moi_prep's ceiling; then attempt 2 (new run id).",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "the maintainer's review of MOI round 1 as revised 2026-12-28 (PREPARATION.md); no paid step before a grant",
-  "not_next": "no issue or launch without a grant; no build, calibration or training at $0; no relay object moved or retired, no storage bought, no cap change or top-up without the maintainer; the 22-block candidate never built. Owner: multi_operator_initialization/budget/decisions.md 2026-12-28.",
-  "status": "Stage 1 OPEN; FAA: Q24 above central; MOS above Q24 in both modes (one seed, closed out); MOI round 1 revised at $0 (28-block hybrid ~2B + Q24 + MOS seed 2), round 2 registered; depth: R historical, U-FL fixed reference.",
+  "next_work": "moi_prep attempt 2 after the maintainer raises its ceiling (>= $1.6398 cumulative); then adopt, calibrate, freeze, formal plan, re-quote",
+  "not_next": "no issue or launch beyond the granted moi_prep ceiling; no moi_train; no relay object moved or retired, no storage bought, no cap change or top-up without the maintainer. Owner: multi_operator_initialization/budget/decisions.md 2026-12-28.",
+  "status": "Stage 1 OPEN; FAA: Q24 above central; MOS above Q24 in both modes (one seed, closed out); MOI round 1: moi_prep attempt 1 failed before the build ($0.1509), repaired, attempt 2 awaits the ceiling; round 2 registered; depth: R historical, U-FL fixed reference.",
   "then": "nothing follows automatically: every further grant is the maintainer's"
  },
  "phase_b_result": {
@@ -169,7 +169,7 @@
    "blocker": "none; see the top-level blocker.",
    "incumbent": "fe9683e6a9c7..., digest c313d1b4081b. NOT recovered.",
    "measured": "replay: MEASURED, 2/2 PASS. treatment + endpoint: measured once by attempt 18, verdict GO -- logs/stages/stage-1/phase_c1/runs/attempt18/evidence/c1_decision.json owns every figure. Attempts 9 and 17: NO DECISION after a pre-treatment infrastructure abort.",
-   "owners": "logs/stages/stage-1/phase_c1/ \u2014 plans, runs, analyses and the attempt-18 closeout own every C1 figure.",
+   "owners": "logs/stages/stage-1/phase_c1/ — plans, runs, analyses and the attempt-18 closeout own every C1 figure.",
    "status": "COMPLETE and CLOSED by a verdict (see measured)."
   },
   "c2": {
@@ -216,7 +216,7 @@
   "paid_compute": false,
   "pods": 0,
   "network_volumes": 0,
-  "run": "as recorded, not read live: newest run mos_train_20261226_185111 closed out 2026-12-27T14:30:30+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
+  "run": "as recorded, not read live: newest run moi_prep_20261228_094253 closed out 2026-12-28T09:58:19+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",

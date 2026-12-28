@@ -634,7 +634,11 @@ def test_container_disk_is_counted_in_bytes_from_the_object_records():
     from stages.multi_operator_initialization import quote as Q
     x = Q.disk_inputs()
     assert x["q24_init"]["bytes"] == 4_057_773_410 and x["teacher_inside_setup"]["bytes"] == 8_044_982_000
-    assert x["setup"]["bytes"] == 107_374_182_400 - 51_595_218_944 and x["setup"]["source"].startswith("MEASURED")
+    sd = PD.setup_disk_measured()
+    assert {"record": PD.SETUP_DISK_RECORDS[0].split(" :: ")[0], "used_bytes": 107_374_182_400 - 51_595_218_944} in \
+        sd["readings"]
+    assert x["setup"]["bytes"] == sd["value"] == max(r["used_bytes"] for r in sd["readings"])
+    assert x["setup"]["source"].startswith("MEASURED")
     assert "teacher" not in x
     v = {k: y["bytes"] for k, y in x.items()}
     cd = Q.container_disk({})
@@ -652,7 +656,8 @@ def test_the_prep_is_priced_for_what_is_still_owed(tmp_path):
     is never rebuilt or re-uploaded and its bytes are already in the live usage."""
     from stages.multi_operator_initialization import quote as Q
     base = Q.prep_state()
-    assert base["owed"] == "everything" and not base["adopted"] and base["sessions"] == []
+    assert base["owed"] == "everything" and not base["adopted"]
+    assert all(x["status"] != "COMPLETE" for x in base["sessions"])        #: a failed attempt owes the whole session
     full = Q.prep_terms(1.11, state=base)
     meas = Q.prep_terms(1.11, state={**base, "owed": "measurement"})
     assert set(Q.BUILD_PARTS) <= set(full["parts_minutes_expected"])
@@ -846,3 +851,31 @@ def test_written_evidence_is_never_deducted_from_the_dev_box_again():
         assert w["moi_prep"]["still_to_write_bytes"] == int(prep_left * 2 ** 30), owed
         assert w["moi_train"]["still_to_write_bytes"] == int(1.5 * 2 ** 30)
         assert w["moi_prep"]["written_bytes"] >= 0
+
+
+def test_the_driver_registers_the_adapters_in_a_fresh_process(tmp_path):
+    """moi_prep_20261228_094253 died at the teacher's load: a fresh process's adapter registry is empty and the driver
+    never filled it (the suite's own imports had, which hid it). In a new interpreter: empty before, resolvable when the
+    run starts."""
+    import subprocess
+    code = f"""
+import sys
+for p in ("src", "scripts", "scripts/stages/stage-1", "scripts/stages/stage-0/calibration_volume"):
+    sys.path.insert(0, p)
+from aadistill.initialization.specs.arch import get_adapter
+from stages.multi_operator_initialization import prep_driver as PD
+try:
+    get_adapter("qwen3"); print("PRE-REGISTERED")
+except KeyError:
+    print("EMPTY")
+seen = {{}}
+def fake_run(*a, **k):
+    seen["family"] = get_adapter("qwen3").family
+PD.contract = lambda root=PD.C.REPO: {{"stub": True}}
+PD.run = fake_run
+rc = PD.main(["--run-id", "t", "--out", "{tmp_path}/o", "--work", "{tmp_path}/w", "--status", "{tmp_path}/s"])
+print("RC", rc, seen.get("family"))
+"""
+    r = subprocess.run([sys.executable, "-c", code], cwd=REPO, capture_output=True, text=True, timeout=600)
+    lines = [x for x in r.stdout.splitlines() if not x.startswith("MARKER:")]
+    assert " ".join(lines).split() == ["EMPTY", "RC", "0", "qwen3"], r.stdout + r.stderr[-2000:]

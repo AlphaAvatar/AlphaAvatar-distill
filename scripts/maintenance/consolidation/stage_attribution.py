@@ -2168,11 +2168,10 @@ STAGE_1 = [
         id="multi_operator_initialization",
         kind="experiment",
         stage_id="1",
-        status=("PREPARED at $0 2026-12-27, REVISED 2026-12-28, READY_FOR_REVIEW: round 1 = the hybrid (Q24's "
-                "attention + FFN 4,864 -> U-FL 28 blocks on 36 logical positions, 2,022,266,368 parameters; the 22-block "
-                "candidate superseded, never built) and Q24 + MOS seed 20260801 as one pair session; the hybrid's init "
-                "NOT BUILT and its coefficient NOT MEASURED (moi_prep requested); the second seed's formal plan derived "
-                "at MOS's frozen 3.8; nothing granted or issued; round 2 registered (three candidates)"),
+        status=("moi_prep AUTHORIZED 2026-12-28 ($1.5243 per session and cumulative); attempt 1 "
+                "moi_prep_20261228_094253 FAILED before the build ($0.1509: an empty adapter registry), repaired at $0; "
+                "attempt 2 awaits +$0.1155 on the kind's ceiling (its registered bound $1.4889); the 28-block hybrid's "
+                "init NOT BUILT, lambda NOT MEASURED; moi_train NOT authorized; round 2 registered (three candidates)"),
         title="Multi-operator initialization: how width and depth share the parameter deletion at a fixed budget",
         question=("With the final parameter budget fixed, how should width (the existing attention + FFN initialization) "
                   "and depth (U-FL's uniform selection, previous-kept fill and recurrent sharing) share the deletion?"),
@@ -2193,7 +2192,7 @@ STAGE_1 = [
             E("logs/stages/stage-1/multi_operator_initialization/results/moi_plan_diff_hybrid.json",
               "every leaf of the hybrid's expected plan differing from Q24 + MOS's is declared", field="ok", equals=True),
             E("logs/stages/stage-1/multi_operator_initialization/results/moi_quote.json",
-              "the prep and pair requests' terms, caps, storage and funding (live read 2026-12-28T07:58Z)",
+              "the prep and pair requests' terms, caps, storage and funding (live read 2026-12-28T10:05Z)",
               field="authorizes", equals="nothing"),
         ],
         external_material=[
@@ -2202,7 +2201,10 @@ STAGE_1 = [
         decisions=["the maintainer's brief of 2026-12-27 (round 1: one hybrid at ~2B and Q24 + MOS seed 20260801 in "
                    "parallel; round 2 registered; $0 preparation only; deletions approximate, query heads >= 24)",
                    "the maintainer's brief of 2026-12-28 (round 1's hybrid: 24 heads, FFN 4,864, 28 blocks; round 2: "
-                   "width-only ~1B, hybrid 2:1 and 3:1 registered; the preparation chain's limited repairs; $0 only)"],
+                   "width-only ~1B, hybrid 2:1 and 3:1 registered; the preparation chain's limited repairs; $0 only)",
+                   "the maintainer's second brief of 2026-12-28 (the takeover's source verification and the quote's "
+                   "accounting first; moi_prep authorized at $1.5243 cumulative; attempt 1 failed, the next one over "
+                   "the ceiling by $0.1155: stopped)"],
         canonical_log_destination="logs/stages/stage-1/multi_operator_initialization",
         classification_reason=(
             "Stage 1 by subject: a structural initialization composed of the width and depth operators (AGENTS.md "

@@ -1041,7 +1041,12 @@ def main(argv=None) -> int:
     ap.add_argument("--session-deadline-utc", default=None)
     ap.add_argument("--check-only", action="store_true", help="$0: the contract only (nothing loaded or fetched)")
     a = ap.parse_args(argv)
+    from aadistill.initialization.adapters import register_builtin_adapters
     from stages.reasoning_inheritance.driver import Status
+    #: the process-default adapter registry starts empty (registration is explicit): the build resolves the teacher's
+    #: and the recurrent student's blocks through it (moi_prep_20261228_094253 failed here: "no architecture adapter
+    #: registered for family 'qwen3'")
+    register_builtin_adapters()
     out, work = Path(a.out), Path(a.work)
     out.mkdir(parents=True, exist_ok=True)
     work.mkdir(parents=True, exist_ok=True)

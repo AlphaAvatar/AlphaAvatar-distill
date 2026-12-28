@@ -1,8 +1,10 @@
-# Run a new driver's entry points as the session runs them: from fresh directories, as the script it is
+# Run a new driver's entry points as the session runs them: from fresh directories and a fresh process, as the script it is
 
-- **Date:** 2026-12-18 (UTC), twice in U-FL-Merge's first build; a third time 2026-12-26 (MOS's first diagnostic)
+- **Date:** 2026-12-18 (UTC), twice in U-FL-Merge's first build; a third time 2026-12-26 (MOS's first diagnostic); a
+  fourth 2026-12-28 (MOI's first prep attempt)
 - **Status:** repaired (`ufl_merge_build.main` creates `--work`; `ufl_merge.py`'s `__main__` runs the package
-  module's `main`), each with a regression test and a mutation that reproduces the real failure
+  module's `main`; `prep_driver.main` fills the adapter registry), each with a regression test and a mutation that
+  reproduces the real failure
 - **Where:**
   1. `ufl_merge_build_20261218_094817`: the statistics' relay copy failed to verify after all 20 alignments
      ([diagnosis](../../../stages/stage-1/depth_recurrence/runs/ufl_merge_build_20261218_094817/closeout/diagnosis.md)).
@@ -11,12 +13,18 @@
   3. `mos_diag_20261226_100626`: the driver's preflight re-derived the design, which read the training pack at its
      repository path before the driver had fetched it
      ([diagnosis](../../../stages/stage-1/module_output_supervision/runs/mos_diag_20261226_100626/closeout/diagnosis.md)).
+  4. `moi_prep_20261228_094253`: the build's first model call, `full_search.load_root`, resolved the teacher's adapter
+     from the process-default registry, which a fresh interpreter leaves empty ("no architecture adapter registered
+     for family 'qwen3'"); the driver never called `register_builtin_adapters()`
+     (`logs/stages/stage-1/multi_operator_initialization/runs/moi_prep_20261228_094253/evidence/report.json`).
 - **Applies to:** every new pod driver and every dev-box CLI that computes or compares an identity.
 - **Cost:**
   1. $0.9927 and one attempt. Nothing was lost: the statistics, every pair and the takeover were reused, and
      attempt 2 cost $0.2247.
   2. $0: caught before any record was written.
   3. $0.1271 (6.9 min, stopped 8 s after setup; nothing measured).
+  4. $0.1509 (8.2 min, 38 s after setup; nothing built). With a cumulative ceiling sized to one attempt, it also left
+     the next attempt's registered bound outside the grant ($0.1155 short).
 
 ## What happened
 
@@ -43,6 +51,12 @@ The driver's tests did run `main` on fresh directories, past the stand-in fetch,
 preflight that reads a dev-box-only file. A stand-in for a check that is cheap on the dev box removed exactly the
 difference between the dev box and the pod.
 
+## Cause, the fourth time
+
+Registration is explicit (`aadistill.initialization.adapters`: importing registers nothing). Every test of the MOI
+driver ran in a pytest process whose earlier imports had already filled the registry, and no test ran the build's
+model calls in a fresh interpreter. The process-global state the pod starts from was never the state the tests ran in.
+
 ## Lesson
 
 A test of a new driver or CLI runs its entry point as the session invokes it: through `main`, on directories that
@@ -55,6 +69,8 @@ script it is when it computes an identity.
   not run there (a stand-in that raises). A driver checks what only it holds -- the inputs it fetched -- and leaves the
   repository's identity to setup, which binds it by sha256.
 
+- Process-global state (a registry, an environment variable, a cwd) is tested in a fresh interpreter (a subprocess
+  that first asserts the state is empty, then runs the entry point): a pytest process has usually filled it already.
 - Run the driver's `main` with fresh `--out` / `--work` paths to the end of each phase. A relay stand-in uses
   `scratch` and `dest` as `relay.put` / `get` / `verify` do.
 - A CLI that computes, stamps or compares a code identity runs the package module (`__main__` delegates to the

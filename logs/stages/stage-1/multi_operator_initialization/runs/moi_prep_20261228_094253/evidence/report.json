@@ -1,0 +1,99 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.prep_report/v1",
+ "run_id": "moi_prep_20261228_094253",
+ "started_utc": "2026-12-28T09:55:42Z",
+ "status": "FAILED",
+ "attempt_chain": [],
+ "contract": {
+  "derivations": "structure, recurrent config and both designs re-derived equal; the selection consistent (its FFN lists decode to their sha256: no score table on this machine)",
+  "ffn_lists": 36,
+  "ffn_width": 4864,
+  "selection_sha256": "a62883fad3b05bab97a0623243a56c6bb4c23eea445853f7fa1e5e0c4335554f",
+  "structure_sha256": "21d6bcc8dc86625fafb9a70f199674d0a9be5171f107973b3db0d6cdcc3c4a42"
+ },
+ "memory_trace": [
+  {
+   "label": "HOST_OK",
+   "utc": "2026-12-28T09:55:49Z",
+   "current_bytes": 43478740992,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 43799818240,
+   "stat": {
+    "shmem": 8192,
+    "active_file": 2158727168,
+    "inactive_file": 40438616064,
+    "unevictable": 0,
+    "rss": 406556672,
+    "cache": 42597355520,
+    "mapped_file": 175992832,
+    "dirty": 15622144,
+    "writeback": 0
+   },
+   "events": {
+    "failcnt": 0
+   },
+   "disk_free_bytes": 51572449280,
+   "pinned_host": {}
+  },
+  {
+   "label": "INPUTS_FETCHED",
+   "utc": "2026-12-28T09:56:14Z",
+   "current_bytes": 47876685824,
+   "limit_bytes": 187999997952,
+   "peak_bytes": 47977271296,
+   "stat": {
+    "shmem": 8192,
+    "active_file": 2158727168,
+    "inactive_file": 44834562048,
+    "unevictable": 0,
+    "rss": 407359488,
+    "cache": 46993297408,
+    "mapped_file": 176095232,
+    "dirty": 335024128,
+    "writeback": 0
+   },
+   "events": {
+    "failcnt": 0
+   },
+   "disk_free_bytes": 47176744960,
+   "pinned_host": {}
+  }
+ ],
+ "host": {
+  "memory": {
+   "cgroup": "v1",
+   "limit_bytes": 187999997952,
+   "current_bytes": 43478740992,
+   "headroom_bytes": 144521256960
+  },
+  "disk": {
+   "total_bytes": 107374182400,
+   "free_bytes": 51572449280
+  },
+  "need": {
+   "host_bytes": 39213225102,
+   "disk_free_bytes": 17481630350,
+   "peak_stage": "calibration_passes"
+  }
+ },
+ "inputs": {
+  "seconds": 24.1,
+  "bytes": 4392564878,
+  "files_sha256": {
+   "init": {
+    "init/model.safetensors": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+    "init/config.json": "d9c2db82b99cc38234dc7a3fb33685b68b63bbe8d17c136a30be0fd78edb6e31"
+   },
+   "pack": {
+    "blocks.npz": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+    "ladder.json": "aaa6fcb0b708f7665c4e7b4f9c8fe94666f024425075984ecf90250b735d0519",
+    "audit.jsonl": "63ad3c7fbc8dd2ca2ee4992565f4f85f79184487dea15c512f41a9d40fb0b598"
+   }
+  }
+ },
+ "error": {
+  "error": "KeyError(\"no architecture adapter registered for family 'qwen3'; registered: []. Registration is explicit: call aadistill.initialization.adapters.register_builtin_adapters() (or build your own AdapterRegistry) before resolving one.\")",
+  "traceback": "Traceback (most recent call last):\n  File \"/workspace/aad/scripts/stages/stage-1/multi_operator_initialization/prep_driver.py\", line 1069, in main\n    run(out, work, a.device, status, a.run_id, _deadline(a.session_deadline_utc), a.vllm_python, report)\n  File \"/workspace/aad/scripts/stages/stage-1/multi_operator_initialization/prep_driver.py\", line 997, in run\n    rec = build(out, work, device, run_id, status, fetched[\"init_dir\"], root)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/aad/scripts/stages/stage-1/multi_operator_initialization/prep_driver.py\", line 353, in build\n    teacher, root_rec = FS.load_root(device)\n                        ^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/aad/scripts/stages/stage-2/teacher_modes/full_search.py\", line 110, in load_root\n    teacher = get_adapter(\"qwen3\").load(str(path), dtype=\"bfloat16\", device=device)\n              ^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/aad/src/aadistill/initialization/specs/arch.py\", line 444, in get_adapter\n    return DEFAULT_REGISTRY.get(family)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/aad/src/aadistill/initialization/specs/arch.py\", line 409, in get\n    raise KeyError(\nKeyError: \"no architecture adapter registered for family 'qwen3'; registered: []. Registration is explicit: call aadistill.initialization.adapters.register_builtin_adapters() (or build your own AdapterRegistry) before resolving one.\"\n"
+ },
+ "finished_utc": "2026-12-28T09:56:20Z"
+}

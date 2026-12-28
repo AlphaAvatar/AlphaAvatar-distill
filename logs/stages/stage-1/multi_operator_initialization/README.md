@@ -7,11 +7,11 @@ Everything this experiment produced, in one place.
 | [`budget/`](budget/) | material |
 | [`plans/`](plans/) | protocol, preregistration, pricing — what was registered before running |
 | [`results/`](results/) | aggregate results across runs |
-| runs | registered from components; see the index |
+| [`runs/`](runs/) | one directory per execution attempt |
 
 ## Runs
 
-* none recorded
+* [`moi_prep_20261228_094253`](runs/moi_prep_20261228_094253/)
 
 Canonical list, always the index rather than this file.
 Nothing here authorizes anything.

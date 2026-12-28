@@ -2,7 +2,7 @@
  "schema": "aadistill.dmr1.proposal/v1",
  "study": "MOI",
  "status": "proposed",
- "recorded_utc": "2026-12-28T09:40:52Z",
+ "recorded_utc": "2026-12-28T10:05:16Z",
  "gpus": {
   "NVIDIA L40S": 1.11
  },
@@ -14,14 +14,14 @@
  "gpu_count_max": 1,
  "project_cumulative_cap_usd": 1585.0,
  "scope": "ONE prep session: the hybrid's untrained init built from the original teacher (width -> depth), gated against Q24's bytes, durable on the relay, smoke-loaded in vLLM; its MOS coefficient's gradient passes on MOS's 8 registered batches and its engineering steps (memory, step time); nothing trained on, evaluated, selected or uploaded but the init",
- "ceiling_usd": 1.5243,
- "per_session_hard_cap_usd": 1.5243,
- "ceiling_rule": "every attempt inside the one ceiling; a durable init and a recorded batch are never rebuilt or re-measured (the driver's takeover)",
+ "ceiling_usd": 1.6398,
+ "per_session_hard_cap_usd": 1.4889,
+ "ceiling_rule": "every attempt inside the one ceiling, the attempts already recorded included (funding.prep_kind); a durable init and a recorded batch are never rebuilt or re-measured (the driver's takeover)",
  "kinds": {
   "moi_prep": {
-   "driver_minutes": 26.8,
-   "expected_usd": 0.63,
-   "per_session_hard_cap_usd": 1.5243,
+   "driver_minutes": 25.0,
+   "expected_usd": 0.61,
+   "per_session_hard_cap_usd": 1.4889,
    "max_price_per_pod_hour": 1.11
   }
  },
@@ -35,7 +35,12 @@
    "adopted_problems": null,
    "frozen": false,
    "frozen_problems": null,
-   "sessions": [],
+   "sessions": [
+    {
+     "run": "moi_prep_20261228_094253",
+     "status": "INCOMPLETE"
+    }
+   ],
    "persisted_inits": [],
    "rule": "nothing: no prep request; analysis: $0 on the dev box; measurement: the build, its gates and its relay copy are not priced again (the init is durable), its relay bytes already in the live usage; everything: the whole session"
   },
@@ -43,17 +48,37 @@
   "price_per_hour": 1.11,
   "container_disk_gb": 100,
   "parts_minutes_expected": {
-   "contract_and_host": 1.0,
+   "contract_and_host": 0.12,
    "q24_gates": 1.0,
    "recurrent_reload_and_layout": 1.0,
    "report": 0.5,
-   "fetch_q24_init_and_pack": 0.68,
+   "fetch_q24_init_and_pack": 0.42,
    "teacher_load_materialize_keep_save": 1.91,
    "relay_put_verify": 0.95,
    "vllm_smoke_recurrent": 3.39,
    "calibration_load": 0.48,
    "calibration_passes_8_batches": 3.74,
    "engineering_typical_and_worst": 3.23
+  },
+  "own_measurements": {
+   "parts": {
+    "contract_and_host": {
+     "minutes": 0.12,
+     "run": "moi_prep_20261228_094253"
+    },
+    "fetch_q24_init_and_pack": {
+     "minutes": 0.42,
+     "run": "moi_prep_20261228_094253"
+    }
+   },
+   "attempts": [
+    {
+     "run": "moi_prep_20261228_094253",
+     "usd": 0.1509,
+     "status": "INCOMPLETE"
+    }
+   ],
+   "spent_usd": 0.1509
   },
   "basis": {
    "measured": [
@@ -68,33 +93,41 @@
     "report": 0.5
    }
   },
-  "driver_minutes_expected": 17.9,
+  "driver_minutes_expected": 16.7,
   "bound_factor": 1.5,
-  "driver_minutes": 26.8,
-  "expected_minutes_billed": 33.7,
-  "expected_usd": 0.63,
+  "driver_minutes": 25.0,
+  "expected_minutes_billed": 32.5,
+  "expected_usd": 0.61,
   "cap": {
-   "hard_terminate_minutes": 80.1,
+   "hard_terminate_minutes": 78.2,
    "disk_gb": 100,
-   "billable_minutes": 81.39,
+   "billable_minutes": 79.5,
    "price_per_hour": 1.11,
    "container_disk_gb": 100,
-   "gpu_usd": 1.5057,
-   "disk_usd": 0.0186,
-   "all_in_usd": 1.5243
+   "gpu_usd": 1.4708,
+   "disk_usd": 0.0181,
+   "all_in_usd": 1.4889
   }
  },
  "funding": {
-  "prep_need_usd": 2.5243,
+  "prep_need_usd": 2.4889,
   "prep_fits_cap": true,
   "prep_fits_balance": true,
+  "prep_kind": {
+   "spent_usd": 0.1509,
+   "next_attempt_cap_usd": 1.4889,
+   "cumulative_need_usd": 1.6398,
+   "granted_ceiling_usd": 1.5243,
+   "ceiling_gap_usd": 0.1155,
+   "rule": "the kind's cumulative ceiling carries every attempt's recorded cost: the next attempt's cap at the registered bound plus what was spent, against the grant"
+  },
   "live": {
-   "fetched_utc": "2026-12-28T09:40:18+00:00",
+   "fetched_utc": "2026-12-28T10:04:40+00:00",
    "provider_billed_usd": 1568.0619,
-   "committed_usd": 1568.0867,
+   "committed_usd": 1568.2376,
    "project_cap_usd": 1585.0,
-   "project_remaining_usd": 16.9133,
-   "balance_usd": 16.9376075573,
+   "project_remaining_usd": 16.7624,
+   "balance_usd": 16.7895670091,
    "account_pods": [],
    "account_volumes": []
   }

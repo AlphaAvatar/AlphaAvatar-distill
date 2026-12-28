@@ -1,0 +1,24 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "moi_prep_20261228_094253",
+ "kind": "moi_prep",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_prep_20261228_094253",
+ "build_arm": "moi_ffn4864_q24_u28",
+ "report": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_prep_20261228_094253/store/out/report.json",
+ "status": "INCOMPLETE",
+ "unfinished": {
+  "report": "the driver's report is 'FAILED', not COMPLETE",
+  "init": "no init record",
+  "batch:0": "missing, or made under another identity or run",
+  "batch:1212": "missing, or made under another identity or run",
+  "batch:2425": "missing, or made under another identity or run",
+  "batch:3637": "missing, or made under another identity or run",
+  "batch:4850": "missing, or made under another identity or run",
+  "batch:6063": "missing, or made under another identity or run",
+  "batch:7275": "missing, or made under another identity or run",
+  "batch:8488": "missing, or made under another identity or run",
+  "engineering": "missing or made under another identity"
+ },
+ "checked_utc": "2026-12-28T09:58:19Z"
+}

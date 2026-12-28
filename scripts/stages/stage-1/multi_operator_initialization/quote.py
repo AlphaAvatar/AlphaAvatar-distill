@@ -295,6 +295,34 @@ def prep_state(root: Path = C.REPO) -> dict:
                     "everything: the whole session"}
 
 
+def prep_measured(root: Path = C.REPO) -> dict:
+    """This kind's own measured parts and recorded spend, from its committed runs (``runs/<run>/evidence``: the
+    driver's report and status markers; ``closeout/outcome.json``): the contract and host gate (report start ->
+    HOST_OK) and the fetch (HOST_OK -> INPUTS_FETCHED), the latest attempt that reached each; and every attempt's
+    recorded all-in cost, which the kind's cumulative ceiling already carries."""
+    parts, spent = {}, []
+    rd = Path(root) / C.rel(C.LOGS) / "runs"
+    for d in sorted(rd.glob(f"{C.kinds(root)['prep']}_*")) if rd.is_dir() else []:
+        o = d / "closeout" / "outcome.json"
+        if o.is_file():
+            spent.append({"run": d.name, "usd": float((C.read_json(o).get("money") or {}).get("all_in_usd") or 0.0),
+                          "status": C.read_json(o).get("status")})
+        rp, sp = d / "evidence" / "report.json", d / "evidence" / "driver.status"
+        if not (rp.is_file() and sp.is_file()):
+            continue
+        ms = _markers(sp) if any("MARKER:" in x for x in sp.read_text().splitlines()) else {}
+        if not ms:
+            ms = {ln.split("MARKER:", 1)[1].strip(): _utc(ln.split()[0]) for ln in sp.read_text().splitlines()
+                  if "MARKER:" in ln}
+        start = _utc(C.read_json(rp)["started_utc"])
+        if "HOST_OK" in ms:
+            parts["contract_and_host"] = {"minutes": round((ms["HOST_OK"] - start) / 60, 2), "run": d.name}
+        if "HOST_OK" in ms and "INPUTS_FETCHED" in ms:
+            parts["fetch_q24_init_and_pack"] = {"minutes": round((ms["INPUTS_FETCHED"] - ms["HOST_OK"]) / 60, 2),
+                                                "run": d.name}
+    return {"parts": parts, "attempts": spent, "spent_usd": round(sum(x["usd"] for x in spent), 4)}
+
+
 def prep_terms(p: float, root: Path = C.REPO, state: dict | None = None) -> dict:
     """The prep session on one L40S (module docstring), priced for what `prep_state` says is owed."""
     state = state or prep_state(root)
@@ -328,6 +356,9 @@ def prep_terms(p: float, root: Path = C.REPO, state: dict | None = None) -> dict
              "calibration_load": round((ms["LOADED"] - ms["FETCHED"]) / 60, 2),
              "calibration_passes_8_batches": round(sum(passes_s) * ratio / 60, 2),
              "engineering_typical_and_worst": round((sum(mod_steps) * ratio + 2 * 60.0) / 60, 2)}
+    own = prep_measured(root)
+    for k, x in own["parts"].items():                 #: this kind's own measurement replaces a borrowed or assumed one
+        parts[k] = x["minutes"]
     if state["owed"] == "measurement":
         for k in BUILD_PARTS:
             parts.pop(k, None)
@@ -350,7 +381,7 @@ def prep_terms(p: float, root: Path = C.REPO, state: dict | None = None) -> dict
     rate = p + disk * DISK_USD_PER_GB_MONTH / (24 * 30.4375)
     exp_min = setup + expected + CLOSEOUT_MINUTES
     return {"kind": C.kinds(root)["prep"], "owed": state["owed"], "state": state, "gpus": 1, "price_per_hour": p,
-            "container_disk_gb": disk, "parts_minutes_expected": parts,
+            "container_disk_gb": disk, "parts_minutes_expected": parts, "own_measurements": own,
             "basis": {"measured": [f"{MOS_DIAG.rsplit('/', 1)[1]}: setup {setup:.1f} min, fetch, load, four gradient "
                                    f"passes per batch ({min(passes_s):.1f}-{max(passes_s):.1f} s), the term's "
                                    f"engineering steps", f"{FAA_BUILD.rsplit('/', 1)[1]}: Q24's build "
@@ -743,9 +774,18 @@ def storage_plan(relay_live: dict, need: dict, dev: dict, tree: dict, root: Path
 def funding(t: dict, pos: dict | None, root: Path = C.REPO) -> dict:
     owed = t["prep"].get("owed") not in ("nothing", "analysis")
     prep = (float(t["prep"]["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD) if owed else 0.0
+    spent = float((t["prep"].get("own_measurements") or {}).get("spent_usd") or 0.0)
+    gp = C.LOGS / "budget" / "approvals" / f"{C.kinds(root)['prep']}_grant.json"
+    ceiling = float(C.read_json(Path(root) / C.rel(gp))["ceiling_usd"]) if (Path(root) / C.rel(gp)).is_file() else None
+    cum = round(spent + (float(t["prep"]["cap"]["all_in_usd"]) if owed else 0.0), 4)
     train = float(t["train"]["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD
     out = {"prep_need_usd": round(prep, 4), "train_need_usd": round(train, 4), "both_usd": round(prep + train, 4),
            "prep_owed": t["prep"].get("owed"),
+           "prep_kind": {"spent_usd": spent, "next_attempt_cap_usd": float(t["prep"]["cap"]["all_in_usd"]) if owed
+                         else 0.0, "cumulative_need_usd": cum, "granted_ceiling_usd": ceiling,
+                         "ceiling_gap_usd": None if ceiling is None else round(max(0.0, cum - ceiling), 4),
+                         "rule": "the kind's cumulative ceiling carries every attempt's recorded cost: the next "
+                                 "attempt's cap at the registered bound plus what was spent, against the grant"},
            "rule": "each request's cap (the launcher's all-in at its driver-minute bound) + the $1.00 teardown reserve; "
                    "a prep that owes nothing on a GPU needs nothing (a completed session's cost is in committed); the "
                    "closed mos_train kind's remainder funds nothing"}
@@ -811,9 +851,11 @@ def proposals(q: dict, root: Path = C.REPO) -> dict:
                                 "depth), gated against Q24's bytes, durable on the relay, smoke-loaded in vLLM; its MOS "
                                 "coefficient's gradient passes on MOS's 8 registered batches and its engineering steps "
                                 "(memory, step time); nothing trained on, evaluated, selected or uploaded but the init",
-                       "ceiling_usd": pr["cap"]["all_in_usd"], "per_session_hard_cap_usd": pr["cap"]["all_in_usd"],
-                       "ceiling_rule": "every attempt inside the one ceiling; a durable init and a recorded batch are "
-                                       "never rebuilt or re-measured (the driver's takeover)",
+                       "ceiling_usd": (f.get("prep_kind") or {}).get("cumulative_need_usd") or pr["cap"]["all_in_usd"],
+                       "per_session_hard_cap_usd": pr["cap"]["all_in_usd"],
+                       "ceiling_rule": "every attempt inside the one ceiling, the attempts already recorded included "
+                                       "(funding.prep_kind); a durable init and a recorded batch are never rebuilt or "
+                                       "re-measured (the driver's takeover)",
                        "kinds": {pr["kind"]: {"driver_minutes": pr["driver_minutes"], "expected_usd": pr["expected_usd"],
                                               "per_session_hard_cap_usd": pr["cap"]["all_in_usd"],
                                               "max_price_per_pod_hour": p}},
@@ -821,7 +863,7 @@ def proposals(q: dict, root: Path = C.REPO) -> dict:
                                    f"{pr['container_disk_gb']} GB container disk, no network volume; the drawn "
                                    "container's memory admitted from the create answer before setup",
                        "terms": pr, "funding": {k: f.get(k) for k in ("prep_need_usd", "prep_fits_cap",
-                                                                      "prep_fits_balance", "live")}}
+                                                                      "prep_fits_balance", "prep_kind", "live")}}
     out[tr["kind"]] = {**base, "kind": tr["kind"], "gpu_count_max": 2,
                        "project_cumulative_cap_usd": f.get("project_cap_needed_usd") or cap_now,
                        "scope": "ONE pair session: the hybrid (GPU 0) and Q24 + MOS seed 20260801 (GPU 1) on one pod, "

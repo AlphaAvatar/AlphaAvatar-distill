@@ -876,7 +876,7 @@
  "counts": {
   "runs_legacy_v1": 41,
   "runs_current": 99,
-  "runs_unrecorded": 266,
+  "runs_unrecorded": 267,
   "legacy_components": 77,
   "by_experiment": {
    "c2_full_search_cuda": {
@@ -953,6 +953,11 @@
     "recorded": 0,
     "unrecorded": 6,
     "total": 6
+   },
+   "multi_operator_initialization": {
+    "recorded": 0,
+    "unrecorded": 1,
+    "total": 1
    },
    "phase_a": {
     "recorded": 8,
@@ -3796,6 +3801,14 @@
    "n_files": 25,
    "digest": "f0024bbd45c858fff1a535ae2defb1e874262dbdf0eedcf83bbc01530e5d24c8",
    "why": "no run manifest; its closeout states: COMPLETE"
+  },
+  {
+   "experiment_id": "multi_operator_initialization",
+   "run_id": "moi_prep_20261228_094253",
+   "root": "logs/stages/stage-1/multi_operator_initialization/runs/moi_prep_20261228_094253",
+   "n_files": 8,
+   "digest": "27966fd22fbdb5477325a3aab4a97cc196e070d4502322aa22bd1bf59d37890d",
+   "why": "no run manifest; its closeout states: INCOMPLETE"
   },
   {
    "experiment_id": "phase_a3",

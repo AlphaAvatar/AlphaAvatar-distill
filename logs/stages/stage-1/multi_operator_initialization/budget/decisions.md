@@ -119,3 +119,24 @@
      when the live listing shows every bound file at its identity (`presence`).
   3. Live 2026-12-28T09:40:52Z: committed $1,568.0867, $16.9133 left under $1,585, balance $16.9376, no pod, no
      volume; moi_prep expected $0.63, cap $1.5243 (= the authorization): issue.
+
+## 2026-12-28 (UTC) — moi_prep attempt 1 failed before the build ($0.1509); repaired at $0; the next attempt needs $0.1155 more than the kind's ceiling: stopped for the maintainer
+
+- Context: `moi_prep_20261228_094253` (session commit a08c831d), issued at $1.5243 under the moi_prep grant.
+- What happened: pod xk981veovtmr3y (L40S, US-NC-1, $1.09/h, 188 GB container admitted against 86.8 GB); setup 1.8
+  min; the contract, host gate (container 188e9 limit, 43.5e9 used) and fetch passed; the build's teacher load failed
+  on an empty adapter registry (`register_builtin_adapters()` never called). Pod deleted at 09:58:19Z, provider
+  confirms gone; $0.1509 recorded (8.2 min). Diagnosis `runs/moi_prep_20261228_094253/closeout/diagnosis.md`.
+- Decision:
+  1. Repair: `prep_driver.main` registers the built-in adapters first; a fresh-process regression test (registry
+     empty before, resolvable at `run`) fails on the unrepaired driver.
+  2. The quote prices the next attempt from this kind's own measurements (contract and host 0.12 min, fetch 0.42 min
+     replace the assumed 1.0 and the borrowed 0.68) at the registered 1.5x bound: driver 25.0 min, cap $1.4889. With
+     the $0.1509 spent, the kind needs $1.6398 cumulatively against the granted $1.5243: short $0.1155. Fitting the
+     remaining $1.3734 would need a 19.0-minute driver window (1.13x the expected 16.7 min), the shortened window the
+     maintainer excluded: not issued.
+  3. Setup's disk is now read from this attempt's own gate (55,801,733,120 bytes, the largest reading).
+- Live 2026-12-28T10:05:16Z: committed $1,568.2376, $16.7624 left under $1,585, balance $16.7896, no pod, no volume.
+- Not decided here: the moi_prep ceiling (+$0.1155 at least), and everything after (moi_train, its cap, the relay).
+- Revisit when: the maintainer decides the prep's ceiling; then attempt 2 under a new run id (nothing reusable from
+  attempt 1).
