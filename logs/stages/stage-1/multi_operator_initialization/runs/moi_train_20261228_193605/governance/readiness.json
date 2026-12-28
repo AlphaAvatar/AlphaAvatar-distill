@@ -1,0 +1,21 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.readiness/v1",
+ "kind": "moi_train",
+ "arms": [
+  "moi_ffn4864_q24_u28",
+  "mos_q24"
+ ],
+ "checked_utc": "2026-12-28T19:36:17Z",
+ "ok": true,
+ "problems": [],
+ "checks": {
+  "derivations": [],
+  "hybrid_init": [],
+  "hybrid_coefficient": [],
+  "hybrid_formal_plan": [],
+  "seed2_coefficient": [],
+  "engineering": [],
+  "account": [],
+  "dev_box": []
+ }
+}
