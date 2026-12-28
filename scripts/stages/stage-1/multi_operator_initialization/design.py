@@ -64,17 +64,24 @@ def storage(src: dict, r: dict, placement: dict) -> dict:
                                              "box receives the evidence"}}
 
 
-def analysis(src: dict, hybrid: str, seed2: dict) -> dict:
+def analysis(src: dict, hybrid: str, seed2: dict, st: dict) -> dict:
     a = {k: copy.deepcopy(src["analysis"][k]) for k in ANALYSIS_VERBATIM}
+    h = st["hybrid"]
+    dl, vs = h["deletions"], h["versus_comparator"]
+    fl = h["estimates"]["step"]["training_flops_ratio_to_q24_mos"]
+    blocks, logical = h["depth"]["n_parameter_blocks"], h["depth"]["n_logical_layers"]
     a.update(
-        registered_before="any MOI set exists, the hybrid's init is built or its coefficient measured (2026-12-27)",
+        registered_before=("any MOI set exists, the hybrid's init is built or its coefficient measured (2026-12-27; "
+                           "the hybrid's configuration revised 2026-12-28, still before any of them)"),
         comparator={"mos_q24-s20260726": "the completed Q24 + MOS seed 20260726 unit (mos_train_20261226_185111): its "
                                          "final e4175b18... and both modes' sealed sets as MOS's analysis read them "
                                          "(results/mos_analysis.json), never retrained or regenerated"},
         comparisons=[[hybrid, "mos_q24"]],
-        comparison_roles={f"{hybrid} - mos_q24": "the hybrid (width ~1B + depth ~1B deleted) against Q24 + MOS (width "
-                                                 "~2B deleted): the same objective, data, recipe and recovery budget, "
-                                                 "seed 20260726 both, the comparator's final count 0.52% above"},
+        comparison_roles={f"{hybrid} - mos_q24": (
+            f"the hybrid (width {dl['width']:,} + depth {dl['depth']:,} deleted, r = {dl['ratio_width_to_depth']}) "
+            f"against Q24 + MOS (width {st['teacher']['num_parameters'] - vs['comparator_parameters']:,} "
+            "deleted): the same objective, data, recipe and recovery budget, seed 20260726 both, the hybrid's final "
+            f"count {vs['difference']:+,} ({100 * vs['relative']:+.3f}%) from the comparator's")},
         primary=(f"thinking mode (H-T), static fluid formal core (570 items), after the full recovery: the one pair "
                  f"{hybrid} - mos_q24 at seed 20260726, each record paired with the other arm's record of the same "
                  "item"),
@@ -103,9 +110,9 @@ def analysis(src: dict, hybrid: str, seed2: dict) -> dict:
                "training randomness",
                "one hybrid seed: exploratory evidence (AGENTS.md 4.1); two Q24 + MOS seeds cannot establish "
                "equivalence or stability",
-               "token- and step-matched, not FLOPs-matched: the hybrid executes 36 logical layers of wider FFN blocks "
-               "(training FLOPs per token 1.25 x the comparator's, structure.json); a fixed-budget comparison of "
-               "parameters, not of compute"])
+               f"token- and step-matched, not FLOPs-matched: the hybrid executes {logical} logical layers on {blocks} "
+               f"parameter blocks with a wider FFN (training FLOPs per token {fl:.3f} x the comparator's, "
+               "structure.json); a fixed-budget comparison of parameters, not of compute"])
     return a
 
 
@@ -149,11 +156,14 @@ def hybrid_design(root: Path = C.REPO) -> dict:
                                 "sha256; the config hash binds the value and every checkpoint binds the config hash"})
     mo = {k: hy["module_output"][k] for k in ("points", "layers", "rows", "error", "combine")}
     mo = {"weight": None, **mo}
+    g = h["final"]["geometry"]
     arms = {arm: {"label": hy["label"], "label_zh": hy["label_zh"],
-                  "structure": (f"FAA's attention (24 of 32 query heads, every KV head) and FFN {h['final']['geometry']['intermediate_size']:,} "
-                                f"on the teacher's 36 blocks (the ~3B width step, never persisted), then U-FL's "
-                                f"{h['depth']['n_parameter_blocks']} kept blocks executed on 36 logical positions "
-                                "(previous-kept fill, recurrent sharing)"),
+                  "structure": (f"FAA's attention ({g['num_attention_heads']} of 32 query heads, every KV head) and FFN "
+                                f"{g['intermediate_size']:,} on the teacher's {h['depth']['n_logical_layers']} blocks "
+                                f"(the width step: {h['stages']['after_width']:,} parameters, never persisted), then "
+                                f"U-FL's {h['depth']['n_parameter_blocks']} kept blocks executed on "
+                                f"{h['depth']['n_logical_layers']} logical positions (previous-kept fill, recurrent "
+                                f"sharing): {h['stages']['after_depth']:,}"),
                   "initialization": {"record": C.rel(C.INITS / arm / "init_record.json"), "status": "NOT BUILT",
                                      "rule": "built once by moi_prep from the original teacher (width -> depth, no "
                                              "recovery between them), adopted by inits.py; never a trained weight"},
@@ -193,7 +203,10 @@ def hybrid_design(root: Path = C.REPO) -> dict:
             "engine_validation_rule": "U-FL's (depth_recurrence/engine_check.py): vLLM generates the recurrent model's "
                                       "and its unrolled stock control's continuations, HF re-scores them; run in the "
                                       "hybrid's own session (mode run), never reused from another schedule",
-            "analysis": analysis(src, arm, C.seed2(root)),
+            "analysis": analysis(src, arm, C.seed2(root), st),
+            "design_history": {"superseded": copy.deepcopy(r["superseded"]), "revisions": r["decided"]["revisions"],
+                               "rule": "a superseded candidate is never built, trained or used as a control in this "
+                                       "round; its figures are not carried to the current one"},
             "storage": storage(src, r, {arm: "relay"}),
             "budget": {"proposals": {k: f"logs/stages/stage-1/multi_operator_initialization/plans/proposal_{k}.json"
                                      for k in C.kinds(root).values()}, "grants": None},

@@ -94,7 +94,7 @@ ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
         "faa_ffn3200_q24": ("FAA", FAA_DESIGN, FAA_LOGS),
         "faa_ffn4480_q8": ("FAA", FAA_DESIGN, FAA_LOGS),
         "mos_q24": ("MOS", MOS_DESIGN, MOS_LOGS),
-        "moi_ffn6912_q24_u22": ("MOI-R", MOI_DESIGN, MOI_LOGS)}
+        "moi_ffn4864_q24_u28": ("MOI-R", MOI_DESIGN, MOI_LOGS)}
 #: training designs registered for an arm BESIDE its own (``ARMS``): a later decision's session of that arm on the same
 #: chain under a design of its own (its seeds, its plan path, its storage); the arm's own design and committed plans
 #: stay exactly as they were. design path -> the arms it may bind. depth_margin_selection's second training seed of the

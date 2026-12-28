@@ -119,8 +119,10 @@ def analyze(store: Path, root: Path = C.REPO) -> dict:
     v = verify(store, root)
     rows = sorted(v.pop("rows", []), key=lambda r: r["step"])
     eng = v.pop("engineering", None)
+    from stages.multi_operator_initialization import prep_driver as PD
     out = {"schema": SCHEMA, "computed_utc": C.utc(), "store": str(store), "rule": RULE,
-           "verification": {k: v[k] for k in ("ok", "problems", "files", "run_id")}, "identity": v.get("identity")}
+           "verification": {k: v[k] for k in ("ok", "problems", "files", "run_id")}, "identity": v.get("identity"),
+           "engineering_problems": PD.engineering_problems(eng, root)}
     if not v["ok"] or len(rows) != 8:
         out["coefficient"] = {"status": "NO COEFFICIENT", "why": v["problems"] or ["not eight batches"]}
         return out

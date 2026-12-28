@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
-"""MOI's structures from the real model implementation ($0, CPU): the hybrid by the round's one rule, the comparator,
-the three stages' parameter counts and each step's deletion, the depth schedule, the width selection, the recurrent
-config, the derived compute / memory estimates and round 2's structural feasibility.
+"""MOI's structures from the real model implementation ($0, CPU): the hybrid's registered configuration, the
+comparator, the three stages' parameter counts and each step's deletion with their ratio, the depth schedule, the width
+selection, the recurrent config, the derived compute / memory estimates and round 2's structural feasibility.
 
     PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python \\
         scripts/stages/stage-1/multi_operator_initialization/structure.py --write | --check
 
-**Counts.** The teacher, the comparator (FAA's Q24) and the hybrid's ~3B intermediate are `transformers.
+**Counts.** The teacher, the comparator (FAA's Q24) and the hybrid's width intermediate are `transformers.
 Qwen3ForCausalLM` on the meta device from the teacher's pinned config.json (SOB1's `structures.instantiate`); the
 hybrid's final is `aadistill...recurrent_depth.RecurrentDepthForCausalLM` on the meta device from the recurrent config
 written here. ``parameters()`` yields each tensor once: the tied head once, a shared block once however many logical
 layers execute it.
 
-**The rule** (``round.json :: structure_rule``): attention is the comparator's own 24-head selection; the block count
-B = round(B*) splits the comparator's total deletion equally between the two steps; the FFN width is the multiple of
-128 whose real final count is closest to the comparator's at that B. One configuration, derived, not searched.
+**The configuration** (``round.json :: configuration``, the maintainer's choice of 2026-12-28): the comparator's own
+24-head attention selection, the FFN width and the parameter-block count as registered; read here, never searched or
+adjusted. The ratio of the two steps' deleted counts, ``r = (P_teacher - P_width) / (P_width - P_final)``, is reported
+as the real model gives it. (The earlier equal-split rule and its 22-block candidate are ``round.json :: superseded``.)
 
 **The selection** (``configs/.../selection.json``): the attention heads are FAA's recorded Q24 lists byte for byte
 (their sha256 is the Q24 init record's); the FFN neurons are the operator's own rule (`ffn.activation_importance_v0`:
@@ -99,32 +100,26 @@ def outside_blocks(base: dict) -> int:
     return one["num_parameters"] - per_block(base, int(base["num_attention_heads"]), int(base["intermediate_size"]))
 
 
-# ---- the rule -----------------------------------------------------------------------------------------------------
+# ---- the configuration --------------------------------------------------------------------------------------------
 
-def derive_geometry(base: dict, comparator: int, heads: int, n_layers: int) -> dict:
-    """The round's rule (module docstring): B from the equal split of the comparator's total deletion, then the FFN
-    width whose real final count at B is closest to the comparator's. Returns every intermediate quantity."""
+def configured_geometry(base: dict, comparator: int, cfg: dict) -> dict:
+    """The registered configuration (module docstring) with the real model's per-block and outside-block counts; refused
+    unless it is a structure the operators build (heads a multiple of the KV heads, the FFN a multiple of the
+    operator's alignment within the teacher's width, at least one and fewer blocks than the teacher's)."""
+    heads, ffn, blocks = int(cfg["num_attention_heads"]), int(cfg["intermediate_size"]), int(cfg["parameter_blocks"])
+    n_layers, n_kv = int(base["num_hidden_layers"]), int(base["num_key_value_heads"])
+    if int(cfg["logical_layers"]) != n_layers:
+        raise C.MOIError(f"the configuration executes {cfg['logical_layers']} logical positions, the teacher has {n_layers}")
+    if heads % n_kv or not 0 < heads <= int(base["num_attention_heads"]) or ffn % ALIGN or \
+            not 0 < ffn <= int(base["intermediate_size"]) or not 0 < blocks < n_layers:
+        raise C.MOIError(f"the configuration ({heads} heads, FFN {ffn}, {blocks} blocks) is not a structure the "
+                         "operators build")
     teacher_n = stock(base, {})["num_parameters"]
-    l_teacher = per_block(base, int(base["num_attention_heads"]), int(base["intermediate_size"]))
-    d_total = teacher_n - comparator
-    l_star = l_teacher - d_total / (2 * n_layers)
-    b_star = n_layers - (d_total / 2) / l_star
-    blocks = int(round(b_star))
-    outside = outside_blocks(base)
-    l_attn = per_block(base, heads, ALIGN) - ALIGN * 3 * int(base["hidden_size"])   #: the block without its FFN
-    f_star = ((comparator - outside) / blocks - l_attn) / (3 * int(base["hidden_size"]))
-    lo, hi = int(f_star // ALIGN) * ALIGN, int(f_star // ALIGN + 1) * ALIGN
-    cands = []
-    for f in (lo, hi):
-        if 0 < f <= int(base["intermediate_size"]):
-            n = outside + blocks * per_block(base, heads, f)
-            cands.append({"intermediate_size": f, "final_parameters": n, "difference_from_comparator": n - comparator})
-    best = min(cands, key=lambda c: (abs(c["difference_from_comparator"]), c["intermediate_size"]))
-    return {"teacher_parameters": teacher_n, "teacher_block_parameters": l_teacher,
-            "comparator_parameters": comparator, "total_deletion": d_total,
-            "equal_split_block_parameters": round(l_star, 3), "equal_split_blocks": round(b_star, 4),
-            "blocks": blocks, "ffn_continuous": round(f_star, 3), "ffn_candidates": cands,
-            "intermediate_size": best["intermediate_size"], "num_attention_heads": heads}
+    return {"teacher_parameters": teacher_n,
+            "teacher_block_parameters": per_block(base, int(base["num_attention_heads"]), int(base["intermediate_size"])),
+            "comparator_parameters": comparator, "block_parameters": per_block(base, heads, ffn),
+            "outside_blocks": outside_blocks(base), "blocks": blocks, "intermediate_size": ffn,
+            "num_attention_heads": heads, "logical_layers": n_layers}
 
 
 # ---- the selection ------------------------------------------------------------------------------------------------
@@ -188,13 +183,13 @@ def selection_doc(root: Path, geo: dict, kept_layers: list[int]) -> dict:
     q24_kept = kept_neurons(scores, int(sel["ffn"]["targets"]["faa_ffn3200_q24"]))
     nested = all(set(a) <= set(b) for a, b in zip(q24_kept, kept))
     if not nested:
-        raise C.MOIError("Q24's 3,200 neurons are not inside the hybrid's kept set in every block")
+        raise C.MOIError(f"Q24's {len(q24_kept[0]):,} neurons are not inside the hybrid's kept {f:,} in every block")
     return {"schema": SELECTION_SCHEMA, "round_sha256": C.sha256_file(Path(root) / C.rel(C.ROUND)),
             "n_root_blocks": int(scores.shape[0]),
             "rule": "every selection on the original teacher (teacher-parent semantics), never on a depth-compressed "
                     "model; attention is Q24's recorded lists, the FFN the operator's rule on FAA's recorded table, "
                     "the depth U-FL's uniform selection; materialized width first (FFN + heads on all 36 blocks: the "
-                    "~3B intermediate), then the kept blocks copied verbatim",
+                    "width intermediate), then the kept blocks copied verbatim",
             "attention": {"source": C.source(root)["faa_selection"],
                           "source_sha256": C.sha256_file(C.source_path("faa_selection", root)),
                           "arm": "faa_ffn3200_q24", "num_attention_heads": int(q24["num_attention_heads"]),
@@ -210,7 +205,7 @@ def selection_doc(root: Path, geo: dict, kept_layers: list[int]) -> dict:
                     "kept_bitmask_hex": {str(b): bitmask_hex(k, n) for b, k in enumerate(kept)},
                     "kept_sha256": {str(b): C.sha256_text(json.dumps(k)) for b, k in enumerate(kept)},
                     "kept_sha256_all": C.sha256_text(json.dumps(kept)),
-                    "contains_q24_3200": nested, "boundary": boundary(scores, f),
+                    "contains_q24": nested, "boundary": boundary(scores, f),
                     "q24": {"intermediate_size": len(q24_kept[0]),
                             "rule": "Q24's own kept neurons by the same rule on the same table (FAA's build record: the "
                                     "table reproduces every kept set of that build); the build's gate compares the "
@@ -312,8 +307,10 @@ def estimates(h: dict, q: dict, u: dict, meas: dict, teacher_n: int, seq: int) -
     U-FL; bound = the larger of that and U-FL's measured all-in step x the hybrid / U-FL FLOPs ratio, x 1.15. Memory:
     fp32 parameters 4P, gradients and AdamW moments 12T, the bf16 teacher 2 P_teacher, the fp32 inputs checkpointed at
     each of the 36 logical calls (4 x 36 x d x sequence length), and the measured rest interpolated by FFN width
-    between Q24 + MOS (3,200) and U-FL (9,728); conservative = the larger of Q24's rest x the FFN ratio and U-FL's."""
+    between Q24 + MOS's and U-FL's (their geometries); conservative = the larger of Q24's rest x the FFN ratio and
+    U-FL's."""
     tf = lambda x: x["training_flops_per_token"]["with_attention"]  # noqa: E731
+    fq, fu = int(q["geometry"]["intermediate_size"]), int(u["geometry"]["intermediate_size"])
     r_q, r_u = tf(h) / tf(q), tf(h) / tf(u)
     mq, mu = meas["q24_mos"], meas["ufl_s2"]
     exp_s = mq["all_in_seconds_per_step"] * r_q
@@ -325,7 +322,7 @@ def estimates(h: dict, q: dict, u: dict, meas: dict, teacher_n: int, seq: int) -
     fixed = (2 * teacher_n + 4 * 36 * h["geometry"]["hidden_size"] * seq) / GIB
     rest_q = mq["peak_allocated_gib"] - static(q) - fixed
     rest_u = mu["peak_allocated_gib"] - static(u) - fixed
-    fq, fu, fh = 3200, 9728, int(h["geometry"]["intermediate_size"])
+    fh = int(h["geometry"]["intermediate_size"])
     rest_h = rest_q + (rest_u - rest_q) * (fh - fq) / (fu - fq)
     rest_c = max(rest_q * fh / fq, rest_u)
     over = max(mq["peak_reserved_gib"] - mq["peak_allocated_gib"], mu["peak_reserved_gib"] - mu["peak_allocated_gib"])
@@ -357,19 +354,16 @@ def estimates(h: dict, q: dict, u: dict, meas: dict, teacher_n: int, seq: int) -
 
 # ---- round 2 ------------------------------------------------------------------------------------------------------
 
-def round_2(base: dict, min_heads: int, target: int = 1_000_000_000) -> dict:
-    """The legal sizes near ~1B for both registered routes (no configuration chosen), at query-head counts of at least
-    ``min_heads`` (multiples of the 8 KV heads): the width-only route on the teacher's 36 blocks with the FFN multiples
-    of 128 around the target (and, where none reaches it, the smallest legal count), and the hybrid route from a ~2B
-    width structure with those heads through U-FL at the block counts around the target."""
+def round_2(base: dict, target: int = 1_000_000_000) -> dict:
+    """The width-only route's legal sizes near ~1B on the teacher's 36 blocks at EVERY query-head count the attention
+    operator builds (multiples of the 8 KV heads; KV heads, head_dim and the residual width kept): structural
+    feasibility only, no configuration chosen (round 2's head counts, FFN widths and blocks are its preparation's)."""
     outside = outside_blocks(base)
     n_layers = int(base["num_hidden_layers"])
     n_kv, n_q = int(base["num_key_value_heads"]), int(base["num_attention_heads"])
-    heads = [q for q in range(n_kv, n_q + 1, n_kv) if q >= int(min_heads)]
     per = (target - outside) / n_layers
-    teacher_n = stock(base, {})["num_parameters"]
     width = {}
-    for q in heads:
+    for q in range(n_kv, n_q + 1, n_kv):
         attn = per_block(base, q, ALIGN) - ALIGN * 3 * int(base["hidden_size"])
         f_star = (per - attn) / (3 * int(base["hidden_size"]))
         rows = []
@@ -378,37 +372,16 @@ def round_2(base: dict, min_heads: int, target: int = 1_000_000_000) -> dict:
                 rows.append({"intermediate_size": f,
                              "num_parameters": stock(base, {"num_attention_heads": q, "intermediate_size": f})[
                                  "num_parameters"]})
-        smallest = stock(base, {"num_attention_heads": q, "intermediate_size": ALIGN})["num_parameters"]
-        width[str(q)] = {"block_without_ffn": attn, "per_block_at_target": round(per, 1),
-                         "ffn_continuous": round(f_star, 1), "reaches_target": bool(rows), "near_target": rows,
-                         "smallest_legal": {"intermediate_size": ALIGN, "num_parameters": smallest},
-                         "why_not": None if rows else
-                         (f"at {q} query heads a block's attention and norms alone are {attn:,} parameters, above the "
-                          f"{per:,.0f} per block that ~1B leaves after the embedding; the smallest legal width-only "
-                          f"structure (FFN {ALIGN}) is {smallest:,}")}
-    hybrid = {}
-    for q in heads:
-        attn = per_block(base, q, ALIGN) - ALIGN * 3 * int(base["hidden_size"])
-        f2 = ((2_000_000_000 - outside) / n_layers - attn) / (3 * int(base["hidden_size"]))
-        fs = [f for f in sorted({int(f2 // ALIGN) * ALIGN, int(f2 // ALIGN + 1) * ALIGN}) if 0 < f <= int(
-            base["intermediate_size"])]
-        for f in fs:
-            mid = stock(base, {"num_attention_heads": q, "intermediate_size": f})["num_parameters"]
-            blk = per_block(base, q, f)
-            b_star = (target - outside) / blk
-            hybrid[f"q{q}_ffn{f}"] = {
-                "intermediate_parameters": mid, "block_parameters": blk, "blocks_continuous": round(b_star, 3),
-                "existing_init": "faa_ffn3200_q24 (its untrained init 1d37d5f9... exists)" if (q, f) == (24, 3200)
-                else None,
-                "near_target": [{"blocks": b, "final_parameters": outside + b * blk, "width_deletion": teacher_n - mid,
-                                 "depth_deletion": (n_layers - b) * blk} for b in (int(b_star), int(b_star) + 1)]}
-    return {"target_parameters": target, "outside_blocks": outside, "query_heads_considered": heads,
-            "width_only": width, "hybrid": hybrid,
-            "reading": "structural feasibility only, at the maintainer's minimum of 24 query heads: which sizes exist "
-                       "near ~1B under the existing operators (KV heads and head_dim preserved, the residual width "
-                       "the teacher's). The round-2 configurations -- and, where the width-only route cannot reach "
-                       "~1B at 36 blocks, how its budget or operators are to be read -- are decided in round 2's own "
-                       "preparation after round 1's review, not here"}
+        width[str(q)] = {"block_without_ffn": attn, "ffn_continuous": round(f_star, 1), "reaches_target": bool(rows),
+                         "near_target": rows,
+                         "smallest_legal": stock(base, {"num_attention_heads": q, "intermediate_size": ALIGN})[
+                             "num_parameters"]}
+    return {"target_parameters": target, "outside_blocks": outside, "per_block_at_target": round(per, 1),
+            "width_only": width,
+            "reading": "structural feasibility only: at 36 blocks the width-only route reaches ~1B at the head counts "
+                       "marked reaches_target and not at the others (a block's attention alone exceeds what ~1B leaves "
+                       "per block); round 1's minimum of 24 heads does not bind round 2. The candidates' real heads, "
+                       "FFN widths, blocks, counts and ratios are fixed in round 2's own preparation, not here"}
 
 
 # ---- the document -------------------------------------------------------------------------------------------------
@@ -441,15 +414,19 @@ def build(root: Path = C.REPO, *, with_selection: bool = True) -> tuple[dict, di
     if teacher["num_parameters"] != int(md["teacher"]["num_parameters"]):
         raise C.MOIError(f"the teacher instantiates to {teacher['num_parameters']:,}, the design pins "
                          f"{md['teacher']['num_parameters']:,}")
-    q_geo = {"num_attention_heads": 24, "intermediate_size": 3200}
-    if int(q_geo["num_attention_heads"]) < int(r["query_heads"]["minimum"]):
-        raise C.MOIError("the hybrid's attention keeps fewer query heads than round.json :: query_heads.minimum")
-    q24 = stock(base, q_geo)
     faa = C.read_json(Path(root) / "logs/stages/stage-1/ffn_attention_allocation/plans/structures.json")
-    if q24["num_parameters"] != faa["arms"]["faa_ffn3200_q24"]["num_parameters"]:
+    fq = faa["arms"]["faa_ffn3200_q24"]
+    q_geo = {"num_attention_heads": int(fq["geometry"]["num_attention_heads"]),
+             "intermediate_size": int(fq["geometry"]["intermediate_size"])}
+    q24 = stock(base, q_geo)
+    if q24["num_parameters"] != fq["num_parameters"]:
         raise C.MOIError("Q24 does not instantiate to FAA's recorded structure")
     n_layers = int(base["num_hidden_layers"])
-    geo = derive_geometry(base, q24["num_parameters"], int(q_geo["num_attention_heads"]), n_layers)
+    geo = configured_geometry(base, q24["num_parameters"], r["configuration"])
+    if int(geo["num_attention_heads"]) < int(r["query_heads"]["minimum"]):
+        raise C.MOIError("the hybrid's attention keeps fewer query heads than round.json :: query_heads.minimum")
+    if int(geo["num_attention_heads"]) != q_geo["num_attention_heads"]:
+        raise C.MOIError("the hybrid's attention is not Q24's selection (round.json :: configuration.attention)")
     name = f"moi_ffn{geo['intermediate_size']}_q{geo['num_attention_heads']}_u{geo['blocks']}"
     if name != r["arms"]["hybrid"]["name"]:
         raise C.MOIError(f"the rule gives {name}, round.json names {r['arms']['hybrid']['name']}")
@@ -476,8 +453,9 @@ def build(root: Path = C.REPO, *, with_selection: bool = True) -> tuple[dict, di
     for x, g, mods in ((q24, q24["geometry"], q24["modules"]), (mid, mid["geometry"], mid["modules"])):
         x.update(flops(g, mods, t_fl, ctx))
     final.update(flops(mid["geometry"], mid["modules"], t_fl, ctx))
-    final["flops_note"] = ("EXECUTED compute: the recurrent model runs all 36 logical layers, so its FLOPs per token are "
-                           "the 36-layer width model's (the ~3B intermediate's), not its 22 blocks'")
+    final["flops_note"] = (f"EXECUTED compute: the recurrent model runs all {n_layers} logical layers, so its FLOPs per "
+                           f"token are the {n_layers}-layer width model's (the intermediate's), not its "
+                           f"{geo['blocks']} blocks'")
     ufl = stock(base, {"num_hidden_layers": 16})
     ufl_exec = flops(teacher["geometry"], teacher["modules"], t_fl, ctx)
     ufl.update(ufl_exec)
@@ -491,12 +469,15 @@ def build(root: Path = C.REPO, *, with_selection: bool = True) -> tuple[dict, di
                              "unique parameters (the tied head once, a shared block once)",
            "teacher": {"num_parameters": teacher["num_parameters"], "geometry": teacher["geometry"],
                        "modules": teacher["modules"], "config_sha256": md["teacher"]["config_sha256"]},
-           "rule": {**geo, "id": r["structure_rule"]["id"]},
+           "configuration": {**geo, "id": r["configuration"]["id"], "by": r["configuration"]["by"]},
            "hybrid": {"arm": name,
                       "stages": {"teacher": teacher["num_parameters"], "after_width": mid["num_parameters"],
                                  "after_depth": final_n},
                       "deletions": {"width": width_del, "depth": depth_del, "total": width_del + depth_del,
-                                    "width_share": round(width_del / (width_del + depth_del), 4)},
+                                    "width_share": round(width_del / (width_del + depth_del), 4),
+                                    "ratio_width_to_depth": round(width_del / depth_del, 4),
+                                    "ratio_rule": "r = (P_teacher - P_width) / (P_width - P_final): the deleted counts, "
+                                                  "not the layer counts or the compression factors"},
                       "versus_comparator": {"comparator": "faa_ffn3200_q24 (Q24 + MOS seed 20260726's structure)",
                                             "comparator_parameters": q24["num_parameters"],
                                             "difference": final_n - q24["num_parameters"],
@@ -516,6 +497,9 @@ def build(root: Path = C.REPO, *, with_selection: bool = True) -> tuple[dict, di
                                 "spans": [list(s) for s in spans], "layer_to_block": sch["layer_to_block"],
                                 "root_layer_of_layer": sch["root_layer_of_layer"],
                                 "executions_per_block": [len(calls[b]) for b in range(geo["blocks"])],
+                                "deleted": [x for x in range(n_layers) if x not in kept],
+                                "deleted_1based": [x + 1 for x in range(n_layers) if x not in kept],
+                                "logical_positions_of_block": {str(b): calls[b] for b in range(geo["blocks"])},
                                 "block_source_teacher_layer": list(kept),
                                 "logical_position_teacher_layer": list(range(n_layers)),
                                 "n_logical_layers": n_layers, "n_parameter_blocks": geo["blocks"]},
@@ -526,7 +510,7 @@ def build(root: Path = C.REPO, *, with_selection: bool = True) -> tuple[dict, di
                                            "session the bound reads", "num_parameters": ufl["num_parameters"],
                               "training_flops_per_token": ufl["training_flops_per_token"]},
            "measured": meas, "mean_attention_context": ctx,
-           "round_2": round_2(base, int(r["query_heads"]["minimum"])),
+           "round_2": round_2(base),
            "authorizes": "nothing"}
     return doc, (selection_doc(root, geo, kept) if with_selection else None), text
 

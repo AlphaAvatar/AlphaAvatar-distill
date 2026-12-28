@@ -48,3 +48,52 @@
 - Report: `docs/stages/stage-1/multi_operator_initialization/PREPARATION.md`.
 - Not decided here: the grants, the project cap, the top-up, the relay option, any retirement or relocation.
 - Revisit when: the maintainer reviews the preparation (moi_prep first; moi_train after the prep's review).
+
+## 2026-12-28 (UTC) — MOI round 1 revised at $0: the 28-block FFN-4,864 hybrid replaces the 22-block candidate; round 2 re-registered; the preparation chain repaired
+
+- Context: the maintainer's brief of 2026-12-28, on the preparation of ea2728d3: round 1's hybrid becomes Q24's 24
+  query heads + FFN 4,864 + 28 parameter blocks on 36 logical positions (width first, then U-FL's uniform selection
+  with the previous-kept fill and recurrent sharing; no recovery between; one full recovery after); the 22-block
+  FFN-6,912 candidate is withdrawn but its history kept; no 24-block or other control. Round 2 re-registered: width-only
+  ~1B, hybrid 2:1, hybrid 3:1, three questions, nothing prepared. Seven limited repairs of the preparation chain. $0:
+  nothing granted, issued, built, calibrated, trained or evaluated; cap unchanged; no top-up; no storage bought; no
+  relay object moved or retired.
+- Decision:
+  1. Structure from the real model classes (`structure.py`; `round.json :: configuration`, the maintainer's choice,
+     not a rule): teacher 4,022,468,096 -> width 2,488,925,696 (deletes 1,533,542,400) -> depth 2,022,266,368 (deletes
+     466,659,328); r = (P_teacher - P_width) / (P_width - P_final) = 3.2862 ("approximately 3:1", of the deleted
+     counts; not adjusted); against Q24 2,028,862,976: -6,596,608 (-0.325%). Kept (1-based) 1-3, 5-7, 9-12, 14-16,
+     18-20, 22-24, 26-29, 31-33, 35, 36; deleted 4, 8, 13, 17, 21, 25, 30, 34, each executed by the previous kept
+     block (8 blocks run twice, 20 once). FFN 4,864 per block from FAA's full score table (`18aa9d88...`, the same
+     input identity; no statistics pass); Q24's 3,200 neurons inside every block's set; boundary gap 3.4e-6, no tie.
+     Training FLOPs per token 1.114 x Q24's (DERIVED). The 22-block candidate is `round.json :: superseded` and
+     `design.json :: design_history` (files at ea2728d3); its expected plan removed from the tree; none of its figures
+     carried over.
+  2. Plans: seed 2's formal plan re-derived (unit config unchanged; 26 of 278 leaves differ from seed 1's, all seed /
+     names / design binding: the design's sha256 moved with the round's text); the hybrid's expected plan
+     `plans/expected/training_plan_moi_ffn4864_q24_u28.json` (81 of 294 leaves differ from Q24 + MOS's, all declared).
+     `module_output.py` unchanged this round: the compat record re-derives identical (EQUAL).
+  3. Repairs (`prep_driver.py`, `launch.py`, `calibration.py`, `quote.py`; no new framework): (1) the calibration's
+     student and trainer released before the engineering cases (`release`), a load failure recorded per case with its
+     phase; (2) the launcher's real .tgz taken over with MOS's manifest and chain checks (`take_over`), a missing,
+     unreadable, foreign, tampered or evidence-free source refused, the old attempt's report / takeover / engineering
+     left behind; (3) one host plan (`resource_plan`): the driver's gate and the pre-setup admission both read it --
+     need 39.2 GB at the calibration passes, admission 86.8 GB (setup's measured 47.6 GB + the need), disk 17.5 GB free
+     / 67.5 GB quota; the old constants (48 GiB / 62 GB / 60 GB) could not hold together; (4) the engineering record
+     must hold every registered case with its registered valid steps on the registered worst batch
+     (`engineering_problems`); (5) the quote by current state (`prep_state`): adopted, completed or durable-not-adopted
+     preps not re-priced, an init already on the relay not added, stray objects at their size; (6) disk in bytes from
+     the object records (the Q24 init had entered as 4.06 bytes); (7) tests and $0 dry runs of the real entries.
+  4. Quote (live 2026-12-28T07:58:21Z: committed $1,568.0867, $16.9133 left under $1,585, balance $16.9376, no pod, no
+     volume): `moi_prep` expected $0.63, cap $1.5243 + $1.00; `moi_train` expected $52.48 (1,401.2 pod-minutes, the
+     faster arm idle 162.0 min / $3.00 included), cap $66.1483 + $1.00. Both need $69.6726: short $52.76 under the cap
+     and $52.73 against the balance (cap at least $1,638). Relay: 39.09 GiB free; the prep adds 3.77 GiB; the pair
+     needs 60.26 GiB (one 1 GiB margin): short 24.94 GiB. The four candidates hold one unique LFS object each, none
+     shared: 26.32 GiB freed by either option, slack 1.38 GiB; the relocation tool's dry run passes for all four (dev
+     box after option A 30.89 GiB, option B 42.10 GiB).
+  5. Round 2 (`round.json :: round_2`): three candidates, three questions, the common rules; no head minimum (round 1's
+     24 does not bind it); width-only ~1B is reachable at 8 or 16 heads (structure.py :: round_2), so the earlier
+     infeasibility read only the >= 24-head constraint.
+- Report: `docs/stages/stage-1/multi_operator_initialization/PREPARATION.md`.
+- Not decided here: the grants, the project cap, the top-up, the relay option, any retirement or relocation.
+- Revisit when: the maintainer reviews the revised preparation (moi_prep first; moi_train after the prep's review).

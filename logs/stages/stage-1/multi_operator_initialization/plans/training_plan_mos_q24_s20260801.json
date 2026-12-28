@@ -6,10 +6,10 @@
   "path": "logs/stages/stage-1/single_operator_budget/plans/training_plan_ffn_attention.json",
   "sha256": "92318efb71034bbd650d6f7225d9c937f40d5a1771d0319d2bbf941f6fcb7502"
  },
- "design_sha256": "1e39fb95a0c9cea2ac71fac347eeecee9a2e9448e7265eae85815d748e104bc4",
+ "design_sha256": "3356cac8f8ba9fe13913f9d2f89dc3f7e134902d7b629b5b37a2216eef44d679",
  "training_design": {
   "path": "configs/stages/stage-1/multi_operator_initialization/mos_training_design_s20260801.json",
-  "sha256": "1e39fb95a0c9cea2ac71fac347eeecee9a2e9448e7265eae85815d748e104bc4"
+  "sha256": "3356cac8f8ba9fe13913f9d2f89dc3f7e134902d7b629b5b37a2216eef44d679"
  },
  "init_record": {
   "path": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json",
@@ -467,7 +467,7 @@
   "rule": "one seed in THIS design: the second seed's unit alone (seed 1's unit is MOS's design's)"
  },
  "seed_decision": {
-  "by": "maintainer brief (2026-12-27 UTC)",
+  "by": "maintainer brief (2026-12-27 UTC), revised by the maintainer's brief of 2026-12-28 UTC",
   "what": "a second training seed (20260801) of the reference recipe; the seed changes the data order and the validation order only (plans.py :: seed_effects); lambda 3.8 unchanged",
   "independence": "the unit's name, relay prefix, finals record, evidence and closeouts are its own; seed 1's completion never counts for it and no seed-1 save point or final is a resume source"
  },

@@ -12,18 +12,20 @@ measure its training memory and step time. Nothing is trained, saved as a traine
 1. **Contract** ($0, also ``--check-only`` on the dev box): the structure, selection and recurrent config are this
    tree's derivation (`structure.py --check` in-process), the design is the derivation, the selection's FFN bitmasks
    are their recorded lists. **Host** (on the pod): the container's memory read from its cgroup, never the host's
-   MemAvailable (MOS's `numerics_resources.container_memory`), and the container disk, each against the round's need.
+   MemAvailable (MOS's `numerics_resources.container_memory`), and the container disk, each against `resource_plan`'s
+   need -- the same derivation the runner's pre-setup admission reads (`launch.prep_admission`: setup's measured
+   footprint plus that need), so a drawn container the admission accepts is one the gate accepts.
 2. **Inputs**: FAA's untrained Q24 init and the A-MIX pack from the relay, re-hashed (MOS's `driver.fetch`): the Q24 bytes
    are the width step's reference, never a starting point.
 3. **Build** (the teacher on the GPU in bf16, `full_search.load_root`): one `FrozenMapping` on the teacher -- every
    root block, the selection's FFN neurons and Q24's query heads -- materialized (FFN, then heads; both read the
-   teacher): the ~3B width initialization, counted and never saved; then its kept blocks copied verbatim
-   (`frozen_mapping.keep_blocks`, U-FL's copy initialization) into a 22-block stock Qwen3, saved as one safetensors
-   shard. Gates against the Q24 init's bytes: the kept blocks' attention tensors and norms, the FFN rows / columns of
-   Q24's 3,200 neurons inside the kept 6,912, the embedding and the final norm -- each bit for bit. The design's
-   recurrent config over the saved weights: loaded as `RecurrentDepthForCausalLM` (every tensor its file's, each
-   parameter once), a finite forward, and the module-output layout resolved on it against the teacher (36 logical
-   positions, 72 terms).
+   teacher): the width initialization (``structure.json :: hybrid.intermediate``), counted and never saved; then its
+   kept blocks (``selection.json :: depth.kept``) copied verbatim (`frozen_mapping.keep_blocks`, U-FL's copy
+   initialization) into a stock Qwen3 of those blocks, saved as one safetensors shard. Gates against the Q24 init's
+   bytes: the kept blocks' attention tensors and norms, the FFN rows / columns of Q24's neurons inside the hybrid's kept
+   set, the embedding and the final norm -- each bit for bit. The design's recurrent config over the saved weights:
+   loaded as `RecurrentDepthForCausalLM` (every tensor its file's, each parameter once), a finite forward, and the
+   module-output layout resolved on it against the teacher (one term per logical position and point).
 4. **Durable**: the weights, the stock config and the mapping to the relay, re-downloaded and re-hashed, then
    ``<arm>/init_record.json`` COMPLETE (`inits.record_problems` must find nothing but the smoke check still to come).
 5. **vLLM smoke**: the recurrent model (the plugin on the engine's PYTHONPATH) at the formal context, two greedy
@@ -36,14 +38,22 @@ measure its training memory and step time. Nothing is trained, saved as a traine
    refused -- giving ``bb`` (0.25 CE + KD) and ``xx`` (the whole term) over the unique trainable parameters (a block
    executed at several logical layers holds ONE tensor per parameter, its gradient the sum over its calls);
    ``calibration/records/step_<n>.json`` per batch, the parameters' fingerprint unchanged.
-7. **Engineering**: real AdamW steps on throwaway copies, the hybrid with the term: MOS's typical steps (the stream's
-   first batches) and its worst-case pair; step seconds, the trainer's memory probes, peaks, the device's least free
-   memory and the term's host buffers; an out-of-memory error is that case's recorded status.
+7. **Engineering**: the calibration's student, trainer and their gradients released from the device first (no
+   reference left in the run's environment), then real AdamW steps on a fresh throwaway copy per case, the hybrid with
+   the term: MOS's typical steps (the stream's first batches) and its worst-case pair; step seconds, the trainer's
+   memory probes, peaks, the device's least free memory and the term's host buffers. An out-of-memory error -- while
+   the case's student or trainer loads, or in a step -- is that case's recorded status with its phase; every
+   registered case is recorded (`engineering_problems`: the cases, their step counts, finite step times, the
+   registered worst-case batch).
 
-``--resume`` takes over an earlier attempt's secured evidence first: a durable init record of this tree's identity
-is not rebuilt (its weights are fetched from their verified relay copy when the calibration needs them), a passing
-smoke record is kept, a batch record made under THIS run's identity is reused; reports and engineering are never
-carried. ``report.json`` is written on every path; COMPLETE only when every step is.
+``--resume`` takes over an earlier attempt's secured evidence first (`take_over`): the launcher's archive (a gzip tar
+with its manifest, `depth_merge.session.stage_resume`), its directory, or the session directory holding it; a missing
+source, an unreadable archive, a manifest of another kind or arm, a file that does not re-hash to its manifest, or a
+source holding none of this driver's evidence REFUSES -- never read as a fresh run. The earlier attempt's own files
+(its report, takeover record and engineering) are left behind once the runs they name are inherited; a durable init
+record of this tree's identity is not rebuilt (its weights are fetched from their verified relay copy when the
+calibration needs them), a passing smoke record is kept, a batch record made under THIS run's identity by a run of the
+chain is reused. ``report.json`` is written on every path; COMPLETE only when every step is.
 """
 from __future__ import annotations
 
@@ -89,10 +99,6 @@ class DriverError(RuntimeError):
 
 class Stop(RuntimeError):
     pass
-
-
-def prep_terms(root: Path = C.REPO) -> dict:
-    return C.round_doc(root)["prep"]
 
 
 def design(root: Path = C.REPO) -> dict:
@@ -142,16 +148,113 @@ def contract(root: Path = C.REPO) -> dict:
             "structure_sha256": C.sha256_file(Path(root) / C.rel(C.STRUCTURE))}
 
 
-def host(work: Path, terms: dict) -> dict:
+#: the MOS numerics registration this plan reuses unchanged: setup's measured footprint at the gate, the host and disk
+#: margins, setup's disk bound, the fetched bytes and the pack's arrays
+NUMERICS = "configs/stages/stage-1/module_output_supervision/numerics.json"
+REUSED_INPUTS = ("setup_gate_usage_bytes", "margin_bytes", "setup_disk_bytes", "disk_margin_bytes", "fetch_bytes",
+                 "pack_train_bytes")
+TEACHER_IDENTITY = "configs/stages/stage-2/teacher_modes/teacher_identity.json"
+
+
+def resource_inputs(root: Path = C.REPO) -> dict:
+    """Every input of `resource_plan`, each with its value and source: the reused MOS registration (measured or
+    assumed there, as it says), the teacher's shard bytes from its identity record, the hybrid's sizes from
+    ``structure.json`` and its unit config, and the round's own assumption (``round.json :: prep.resources.assumed``)."""
+    mos = C.read_json(Path(root) / NUMERICS)["resources"]["inputs"]
+    st = C.read_json(Path(root) / C.rel(C.STRUCTURE))["hybrid"]
+    fin = st["final"]
+    u = expected_plan(root)["units"][0]["config"]
+    t = C.read_json(Path(root) / TEACHER_IDENTITY)
+    points = design(root)["arms"][C.hybrid_arm(root)]["module_output"]["config"]["points"]
+    n_log = int(st["depth"]["n_logical_layers"])
+    out = {k: {"value": int(mos[k]["value"]), "source": f"REUSED from {NUMERICS} :: resources.inputs.{k}: "
+                                                         + mos[k]["source"]} for k in REUSED_INPUTS}
+    out.update(
+        teacher_bf16_bytes={"value": int(sum(int(x["size_bytes"]) for x in t["weight_shards"])),
+                            "source": f"MEASURED: {TEACHER_IDENTITY} :: weight_shards size_bytes (the teacher loads "
+                                      "on the host in bfloat16 before it moves: the build's and the calibration's)"},
+        init_bf16_bytes={"value": int(fin["checkpoint_bytes"]["init_bf16"]),
+                         "source": "DERIVED: structure.json :: hybrid.final.checkpoint_bytes.init_bf16 (the built "
+                                   "blocks' state dict on the host for the gates, and the saved file's page cache)"},
+        student_fp32_bytes={"value": int(fin["checkpoint_bytes"]["final_fp32"]),
+                            "source": "DERIVED: 4 x structure.json :: hybrid.final.num_parameters (a student loads in "
+                                      "float32 on the host before the trainer moves it)"},
+        trainable_fp32_bytes={"value": 4 * int(fin["trainable_parameters"]),
+                              "source": "DERIVED: 4 x structure.json :: hybrid.final.trainable_parameters (MOS's "
+                                        "gradient passes stage fp32 gradient sets on the host: two at once)"},
+        width={"value": int(fin["geometry"]["hidden_size"]), "source": "DERIVED: the residual width"},
+        point_terms={"value": n_log, "source": "DERIVED: one point's terms, one per logical position (the "
+                                               "calibration's first module pass, attention, sizes the host buffers)"},
+        terms={"value": n_log * len(points), "source": f"DERIVED: {n_log} logical positions x {len(points)} points (the "
+                                                       "joint term of the aux pass and of every training step)"},
+        max_rows={"value": int(u["batch"]["micro_blocks"]) * (int(u["block_len"]) - 1),
+                  "source": "DERIVED: the unit's batch.micro_blocks x (block_len - 1): `train.Trainer`'s HostBuffers max_rows"},
+        **{k: dict(v) for k, v in C.round_doc(root)["prep"]["resources"]["assumed"].items()})
+    return out
+
+
+def resource_plan(root: Path = C.REPO) -> dict:
+    """The host objects alive at once per stage of this driver, ABOVE the process's own usage when the gate reads the
+    container (MOS numerics' accounting: page cache counted as used, the pinned allocator's power-of-two blocks, a
+    freed pinned block kept cached and reused only by a request of its own size), and the disk objects. The need is
+    the peak stage plus the margin; the container the pre-setup admission demands is setup's measured footprint plus
+    that need -- one derivation for both. Bytes throughout; pure arithmetic over `resource_inputs`."""
     from stages.module_output_supervision import numerics_resources as NR
+    x = resource_inputs(root)
+    v = {k: int(i["value"]) for k, i in x.items()}
+    w, rows = v["width"], v["max_rows"]
+    attention_pass = [NR._pow2(v["point_terms"] * rows * w * 2)] * 2        #: teacher targets, student rows (bf16)
+    joint = [NR._pow2(v["terms"] * rows * w * 2)] * 2
+    cached = list(attention_pass)
+    pinned = NR._pinned_worst(cached, joint)                                 #: the aux pass grows both buffers
+    pinned_after = NR._pinned_worst(cached, joint)                           #: an engineering trainer reuses them
+    fetch, init, pack = v["fetch_bytes"], v["init_bf16_bytes"], v["pack_train_bytes"]
+    stages = {
+        "fetch": {"fetched_files_page_cache": fetch},
+        "build_teacher_load": {"fetched_files_page_cache": fetch, "teacher_bfloat16_on_host": v["teacher_bf16_bytes"]},
+        "build_save_and_gates": {"fetched_files_page_cache": fetch, "blocks_state_dict_on_host": init,
+                                 "saved_init_page_cache": init},
+        "vllm_smoke": {"fetched_files_page_cache": fetch, "saved_init_page_cache": init,
+                       "vllm_processes": v["vllm_smoke_host_bytes"]},
+        "calibration_load": {"fetched_files_page_cache": fetch, "saved_init_page_cache": init,
+                             "student_float32_on_host": v["student_fp32_bytes"],
+                             "teacher_bfloat16_on_host": v["teacher_bf16_bytes"], "pack_train_arrays": pack},
+        "calibration_passes": {"fetched_files_page_cache": fetch, "saved_init_page_cache": init,
+                               "pack_train_arrays": pack, "pinned_host_buffers": pinned,
+                               "gradient_staging_two_sets": 2 * v["trainable_fp32_bytes"]},
+        "engineering_case_load": {"fetched_files_page_cache": fetch, "saved_init_page_cache": init,
+                                  "pack_train_arrays": pack, "pinned_host_buffers_cached": pinned_after,
+                                  "student_float32_on_host": v["student_fp32_bytes"]}}
+    totals = {k: sum(s.values()) for k, s in stages.items()}
+    peak = max(totals, key=totals.get)
+    need = totals[peak] + v["margin_bytes"]
+    disk_peak = fetch + 2 * init                     #: the fetched inputs, the saved init, the relay put's verify copy
+    disk_need = disk_peak + v["disk_margin_bytes"]
+    return {"inputs": x, "host_stages_bytes": stages, "host_stage_totals_bytes": totals, "host_peak_stage": peak,
+            "host_need_bytes": need, "container_min_bytes": v["setup_gate_usage_bytes"] + need,
+            "disk": {"peak_bytes": disk_peak, "need_free_bytes": disk_need,
+                     "quota_need_bytes": v["setup_disk_bytes"] + disk_need,
+                     "rule": "the fetched Q24 init and pack, the saved init and the relay put's verification download "
+                             "of it (a temporary copy under the work directory), with the reused disk margin; a "
+                             "resumed attempt fetches the init instead of building it (the same bytes)"},
+            "rule": "the driver's gate demands host_need_bytes of the container's headroom (its cgroup limit less its "
+                    "usage, setup's page cache counted as used) and disk.need_free_bytes free; the runner's admission "
+                    "demands container_min_bytes of the drawn container (memoryInGb, read as 10^9 bytes) before "
+                    "setup; the kind's Container Disk is at least disk.quota_need_bytes"}
+
+
+def host(work: Path, root: Path = C.REPO) -> dict:
+    from stages.module_output_supervision import numerics_resources as NR
+    plan = resource_plan(root)
     mem = NR.container_memory()
     disk = NR.disk_state(work)
-    bad = NR.memory_problems(mem, int(terms["host_memory_gib"] * GIB)) + \
-        NR.disk_problems(disk, int(terms["container_disk_free_gb"] * 1e9))
+    bad = NR.memory_problems(mem, plan["host_need_bytes"]) + NR.disk_problems(disk, plan["disk"]["need_free_bytes"])
     if bad:
         raise Stop("; ".join(bad))
     return {"memory": {k: mem[k] for k in ("cgroup", "limit_bytes", "current_bytes", "headroom_bytes")},
-            "disk": {k: disk[k] for k in ("total_bytes", "free_bytes")}}
+            "disk": {k: disk[k] for k in ("total_bytes", "free_bytes")},
+            "need": {"host_bytes": plan["host_need_bytes"], "disk_free_bytes": plan["disk"]["need_free_bytes"],
+                     "peak_stage": plan["host_peak_stage"]}}
 
 
 # ---- 3. build -----------------------------------------------------------------------------------------------------
@@ -485,8 +588,10 @@ def step_path(out: Path, step: int) -> Path:
 
 
 def calibrate(env, out: Path, device: str, run_id: str, status, ident: dict, deadline: float | None,
-              root: Path = C.REPO) -> dict:
-    """Step 6: MOS's gradient passes per registered batch; each record written when it completes."""
+              root: Path = C.REPO, *, allowed: set | None = None) -> dict:
+    """Step 6: MOS's gradient passes per registered batch; each record written when it completes. A record already
+    here is reused only when it was made under THIS identity by a run of the attempt chain (``allowed``)."""
+    allowed = set(allowed or ()) | {run_id}
     from stages.module_output_supervision import driver as MD
     diag = mos_diagnostic(root)
     before = MD.fingerprint(env.student)
@@ -496,7 +601,7 @@ def calibrate(env, out: Path, device: str, run_id: str, status, ident: dict, dea
         p = step_path(out, s)
         if p.is_file():
             old = C.read_json(p)
-            if old.get("identity") == ident and old.get("schema") == STEP_SCHEMA:
+            if old.get("identity") == ident and old.get("schema") == STEP_SCHEMA and old.get("run_id") in allowed:
                 done[s] = {"reused": True, "run_id": old.get("run_id")}
                 continue
         if deadline is not None and time.time() > deadline - 900:
@@ -526,6 +631,67 @@ def calibrate(env, out: Path, device: str, run_id: str, status, ident: dict, dea
 
 # ---- 7. engineering -----------------------------------------------------------------------------------------------
 
+#: the engineering cases the design registers (MOS's diagnostic: the term's typical and worst-case batches) and the
+#: steps each must measure
+CASES = (("module_typical", "typical_steps"), ("module_worst", "worst_case_steps"))
+
+
+def engineering_cases(root: Path = C.REPO) -> dict:
+    """``{case: registered step count}`` (`CASES` over MOS's ``diagnostic.engineering``)."""
+    d = mos_diagnostic(root)["engineering"]
+    return {name: int(d[key]) for name, key in CASES}
+
+
+def engineering_problems(eng: dict | None, root: Path = C.REPO) -> list[str]:
+    """Why an engineering record does not stand for the pair's issue (empty when it does): every registered case
+    present and OK, each with exactly its registered number of measured steps whose times are finite and positive, the
+    registered worst-case batch, and the peaks read on the device. A case that is absent, failed (out of memory while
+    loading or stepping, a non-finite refusal) or short refuses -- an OK status alone is not a measurement."""
+    if not eng:
+        return ["no engineering record"]
+    d = mos_diagnostic(root)["engineering"]
+    bad = []
+    if eng.get("schema") != ENGINEERING_SCHEMA:
+        bad.append(f"the engineering record is not {ENGINEERING_SCHEMA}")
+    if (eng.get("worst_case") or {}).get("block_indices") != d["worst_case"]["block_indices"]:
+        bad.append("the engineering record's worst case is not the registered batch "
+                   f"{d['worst_case']['block_indices']}")
+    cases = eng.get("cases") or {}
+    for name, n in engineering_cases(root).items():
+        c = cases.get(name)
+        if c is None:
+            bad.append(f"{name}: not measured")
+            continue
+        if c.get("status") != "OK":
+            bad.append(f"{name}: {c.get('status')}{' at ' + str(c['phase']) if c.get('phase') else ''}")
+            continue
+        steps = c.get("steps") or []
+        ok = [x for x in steps if isinstance(x.get("seconds"), (int, float)) and not isinstance(x.get("seconds"), bool)
+              and math.isfinite(x["seconds"]) and x["seconds"] > 0]
+        if len(steps) != n or len(ok) != n:
+            bad.append(f"{name}: {len(ok)} valid measured step(s) of the registered {n}")
+        for k in ("peak_allocated_gib", "peak_reserved_gib"):
+            if not isinstance(c.get(k), (int, float)) or not c[k] > 0:
+                bad.append(f"{name}: no device peak ({k})")
+    extra = sorted(set(cases) - set(engineering_cases(root)))
+    if extra:
+        bad.append(f"unregistered engineering cases {extra}")
+    return bad
+
+
+def release(env, device: str) -> None:
+    """Every reference the run's environment holds to the calibration's student and trainer (with its optimizer,
+    gradients and host buffers) dropped and the device's cache emptied, so an engineering case's student is the only
+    one on the device. The teacher (the trainers share it) stays."""
+    import torch
+    env.trainer = None
+    env.student = None
+    gc.collect()
+    if str(device).startswith("cuda"):
+        torch.cuda.synchronize()
+        torch.cuda.empty_cache()
+
+
 def engineering(env, work: Path, out: Path, device: str, ident: dict, run_id: str, root: Path = C.REPO) -> dict:
     """Step 7: real AdamW steps on throwaway copies (MOS's cases with the term: typical, worst-case pair)."""
     import torch
@@ -535,15 +701,17 @@ def engineering(env, work: Path, out: Path, device: str, ident: dict, run_id: st
     ids, mask, content, _pos = _unpack_blocks(env.train)
     worst = [int(i) for i in d["worst_case"]["block_indices"]]
     worst_blocks = tuple(x[worst] for x in (ids, mask, content) if x is not None)
-    cases = (("module_typical", env.train, int(d["typical_steps"])),
-             ("module_worst", worst_blocks, int(d["worst_case_steps"])))
+    n_of = engineering_cases(root)
+    cases = (("module_typical", env.train, n_of["module_typical"]),
+             ("module_worst", worst_blocks, n_of["module_worst"]))
     res = {"schema": ENGINEERING_SCHEMA, "run_id": run_id, "identity": ident, "weight": float(d["weight"]),
            "weight_role": d["weight_role"], "worst_case": d["worst_case"], "cases": {}}
     old = os.environ.get(MEMORY_PROBE_ENV)
-    env.trainer = None
-    gc.collect()
+    release(env, device)
+    res["device_before"] = ({"allocated_gib": round(torch.cuda.memory_allocated() / GIB, 3),
+                             "device_free_gib": round(torch.cuda.mem_get_info()[0] / GIB, 3)}
+                            if str(device).startswith("cuda") else {})
     for name, blocks, n in cases:
-        student = env.make_student()
         odir = Path(work) / "engineering" / name
         shutil.rmtree(odir, ignore_errors=True)
         cfg = unit_config(float(d["weight"]), student_path=str(env.rdir), out_dir=str(odir), root=root)
@@ -551,9 +719,14 @@ def engineering(env, work: Path, out: Path, device: str, ident: dict, run_id: st
         if str(device).startswith("cuda"):
             torch.cuda.synchronize()
             torch.cuda.reset_peak_memory_stats()
-        tr = env.make_trainer(cfg, student, blocks, None, teacher=env.teacher, device=device)
+        student = tr = None
         steps = []
+        phase = "load_student"
         try:
+            student = env.make_student()
+            phase = "load_trainer"
+            tr = env.make_trainer(cfg, student, blocks, None, teacher=env.teacher, device=device)
+            phase = "step"
             for _ in range(n):
                 t0 = time.time()
                 m = tr.step_once()
@@ -565,19 +738,27 @@ def engineering(env, work: Path, out: Path, device: str, ident: dict, run_id: st
                      "peak_reserved_gib": round(torch.cuda.max_memory_reserved() / GIB, 3),
                      "device_free_gib_after": round(torch.cuda.mem_get_info()[0] / GIB, 3)}
                     if str(device).startswith("cuda") else {})
-            res["cases"][name] = {"steps": steps, **peak, "status": "OK",
+            res["cases"][name] = {"steps": steps, **peak, "status": "OK", "registered_steps": n,
                                   "module_host_buffer_bytes": tr.module_buffers.bytes() if tr.module_buffers else 0,
                                   "memory_probes": getattr(tr, "memory_probes", None)}
         except torch.cuda.OutOfMemoryError as exc:
-            res["cases"][name] = {"steps": steps, "status": "OUT_OF_MEMORY", "error": str(exc)[:2000]}
+            res["cases"][name] = {"steps": steps, "status": "OUT_OF_MEMORY", "phase": phase, "registered_steps": n,
+                                  "error": str(exc)[:2000]}
         except (NonFiniteTrainingError, HS.NonFiniteHiddenState) as exc:
-            res["cases"][name] = {"steps": steps, "status": "NONFINITE_REFUSED", "error": str(exc)[:2000]}
+            res["cases"][name] = {"steps": steps, "status": "NONFINITE_REFUSED", "phase": phase,
+                                  "registered_steps": n, "error": str(exc)[:2000]}
+        except Exception as exc:                                   # noqa: BLE001
+            #: recorded for this case, then raised: the run fails with the record on disk
+            res["cases"][name] = {"steps": steps, "status": "FAILED", "phase": phase, "registered_steps": n,
+                                  "error": repr(exc)[:2000]}
+            C.write_json(out / "calibration" / "engineering.json", res)
+            raise
         finally:
             log = odir / "train_log.jsonl"
             if log.is_file():
                 (out / "calibration" / "engineering").mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(log, out / "calibration" / "engineering" / f"{name}.jsonl")
-            del tr, student
+            student = tr = None
             gc.collect()
             if str(device).startswith("cuda"):
                 torch.cuda.empty_cache()
@@ -585,34 +766,143 @@ def engineering(env, work: Path, out: Path, device: str, ident: dict, run_id: st
         os.environ.pop(MEMORY_PROBE_ENV, None)
     else:
         os.environ[MEMORY_PROBE_ENV] = old
+    res["problems"] = engineering_problems(res, root)
     C.write_json(out / "calibration" / "engineering.json", res)
     return res
 
 
 # ---- the run ------------------------------------------------------------------------------------------------------
 
-def take_over(resume: Path, out: Path) -> dict:
-    """An earlier attempt's secured evidence (module docstring): its init record, build records, smoke record and
-    batch records copied in; its report and engineering never."""
-    src = Path(resume)
-    if (src / "store" / "out").is_dir():
-        src = src / "store" / "out"
-    arm = C.hybrid_arm()
-    taken = []
-    for rel in (f"{arm}/init_record.json", f"{arm}/records/build.json", f"{arm}/records/relay.json",
-                f"{arm}/checks/vllm_smoke.json"):
-        if (src / rel).is_file():
-            (out / rel).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src / rel, out / rel)
-            taken.append(rel)
-    for f in sorted((src / "calibration" / "records").glob("step_*.json")):
-        dest = out / "calibration" / "records" / f.name
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(f, dest)
-        taken.append(str(dest.relative_to(out)))
-    rep = C.read_json(src / "report.json") if (src / "report.json").is_file() else {}
-    return {"from": str(resume), "taken": taken, "attempt_chain": [*(rep.get("attempt_chain") or []),
-                                                                  *([rep["run_id"]] if rep.get("run_id") else [])]}
+#: an attempt's own files: never carried into the next attempt (its report and completion state, its takeover record,
+#: its engineering measurement)
+ATTEMPT_FILES = ("report.json", "restored.json", "calibration/engineering.json")
+ATTEMPT_DIRS = ("calibration/engineering/",)
+RESTORED_SCHEMA = "aadistill.stage1.multi_operator_initialization.prep_restored/v1"
+
+
+def evidence_files(arm: str) -> tuple[str, ...]:
+    """The relative paths (and the batch records' directory) of this driver's reusable evidence."""
+    return (f"{arm}/init_record.json", f"{arm}/records/build.json", f"{arm}/records/relay.json",
+            f"{arm}/checks/vllm_smoke.json", "calibration/records/")
+
+
+def resume_root(resume: Path) -> Path:
+    """The earlier attempt's ``out``: the launcher's archive (rooted at the earlier ``store/out``), that directory, or
+    the session directory holding it (``<scr>/store/out``)."""
+    resume = Path(resume)
+    if resume.is_dir() and not (resume / "report.json").is_file() and (resume / "store" / "out").is_dir():
+        return resume / "store" / "out"
+    return resume
+
+
+def manifest_problems(out: Path, arm: str, kind: str) -> list[str]:
+    """The archive's manifest (`depth_merge.session.resume_manifest`), when it has one: this kind's, no other arm, no
+    plan, every file it names (an attempt's own files excepted) taken over and re-hashed to it."""
+    from stages.depth_merge import train_driver as TDR
+    m = Path(out) / "resume_manifest.json"
+    if not m.is_file():
+        return []
+    doc = json.loads(m.read_text())
+    bad = []
+    if doc.get("kind") != kind:
+        bad.append(f"the archive is {doc.get('kind')!r}'s evidence, not {kind}'s")
+    if doc.get("arm") not in (None, arm) or doc.get("plan"):
+        bad.append(f"the archive binds arm {doc.get('arm')!r} or a training plan; {kind}'s binds neither")
+    if bad:
+        return bad
+    files = {k: v for k, v in (doc.get("files_sha256") or {}).items()
+             if k not in ATTEMPT_FILES and not k.startswith(ATTEMPT_DIRS)}
+    missing = sorted(k for k in files if not (Path(out) / k).is_file())
+    if missing:
+        bad.append(f"named by the manifest, not taken over: {missing[:5]}")
+    return bad + TDR.resume_manifest_problems(out, arm, Path(os.devnull))
+
+
+def inherited_chain(out: Path, taken: list[str], manifest: dict | None) -> list[str]:
+    """The runs an earlier attempt's records may come from, read from that attempt's OWN files before they are left
+    behind (MOS's `driver.inherited_chain`): the manifest's source run; the earlier report's run and its chain; the
+    earlier takeover record's run and its chain, verified first (its schema, a takeover that passed, a list of runs,
+    and in an archive with a manifest the bytes the manifest names)."""
+    chain: list[str] = []
+    if (manifest or {}).get("source_run"):
+        chain.append(manifest["source_run"])
+    if "report.json" in taken:
+        try:
+            rep = C.read_json(out / "report.json")
+        except ValueError as exc:
+            raise Stop(f"the earlier attempt's report is unreadable ({exc})") from exc
+        chain += [x for x in [rep.get("run_id"), *(rep.get("attempt_chain") or [])] if x]
+    if "restored.json" in taken:
+        sp = out / "restored.json"
+        try:
+            doc = C.read_json(sp)
+        except ValueError as exc:
+            raise Stop(f"the earlier attempt's takeover record is unreadable ({exc})") from exc
+        runs, bad = doc.get("source_runs"), []
+        if doc.get("schema") != RESTORED_SCHEMA:
+            bad.append("not a takeover record of this driver")
+        if doc.get("problems"):
+            bad.append("the earlier attempt's own takeover was refused")
+        if not doc.get("run_id") or not isinstance(runs, list) or not all(isinstance(x, str) and x for x in runs):
+            bad.append("it names no run or no list of runs")
+        if manifest is not None and (manifest.get("files_sha256") or {}).get("restored.json") != C.sha256_file(sp):
+            bad.append("its bytes are not the ones the archive's manifest names")
+        if bad:
+            raise Stop(f"the earlier attempt's takeover record does not stand: {bad}")
+        chain += [doc["run_id"], *runs]
+    return list(dict.fromkeys(chain))
+
+
+def take_over(resume: Path, out: Path, run_id: str | None = None, root: Path = C.REPO) -> dict:
+    """An earlier attempt's secured evidence into this attempt's ``out`` at the same relative paths (module docstring;
+    `teacher_parent_initialization.train_driver.take_over` copies, never over a file, never a live stream). Refused --
+    never read as nothing to resume -- for a missing source, an unreadable archive or one that is not a tar, a failed
+    manifest, an unverifiable takeover record, or a source with none of this driver's evidence. The takeover record
+    (``restored.json``, with this attempt's ``run_id``) is written before anything is measured."""
+    import tarfile
+    from stages.teacher_parent_initialization import train_driver as TD
+    resume, out = Path(resume), Path(out)
+    arm, kind = C.hybrid_arm(root), C.kinds(root)["prep"]
+    if not resume.exists():
+        raise Stop(f"--resume {resume}: no such archive or directory")
+    if resume.is_file():
+        try:
+            ok = tarfile.is_tarfile(resume)
+            if ok:
+                with tarfile.open(resume) as t:
+                    t.getmembers()
+        except (tarfile.TarError, OSError, EOFError) as exc:
+            raise Stop(f"--resume {resume}: an unreadable archive ({exc})") from exc
+        if not ok:
+            raise Stop(f"--resume {resume}: not an archive")
+
+    def files() -> set[str]:
+        return {q.relative_to(out).as_posix() for q in out.rglob("*") if q.is_file()}
+    before = files()
+    got = TD.take_over(resume_root(resume), out)
+    taken = sorted(files() - before)
+    m = out / "resume_manifest.json"
+    manifest = C.read_json(m) if m.is_file() and "resume_manifest.json" in taken else None
+    chain = inherited_chain(out, taken, manifest)
+    left = [r for r in taken if r in ATTEMPT_FILES or r.startswith(ATTEMPT_DIRS)]
+    for r in left:
+        (out / r).unlink()
+    taken = [r for r in taken if r not in left]
+    bad = manifest_problems(out, arm, kind)
+    reusable = [r for r in taken if r in evidence_files(arm) or any(r.startswith(d) for d in evidence_files(arm)
+                                                                    if d.endswith("/"))]
+    if not bad and not reusable:
+        bad.append(f"{resume} holds none of this driver's evidence ({list(evidence_files(arm))}): refused, never read "
+                   "as a fresh run")
+    doc = {"schema": RESTORED_SCHEMA, "run_id": run_id, "from": str(resume),
+           "archive_sha256": C.sha256_file(resume) if resume.is_file() else None, "root": got.get("from"),
+           "source_run": (manifest or {}).get("source_run") or (chain[0] if chain else None), "source_runs": chain,
+           "taken": taken, "reusable": reusable, "left_behind": left, "manifest_present": manifest is not None,
+           "problems": bad, "utc": C.utc()}
+    C.write_json(out / "restored.json", doc)
+    if bad:
+        raise Stop(f"the resume source is not this driver's evidence: {bad}")
+    return doc
 
 
 def _deadline(s: str | None) -> float | None:
@@ -625,46 +915,59 @@ def _deadline(s: str | None) -> float | None:
 def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float | None, vllm_python: str,
         report: dict, root: Path = C.REPO) -> None:
     from stages.module_output_supervision import driver as MD
-    terms = prep_terms(root)
-    report["host"] = host(work, terms)
-    status.mark("HOST_OK")
+    from stages.module_output_supervision import numerics_resources as NR
+    trace = report.setdefault("memory_trace", [])
+
+    def mark(label: str) -> None:
+        trace.append(NR.snapshot(label, work))           #: a record of the container at each stage, never a gate
+        status.mark(label)
+    report["host"] = host(work, root)
+    mark("HOST_OK")
+    allowed = {run_id, *(report.get("attempt_chain") or [])}
     fetched = MD.fetch(work)
     report["inputs"] = {"seconds": round(fetched["seconds"], 1), "bytes": fetched["bytes"],
                         "files_sha256": fetched["files_sha256"]}
-    status.mark("INPUTS_FETCHED")
+    mark("INPUTS_FETCHED")
     arm = C.hybrid_arm(root)
     rp = out / arm / "init_record.json"
     rec = C.read_json(rp) if rp.is_file() else None
-    if rec is not None and [b for b in I.record_problems(arm, rec, root, smoke=_SMOKE_PLACEHOLDER) if "smoke" not in b]:
-        rec = None                                         #: not this tree's: rebuilt
+    if rec is not None and ([b for b in I.record_problems(arm, rec, root, smoke=_SMOKE_PLACEHOLDER) if "smoke" not in b]
+                            or rec.get("run_id") not in allowed):
+        rec = None                                         #: not this tree's, or not a run of the chain: rebuilt
     if rec is None:
         rec = build(out, work, device, run_id, status, fetched["init_dir"], root)
         report["build"] = {"status": "COMPLETE", "built_by": run_id}
     else:
         report["build"] = {"status": "COMPLETE", "built_by": rec["run_id"], "reused": True}
+    trace.append(NR.snapshot("BUILD_DONE", work))
     sp = out / arm / "checks" / "vllm_smoke.json"
     sm = C.read_json(sp) if sp.is_file() else None
     if sm is None or I.record_problems(arm, rec, root, smoke=sm):
         from stages.ffn_attention_allocation import build_driver as FB
         report["gpu_before_smoke"] = FB.release_gpu()
         sm = smoke(rec, out, work, vllm_python, root)
+        trace.append(NR.snapshot("SMOKE_DONE", work))
     bad = I.record_problems(arm, rec, root, smoke=sm)
     report["smoke"] = {"status": "PASS" if not bad else "FAIL", "problems": bad}
     if bad:
         raise DriverError(f"the built init is not legal: {bad}")
-    status.mark("SMOKE_PASSED")
+    mark("SMOKE_PASSED")
     env = load_calibration(rec, fetched, work, device, root)
+    trace.append(NR.snapshot("CALIBRATION_LOADED", work))
     bad = batch_problems(env, root)
     if bad:
         raise DriverError("; ".join(bad))
     ident = run_identity(env.inputs, root)
     report["identity"] = ident
-    report["calibration"] = calibrate(env, out, device, run_id, status, ident, deadline, root)
-    status.mark("CALIBRATION_DONE")
+    report["calibration"] = calibrate(env, out, device, run_id, status, ident, deadline, root, allowed=allowed)
+    mark("CALIBRATION_DONE")
     eng = engineering(env, work, out, device, ident, run_id, root)
     report["engineering"] = {k: v["status"] for k, v in eng["cases"].items()}
+    report["engineering_problems"] = eng["problems"]
     report["engineering_sha256"] = C.sha256_file(out / "calibration" / "engineering.json")
-    status.mark("ENGINEERING_DONE")
+    mark("ENGINEERING_DONE")
+    if eng["problems"]:
+        raise DriverError(f"the engineering steps are not complete: {eng['problems']}")
 
 
 def main(argv=None) -> int:
@@ -693,8 +996,10 @@ def main(argv=None) -> int:
     ok = False
     try:
         if a.resume:
-            got = take_over(Path(a.resume), out)
-            report.update(resumed_from=got, attempt_chain=got["attempt_chain"])
+            got = take_over(Path(a.resume), out, a.run_id)
+            report.update(resumed_from={k: got[k] for k in ("from", "archive_sha256", "source_run", "taken",
+                                                             "left_behind")},
+                          attempt_chain=got["source_runs"])
         report["contract"] = contract()
         save()
         status.mark("CONTRACT_OK")

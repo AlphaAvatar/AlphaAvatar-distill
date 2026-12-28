@@ -2,14 +2,14 @@
  "schema": "aadistill.dmr1.execution/v1",
  "rule": "execution-only options of MOI's hybrid arm: depth_merge/plan.py carries the entry into its training plan (execution, with this file's sha256), so a session's one-use authorization binds it; single_operator_budget.train_driver.train_unit sets it for the trainer process only and restores it after; never in the unit's config or its hash. The second seed of Q24 + MOS keeps MOS's own file (configs/stages/stage-1/module_output_supervision/execution.json :: arms.mos_q24), unchanged",
  "arms": {
-  "moi_ffn6912_q24_u22": {
+  "moi_ffn4864_q24_u28": {
    "trainer_env": {
     "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
    },
    "deviation": "none from the comparator: the CUDA caching allocator's expandable segments, the setting Q24 + MOS trained under (configs/stages/stage-1/module_output_supervision/execution.json :: arms.mos_q24); an execution setting of the trainer process only, never in the unit's config or its hash; it changes how the allocator maps memory, not the arithmetic, and it does not guarantee that the arm fits: the prep session's engineering steps measure the peak on the built init, and an out-of-memory error follows the design's training.memory.on_oom",
    "evidence": {
     "supported_in_this_environment": "the same pod image and training environment ran 9,701-step trainings with it: FAA's Q24 (faa_train_20261223_170329), Q24 + MOS (mos_train_20261226_185111), U-FL seed 2 (v3_mse_ufl_train_s20260801_20261221_060914, a recurrent model of 36 logical layers), no out-of-memory error in any",
-    "why_here": "the derived peak leaves 1.19 GiB expected and -2.10 GiB conservative (plans/structure.json :: hybrid.estimates.memory); measured by moi_prep before any formal training",
+    "why_here": "the derived peak leaves little or no margin under the device's memory (plans/structure.json :: hybrid.estimates.memory, DERIVED, not measured); measured by moi_prep's engineering steps before any formal training",
     "inference": "the evaluation and smoke engines (vLLM) never inherit it: the trainer process alone gets it"
    }
   }

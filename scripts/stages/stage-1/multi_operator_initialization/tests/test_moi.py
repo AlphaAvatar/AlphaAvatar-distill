@@ -21,7 +21,7 @@ for _p in ("src", "scripts", "scripts/stages/stage-1"):
 from stages.multi_operator_initialization import common as C  # noqa: E402
 from stages.multi_operator_initialization import structure as ST  # noqa: E402
 
-HYBRID = "moi_ffn6912_q24_u22"
+HYBRID = "moi_ffn4864_q24_u28"
 
 
 @pytest.fixture(scope="module")
@@ -49,41 +49,60 @@ def test_the_committed_structure_selection_and_config_are_the_derivation():
 
 
 def test_three_stage_counts_and_each_steps_deletion_from_the_real_models(structure):
+    """The maintainer's 2026-12-28 figures, re-counted on the real model classes."""
     h = structure["hybrid"]
     s = h["stages"]
-    assert (s["teacher"], s["after_width"], s["after_depth"]) == (4_022_468_096, 3_055_156_736, 2_018_301_952)
-    assert h["deletions"]["width"] == s["teacher"] - s["after_width"] == 967_311_360
-    assert h["deletions"]["depth"] == s["after_width"] - s["after_depth"] == 1_036_854_784
+    assert (s["teacher"], s["after_width"], s["after_depth"]) == (4_022_468_096, 2_488_925_696, 2_022_266_368)
+    assert h["deletions"]["width"] == s["teacher"] - s["after_width"] == 1_533_542_400
+    assert h["deletions"]["depth"] == s["after_width"] - s["after_depth"] == 466_659_328
+    #: the ratio of the two DELETED counts (not layers, not compression factors): about 3.29, never forced to 3
+    assert h["deletions"]["ratio_width_to_depth"] == round(1_533_542_400 / 466_659_328, 4) == 3.2862
     assert h["versus_comparator"]["comparator_parameters"] == 2_028_862_976
-    assert h["versus_comparator"]["difference"] == -10_561_024
-    #: each step deletes about 1B (an approximate split, maintainer 2026-12-27), never an exact 1:1
-    assert 0.9e9 < h["deletions"]["width"] < 1.1e9 and 0.9e9 < h["deletions"]["depth"] < 1.1e9
+    assert h["versus_comparator"]["difference"] == -6_596_608
+    assert h["versus_comparator"]["relative"] == pytest.approx(-0.00325, abs=1e-5)
     #: the recurrent final counted on the meta device: a shared block once, the tied head once
     cfg = json.loads(C.RECURRENT_CONFIG.read_text())
     m = ST.instantiate_recurrent(cfg)
     assert sum(p.numel() for p in m.parameters()) == s["after_depth"]
-    assert cfg["num_hidden_layers"] == 36 and cfg["num_parameter_blocks"] == 22
+    assert cfg["num_hidden_layers"] == 36 and cfg["num_parameter_blocks"] == 28
+    assert cfg["intermediate_size"] == 4864 and cfg["num_attention_heads"] == 24
 
 
-def test_the_rule_gives_one_configuration_with_at_least_24_query_heads(structure):
-    r = structure["rule"]
-    assert r["blocks"] == round(r["equal_split_blocks"]) == 22
-    assert r["intermediate_size"] % 128 == 0 and r["intermediate_size"] == 6912
-    best = min(r["ffn_candidates"], key=lambda c: abs(c["difference_from_comparator"]))
-    assert best["intermediate_size"] == r["intermediate_size"]
-    assert r["num_attention_heads"] >= C.round_doc()["query_heads"]["minimum"] == 24
-    assert f"moi_ffn{r['intermediate_size']}_q{r['num_attention_heads']}_u{r['blocks']}" == HYBRID
+def test_the_configuration_is_the_registered_one_and_is_not_adjusted(structure):
+    g = structure["configuration"]
+    r = C.round_doc()["configuration"]
+    assert (g["num_attention_heads"], g["intermediate_size"], g["blocks"]) == (24, 4864, 28) == (
+        r["num_attention_heads"], r["intermediate_size"], r["parameter_blocks"])
+    assert g["num_attention_heads"] >= C.round_doc()["query_heads"]["minimum"] == 24
+    assert f"moi_ffn{g['intermediate_size']}_q{g['num_attention_heads']}_u{g['blocks']}" == HYBRID
+    #: the old 22-block candidate is history, never this round's arm or a control
+    sup = C.round_doc()["superseded"]
+    assert [x["candidate"] for x in sup] == ["moi_ffn6912_q24_u22"]
+    assert C.read_json(C.DESIGN)["design_history"]["superseded"] == sup
+    assert "moi_ffn6912_q24_u22" not in C.read_json(C.DESIGN)["arms"]
+    #: a structure the operators cannot build is refused
+    base = ST.teacher_base()
+    for bad in ({"intermediate_size": 4800}, {"num_attention_heads": 20}, {"parameter_blocks": 36},
+                {"logical_layers": 28}):
+        with pytest.raises(C.MOIError):
+            ST.configured_geometry(base, 2_028_862_976, {**r, **bad})
 
 
 def test_the_depth_is_u_fls_uniform_selection_with_the_previous_kept_fill(structure):
     from aadistill.initialization.planning.depth_selection import uniform_endpoint_kept
     from aadistill.initialization.planning.layer_merge import spans_from_kept_blocks
     d = structure["hybrid"]["depth"]
-    assert d["kept"] == uniform_endpoint_kept(36, 22)
+    assert d["kept"] == uniform_endpoint_kept(36, 28)
+    assert d["kept_1based"] == [1, 2, 3, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 18, 19, 20, 22, 23, 24, 26, 27, 28, 29, 31,
+                                32, 33, 35, 36]
+    assert d["deleted_1based"] == [4, 8, 13, 17, 21, 25, 30, 34]
     assert d["spans"] == [list(s) for s in spans_from_kept_blocks(36, d["kept"])]
-    #: logical position p runs the block holding the last kept layer at or before p
+    #: logical position p runs the block holding the last kept layer at or before p; 28 blocks cover all 36
     for p, b in enumerate(d["layer_to_block"]):
         assert d["kept"][b] == max(k for k in d["kept"] if k <= p)
+    assert sorted(set(d["layer_to_block"])) == list(range(28)) and len(d["layer_to_block"]) == 36
+    assert d["executions_per_block"].count(2) == 8 and d["executions_per_block"].count(1) == 20
+    assert sorted(x for v in d["logical_positions_of_block"].values() for x in v) == list(range(36))
     assert d["logical_position_teacher_layer"] == list(range(36))
     #: 16 blocks reproduce U-FL's registered schedule (the same rule, another budget)
     ufl = json.loads((REPO / "configs/stages/stage-1/depth_recurrence/recurrent_config_ufl.json").read_text())
@@ -97,11 +116,13 @@ def test_the_width_selection_is_q24s_heads_and_the_operators_rule_on_the_recorde
     faa = C.read_json(REPO / C.source()["faa_selection"])["attention"]["arms"]["faa_ffn3200_q24"]["query_heads"]
     assert a["query_heads"] == faa and a["num_attention_heads"] == 24
     hy, q = ST.kept_lists(selection), ST.kept_lists(selection, "q24")
-    assert len(hy) == 36 and all(len(k) == 6912 for k in hy) and all(len(k) == 3200 for k in q)
+    assert len(hy) == 36 and all(len(k) == 4864 for k in hy) and all(len(k) == 3200 for k in q)
     assert all(set(b) <= set(a_) for a_, b in zip(hy, q))
+    assert selection["ffn"]["scores"]["sha256"] == C.source()["ffn_scores"]["sha256"]
+    assert selection["ffn"]["boundary"]["exact_ties"] == 0
     if C.ffn_scores_path().is_file():
         t = ST.ffn_scores()
-        assert hy == ST.kept_neurons(t, 6912) and q == ST.kept_neurons(t, 3200)
+        assert hy == ST.kept_neurons(t, 4864) and q == ST.kept_neurons(t, 3200)
     #: a flipped bit is caught
     bad = copy.deepcopy(selection)
     h = bytearray.fromhex(bad["ffn"]["kept_bitmask_hex"]["5"])
@@ -110,16 +131,17 @@ def test_the_width_selection_is_q24s_heads_and_the_operators_rule_on_the_recorde
     assert ST.selection_problems(bad)
 
 
-def test_round_2_registers_feasibility_only_at_24_query_heads_or_more(structure):
-    r2 = structure["round_2"]
-    assert r2["query_heads_considered"] == [24, 32]
-    #: width-only at ~1B is not reachable at 36 blocks with >= 24 heads under the existing operators
-    assert not r2["width_only"]["24"]["reaches_target"] and not r2["width_only"]["32"]["reaches_target"]
-    assert r2["width_only"]["24"]["smallest_legal"]["num_parameters"] == 1_179_516_416
-    q = r2["hybrid"]["q24_ffn3200"]
-    assert q["intermediate_parameters"] == 2_028_862_976
-    assert [x["final_parameters"] for x in q["near_target"]] == [981_146_368, 1_026_699_264]
-    assert C.round_doc()["round_2"]["status"].startswith("REGISTERED, NOT PREPARED")
+def test_round_2_registers_three_candidates_and_three_questions_without_a_head_minimum(structure):
+    r2 = C.round_doc()["round_2"]
+    assert r2["status"].startswith("REGISTERED, NOT PREPARED")
+    assert set(r2["candidates"]) == {"width_only_1b", "hybrid_2to1", "hybrid_3to1"} and len(r2["questions"]) == 3
+    assert "round 1" in C.round_doc()["query_heads"]["applies_to"]
+    #: the earlier "width-only ~1B is infeasible" read only >= 24 heads: at 8 or 16 heads it is reachable
+    w = structure["round_2"]["width_only"]
+    assert set(w) == {"8", "16", "24", "32"}
+    assert w["8"]["reaches_target"] and w["16"]["reaches_target"]
+    assert not w["24"]["reaches_target"] and not w["32"]["reaches_target"]
+    assert "hybrid" not in structure["round_2"]                          #: nothing chosen for round 2 here
 
 
 # ---- the recurrent supervision layout ----------------------------------------------------------------------------
@@ -178,7 +200,7 @@ def test_the_hybrids_expected_plan_leaves_the_init_and_the_coefficient_unknown()
     assert u["config"]["loss"]["module_output"]["layers"] == "logical_position"
     assert u["config"]["lineage"]["initialization"]["model_safetensors_sha256"] is None
     assert u["initialization"]["artifact_digest"] is None and u["initialization"]["relay"] is None
-    assert u["initialization"]["execution"]["n_parameter_blocks"] == 22
+    assert u["initialization"]["execution"]["n_parameter_blocks"] == 28
     assert e["engine_validation"]["mode"] == "run" and e["coefficient"]["status"] == "NOT FROZEN"
     assert "hidden_state" not in u["config"]["loss"]                 #: U-FL's 2.5 hidden MSE is not carried over
     d = C.read_json(C.RESULTS / "moi_plan_diff_hybrid.json")
@@ -321,7 +343,7 @@ def test_the_prep_contract_runs_at_zero_dollars(tmp_path):
     rc = PD.main(["--run-id", "test", "--out", str(tmp_path / "out"), "--work", str(tmp_path / "w"),
                   "--status", str(tmp_path / "s"), "--check-only"])
     rep = C.read_json(tmp_path / "out/report.json")
-    assert rc == 0 and rep["status"] == "CHECK_ONLY" and rep["contract"]["ffn_width"] == 6912
+    assert rc == 0 and rep["status"] == "CHECK_ONLY" and rep["contract"]["ffn_width"] == 4864
 
 
 def test_an_init_record_without_its_gates_smoke_or_relay_is_refused():
@@ -397,3 +419,298 @@ def test_the_registered_analysis_reads_the_completed_seed_1_sets():
     assert d["ok"] and d["pairs"] == [[HYBRID, "mos_q24"]]
     rep = C.read_json(C.DESIGN)["analysis"]["repeatability"]
     assert any("pooled" in x for x in rep["never"]) and any("lower" in x for x in rep["never"])
+
+
+# ---- repairs of the preparation chain (maintainer brief 2026-12-28) ----------------------------------------------
+
+def _engineering_env(tmp_path, fail_at: int | None = None, phase: str = "student"):
+    """A run environment shaped like `prep_driver.load_calibration`'s, with fake models: what each case's load sees."""
+    from types import SimpleNamespace
+    import time
+    ids = torch.zeros((1500, 4), dtype=torch.long)
+    mask = torch.zeros((1500, 4), dtype=torch.bool)
+    seen, n = [], {"s": 0}
+
+    class Tr:
+        module_buffers = None
+
+        def __init__(self, cfg, student, blocks, val, teacher=None, device=None):
+            seen.append(("trainer", env.student, env.trainer))
+            if phase == "trainer" and n["s"] == fail_at:
+                raise torch.cuda.OutOfMemoryError("CUDA out of memory (test, trainer)")
+
+        def step_once(self):
+            time.sleep(0.002)
+            return {"kd_positions": 1, "grad_norm": 1.0, "loss": 1.0}
+
+    def make_student():
+        n["s"] += 1
+        seen.append(("student", env.student, env.trainer))
+        if phase == "student" and n["s"] == fail_at:
+            raise torch.cuda.OutOfMemoryError("CUDA out of memory (test, student)")
+        return object()
+    env = SimpleNamespace(train=(ids, mask, mask), student=object(), trainer=object(), teacher=None, rdir=tmp_path,
+                          make_student=make_student, make_trainer=Tr)
+    return env, seen
+
+
+def test_the_engineering_steps_release_the_calibration_model_and_record_a_load_failure(tmp_path):
+    """Repair 1: no reference to the calibration's student or trainer survives into a case's load (a second student
+    beside the first would pollute the peak or fake an out-of-memory error), and a failure while a case loads is that
+    case's recorded status with its phase."""
+    from stages.multi_operator_initialization import prep_driver as PD
+    for phase in ("student", "trainer"):
+        env, seen = _engineering_env(tmp_path, fail_at=2, phase=phase)
+        res = PD.engineering(env, tmp_path / "w", tmp_path / phase, "cpu", {"i": 1}, "run")
+        assert env.student is None and env.trainer is None
+        assert seen and all(s is None and t is None for _, s, t in seen)
+        assert res["cases"]["module_typical"]["status"] == "OK" and len(res["cases"]["module_typical"]["steps"]) == 6
+        w = res["cases"]["module_worst"]
+        assert w["status"] == "OUT_OF_MEMORY" and w["phase"] == f"load_{phase}" and w["steps"] == []
+        assert any(x.startswith(f"module_worst: OUT_OF_MEMORY at load_{phase}") for x in res["problems"])
+        assert C.read_json(tmp_path / phase / "calibration/engineering.json")["cases"]["module_worst"]["phase"] == \
+            f"load_{phase}"
+
+
+def _complete_engineering() -> dict:
+    from stages.multi_operator_initialization import prep_driver as PD
+    d = PD.mos_diagnostic()["engineering"]
+    cases = {n: {"status": "OK", "steps": [{"seconds": 7.5} for _ in range(k)], "peak_allocated_gib": 40.0,
+                 "peak_reserved_gib": 42.0} for n, k in PD.engineering_cases().items()}
+    return {"schema": PD.ENGINEERING_SCHEMA, "worst_case": copy.deepcopy(d["worst_case"]), "cases": cases}
+
+
+def test_the_engineering_record_must_hold_every_registered_case_and_its_measured_steps():
+    """Repair 4: an OK status alone is not a measurement."""
+    from stages.multi_operator_initialization import prep_driver as PD
+    assert PD.engineering_cases() == {"module_typical": 6, "module_worst": 3}
+    assert PD.engineering_problems(_complete_engineering()) == []
+    mutations = {
+        "a case missing": lambda e: e["cases"].pop("module_worst"),
+        "a short case": lambda e: e["cases"]["module_typical"]["steps"].pop(),
+        "a non-finite step": lambda e: e["cases"]["module_worst"]["steps"][0].update(seconds=float("nan")),
+        "a zero-time step": lambda e: e["cases"]["module_worst"]["steps"][0].update(seconds=0.0),
+        "an OK case with no steps": lambda e: e["cases"]["module_worst"].update(steps=[]),
+        "another worst case": lambda e: e["worst_case"].update(block_indices=[0, 1]),
+        "no device peak": lambda e: e["cases"]["module_typical"].pop("peak_allocated_gib"),
+        "an out-of-memory case": lambda e: e["cases"]["module_worst"].update(status="OUT_OF_MEMORY", phase="step"),
+        "an unregistered case": lambda e: e["cases"].update(base_typical={"status": "OK"})}
+    for what, m in mutations.items():
+        e = _complete_engineering()
+        m(e)
+        assert PD.engineering_problems(e), what
+    assert PD.engineering_problems(None) == ["no engineering record"]
+
+
+def _prior_attempt(out: Path, run: str) -> None:
+    """An earlier prep attempt's secured files at the driver's layout (fakes; the takeover copies, never trusts)."""
+    for rel, doc in ((f"{HYBRID}/init_record.json", {"run_id": run, "status": "COMPLETE"}),
+                     (f"{HYBRID}/checks/vllm_smoke.json", {"returncode": 0}),
+                     ("calibration/records/step_00000.json", {"run_id": run, "step": 0}),
+                     ("report.json", {"run_id": run, "status": "COMPLETE", "attempt_chain": []}),
+                     ("calibration/engineering.json", {"run_id": run, "cases": {}})):
+        C.write_json(out / rel, doc)
+    (out / "calibration/engineering").mkdir(parents=True, exist_ok=True)
+    (out / "calibration/engineering/module_typical.jsonl").write_text("{}\n")
+
+
+def _archive(tmp_path, run: str = "moi_prep_A", *, kind: str = "moi_prep", tamper: bool = False,
+             evidence: bool = True) -> Path:
+    """The launcher's own resume archive (`depth_merge.session.resume_manifest` + TPI1's `resume_archive`, what
+    `stage_resume` uploads) of an earlier attempt's ``store/out``."""
+    from stages.depth_merge import session as S
+    from stages.multi_operator_initialization import launch as L
+    from stages.teacher_parent_initialization import launch as TL
+    scr = tmp_path / f"scr_{run}_{kind}_{tamper}_{evidence}"
+    out = scr / "store" / "out"
+    out.mkdir(parents=True)
+    if evidence:
+        _prior_attempt(out, run)
+    else:
+        C.write_json(out / "unrelated.json", {"x": 1})
+    man = S.resume_manifest(L.VARIANT, kind, None, out, run)
+    if tamper:
+        C.write_json(out / f"{HYBRID}/init_record.json", {"run_id": run, "status": "TAMPERED"})
+    return TL.resume_archive(scr, tmp_path / f"resume_{run}_{kind}_{tamper}_{evidence}.tgz", out=out, manifest=man)
+
+
+def test_the_driver_takes_over_the_launchers_real_archive_without_the_old_attempts_completion(tmp_path):
+    """Repair 2: the launcher's .tgz (with its manifest) is taken over through the real entry point; the evidence
+    arrives at its paths, the earlier attempt's report, takeover record and engineering are left behind, its run is
+    inherited, and the new report never carries the old COMPLETE."""
+    from stages.multi_operator_initialization import prep_driver as PD
+    tgz = _archive(tmp_path)
+    out = tmp_path / "out"
+    rc = PD.main(["--run-id", "moi_prep_B", "--out", str(out), "--work", str(tmp_path / "w"),
+                  "--status", str(tmp_path / "s"), "--resume", str(tgz), "--check-only"])
+    rep = C.read_json(out / "report.json")
+    assert rc == 0 and rep["status"] == "CHECK_ONLY" and rep["run_id"] == "moi_prep_B"
+    assert rep["attempt_chain"] == ["moi_prep_A"] and rep["resumed_from"]["archive_sha256"] == C.sha256_file(tgz)
+    assert (out / HYBRID / "init_record.json").is_file() and (out / "calibration/records/step_00000.json").is_file()
+    assert not (out / "calibration/engineering.json").exists()
+    assert not (out / "calibration/engineering/module_typical.jsonl").exists()
+    r = C.read_json(out / "restored.json")
+    assert r["run_id"] == "moi_prep_B" and r["source_runs"] == ["moi_prep_A"] and r["problems"] == []
+    assert set(r["left_behind"]) == {"report.json", "calibration/engineering.json",
+                                     "calibration/engineering/module_typical.jsonl"}
+    #: a directory source (the earlier session's directory) is taken over the same way
+    scr = next(tmp_path.glob("scr_moi_prep_A_*"))
+    got = PD.take_over(scr, tmp_path / "out_dir", "moi_prep_C")
+    assert got["source_runs"] == ["moi_prep_A"] and got["reusable"]
+    #: a second takeover of the attempt that took over inherits the whole chain from its takeover record
+    from stages.depth_merge import session as S
+    from stages.multi_operator_initialization import launch as L
+    from stages.teacher_parent_initialization import launch as TL
+    scr2 = tmp_path / "scr_b"
+    (scr2 / "store").mkdir(parents=True)
+    import shutil
+    shutil.copytree(out, scr2 / "store" / "out")
+    tgz2 = TL.resume_archive(scr2, tmp_path / "resume_B.tgz", out=scr2 / "store" / "out",
+                             manifest=S.resume_manifest(L.VARIANT, "moi_prep", None, scr2 / "store" / "out",
+                                                        "moi_prep_B"))
+    got2 = PD.take_over(tgz2, tmp_path / "out_c", "moi_prep_C")
+    assert got2["source_runs"] == ["moi_prep_B", "moi_prep_A"]
+
+
+def test_a_missing_corrupt_foreign_tampered_or_empty_resume_source_is_refused(tmp_path):
+    """Repair 2: never a silent fresh run."""
+    from stages.multi_operator_initialization import prep_driver as PD
+    bad_gz = tmp_path / "corrupt.tgz"
+    bad_gz.write_bytes(b"not a tar at all")
+    good = _archive(tmp_path, "moi_prep_T")
+    trunc = tmp_path / "truncated.tgz"
+    trunc.write_bytes(good.read_bytes()[: len(good.read_bytes()) // 2])
+    cases = {"missing": tmp_path / "nowhere.tgz", "not an archive": bad_gz, "truncated": trunc,
+             "another kind's archive": _archive(tmp_path, "mos_x", kind="mos_diag"),
+             "a file that is not its manifest's": _archive(tmp_path, "moi_prep_X", tamper=True),
+             "no evidence of this driver": _archive(tmp_path, "moi_prep_E", evidence=False)}
+    for what, src in cases.items():
+        out = tmp_path / f"o_{abs(hash(what))}"
+        rc = PD.main(["--run-id", "moi_prep_N", "--out", str(out), "--work", str(tmp_path / "w"),
+                      "--status", str(tmp_path / "s"), "--resume", str(src), "--check-only"])
+        rep = C.read_json(out / "report.json")
+        assert rc == 3 and rep["status"] == "STOPPED" and "contract" not in rep, what
+
+
+def test_the_admission_and_the_driver_gate_read_one_host_plan(monkeypatch, tmp_path):
+    """Repair 3: the container the runner admits before setup is setup's measured footprint plus the gate's own need;
+    a container exactly at that threshold passes the gate after setup, one byte less does not; the cgroup decides,
+    never the host's MemAvailable."""
+    from stages.module_output_supervision import numerics_resources as NR
+    from stages.multi_operator_initialization import launch as L
+    from stages.multi_operator_initialization import prep_driver as PD
+    plan = PD.resource_plan()
+    v = {k: x["value"] for k, x in plan["inputs"].items()}
+    assert plan["host_need_bytes"] == max(plan["host_stage_totals_bytes"].values()) + v["margin_bytes"]
+    assert plan["container_min_bytes"] == v["setup_gate_usage_bytes"] + plan["host_need_bytes"]
+    assert plan["host_peak_stage"] == "calibration_passes"
+    assert all(x["source"].split(":")[0].split()[0] in ("MEASURED", "DERIVED", "ASSUMED", "REUSED")
+               for x in plan["inputs"].values())
+    assert not {"host_memory_gib", "admission_min_memory_gb", "container_disk_free_gb"} & set(C.round_doc()["prep"])
+    got = {}
+    monkeypatch.setattr(NR, "container_admission",
+                        lambda d, *, scr, min_bytes, provider=None: (got.update(min=min_bytes), (True, "ok"))[1])
+    assert L.prep_admission("sha256:x", scr=tmp_path)[0] and got["min"] == plan["container_min_bytes"]
+    used = v["setup_gate_usage_bytes"]
+    for limit, ok in ((plan["container_min_bytes"], True), (plan["container_min_bytes"] - 1, False)):
+        monkeypatch.setattr(NR, "container_memory", lambda limit=limit: {
+            "problems": [], "cgroup": "v2", "limit_bytes": limit, "current_bytes": used, "headroom_bytes": limit - used,
+            "host_mem_available_bytes": 10 ** 15})
+        monkeypatch.setattr(NR, "disk_state", lambda w: {"problems": [], "total_bytes": 10 ** 11,
+                                                         "free_bytes": plan["disk"]["need_free_bytes"]})
+        if ok:
+            assert PD.host(tmp_path)["need"]["host_bytes"] == plan["host_need_bytes"]
+        else:
+            with pytest.raises(PD.Stop):
+                PD.host(tmp_path)
+    assert L.resources_problems() == []
+
+
+def test_container_disk_is_counted_in_bytes_from_the_object_records():
+    """Repair 6: one unit throughout; the Q24 init is its record's 4,057,773,410 bytes (it once entered as 4.06
+    bytes), the teacher its identity record's shards."""
+    from stages.multi_operator_initialization import prep_driver as PD
+    from stages.multi_operator_initialization import quote as Q
+    x = Q.disk_inputs()
+    assert x["q24_init"]["bytes"] == 4_057_773_410 and x["teacher"]["bytes"] == 8_044_982_000
+    v = {k: y["bytes"] for k, y in x.items()}
+    cd = Q.container_disk({})
+    assert cd["pair"]["peak_bytes"] == v["setup"] + v["teacher"] + sum(
+        v[f"{a}_init"] + 2 * v[f"{a}_save_point"] + 2 * v[f"{a}_final"] + v["evaluation_working_set"]
+        for a in ("hybrid", "q24"))
+    plan = PD.resource_plan()["disk"]
+    assert cd["prep"]["peak_bytes"] == plan["quota_need_bytes"] and plan["peak_bytes"] > v["hybrid_init"] * 2
+    assert all(c["fits"] for c in (cd["pair"], cd["prep"], *cd["one_arm"].values()))
+
+
+def test_the_prep_is_priced_for_what_is_still_owed(tmp_path):
+    """Repair 5: an adopted or completed prep owes no GPU time; a durable init a session persisted but nobody adopted
+    is never rebuilt or re-uploaded and its bytes are already in the live usage."""
+    from stages.multi_operator_initialization import quote as Q
+    base = Q.prep_state()
+    assert base["owed"] == "everything" and not base["adopted"] and base["sessions"] == []
+    full = Q.prep_terms(1.11, state=base)
+    meas = Q.prep_terms(1.11, state={**base, "owed": "measurement"})
+    assert set(Q.BUILD_PARTS) <= set(full["parts_minutes_expected"])
+    assert not set(Q.BUILD_PARTS) & set(meas["parts_minutes_expected"])
+    assert "fetch_durable_init" in meas["parts_minutes_expected"]
+    assert meas["cap"]["all_in_usd"] < full["cap"]["all_in_usd"]
+    for owed in ("analysis", "nothing"):
+        done = Q.prep_terms(1.11, state={**base, "owed": owed})
+        assert done["cap"]["all_in_usd"] == 0.0
+        assert Q.funding({"prep": done, "train": {"cap": {"all_in_usd": 10.0}, "expected_usd": 1.0}}, None)[
+            "prep_need_usd"] == 0.0
+    rec = {"relay": {"init": {"bytes": {"init/model.safetensors": 4_044_000_000, "init/config.json": 1_500}},
+                     "mapping": {"bytes": {"mapping/mapping.json": 1_000_000}}}}
+    rp = tmp_path / "init_record.json"
+    rp.write_text(json.dumps(rec))
+    st = {**base, "owed": "measurement", "persisted_inits": [{"record": str(rp), "legal_but_for_the_smoke_check": True}]}
+    ib = Q.init_bytes(state=st)
+    assert ib["bytes"] == 4_045_001_500 and ib["on_relay"] and ib["source"].startswith("MEASURED")
+    need = Q.relay_need(state=st)
+    assert need["prep_bytes"] == 0 and need["prep_admission_bytes"] == 0
+    fresh = Q.relay_need(state=base)
+    assert fresh["prep_bytes"] == Q.init_bytes(state=base)["bytes"] > 0
+    assert fresh["prep_admission_bytes"] > fresh["prep_bytes"]          #: the prep's margin, before its upload only
+
+
+def test_relay_room_is_counted_by_unique_lfs_object_and_stray_objects_at_their_size():
+    """Repair 5 / storage: an object a staying path still references frees nothing; one object at two removed paths
+    frees once; a non-LFS file is not LFS quota; an unowned object under the round's root is listed at its size."""
+    from stages.multi_operator_initialization import quote as Q
+    tree = {"a/x/model.safetensors": {"oid": "o1", "size": 100}, "a/x/config.json": {"oid": None, "size": 2},
+            "a/y/model.safetensors": {"oid": "o2", "size": 50}, "b/z/model.safetensors": {"oid": "o2", "size": 50},
+            "a/w/model.safetensors": {"oid": "o3", "size": 30}, "a/v/model.safetensors": {"oid": "o3", "size": 30},
+            "durable/stage1_multi_operator_initialization/x/partial.bin": {"oid": "o9", "size": 7}}
+    r = Q.release_of(tree, ["a"])
+    assert r["freed_bytes"] == 130 and r["listed_bytes"] == 212 and r["non_lfs_bytes"] == 2
+    assert r["shared_objects_kept"] == {"o2": ["b/z/model.safetensors"]}
+    assert Q.release_of(tree, ["a", "b"])["freed_bytes"] == 180
+    ro = Q.round_objects(tree, state={"persisted_inits": []})
+    assert ro["unowned"] == {"durable/stage1_multi_operator_initialization/x/partial.bin": 7} and ro["unowned_bytes"] == 7
+
+
+def test_the_issue_and_closeout_checks_refuse_at_their_own_gates(tmp_path):
+    """Repair 7: the real issue checks and the session's real closeout entry on the current state: the prep kind is
+    issuable; the pair refuses exactly at the init, the coefficient, the formal plan and the engineering; a prep
+    closeout on evidence that lacks its parts is INCOMPLETE, never COMPLETE."""
+    from stages.depth_merge import session as S
+    from stages.multi_operator_initialization import launch as L
+    pos = {"account_pods": [], "account_volumes": []}
+    dev = {"free_bytes": 100 * 2 ** 30, "free_gib": 100.0}
+    assert L.prep_ready(None, {"position": pos}, dev=dev)["ok"]
+    r = L.train_ready(None, {"position": pos}, dev=dev)
+    assert not r["ok"] and {k for k, v in r["checks"].items() if v} == {
+        "hybrid_init", "hybrid_coefficient", "hybrid_formal_plan", "engineering"}
+    assert not L.prep_ready(None, {"position": {"account_pods": ["p"], "account_volumes": []}}, dev=dev)["ok"]
+    scr = tmp_path / "scr"
+    out = scr / "store" / "out"
+    out.mkdir(parents=True)
+    C.write_json(out / "report.json", {"run_id": "moi_prep_Z", "status": "COMPLETE", "identity": {"x": 1}})
+    C.write_json(out / "calibration/engineering.json", {"identity": {"x": 1}, "cases": {
+        "module_typical": {"status": "OK", "steps": []}}})
+    got = S.completion(L.VARIANT, "moi_prep", None, "moi_prep_Z", scr, root=tmp_path)
+    assert got["status"] == "INCOMPLETE"
+    assert {"init", "engineering"} <= set(got["unfinished"]) and any(k.startswith("batch:") for k in got["unfinished"])
+    doc = C.read_json(tmp_path / got["record"])
+    assert doc["kind"] == "moi_prep" and doc["status"] == "INCOMPLETE"

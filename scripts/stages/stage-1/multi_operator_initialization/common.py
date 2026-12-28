@@ -3,7 +3,7 @@ round.json``), its paths and its two arms. Nothing here runs a model.
 
 MOI (multi-operator initialization, maintainer brief 2026-12-27) asks how width and depth should share the parameter
 deletion at a fixed final budget. Round 1 trains two arms at the same time on one pod: the hybrid (FAA's attention +
-FFN initialization to ~3B, then U-FL's depth to ~2B, recovered with MOS per logical call) and Q24 + MOS at a second
+FFN initialization to ~2.49B, then U-FL's depth to ~2.02B, recovered with MOS per logical call) and Q24 + MOS at a second
 seed. Round 2 is registered only.
 """
 from __future__ import annotations

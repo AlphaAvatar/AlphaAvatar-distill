@@ -25,7 +25,8 @@ The issue runs each kind's own pre-issue checks (``Variant.issue_checks``): ``mo
 adopted and the coefficient frozen; ``moi_train`` refuses until the hybrid's init is adopted and legal, its coefficient
 frozen and standing, its formal plan the derivation and different from the expected plan only in those fields, the
 second seed's plan the derivation and MOS's 3.8 standing for it (`coefficients`), and the prep session's engineering
-measured both training cases without an out-of-memory error. An expected plan is never issued. Dollar amounts live in
+complete: every registered case OK with its registered number of valid measured steps on the registered worst-case
+batch (`prep_driver.engineering_problems`, re-derived from the secured record). An expected plan is never issued. Dollar amounts live in
 the proposals and grants, never here. ``issue`` and ``launch`` are authorization actions: a preparation round runs
 ``budget`` only.
 """
@@ -102,17 +103,32 @@ def prep_completion(out: Path) -> dict:
         if r.get("identity") != rep.get("identity") or r.get("run_id") not in allowed:
             bad[f"batch:{b['step']}"] = "missing, or made under another identity or run"
     eng = out / "calibration" / "engineering.json"
-    if not eng.is_file() or C.read_json(eng).get("identity") != rep.get("identity"):
+    doc = C.read_json(eng) if eng.is_file() else None
+    if doc is None or doc.get("identity") != rep.get("identity"):
         bad["engineering"] = "missing or made under another identity"
+    elif PD.engineering_problems(doc):
+        bad["engineering"] = PD.engineering_problems(doc)
     return bad
 
 
 def prep_admission(image_digest: str, *, scr: Path, provider=None) -> tuple[bool, str]:
-    """The drawn container's memory before setup (MOS `numerics_resources.container_admission`) against the round's
-    ``prep.admission_min_memory_gb``."""
+    """The drawn container's memory before setup (MOS `numerics_resources.container_admission`) against
+    `prep_driver.resource_plan`'s ``container_min_bytes``: setup's measured footprint plus the driver gate's own need,
+    so a container admitted here is one the gate admits after setup."""
     from stages.module_output_supervision import numerics_resources as NR
-    need = int(float(C.round_doc()["prep"]["admission_min_memory_gb"]) * 10 ** 9)
+    from stages.multi_operator_initialization import prep_driver as PD
+    need = int(PD.resource_plan()["container_min_bytes"])
     return NR.container_admission(image_digest, scr=scr, min_bytes=need, provider=provider)
+
+
+def resources_problems(root: Path = REPO) -> list[str]:
+    """The prep kind's Container Disk against the plan's disk quota need (the one quota known before a pod exists)."""
+    from stages.multi_operator_initialization import prep_driver as PD
+    plan = PD.resource_plan(root)
+    disk = int(C.round_doc(root)["gpu"]["container_disk_gb"]["prep"])
+    q = int(plan["disk"]["quota_need_bytes"])
+    return [] if disk * 10 ** 9 >= q else [f"the prep kind's {disk} GB Container Disk is less than setup's bound plus "
+                                           f"the driver's disk need ({q / 1e9:.1f} GB)"]
 
 
 def _account(pos: dict) -> list[str]:
@@ -166,7 +182,7 @@ def prep_ready(arm: str | None, request: dict | None = None, root: Path = REPO, 
     request = request or {}
     adopted = (Path(root) / I.adopted_path(HYBRID)).is_file()
     frozen = (Path(root) / C.rel(C.COEFFICIENT)).is_file()
-    checks = {"derivations": _derivations(root),
+    checks = {"derivations": _derivations(root), "resources": resources_problems(root),
               "owed": ([f"the init is adopted and the coefficient frozen ({C.rel(C.COEFFICIENT)}): nothing is owed"]
                        if adopted and frozen else []),
               "account": _account(request.get("position") or {}), "dev_box": _dev_box(PREP, dev)}
@@ -176,15 +192,18 @@ def prep_ready(arm: str | None, request: dict | None = None, root: Path = REPO, 
 
 
 def engineering_problems(root: Path = REPO) -> list[str]:
-    """The prep session's engineering steps, from the committed calibration (re-derived by `calibration.
-    coefficient_problems`): both training cases OK (no out-of-memory error)."""
+    """The prep session's engineering steps, from the committed calibration (re-derived from the secured records by
+    `calibration.coefficient_problems`): ``engineering_problems`` empty -- every registered case OK with its registered
+    number of valid measured steps on the registered worst-case batch (`prep_driver.engineering_problems`). A missing
+    field is not a pass."""
     from stages.multi_operator_initialization import calibration as CAL
     p = Path(root) / C.rel(CAL.RESULT)
     if not p.is_file():
         return ["no results/moi_calibration.json: the prep session has not been run and analyzed"]
-    cases = C.read_json(p).get("engineering") or {}
-    bad = [f"{k}: {v.get('status')}" for k, v in cases.items() if v.get("status") != "OK"]
-    return bad if cases else ["the calibration records no engineering case"]
+    doc = C.read_json(p)
+    if "engineering_problems" not in doc:
+        return ["the calibration states no engineering completeness (engineering_problems): re-analyze"]
+    return list(doc["engineering_problems"])
 
 
 def train_ready(arm: str | None, request: dict | None = None, root: Path = REPO, *, dev: dict | None = None) -> dict:
@@ -217,6 +236,15 @@ def init_relay_bytes() -> int:
     return int(st["checkpoint_bytes"]["init_bf16"]) + 4 * (1 << 20) + GIB
 
 
+def _description() -> str:
+    g = C.round_doc()["configuration"]
+    return (f"MOI prep: the hybrid's untrained init (Q24's attention + FFN {g['intermediate_size']:,} on the teacher's "
+            f"{g['logical_layers']} blocks, then U-FL's {g['parameter_blocks']} kept blocks on {g['logical_layers']} "
+            "logical positions) built from the original teacher, gated against Q24's bytes, durable on the relay, "
+            "smoke-loaded in vLLM; its MOS coefficient's gradient passes on MOS's 8 registered batches and its "
+            "engineering steps; nothing trained on")
+
+
 def _teacher() -> tuple[str, str]:
     t = C.round_doc()["teacher"]
     return t["model"], t["revision"]
@@ -239,10 +267,7 @@ VARIANT = S.Variant(
         PREP: S.CustomKind(
             arm=HYBRID,
             driver="scripts/stages/stage-1/multi_operator_initialization/prep_driver.py",
-            description="MOI prep: the hybrid's untrained init (Q24's attention + FFN 6,912 on the teacher's 36 blocks, "
-                        "then U-FL's 22 kept blocks on 36 logical positions) built from the original teacher, gated "
-                        "against Q24's bytes, durable on the relay, smoke-loaded in vLLM; its MOS coefficient's "
-                        "gradient passes on MOS's 8 registered batches and its engineering steps; nothing trained on",
+            description=_description(),
             teacher=_teacher(), conditions=prep_conditions, completion=prep_completion,
             relay_need_bytes=init_relay_bytes(), evidence_bound_gib=0.5, local_assets=(),
             disk_gb=int(C.round_doc()["gpu"]["container_disk_gb"]["prep"]), takes_deadline=True,

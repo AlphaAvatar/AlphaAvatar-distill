@@ -21,9 +21,24 @@ barrier allowance, relay serialization, setup x 1.2, a 5% step slowdown ASSUMED)
 bills both GPUs until the slower arm's last evaluation and the closeout: the faster arm's idle GPU is in the expected
 cost and in the cap.
 
+**Current state** (`prep_state`): the prep request is priced from what the records show is still owed -- an adopted
+init and a frozen coefficient owe nothing; a COMPLETE prep session owes only the $0 adoption and freeze; an init made
+durable by a session that did not complete (its record legal but for the smoke check, in the local store, not yet
+adopted) is never rebuilt or re-uploaded, so only the smoke check, the calibration and the engineering are priced, and
+its relay bytes are already in the live usage. A completed session's cost is in the committed total and its evidence
+on the dev box already: neither is counted again. Any object under this round's relay root that is not a verified
+record's (a partial upload, a foreign file) is listed and counted at its real size (it is in the live usage).
+
 **Money**: what is already spent or built is not counted again (the Q24 init, the pack, the comparator's sets); the
 closed ``mos_train`` kind's remainder funds nothing. The live position is read from the provider (fail closed); the
 shortfall is the requests' caps and reserves against what the project cap leaves and against the balance.
+
+**Storage** (`storage_plan`): bytes throughout, each size from its object record where one exists (the teacher's
+identity record, the Q24 init record, the sealed finals' records), else derived (``structure.json``) or reused from a
+registration, each labelled. The relay's freeable room is counted by unique LFS object: an object frees its bytes
+only when no path that stays still references it (`relay.remove` keeps shared objects). Every reserve is counted once:
+the prep's own margin only until its init is uploaded, the pair's registered margin once (the largest arm's), the dev
+box's 2 GiB reserve once beside the evidence bounds.
 """
 from __future__ import annotations
 
@@ -203,8 +218,55 @@ def train_terms(p: float, root: Path = C.REPO) -> dict:
                                                 "30 min for an init's fetch in the bound, 10 min closeout"]}}
 
 
-def prep_terms(p: float, root: Path = C.REPO) -> dict:
-    """The prep session on one L40S (module docstring)."""
+#: the prep driver's parts a durable, legal init no longer needs (the build, its gates and reload, its relay copy)
+BUILD_PARTS = ("teacher_load_materialize_keep_save", "q24_gates", "recurrent_reload_and_layout", "relay_put_verify")
+
+
+def prep_state(root: Path = C.REPO) -> dict:
+    """What the prep request still owes, from the records (module docstring): ``owed`` is ``nothing``, ``analysis``
+    (a COMPLETE session: adopt, analyze, freeze at $0), ``measurement`` (a durable legal init not adopted: the smoke
+    check, the calibration and the engineering) or ``everything``."""
+    from stages.multi_operator_initialization import calibration as CAL
+    from stages.multi_operator_initialization import inits as I
+    from stages.multi_operator_initialization import prep_driver as PD
+    arm, kind = C.hybrid_arm(root), C.kinds(root)["prep"]
+    ap = Path(root) / I.adopted_path(arm)
+    adopted = ap.is_file()
+    adopted_bad = I.record_problems(arm, C.read_json(ap), root) if adopted else None
+    frozen = (Path(root) / C.rel(C.COEFFICIENT)).is_file()
+    frozen_bad = CAL.coefficient_problems(root) if frozen else None
+    runs = []
+    rd = Path(root) / C.rel(C.LOGS) / "runs"
+    for d in sorted(rd.iterdir()) if rd.is_dir() else []:
+        f = d / "closeout" / "session_completion.json"
+        if f.is_file() and C.read_json(f).get("kind") == kind:
+            runs.append({"run": d.name, "status": C.read_json(f).get("status")})
+    persisted = []
+    store = C.local_store()
+    for rp in sorted(store.glob(f"*/store/out/{arm}/init_record.json")) if store.is_dir() else []:
+        rec = C.read_json(rp)
+        bad = [b for b in I.record_problems(arm, rec, root, smoke=PD._SMOKE_PLACEHOLDER) if "smoke" not in b]
+        persisted.append({"record": str(rp), "run": rec.get("run_id"), "legal_but_for_the_smoke_check": not bad,
+                          "problems": bad, "relay_bytes": int(sum(sum(int(b) for b in (r.get("bytes") or {}).values())
+                                                                  for r in (rec.get("relay") or {}).values()))})
+    if adopted and not adopted_bad and frozen and not frozen_bad:
+        owed = "nothing"
+    elif any(r["status"] == "COMPLETE" for r in runs):
+        owed = "analysis"
+    elif any(x["legal_but_for_the_smoke_check"] for x in persisted) or (adopted and not adopted_bad):
+        owed = "measurement"
+    else:
+        owed = "everything"
+    return {"owed": owed, "adopted": adopted, "adopted_problems": adopted_bad, "frozen": frozen,
+            "frozen_problems": frozen_bad, "sessions": runs, "persisted_inits": persisted,
+            "rule": "nothing: no prep request; analysis: $0 on the dev box; measurement: the build, its gates and its "
+                    "relay copy are not priced again (the init is durable), its relay bytes already in the live usage; "
+                    "everything: the whole session"}
+
+
+def prep_terms(p: float, root: Path = C.REPO, state: dict | None = None) -> dict:
+    """The prep session on one L40S (module docstring), priced for what `prep_state` says is owed."""
+    state = state or prep_state(root)
     from shared.study_engineering import DISK_USD_PER_GB_MONTH
     from stages.depth_merge import session as S
     from stages.multi_operator_initialization import launch as L
@@ -227,7 +289,7 @@ def prep_terms(p: float, root: Path = C.REPO) -> dict:
     smoke = C.read_json(Path(root) / FAA_BUILD / "evidence/faa_ffn3200_q24/checks/vllm_smoke.json")
     relay_s = sum(float(v.get("upload_seconds") or 0) + float(v.get("verify_seconds") or 0)
                   for v in frec["relay"].values())
-    parts = {**PREP_ASSUMED,
+    parts = {**{k: v for k, v in PREP_ASSUMED.items()},
              "fetch_q24_init_and_pack": round((ms["FETCHED"] - ms["PREFLIGHT_OK"]) / 60, 2),
              "teacher_load_materialize_keep_save": round((8.9 + build_s) / 60, 2),
              "relay_put_verify": round(relay_s / 60, 2),
@@ -235,6 +297,20 @@ def prep_terms(p: float, root: Path = C.REPO) -> dict:
              "calibration_load": round((ms["LOADED"] - ms["FETCHED"]) / 60, 2),
              "calibration_passes_8_batches": round(sum(passes_s) * ratio / 60, 2),
              "engineering_typical_and_worst": round((sum(mod_steps) * ratio + 2 * 60.0) / 60, 2)}
+    if state["owed"] == "measurement":
+        for k in BUILD_PARTS:
+            parts.pop(k, None)
+        #: the durable init fetched from its verified relay copy: the Q24 init's measured fetch, by bytes
+        q24 = C.read_json(C.source_path("q24_init_record", root))["relay"]["init"]["bytes"]
+        init_b = int(st["final"]["checkpoint_bytes"]["init_bf16"])
+        parts["fetch_durable_init"] = round(parts["fetch_q24_init_and_pack"] * init_b / sum(int(v) for v in q24.values()),
+                                            2)
+    if state["owed"] in ("nothing", "analysis"):
+        return {"kind": C.kinds(root)["prep"], "owed": state["owed"], "state": state, "gpus": 1, "price_per_hour": p,
+                "parts_minutes_expected": {}, "driver_minutes": 0.0, "expected_usd": 0.0,
+                "cap": {"all_in_usd": 0.0, "hard_terminate_minutes": 0.0, "disk_gb": 0},
+                "rule": "nothing to measure on a GPU: no prep request (a completed session's cost is in the committed "
+                        "total; its evidence is on the dev box)"}
     expected = round(sum(parts.values()), 1)
     driver = round(expected * BOUND_FACTOR, 1)
     at = S.launcher_pricing(L.VARIANT, L.Authorization, C.kinds(root)["prep"], None, p)(driver)
@@ -242,8 +318,8 @@ def prep_terms(p: float, root: Path = C.REPO) -> dict:
     disk = int(C.round_doc(root)["gpu"]["container_disk_gb"]["prep"])
     rate = p + disk * DISK_USD_PER_GB_MONTH / (24 * 30.4375)
     exp_min = setup + expected + CLOSEOUT_MINUTES
-    return {"kind": C.kinds(root)["prep"], "gpus": 1, "price_per_hour": p, "container_disk_gb": disk,
-            "parts_minutes_expected": parts,
+    return {"kind": C.kinds(root)["prep"], "owed": state["owed"], "state": state, "gpus": 1, "price_per_hour": p,
+            "container_disk_gb": disk, "parts_minutes_expected": parts,
             "basis": {"measured": [f"{MOS_DIAG.rsplit('/', 1)[1]}: setup {setup:.1f} min, fetch, load, four gradient "
                                    f"passes per batch ({min(passes_s):.1f}-{max(passes_s):.1f} s), the term's "
                                    f"engineering steps", f"{FAA_BUILD.rsplit('/', 1)[1]}: Q24's build "
@@ -258,13 +334,35 @@ def prep_terms(p: float, root: Path = C.REPO) -> dict:
                     "disk_gb": at["launch"].disk_gb, **at["all_in"]}}
 
 
-def relay_need(root: Path = C.REPO) -> dict:
-    """What each request adds to the relay: the prep session the hybrid's init (+ mapping, margin); the pair the two
-    rotations under the relay lock (`depth_merge.session.pair_relay_need`, first runs), each object at its admission
-    size. The Q24 init, the pack and every existing final are on the relay already: never counted again."""
+def init_bytes(root: Path = C.REPO, state: dict | None = None) -> dict:
+    """The hybrid init's relay bytes: its durable record's (adopted, or persisted by a prep session) when one exists,
+    else derived (``structure.json``: 2P, the config and mapping bounded by `launch.init_relay_bytes`'s 4 MiB) -- and
+    whether they are on the relay already (then in the live usage, never added again)."""
+    from stages.multi_operator_initialization import inits as I
+    state = state or prep_state(root)
+    arm = C.hybrid_arm(root)
+    ap = Path(root) / I.adopted_path(arm)
+    for rp, src in ([(ap, "the adopted init record")] if ap.is_file() and not state["adopted_problems"] else []) + [
+            (Path(x["record"]), "a prep session's durable init record") for x in state["persisted_inits"]
+            if x["legal_but_for_the_smoke_check"]]:
+        rec = C.read_json(rp)
+        b = int(sum(sum(int(v) for v in (r.get("bytes") or {}).values()) for r in (rec.get("relay") or {}).values()))
+        return {"bytes": b, "on_relay": True, "source": f"MEASURED: {src} ({rp})"}
+    st = C.read_json(Path(root) / C.rel(C.STRUCTURE))["hybrid"]["final"]
+    return {"bytes": int(st["checkpoint_bytes"]["init_bf16"]) + 4 * (1 << 20), "on_relay": False,
+            "source": "DERIVED: structure.json :: hybrid.final.checkpoint_bytes.init_bf16 + 4 MiB (config and mapping)"}
+
+
+def relay_need(root: Path = C.REPO, state: dict | None = None) -> dict:
+    """What each request adds to the relay: the prep session the hybrid's init with its own margin (nothing when the
+    init is on the relay already); the pair the two rotations under the relay lock (`depth_merge.session.
+    pair_relay_need`, first runs), each object at its admission size, with one registered margin. After the prep the
+    pair is read against the headroom less the init's BYTES, never less the prep's margin as well. The Q24 init, the
+    pack and every existing final are on the relay already: never counted again."""
     from stages.depth_merge import session as S
     from stages.multi_operator_initialization import launch as L
     from stages.multi_operator_initialization import plans as P
+    ib = init_bytes(root, state)
     plans = {C.hybrid_arm(root): C.read_json(P.hybrid_formal_path() if P.hybrid_formal_path().is_file()
                                              else P.hybrid_expected_path()),
              C.seed2(root)["name"]: C.read_json(P.seed2_path())}
@@ -275,58 +373,142 @@ def relay_need(root: Path = C.REPO) -> dict:
                                                      "init_bf16": int(u["init"])})
     margin = max(int(n["margin_bytes"]) for n in needs.values())
     pair = S.pair_relay_need(needs, margin)
-    return {"prep_bytes": L.init_relay_bytes(), "prep_gib": round(L.init_relay_bytes() / GIB, 2),
+    prep_add = 0 if ib["on_relay"] else ib["bytes"]
+    prep_admit = 0 if ib["on_relay"] else L.init_relay_bytes()
+    return {"init": ib, "prep_bytes": prep_add, "prep_gib": round(prep_add / GIB, 2),
+            "prep_admission_bytes": prep_admit,
+            "prep_admission_rule": "the prep kind's relay admission (`launch.init_relay_bytes`: the init, its config and "
+                                   "mapping and a 1 GiB margin), applied before the upload only",
             "pair": {k: pair[k] for k in ("rotation_bytes", "finals_bytes", "peak_bytes", "margin_bytes",
                                           "need_bytes", "need_gib", "unlocked_need_gib", "rule")},
             "per_arm_need_gib": {a: n["need_gib"] for a, n in needs.items()},
             "after_the_round": {"kept": "both finals (fp32, ~8.1 GB each) on the relay, as MOS's final; every save point "
                                         "removed; the hybrid's init (4.0 GB) kept as the current experiment's init",
                                 "added_bytes": int(sum(int(pl["units"][0]["bytes"]["final"]) for pl in plans.values())
-                                                   + L.init_relay_bytes())}}
+                                                   + prep_add)}}
+
+
+def disk_inputs(root: Path = C.REPO) -> dict:
+    """The container-disk objects in bytes, each from its record where one exists (module docstring)."""
+    from stages.multi_operator_initialization import prep_driver as PD
+    mos = C.read_json(Path(root) / PD.NUMERICS)["resources"]["inputs"]
+    t = C.read_json(Path(root) / PD.TEACHER_IDENTITY)
+    q24 = C.read_json(C.source_path("q24_init_record", root))["relay"]["init"]["bytes"]
+    hy = C.read_json(Path(root) / C.rel(C.STRUCTURE))["hybrid"]["final"]["checkpoint_bytes"]
+    q = C.read_json(C.source_path("training_plan", root))["units"][0]["bytes"]
+    fin = C.read_json(Path(root) / RUNS["q24_mos"][0] / f"evidence/{RUNS['q24_mos'][1]}/final.json")["bytes"]
+    ib = init_bytes(root)
+    return {
+        "setup": {"bytes": int(mos["setup_disk_bytes"]["value"]),
+                  "source": "REUSED (ASSUMED there): module_output_supervision numerics.json :: setup_disk_bytes"},
+        "teacher": {"bytes": int(sum(int(x["size_bytes"]) for x in t["weight_shards"])),
+                    "source": f"MEASURED: {PD.TEACHER_IDENTITY} :: weight_shards"},
+        "q24_init": {"bytes": int(sum(int(v) for v in q24.values())),
+                     "source": "MEASURED: FAA's Q24 init record :: relay.init.bytes"},
+        "hybrid_init": {"bytes": ib["bytes"], "source": ib["source"]},
+        "hybrid_save_point": {"bytes": int(hy["save_point"]),
+                              "source": "DERIVED: structure.json (4P + 8T, the trainer's save point)"},
+        "hybrid_final": {"bytes": int(hy["final_fp32"]), "source": "DERIVED: structure.json (4P)"},
+        "q24_save_point": {"bytes": int(q["save_point"]), "source": "MOS's frozen plan :: units.0.bytes.save_point"},
+        "q24_final": {"bytes": int(sum(int(v) for v in fin.values())),
+                      "source": f"MEASURED: {RUNS['q24_mos'][0]} :: evidence/{RUNS['q24_mos'][1]}/final.json bytes"},
+        "evaluation_working_set": {"bytes": 5 * 10 ** 9,
+                                   "source": "ASSUMED: 5 GB per arm (the engine's caches and the evaluation's records)"}}
 
 
 def container_disk(t: dict, root: Path = C.REPO) -> dict:
-    """The pair pod's derived disk peak against its registered Container Disk: the teacher once (shared, read-only),
-    per arm its init, two save points during a handoff, its final, the vLLM package of its final and the evaluation's
-    working set, plus the environment; the prep pod's likewise."""
-    gb = 1e9
-    hy = C.read_json(Path(root) / C.rel(C.STRUCTURE))["hybrid"]["final"]["checkpoint_bytes"]
-    q = C.read_json(C.source_path("training_plan", root))["units"][0]["bytes"]
-    env, teacher, evals = 30.0, 8.05, 5.0
-    arm = {C.hybrid_arm(root): (hy["init_bf16"] + 2 * hy["save_point"] + 2 * hy["final_fp32"]) / gb + evals,
-           C.seed2(root)["name"]: (q["init"] + 2 * q["save_point"] + 2 * q["final"]) / gb + evals}
-    pair_peak = env + teacher + sum(arm.values())
-    prep_peak = env + teacher + (4.06 + 2 * hy["init_bf16"] + hy["final_fp32"]) / gb + 2.0
-    return {"pair": {"peak_gb": round(pair_peak, 1), "registered_gb": t["train"]["container_disk_gb"],
-                     "per_arm_gb": {a: round(v, 1) for a, v in arm.items()}, "fits": pair_peak <= t["train"]["container_disk_gb"]},
-            "prep": {"peak_gb": round(prep_peak, 1), "registered_gb": t["prep"]["container_disk_gb"],
-                     "fits": prep_peak <= t["prep"]["container_disk_gb"]},
-            "rule": "DERIVED: environment 30 GB, the bf16 teacher 8.05 GB once; per arm its bf16 init, two save points "
-                    "(a handoff holds both) and its fp32 final twice (the trainer's and the evaluation package), 5 GB "
-                    "evaluation working set; prep: the Q24 init, the hybrid's products and a recurrent package, the "
-                    "fp32 student's engineering copy in memory only"}
+    """The pair pod's derived disk peak against its registered Container Disk (bytes throughout): setup's bound and the
+    teacher once (shared, read-only); per arm its init, two save points during a handoff, its final twice (the
+    trainer's and the evaluation package) and the evaluation's working set. The prep pod's: the prep driver's own
+    disk plan (`prep_driver.resource_plan`)."""
+    from stages.multi_operator_initialization import prep_driver as PD
+    inp = disk_inputs(root)
+    x = {k: v["bytes"] for k, v in inp.items()}
+    arm = {C.hybrid_arm(root): x["hybrid_init"] + 2 * x["hybrid_save_point"] + 2 * x["hybrid_final"]
+           + x["evaluation_working_set"],
+           C.seed2(root)["name"]: x["q24_init"] + 2 * x["q24_save_point"] + 2 * x["q24_final"]
+           + x["evaluation_working_set"]}
+    pair_peak = x["setup"] + x["teacher"] + sum(arm.values())
+    one = {a: x["setup"] + x["teacher"] + v for a, v in arm.items()}
+    plan = PD.resource_plan(root)["disk"]
+    reg = C.round_doc(root)["gpu"]["container_disk_gb"]
+    return {"inputs": inp,
+            "pair": {"peak_bytes": pair_peak, "peak_gb": round(pair_peak / 1e9, 1), "registered_gb": reg["train_pair"],
+                     "per_arm_gb": {a: round(v / 1e9, 1) for a, v in arm.items()},
+                     "fits": pair_peak <= int(reg["train_pair"]) * 10 ** 9},
+            "one_arm": {a: {"peak_gb": round(v / 1e9, 1), "registered_gb": reg["train_one_arm"],
+                            "fits": v <= int(reg["train_one_arm"]) * 10 ** 9} for a, v in one.items()},
+            "prep": {"peak_bytes": plan["quota_need_bytes"], "peak_gb": round(plan["quota_need_bytes"] / 1e9, 1),
+                     "registered_gb": reg["prep"], "fits": plan["quota_need_bytes"] <= int(reg["prep"]) * 10 ** 9,
+                     "from": "prep_driver.resource_plan :: disk.quota_need_bytes"},
+            "rule": "bytes throughout (GB = 10^9 bytes only when printed); each object's size from its record where one "
+                    "exists, else derived or assumed as labelled in inputs"}
 
 
-#: the relay objects that could make room for the pair, each with what keeps it (no other object qualifies: the Q24
-#: init is the second seed's input, the wheelhouses are setup's, the permanent controls and the 0.6B initialization
-#: are protected by the relay tools, the rest are evidence)
-RELAY_CANDIDATES = (
-    ("durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726", "FAA Q8 final (269b8f18...)",
-     "FAA complete; Q8 measured below the central arm and Q24; no keep decision and no declared consumer found",
-     ["relocate to the dev box (place only)", "retire under AGENTS.md 2.5 after the consumer audit, with its tombstone"]),
-    ("durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init", "FAA Q8 untrained init",
-     "FAA complete; no Q8 second seed or follow-up registered", ["relocate to the dev box", "retire under 2.5"]),
-    ("durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726", "FAA Q24 final (8ff9cf7d...)",
-     "KEPT by the maintainer (MOS closeout 2026-12-27)", ["relocate to the dev box (place only, verified)"]),
-    ("durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726", "Q24 + MOS seed 1 final (e4175b18...)",
-     "KEPT by the maintainer (MOS closeout 2026-12-27); this round reads its sealed sets, not its bytes",
-     ["relocate to the dev box (place only, verified)"]))
+FAA_TRAIN = "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329/evidence"
+#: the relay objects that could make room for the pair (no other object qualifies: the Q24 init is the second seed's
+#: input, the wheelhouses are setup's, the permanent controls and the 0.6B initialization are protected by the relay
+#: tools, the rest are evidence): what keeps each, the options, and its object for the verified relocation tool
+#: (`scripts/maintenance/consolidation/relocate_dms_option_a.py`: its sealed record, retention record and place)
+RELAY_CANDIDATES = {
+    "faa_q8_final": {
+        "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/faa_ffn4480_q8-s20260726",
+        "what": "FAA Q8 final (269b8f18...)", "keep": "none: FAA complete; Q8 measured below the central arm and Q24; no "
+                                                      "keep decision and no declared consumer found",
+        "options": ["relocate to the dev box (place only)",
+                    "retire under AGENTS.md 2.5 after the consumer audit, with its tombstone"],
+        "object": {"name": "FAA Q8 final (faa_ffn4480_q8-s20260726; fp32)",
+                   "sealed": f"{FAA_TRAIN}/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final.json", "key": None,
+                   "retention": "logs/stages/stage-1/ffn_attention_allocation/storage/finals_faa_ffn4480_q8.json",
+                   "product": "faa_ffn4480_q8-s20260726/final", "store": "~/aad-artifacts/stage1_ffn_attention_allocation",
+                   "weights": "model.safetensors", "config": "config.json", "sha256_prefix": "269b8f18",
+                   "producer_run": "faa_train_20261223_170329", "experiment": "ffn_attention_allocation",
+                   "results": "logs/stages/stage-1/ffn_attention_allocation/results"}},
+    "faa_q8_init": {
+        "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init",
+        "what": "FAA Q8 untrained init (b1476de5...)",
+        "keep": "none: FAA complete; no Q8 second seed or follow-up registered",
+        "options": ["relocate to the dev box", "retire under 2.5"],
+        "object": {"name": "FAA Q8 untrained init (faa_ffn4480_q8; bf16)",
+                   "sealed": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn4480_q8/init_record.json",
+                   "key": "relay.init",
+                   "retention": "logs/stages/stage-1/ffn_attention_allocation/storage/init_faa_ffn4480_q8.json",
+                   "product": "faa_ffn4480_q8/init", "store": "~/aad-artifacts/stage1_ffn_attention_allocation",
+                   "weights": "init/model.safetensors", "config": "init/config.json", "sha256_prefix": "b1476de5",
+                   "producer_run": "faa_build_20261223_160231", "experiment": "ffn_attention_allocation",
+                   "results": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn4480_q8/init_record.json"}},
+    "faa_q24_final": {
+        "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/faa_ffn3200_q24-s20260726",
+        "what": "FAA Q24 final (8ff9cf7d...)", "keep": "KEPT by the maintainer (MOS closeout 2026-12-27)",
+        "options": ["relocate to the dev box (place only, verified)"],
+        "object": {"name": "FAA Q24 final (faa_ffn3200_q24-s20260726; fp32)",
+                   "sealed": f"{FAA_TRAIN}/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/final.json", "key": None,
+                   "retention": "logs/stages/stage-1/ffn_attention_allocation/storage/finals_faa_ffn3200_q24.json",
+                   "product": "faa_ffn3200_q24-s20260726/final", "store": "~/aad-artifacts/stage1_ffn_attention_allocation",
+                   "weights": "model.safetensors", "config": "config.json", "sha256_prefix": "8ff9cf7d",
+                   "producer_run": "faa_train_20261223_170329", "experiment": "ffn_attention_allocation",
+                   "results": "logs/stages/stage-1/ffn_attention_allocation/results"}},
+    "mos_s1_final": {
+        "prefix": "durable/stage1_module_output_supervision/mos_q24/mos_q24-s20260726",
+        "what": "Q24 + MOS seed 1 final (e4175b18...)",
+        "keep": "KEPT by the maintainer (MOS closeout 2026-12-27); this round reads its sealed sets, not its bytes",
+        "options": ["relocate to the dev box (place only, verified)"],
+        "object": {"name": "Q24 + MOS seed-20260726 final (mos_q24-s20260726; fp32)",
+                   "sealed": "logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111/evidence/"
+                             "mos_q24-s20260726/final.json", "key": None,
+                   "retention": "logs/stages/stage-1/module_output_supervision/storage/finals_mos_q24.json",
+                   "product": "mos_q24-s20260726/final", "store": "~/aad-artifacts/stage1_module_output_supervision",
+                   "weights": "model.safetensors", "config": "config.json", "sha256_prefix": "e4175b18",
+                   "producer_run": "mos_train_20261226_185111", "experiment": "module_output_supervision",
+                   "results": "logs/stages/stage-1/module_output_supervision/results/mos_analysis.json"}}}
+OPTIONS = {"option_a": {"relocate": ("faa_q8_final", "faa_q8_init", "faa_q24_final", "mos_s1_final"), "retire": ()},
+           "option_b": {"relocate": ("faa_q24_final", "mos_s1_final"), "retire": ("faa_q8_final", "faa_q8_init")}}
 
 
-def relay_objects() -> dict:
-    """The relay's objects by prefix (read-only listing)."""
-    from huggingface_hub import HfApi
+def relay_tree() -> dict:
+    """The relay's HEAD tree, read once (read-only): every file with its LFS object (sha256) and size."""
     import os
+    from huggingface_hub import HfApi
     from shared.deployment import MAIN_RELAY
     tok = Path(os.path.expanduser("~/.cache/huggingface/token")).read_text().strip()
     out = {}
@@ -335,42 +517,151 @@ def relay_objects() -> dict:
         if size is None:
             continue
         lfs = getattr(f, "lfs", None)
-        for k, *_ in RELAY_CANDIDATES:
-            if f.path.startswith(k + "/"):
-                out[k] = out.get(k, 0) + int(lfs.size if lfs else size)
+        out[f.path] = {"oid": getattr(lfs, "sha256", None) if lfs else None, "size": int(lfs.size if lfs else size)}
     return out
 
 
-def storage_plan(relay_live: dict, need: dict, dev: dict) -> dict:
-    """The pair's relay shortfall after the prep session, and the objects that could close it (none moved here)."""
-    objs = relay_objects()
-    head = int(relay_live["headroom_bytes"]) - int(need["prep_bytes"])
-    short = int(need["pair"]["need_bytes"]) - head
-    rows = [{"prefix": k, "what": w, "bytes": objs.get(k, 0), "gib": round(objs.get(k, 0) / GIB, 2), "status": s,
-             "options": o} for k, w, s, o in RELAY_CANDIDATES]
-    freed = sum(r["bytes"] for r in rows)
-    q8 = sum(r["bytes"] for r in rows[:2])
-    return {"headroom_after_prep_gib": round(head / GIB, 2), "pair_need_gib": need["pair"]["need_gib"],
-            "shortfall_gib": round(max(0, short) / GIB, 2), "candidates": rows,
-            "option_a": {"what": "relocate all four to the dev box (download to a separate directory, re-hash every "
-                                 "file against its record, load-check, register the place, tombstone the relay copy; "
-                                 "scripts/shared/artifact_location.py), no identity changes",
-                         "frees_gib": round(freed / GIB, 2), "slack_gib": round((freed - short) / GIB, 2),
-                         "dev_box_free_after_gib": round((int(dev["free_bytes"]) - freed) / GIB, 2)},
-            "option_b": {"what": "retire the Q8 final and init under AGENTS.md 2.5 (consumer audit, tombstone; FAA's "
-                                 "sets and records stay) and relocate the two kept finals",
-                         "frees_gib": round(freed / GIB, 2), "slack_gib": round((freed - short) / GIB, 2),
-                         "dev_box_free_after_gib": round((int(dev["free_bytes"]) - (freed - q8)) / GIB, 2)},
+def release_of(tree: dict, prefixes) -> dict:
+    """What removing every path under ``prefixes`` frees (`relay.remove`'s rule): each LFS object counted ONCE, and
+    only when every path that references it is removed; an object a staying path references frees nothing (listed);
+    a non-LFS file is git storage, not the LFS quota (its bytes listed, never counted as freed)."""
+    prefixes = tuple(prefixes)
+    gone = {q for q in tree if any(q == k or q.startswith(k + "/") for k in prefixes)}
+    refs: dict = {}
+    for q, v in tree.items():
+        if v["oid"]:
+            refs.setdefault(v["oid"], set()).add(q)
+    freed, shared = {}, {}
+    for q in sorted(gone):
+        o = tree[q]["oid"]
+        if o is None:
+            continue
+        if refs[o] <= gone:
+            freed[o] = tree[q]["size"]
+        else:
+            shared[o] = sorted(refs[o] - gone)[:3]
+    return {"paths": len(gone), "listed_bytes": int(sum(tree[q]["size"] for q in gone)),
+            "non_lfs_bytes": int(sum(tree[q]["size"] for q in gone if tree[q]["oid"] is None)),
+            "unique_lfs_objects": len(set(freed) | set(shared)), "freed_bytes": int(sum(freed.values())),
+            "freed_gib": round(sum(freed.values()) / GIB, 3),
+            "shared_objects_kept": {o[:16]: v for o, v in shared.items()}}
+
+
+def round_objects(tree: dict, root: Path = C.REPO, state: dict | None = None) -> dict:
+    """Everything under this round's relay root, against the verified records that own it (the adopted or persisted
+    init's prefix): an unowned object (a partial upload, a foreign file) is listed and counted at its real size."""
+    base = C.round_doc(root)["storage"]["relay_prefix_root"]
+    owned = set()
+    state = state or prep_state(root)
+    from stages.multi_operator_initialization import inits as I
+    recs = [Path(x["record"]) for x in state["persisted_inits"]]
+    ap = Path(root) / I.adopted_path(C.hybrid_arm(root))
+    if ap.is_file():
+        recs.append(ap)
+    for rp in recs:
+        for r in (C.read_json(rp).get("relay") or {}).values():
+            owned |= {f"{r['prefix']}/{k}" for k in (r.get("files_sha256") or {})}
+    mine = {q: v for q, v in tree.items() if q.startswith(base + "/")}
+    stray = {q: v for q, v in mine.items() if q not in owned and not q.endswith("/_record.json")}
+    return {"root": base, "paths": len(mine), "bytes": int(sum(v["size"] for v in mine.values())),
+            "owned_by_a_record": len(mine) - len(stray), "unowned": {q: v["size"] for q, v in sorted(stray.items())},
+            "unowned_bytes": int(sum(v["size"] for v in stray.values())),
+            "rule": "in the live usage at their real size; an unowned object is never assumed freeable"}
+
+
+def relocation_dry_run(names) -> dict:
+    """The verified relocation tool's own plan for these objects (read-only: their sealed manifests, the relay's LFS
+    sha256 of every path, the dev box's free space against its reserve); nothing fetched, moved or removed."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "relocate_dms_option_a", C.REPO / "scripts/maintenance/consolidation/relocate_dms_option_a.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    try:
+        got = mod.plan({n: RELAY_CANDIDATES[n]["object"] for n in names})
+    except SystemExit as exc:
+        return {"ok": False, "refused": str(exc)}
+    got["ok"] = all(r["relay"]["weights_lfs_sha256_match"] and r["relay"]["present"] == r["relay"]["paths"]
+                    for r in got["objects"])
+    got["tool"] = "scripts/maintenance/consolidation/relocate_dms_option_a.py :: plan (its dry run)"
+    got["not_done"] = "--fetch / --retire never run here; each object's own decision names it before either runs"
+    return got
+
+
+def storage_plan(relay_live: dict, need: dict, dev: dict, tree: dict, root: Path = C.REPO,
+                 state: dict | None = None) -> dict:
+    """The relay's and the dev box's space at each stage of the round, the pair's relay shortfall after the prep and
+    the options that close it, each freeing what `release_of` counts (module docstring). Nothing moved here."""
+    from stages.depth_merge import session as S
+    from stages.multi_operator_initialization import launch as L
+    head0, used0, free0 = int(relay_live["headroom_bytes"]), int(relay_live["used_bytes"]), int(dev["free_bytes"])
+    prep_add = int(need["prep_bytes"])
+    pair_need = int(need["pair"]["need_bytes"])
+    after_prep = head0 - prep_add
+    short = pair_need - after_prep
+    rows = []
+    for k, c in RELAY_CANDIDATES.items():
+        r = release_of(tree, [c["prefix"]])
+        rows.append({"name": k, "prefix": c["prefix"], "what": c["what"], "keep": c["keep"], "options": c["options"],
+                     **{x: r[x] for x in ("paths", "listed_bytes", "unique_lfs_objects", "freed_bytes", "freed_gib",
+                                          "shared_objects_kept")}})
+    ev = {k: int(S.evidence_bound_gib(k, L.VARIANT) * GIB) for k in C.kinds(root).values()}
+    reserve = int(L.DEV_BOX_RESERVE_BYTES)
+    opts = {}
+    for name, o in OPTIONS.items():
+        rel = release_of(tree, [RELAY_CANDIDATES[k]["prefix"] for k in (*o["relocate"], *o["retire"])])
+        dry = relocation_dry_run(o["relocate"])
+        to_dev = int(sum(int(r["to_fetch_bytes"]) for r in dry.get("objects") or [])) if dry.get("ok") is not None \
+            else None
+        if to_dev is None or not dry.get("objects"):
+            to_dev = int(sum(next(r["listed_bytes"] for r in rows if r["name"] == k) for k in o["relocate"]))
+        dev_after = free0 - to_dev
+        stages = {
+            "now": {"relay_used_gib": round(used0 / GIB, 2), "relay_headroom_gib": round(head0 / GIB, 2),
+                    "dev_box_free_gib": round(free0 / GIB, 2)},
+            "after_prep": {"relay_headroom_gib": round(after_prep / GIB, 2),
+                           "dev_box_free_gib": round((free0 - ev[C.kinds(root)["prep"]]) / GIB, 2)},
+            "after_storage_option": {"relay_headroom_gib": round((after_prep + rel["freed_bytes"]) / GIB, 2),
+                                     "dev_box_free_gib": round((dev_after - ev[C.kinds(root)["prep"]]) / GIB, 2)},
+            "pair_peak": {"relay_headroom_left_gib": round((after_prep + rel["freed_bytes"] - pair_need) / GIB, 2),
+                          "dev_box_free_left_gib": round((dev_after - ev[C.kinds(root)["prep"]]
+                                                          - ev[C.kinds(root)["train"]]) / GIB, 2)},
+            "after_the_round": {"relay_headroom_gib": round((after_prep + rel["freed_bytes"]
+                                                             - int(need["after_the_round"]["added_bytes"])
+                                                             + prep_add) / GIB, 2)}}
+        opts[name] = {"relocate": list(o["relocate"]), "retire": list(o["retire"]), "release": rel,
+                      "slack_gib": round((rel["freed_bytes"] - short) / GIB, 2), "closes_the_gap": rel["freed_bytes"] >= short,
+                      "to_dev_box_bytes": to_dev, "dev_box_free_after_gib": round(dev_after / GIB, 2),
+                      "dev_box_keeps_reserve": dev_after - ev[C.kinds(root)["prep"]] - ev[C.kinds(root)["train"]]
+                      >= reserve,
+                      "stages": stages, "relocation_dry_run": dry}
+    return {"headroom_now_gib": round(head0 / GIB, 2), "prep_adds_gib": round(prep_add / GIB, 2),
+            "headroom_after_prep_gib": round(after_prep / GIB, 2), "pair_need_gib": need["pair"]["need_gib"],
+            "shortfall_bytes": max(0, short), "shortfall_gib": round(max(0, short) / GIB, 2), "candidates": rows,
+            "options": opts, "preferred": "option_a: the dev-box relocation keeps every weight byte (the maintainer's "
+                                          "preference: the existing dev-box migration path first)",
+            "round_objects": round_objects(tree, root, state),
+            "reserves_counted_once": {
+                "relay_pair_margin": "the largest arm's registered storage.relay_margin_gib, once, inside pair_need",
+                "relay_prep_margin": "launch.init_relay_bytes' 1 GiB: the prep kind's admission before its upload only; "
+                                     "after it the pair is read against the init's bytes, not the margin as well",
+                "dev_box": f"the {reserve / GIB:.0f} GiB reserve once, beside each kind's evidence bound "
+                           f"({ {k: round(v / GIB, 2) for k, v in ev.items()} } GiB)",
+                "pair_peak": "rotation peak (two save points per arm during a handoff, under the relay lock) and the "
+                             "finals, per `depth_merge.session.pair_relay_need`"},
             "not_done": "nothing is moved, retired or bought in this round; the maintainer chooses; the relay's headroom "
                         "is read live again at every issue and launch"}
 
 
 def funding(t: dict, pos: dict | None, root: Path = C.REPO) -> dict:
-    prep = float(t["prep"]["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD
+    owed = t["prep"].get("owed") not in ("nothing", "analysis")
+    prep = (float(t["prep"]["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD) if owed else 0.0
     train = float(t["train"]["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD
     out = {"prep_need_usd": round(prep, 4), "train_need_usd": round(train, 4), "both_usd": round(prep + train, 4),
+           "prep_owed": t["prep"].get("owed"),
            "rule": "each request's cap (the launcher's all-in at its driver-minute bound) + the $1.00 teardown reserve; "
-                   "the closed mos_train kind's remainder funds nothing"}
+                   "a prep that owes nothing on a GPU needs nothing (a completed session's cost is in committed); the "
+                   "closed mos_train kind's remainder funds nothing"}
     if pos:
         left, bal = float(pos["project_remaining_usd"]), float(pos.get("balance_usd") or 0.0)
         out.update(live={k: pos.get(k) for k in ("fetched_utc", "provider_billed_usd", "committed_usd",
@@ -385,23 +676,25 @@ def funding(t: dict, pos: dict | None, root: Path = C.REPO) -> dict:
 
 
 def quote(live: bool = False, root: Path = C.REPO) -> dict:
+    from stages.multi_operator_initialization import prep_driver as PD
     p = price()
-    t = {"prep": prep_terms(p, root), "train": train_terms(p, root)}
+    state = prep_state(root)
+    t = {"prep": prep_terms(p, root, state), "train": train_terms(p, root)}
     pos = None
-    storage = {"relay": relay_need(root), "container_disk": container_disk(t, root)}
+    storage = {"relay": relay_need(root, state), "container_disk": container_disk(t, root),
+               "prep_host_memory": {k: v for k, v in PD.resource_plan(root).items() if k != "inputs"}}
     if live:
         from shared import study_engineering as SE
         from stages.depth_merge import storage as STO
         pos = SE.live_position()
         r = STO.live()
         storage["relay"]["live"] = {k: r[k] for k in ("headroom_gib", "used_gib", "utc")}
-        storage["relay"]["live"]["prep_fits"] = r["headroom_bytes"] >= storage["relay"]["prep_bytes"]
+        storage["relay"]["live"]["prep_fits"] = r["headroom_bytes"] >= storage["relay"]["prep_admission_bytes"]
         storage["relay"]["live"]["pair_fits_after_prep"] = (r["headroom_bytes"] - storage["relay"]["prep_bytes"]
                                                            >= storage["relay"]["pair"]["need_bytes"])
         dev = STO.dev_box_live()
-        storage["relay_plan"] = storage_plan(r, storage["relay"], dev)
+        storage["relay_plan"] = storage_plan(r, storage["relay"], dev, relay_tree(), root, state)
         storage["dev_box"] = {k: dev[k] for k in ("path", "free_gib", "utc", "note")}
-        storage["dev_box"]["need_gib"] = {"prep_evidence": 0.5, "pair_evidence": 1.5, "reserve": 2.0}
     return {"schema": SCHEMA, "computed_utc": C.utc(), "price_bound_usd_per_hour": p, **t,
             "funding": funding(t, pos, root), "storage": storage,
             "not_counted": ["the untrained Q24 init, the pack and the teacher (on the relay / the hub already)",

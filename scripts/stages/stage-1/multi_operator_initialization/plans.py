@@ -71,7 +71,7 @@ HYBRID_REASONS = {
     "units.0.config.lineage.initialization": (INIT, "the hybrid's untrained init (width -> depth from the original "
                                                     "teacher); null in the expected plan"),
     "units.0.initialization": (INIT, "the init's artifact digest and relay copy (null in the expected plan), its "
-                                     "recurrent config and the schedule: 22 blocks on 36 logical layers"),
+                                     "recurrent config and the schedule (structure.json :: hybrid.depth)"),
     "units.0.bytes": (STRUCT, "the hybrid's checkpoint sizes (structure.json)"),
     "units.0.config.loss.module_output.layers": (TERM, "logical_position: each logical call against the teacher "
                                                        "layer of that position (same_index cannot read a schedule)"),

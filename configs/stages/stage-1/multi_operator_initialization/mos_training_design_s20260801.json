@@ -6,25 +6,32 @@
  "status": "MOI round 1, the second seed of Q24 + MOS: PREPARED at $0, nothing granted or issued",
  "question": "with FAA's Q24 structure, untrained initialization, training data and recovery budget fixed, does supervising every block's attention output and FFN output (each as it is written into the residual stream) against the teacher's improve the recovered model's reasoning and generation behaviour?",
  "decided": {
-  "by": "maintainer brief (2026-12-27 UTC)",
+  "by": "maintainer brief (2026-12-27 UTC), revised by the maintainer's brief of 2026-12-28 UTC",
   "question": "with the final parameter budget fixed, how should width and depth share the parameter deletion? Width: the existing attention + FFN initialization; depth: U-FL's uniform selection, previous-kept fill and recurrent parameter sharing; the build order fixed as width -> depth (no order control)",
   "fixed": [
-   "round 1: ONE hybrid configuration only, 4B -> attention + FFN -> ~3B -> U-FL depth -> ~2B (each step deletes ~1B parameters in absolute count, not the same compression ratio), against the completed Q24 + MOS seed 20260726 (4B -> attention + FFN -> 2B), its final e4175b18... and both modes' sealed sets reused, never retrained or regenerated",
+   "round 1: ONE hybrid configuration only, chosen by the maintainer 2026-12-28: Q24's 24 query heads, FFN 4,864, 28 parameter blocks executed on 36 logical positions (4B -> attention + FFN -> ~2.49B -> U-FL depth -> ~2.02B; the width step deletes ~1.53B and the depth step ~0.47B, the ratio of the two DELETED counts r = (P_teacher - P_width) / (P_width - P_final) about 3.29, 'approximately 3:1' -- not a ratio of layer counts or of compression factors, and never adjusted toward an exact 3:1), against the completed Q24 + MOS seed 20260726 (4B -> attention + FFN -> 2B), its final e4175b18... and both modes' sealed sets reused, never retrained or regenerated",
    "in parallel with it: Q24 + MOS at seed 20260801 (a repeat of the reference recipe): the same untrained Q24 init 1d37d5f9... trained from scratch, lambda 3.8 unchanged, the same pack, packing, 9,701 steps, optimizer, schedule and evaluation protocol; only the training seed changes, by the project's existing mechanism; no seed-1 save point or final is ever a starting point",
-   "no other FAA configuration, no Q24 without MOS, no second seed of the hybrid; no 8x, residual-width initialization or initialization-order study",
+   "no other FAA configuration, no Q24 without MOS, no second seed of the hybrid, no 24-block or other depth control; no 8x, residual-width initialization or initialization-order study",
    "the objective of every new candidate: L = 0.25 L_CE + L_KD + lambda L_MOS, MOS as frozen (o_proj output before the first residual add, down_proj output before the second; per-token ||s - t||^2 / ||t||^2; attention and FFN each half; averaged over logical execution positions; the KD mask, the whole effective batch's KD rows and the numerics as registered); U-FL's whole-layer hidden-state MSE and its 2.5 coefficient are NOT carried over",
    "a recurrent model is supervised per logical call: student logical position p against teacher layer p's attention / FFN output; a shared block called several times gives a term per call; its parameters are registered once and their gradient sums every call; no call is aligned to the teacher layer its weights came from; checkpointing recomputation never collects or counts a term twice; nothing in src/aadistill names a layer count, block count, size, model or experiment",
    "lambda: Q24 seed 2 keeps the frozen 3.8 (the structure, initialization and objective are unchanged); every NEW structure is calibrated once on its real untrained initialization by the same rule (rho_b = ||grad L_MOS,b|| / ||grad(0.25 L_CE,b + L_KD,b)||, lambda = round to two significant digits of 0.25 / median_b rho_b) on MOS's same eight registered training batches and the same gradient-norm reading, the norm over the unique trainable parameters (a shared parameter counted once, never once per call); never from formal evaluation results, never adjusted during training, no attention / FFN split coefficients, no lambda grid; 0.25 stays the empirical convention, not a claim about the term's share over training or in AdamW's update. The seven earlier empirical hard checks are not restored; the closed MOS numerics study is not reopened. A coefficient not yet measured stays undetermined: 3.8 is never the hybrid's placeholder",
-   "no recovery training between the two initialization operators: teacher weights -> width initialization -> depth initialization -> final candidate -> one full recovery training; the intermediate ~3B (round 1) and ~2B (round 2) are untrained initializations, recorded by structure, mapping and parameter count, never persisted as weights for show; the teacher, KD and MOS targets stay the original teacher, never an intermediate compressed model",
+   "no recovery training between the two initialization operators: teacher weights -> width initialization -> depth initialization -> final candidate -> one full recovery training; the width intermediate (round 1: ~2.49B; round 2: per candidate) is an untrained initialization, recorded by structure, mapping and parameter count, never persisted as weights for show; the teacher, KD and MOS targets stay the original teacher, never an intermediate compressed model",
    "width selection: the existing method and its statistics on the original teacher; a complete importance table and selection whose input identity is the same are reused, not re-measured; the width is never re-selected on the depth-compressed model",
    "old and new identities: Q24's coefficient source, frozen records, generations, scores and results stay as they are; the new implementation and candidates bind their real identities; no historical hash is rewritten; the ordinary non-recurrent Q24 path is verified to keep the registered loss and reduction; if the second seed runs a new compatible implementation, the plan difference says so",
    "execution: the existing two-GPU independent chain (one pod, two L40S, one independent training process per GPU, not DDP), released together by the barrier once both arms' initialization, coefficient and own checks are in place; each arm's unit, plan, resume identity, outputs, evaluation and completion independent; one arm finishing is not the round finishing; a lawful continuation reuses progress and never retrains a finished arm; seed 1's, the other arm's or another coefficient's save points never cross; L40S first with no needless datacenter restriction, A100 only after a measured L40S out-of-memory, proposed separately",
    "this round: $0 only -- no paid session issued or launched, no GPU build, calibration, training or evaluation, no change to the project cap, no top-up, no storage bought, no merge to main; the GPU work is a separate, concrete request"
+  ],
+  "revisions": [
+   {
+    "utc_date": "2026-12-28",
+    "by": "maintainer brief 2026-12-28 (UTC)",
+    "what": "round 1's hybrid replaced: Q24's 24 heads + FFN 4,864 + 28 blocks on 36 logical positions instead of the 22-block FFN-6,912 candidate; round 2 re-registered (three candidates, three comparisons); the earlier candidate's preparation kept as history (superseded), never built or trained; limited repairs of the preparation chain (model release before the engineering steps, the archive takeover, the host-memory plan, the engineering cases' completeness, the quote by current state, disk units, entry dry runs)"
+   }
   ]
  },
  "round": {
   "path": "configs/stages/stage-1/multi_operator_initialization/round.json",
-  "sha256": "d99e79777ff2b2ccd1fa8c8c357b416fb1995c9f6900cfe543bd15c52751b762"
+  "sha256": "2be4e1613c811383bd6c0add11581d8fe368ad641c7b1aa247267da131c3358c"
  },
  "derived_from": {
   "path": "configs/stages/stage-1/module_output_supervision/design.json",
@@ -330,7 +337,7 @@
   },
   "plan": "logs/stages/stage-1/multi_operator_initialization/plans/training_plan_mos_q24_s20260801.json",
   "seed_decision": {
-   "by": "maintainer brief (2026-12-27 UTC)",
+   "by": "maintainer brief (2026-12-27 UTC), revised by the maintainer's brief of 2026-12-28 UTC",
    "what": "a second training seed (20260801) of the reference recipe; the seed changes the data order and the validation order only (plans.py :: seed_effects); lambda 3.8 unchanged",
    "independence": "the unit's name, relay prefix, finals record, evidence and closeouts are its own; seed 1's completion never counts for it and no seed-1 save point or final is a resume source"
   }

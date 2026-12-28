@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. MOI round 1 PREPARED at $0 for review; the hybrid's init NOT BUILT, its lambda NOT MEASURED; nothing granted. Owner: multi_operator_initialization/budget/decisions.md.",
+ "blocker": "BLOCKED NO. MOI round 1 REVISED at $0 for review (the 28-block hybrid); its init NOT BUILT, its lambda NOT MEASURED; nothing granted. Owner: multi_operator_initialization/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",
@@ -139,12 +139,12 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 OPEN. The maintainer reviews MOI's preparation (moi_prep first, then moi_train).",
+ "next": "Stage 1 OPEN. The maintainer reviews MOI's revised preparation (moi_prep first, then moi_train).",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "the maintainer's review of MOI round 1 (PREPARATION.md); no paid step before a grant",
-  "not_next": "no issue or launch without a grant; no build, calibration or training at $0; no relay object moved or retired, no storage bought, no cap change or top-up without the maintainer. Owner: multi_operator_initialization/budget/decisions.md 2026-12-27.",
-  "status": "Stage 1 OPEN; FAA: Q24 above central; MOS above Q24 in both modes (one seed, closed out); MOI round 1 prepared at $0 (hybrid ~2B + Q24 + MOS seed 2), round 2 registered; depth: R historical, U-FL fixed reference.",
+  "next_work": "the maintainer's review of MOI round 1 as revised 2026-12-28 (PREPARATION.md); no paid step before a grant",
+  "not_next": "no issue or launch without a grant; no build, calibration or training at $0; no relay object moved or retired, no storage bought, no cap change or top-up without the maintainer; the 22-block candidate never built. Owner: multi_operator_initialization/budget/decisions.md 2026-12-28.",
+  "status": "Stage 1 OPEN; FAA: Q24 above central; MOS above Q24 in both modes (one seed, closed out); MOI round 1 revised at $0 (28-block hybrid ~2B + Q24 + MOS seed 2), round 2 registered; depth: R historical, U-FL fixed reference.",
   "then": "nothing follows automatically: every further grant is the maintainer's"
  },
  "phase_b_result": {

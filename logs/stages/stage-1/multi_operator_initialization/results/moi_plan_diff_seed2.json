@@ -91,7 +91,7 @@
   {
    "leaf": "design_sha256",
    "seed_1": "d8d0c8b1529ad6b59f1840a012c690d1c59d597011f0dfc4b052edd6385f3f19",
-   "seed_2": "1e39fb95a0c9cea2ac71fac347eeecee9a2e9448e7265eae85815d748e104bc4",
+   "seed_2": "3356cac8f8ba9fe13913f9d2f89dc3f7e134902d7b629b5b37a2216eef44d679",
    "category": "design_binding",
    "why": "the registered second-seed design"
   },
@@ -112,7 +112,7 @@
   {
    "leaf": "seed_decision.by",
    "seed_1": "<absent>",
-   "seed_2": "maintainer brief (2026-12-27 UTC)",
+   "seed_2": "maintainer brief (2026-12-27 UTC), revised by the maintainer's brief of 2026-12-28 UTC",
    "category": "seed",
    "why": "the decision that adds this seed"
   },
@@ -154,7 +154,7 @@
   {
    "leaf": "training_design.sha256",
    "seed_1": "<absent>",
-   "seed_2": "1e39fb95a0c9cea2ac71fac347eeecee9a2e9448e7265eae85815d748e104bc4",
+   "seed_2": "3356cac8f8ba9fe13913f9d2f89dc3f7e134902d7b629b5b37a2216eef44d679",
    "category": "design_binding",
    "why": "the registered second-seed design (path and sha256)"
   },

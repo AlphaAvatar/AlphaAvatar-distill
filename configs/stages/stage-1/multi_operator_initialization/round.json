@@ -3,22 +3,29 @@
  "study_id": "MOI",
  "experiment": "multi_operator_initialization",
  "stage": "stage-1",
- "status": "PREPARED at $0, READY_FOR_REVIEW: nothing granted, issued, built, calibrated, trained or evaluated; the hybrid's initialization and its coefficient do not exist yet (no identity, no value)",
+ "status": "PREPARED at $0 (revised 2026-12-28 UTC), READY_FOR_REVIEW: nothing granted, issued, built, calibrated, trained or evaluated; the hybrid's initialization and its coefficient do not exist yet (no identity, no value)",
  "decided": {
-  "by": "maintainer brief (2026-12-27 UTC)",
+  "by": "maintainer brief (2026-12-27 UTC), revised by the maintainer's brief of 2026-12-28 UTC",
   "question": "with the final parameter budget fixed, how should width and depth share the parameter deletion? Width: the existing attention + FFN initialization; depth: U-FL's uniform selection, previous-kept fill and recurrent parameter sharing; the build order fixed as width -> depth (no order control)",
   "fixed": [
-   "round 1: ONE hybrid configuration only, 4B -> attention + FFN -> ~3B -> U-FL depth -> ~2B (each step deletes ~1B parameters in absolute count, not the same compression ratio), against the completed Q24 + MOS seed 20260726 (4B -> attention + FFN -> 2B), its final e4175b18... and both modes' sealed sets reused, never retrained or regenerated",
+   "round 1: ONE hybrid configuration only, chosen by the maintainer 2026-12-28: Q24's 24 query heads, FFN 4,864, 28 parameter blocks executed on 36 logical positions (4B -> attention + FFN -> ~2.49B -> U-FL depth -> ~2.02B; the width step deletes ~1.53B and the depth step ~0.47B, the ratio of the two DELETED counts r = (P_teacher - P_width) / (P_width - P_final) about 3.29, 'approximately 3:1' -- not a ratio of layer counts or of compression factors, and never adjusted toward an exact 3:1), against the completed Q24 + MOS seed 20260726 (4B -> attention + FFN -> 2B), its final e4175b18... and both modes' sealed sets reused, never retrained or regenerated",
    "in parallel with it: Q24 + MOS at seed 20260801 (a repeat of the reference recipe): the same untrained Q24 init 1d37d5f9... trained from scratch, lambda 3.8 unchanged, the same pack, packing, 9,701 steps, optimizer, schedule and evaluation protocol; only the training seed changes, by the project's existing mechanism; no seed-1 save point or final is ever a starting point",
-   "no other FAA configuration, no Q24 without MOS, no second seed of the hybrid; no 8x, residual-width initialization or initialization-order study",
+   "no other FAA configuration, no Q24 without MOS, no second seed of the hybrid, no 24-block or other depth control; no 8x, residual-width initialization or initialization-order study",
    "the objective of every new candidate: L = 0.25 L_CE + L_KD + lambda L_MOS, MOS as frozen (o_proj output before the first residual add, down_proj output before the second; per-token ||s - t||^2 / ||t||^2; attention and FFN each half; averaged over logical execution positions; the KD mask, the whole effective batch's KD rows and the numerics as registered); U-FL's whole-layer hidden-state MSE and its 2.5 coefficient are NOT carried over",
    "a recurrent model is supervised per logical call: student logical position p against teacher layer p's attention / FFN output; a shared block called several times gives a term per call; its parameters are registered once and their gradient sums every call; no call is aligned to the teacher layer its weights came from; checkpointing recomputation never collects or counts a term twice; nothing in src/aadistill names a layer count, block count, size, model or experiment",
    "lambda: Q24 seed 2 keeps the frozen 3.8 (the structure, initialization and objective are unchanged); every NEW structure is calibrated once on its real untrained initialization by the same rule (rho_b = ||grad L_MOS,b|| / ||grad(0.25 L_CE,b + L_KD,b)||, lambda = round to two significant digits of 0.25 / median_b rho_b) on MOS's same eight registered training batches and the same gradient-norm reading, the norm over the unique trainable parameters (a shared parameter counted once, never once per call); never from formal evaluation results, never adjusted during training, no attention / FFN split coefficients, no lambda grid; 0.25 stays the empirical convention, not a claim about the term's share over training or in AdamW's update. The seven earlier empirical hard checks are not restored; the closed MOS numerics study is not reopened. A coefficient not yet measured stays undetermined: 3.8 is never the hybrid's placeholder",
-   "no recovery training between the two initialization operators: teacher weights -> width initialization -> depth initialization -> final candidate -> one full recovery training; the intermediate ~3B (round 1) and ~2B (round 2) are untrained initializations, recorded by structure, mapping and parameter count, never persisted as weights for show; the teacher, KD and MOS targets stay the original teacher, never an intermediate compressed model",
+   "no recovery training between the two initialization operators: teacher weights -> width initialization -> depth initialization -> final candidate -> one full recovery training; the width intermediate (round 1: ~2.49B; round 2: per candidate) is an untrained initialization, recorded by structure, mapping and parameter count, never persisted as weights for show; the teacher, KD and MOS targets stay the original teacher, never an intermediate compressed model",
    "width selection: the existing method and its statistics on the original teacher; a complete importance table and selection whose input identity is the same are reused, not re-measured; the width is never re-selected on the depth-compressed model",
    "old and new identities: Q24's coefficient source, frozen records, generations, scores and results stay as they are; the new implementation and candidates bind their real identities; no historical hash is rewritten; the ordinary non-recurrent Q24 path is verified to keep the registered loss and reduction; if the second seed runs a new compatible implementation, the plan difference says so",
    "execution: the existing two-GPU independent chain (one pod, two L40S, one independent training process per GPU, not DDP), released together by the barrier once both arms' initialization, coefficient and own checks are in place; each arm's unit, plan, resume identity, outputs, evaluation and completion independent; one arm finishing is not the round finishing; a lawful continuation reuses progress and never retrains a finished arm; seed 1's, the other arm's or another coefficient's save points never cross; L40S first with no needless datacenter restriction, A100 only after a measured L40S out-of-memory, proposed separately",
    "this round: $0 only -- no paid session issued or launched, no GPU build, calibration, training or evaluation, no change to the project cap, no top-up, no storage bought, no merge to main; the GPU work is a separate, concrete request"
+  ],
+  "revisions": [
+   {
+    "utc_date": "2026-12-28",
+    "by": "maintainer brief 2026-12-28 (UTC)",
+    "what": "round 1's hybrid replaced: Q24's 24 heads + FFN 4,864 + 28 blocks on 36 logical positions instead of the 22-block FFN-6,912 candidate; round 2 re-registered (three candidates, three comparisons); the earlier candidate's preparation kept as history (superseded), never built or trained; limited repairs of the preparation chain (model release before the engineering steps, the archive takeover, the host-memory plan, the engineering cases' completeness, the quote by current state, disk units, entry dry runs)"
+   }
   ]
  },
  "teacher": {
@@ -45,26 +52,16 @@
    "what": "FAA's full per-neuron FFN score table on the original teacher (36 x 9,728, float64: E[|a_j|] x ||down column j||, ffn.activation_importance_v0 under calib.hybrid_d4_base@v2), measured once on the build pod; its record says it reproduces every kept set of that build"
   }
  },
- "structure_rule": {
-  "id": "moi.width_then_depth.equal_split_v1",
-  "comparator_parameters": "the completed Q24 + MOS final's count (2,028,862,976, FAA's Q24 structure): the fixed final budget",
-  "attention": "the comparator's own attention selection, unchanged: 24 of 32 query heads per block, every KV head (FAA selection.json :: attention.arms.faa_ffn3200_q24, the existing attention.activation_importance_v1 table on the original teacher); the width step therefore differs from Q24's only in the FFN width it keeps",
-  "blocks": "B = round(B*), B* the depth that splits the comparator's total deletion D = N_teacher - N_comparator equally at the per-block size the equal split gives: the width step deletes D / 2 over the teacher's 36 blocks (each block keeps L* = L_teacher - D / 72 parameters) and the depth step deletes D / 2 in whole blocks of L*, so B* = 36 - (D / 2) / L*",
-  "ffn": "with B fixed, the FFN width F (a multiple of 128, the existing operator's alignment in FAA, at most the teacher's 9,728) whose real-model final count is closest to the comparator's",
-  "counts": "every count from the real model implementation on the meta device (transformers Qwen3ForCausalLM for the teacher and the intermediate, aadistill RecurrentDepthForCausalLM for the final, unique parameters, the tied head once): structure.py",
-  "not_a_search": "one rule, one configuration; no candidate is trained, evaluated or ranked",
-  "approximate": "maintainer 2026-12-27: the two steps' deletions are each about 1B, an approximate split, not an exact 1:1; the rule rounds the equal-split depth to whole blocks and the FFN width to the operator's 128 alignment, and the resulting split is reported as it is"
- },
  "arms": {
   "hybrid": {
-   "name": "moi_ffn6912_q24_u22",
-   "label": "Q24's attention + FFN 6,912 (width, ~3B) -> U-FL 22 blocks on 36 logical positions (depth, ~2B) + CE / KD + MOS per logical call",
-   "label_zh": "宽度：Q24 的 attention 选择 + FFN 6,912（约 3B）→ 深度：U-FL 均匀保留 22 块、36 个逻辑位置（约 2B）；CE / KD + 按逻辑调用的 MOS",
+   "name": "moi_ffn4864_q24_u28",
+   "label": "Q24's attention + FFN 4,864 (width, ~2.49B) -> U-FL 28 blocks on 36 logical positions (depth, ~2.02B) + CE / KD + MOS per logical call",
+   "label_zh": "宽度：Q24 的 attention 选择 + FFN 4,864（约 2.49B）→ 深度：U-FL 均匀保留 28 块、36 个逻辑位置（约 2.02B）；CE / KD + 按逻辑调用的 MOS",
    "seed": 20260726,
    "depth": {
     "method": "U-FL: uniform_endpoint_kept (the first and last block and the first of each near-equal interior group), every deleted position filled by the PREVIOUS kept block (layer_merge.spans_from_kept_blocks), recurrent parameter sharing (aad_recurrent_depth), the untrained copy initialization (keep_blocks: the kept blocks' tensors verbatim)",
     "logical_layers": 36,
-    "parameter_blocks": "structure.py (the rule above)"
+    "parameter_blocks": "round.json :: configuration.parameter_blocks (28)"
    },
    "module_output": {
     "points": [
@@ -94,14 +91,44 @@
   "repeatability": "Q24 + MOS seed 20260801 and seed 20260726 each reported, with a descriptive comparison; never pooled with the hybrid into a two-seed paired comparison, and the lower baseline seed is never chosen as the comparator"
  },
  "round_2": {
-  "status": "REGISTERED, NOT PREPARED: its execution is prepared after round 1's review; it does not presuppose that round 1's hybrid wins; no structure, plan, grant or session",
-  "routes": {
-   "width_only_1b": "4B -> attention + FFN -> ~1B",
-   "hybrid_1b": "4B -> attention + FFN -> ~2B -> U-FL depth -> ~1B"
+  "status": "REGISTERED, NOT PREPARED: three candidates and three comparison questions only; no structure chosen, no calibration, plan, quote, grant or session; prepared after round 1's review; it does not presuppose that round 1's hybrid wins",
+  "ratio": "r = (P_teacher - P_width) / (P_width - P_final): the deleted parameter counts of the width and the depth step",
+  "candidates": {
+   "width_only_1b": {
+    "nominal_path": "4B -> 1B",
+    "width_deletion": "~3B",
+    "depth_deletion": "0",
+    "operators": "the attention + FFN width initialization only"
+   },
+   "hybrid_2to1": {
+    "nominal_path": "4B -> 2B -> 1B",
+    "width_deletion": "~2B",
+    "depth_deletion": "~1B",
+    "operators": "width, then U-FL depth (uniform selection, previous-kept fill, recurrent sharing)"
+   },
+   "hybrid_3to1": {
+    "nominal_path": "4B -> 1.75B -> 1B",
+    "width_deletion": "~2.25B",
+    "depth_deletion": "~0.75B",
+    "operators": "width, then U-FL depth"
+   }
   },
-  "common": "both arms at seed 20260726, trained at the same time (the two-GPU chain), the same recovery budget and evaluation protocol, MOS per logical call with each new structure's own calibrated coefficient",
-  "feasibility": "structure.py :: round_2 (real-model counts of the legal sizes; no configuration is chosen here)",
-  "query_heads": "at least 24 per block (query_heads.minimum); structure.py :: round_2 counts only 24 and 32"
+  "nominal": "the paths are nominal sizes for discussion; round 2's preparation fixes the real counts and ratios from the real teacher, one common ~1B final budget and legal structure sizes",
+  "questions": [
+   "does the 2:1 hybrid gain over the width-only candidate?",
+   "does the 3:1 hybrid gain over the width-only candidate?",
+   "between the two hybrids, which allocation is the better one?"
+  ],
+  "common": [
+   "the three arms first at one seed, 20260726, one seed each",
+   "every arm from the original teacher; the two hybrids width first, then depth, no training in between; the width-only arm the width initialization only",
+   "the same recovery steps, data and evaluation protocol",
+   "each new structure's MOS coefficient calibrated by the same rule, never 3.8 carried over",
+   "three comparisons registered in advance; their statistical reading (multiplicity included) fixed in round 2's preparation, never the single comparison's m = 1 wording",
+   "a structure comparison at a fixed final parameter budget and recovery steps: not compute-matched, and no study of the reversed initialization order"
+  ],
+  "open": "the query heads, FFN width and parameter blocks of each candidate: decided in round 2's preparation; round 1's Q24 heads and 28 blocks are no constraint on round 2",
+  "feasibility": "structure.py :: round_2 (legal sizes near ~1B at every head count the attention operator builds; no configuration chosen)"
  },
  "kinds": {
   "prep": "moi_prep",
@@ -132,12 +159,45 @@
  "query_heads": {
   "minimum": 24,
   "by": "maintainer 2026-12-27",
-  "rule": "every MOI structure keeps at least 24 of the teacher's 32 query heads per block (24 or 32: multiples of the 8 KV heads, which the attention operator preserves); round 1's hybrid keeps Q24's 24"
+  "applies_to": "round 1 only (maintainer 2026-12-28: round 2's head counts are decided in its own preparation)",
+  "rule": "round 1's hybrid keeps at least 24 of the teacher's 32 query heads per block: it keeps Q24's 24"
  },
  "prep": {
-  "host_memory_gib": 48.0,
-  "container_disk_free_gb": 60.0,
-  "admission_min_memory_gb": 62.0,
-  "rule": "the driver's cgroup gate (the container's limit less its usage, never the host's MemAvailable) and its disk gate before any fetch; the runner's admission reads the create answer's memoryInGb before setup (MOS numerics_resources.container_admission). Host need: the bf16 teacher (8.0 GB) and the fp32 student (8.1 GB) loaded on the host before they move, the term's two pinned host buffers (6.04 GB: 72 terms x 8,191 rows x 2,560 x bf16, MOS's measured size at the same term count) and an engineering copy of the student (8.1 GB), with page cache counted as used; disk: the teacher (8.0 GB), the Q24 init (4.1 GB), the pack, the hybrid's products (4.0 GB) and the vLLM package, with margin"
- }
+  "resources": {
+   "assumed": {
+    "vllm_smoke_host_bytes": {
+     "value": 8589934592,
+     "source": "ASSUMED: the vLLM smoke check's engine processes on the host (the interpreter, torch and CUDA libraries, the scheduler, CUDA-graph host buffers; the model's weights are the saved init's page cache, counted beside it): not measured on this image; the driver records the cgroup at that stage (memory_trace). Below the peak stage unless it exceeds the peak less the stage's other objects (resource_plan)"
+    }
+   },
+   "plan": "prep_driver.resource_plan: per stage the host objects alive at once and the disk objects; the driver's gate and the runner's pre-setup admission both read it",
+   "replaces": "the earlier constants (host 48 GiB of headroom, 60 GB of free disk, a 62 GB container at admission): a 62 GB container after setup's measured ~47.6 GB footprint could never give 48 GiB of headroom, so the admission let through draws the gate then refused; both now come from one derivation"
+  },
+  "rule": "the driver's cgroup gate (the container's limit less its usage, never the host's MemAvailable) and its disk gate before any fetch; the runner's admission reads the create answer's memoryInGb before setup (MOS numerics_resources.container_admission) against the same plan's container_min_bytes"
+ },
+ "configuration": {
+  "id": "moi.round1.q24_ffn4864_b28_v1",
+  "by": "maintainer 2026-12-28 (UTC): a discussed choice, not derived by a rule and not searched",
+  "num_attention_heads": 24,
+  "intermediate_size": 4864,
+  "parameter_blocks": 28,
+  "logical_layers": 36,
+  "comparator_parameters": "the completed Q24 + MOS final's count (2,028,862,976, FAA's Q24 structure): the fixed final budget the configuration is read against (the difference reported, not closed)",
+  "attention": "the comparator's own attention selection, unchanged: 24 of 32 query heads per block, every KV head (FAA selection.json :: attention.arms.faa_ffn3200_q24, the existing attention.activation_importance_v1 table on the original teacher)",
+  "ffn": "4,864 of the teacher's 9,728 neurons per block by the existing operator's rule (ffn.activation_importance_v0: per block topk(score, 4864).indices.sort()) on FAA's full score table of the original teacher, reused (the same teacher, operator, profile and config hash); a multiple of the operator's 128 alignment",
+  "depth": "U-FL's uniform selection of 28 of the width model's 36 blocks (uniform_endpoint_kept), every deleted position executed by the previous kept block (spans_from_kept_blocks), recurrent sharing, the kept blocks copied verbatim",
+  "ratio": "r = (P_teacher - P_width) / (P_width - P_final): the deleted counts of the two steps, reported as the real model gives it; not adjusted (the 28-block configuration is fixed)",
+  "counts": "every count from the real model implementation on the meta device (transformers Qwen3ForCausalLM for the teacher and the intermediate, aadistill RecurrentDepthForCausalLM for the final, unique parameters, the tied head once): structure.py",
+  "not_a_search": "one configuration; no candidate is trained, evaluated or ranked to choose it"
+ },
+ "superseded": [
+  {
+   "candidate": "moi_ffn6912_q24_u22",
+   "structure": "Q24's 24 heads + FFN 6,912 on 36 blocks (3,055,156,736), then U-FL's 22 kept blocks on 36 logical positions (2,018,301,952; deletions 967,311,360 + 1,036,854,784, -0.52% vs Q24)",
+   "rule": "moi.width_then_depth.equal_split_v1 (the equal split of Q24's total deletion, B = round(22.39), F the closest multiple of 128)",
+   "prepared": "commit ea2728d3 (2026-12-27 UTC): its structure, selection, recurrent config, design, expected plan, plan diff and quote; round.json at sha256 d99e79777ff2b2ccd1fa8c8c357b416fb1995c9f6900cfe543bd15c52751b762",
+   "withdrawn": "maintainer brief 2026-12-28 (UTC): replaced by moi_ffn4864_q24_u28; never built, calibrated, trained or evaluated; not a control of this round; its derived figures (compute, memory, step time, quote) are not carried to the new candidate",
+   "files": "git show ea2728d3:<path> (configs/stages/stage-1/multi_operator_initialization/{round,selection,recurrent_config_hybrid,design,execution}.json, logs/stages/stage-1/multi_operator_initialization/plans/{structure.json,expected/training_plan_moi_ffn6912_q24_u22.json}, results/moi_{plan_diff_hybrid,quote}.json)"
+  }
+ ]
 }

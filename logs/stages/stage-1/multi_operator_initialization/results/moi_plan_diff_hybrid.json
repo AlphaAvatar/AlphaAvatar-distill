@@ -20,7 +20,7 @@
   {
    "leaf": "arm",
    "seed_1": "mos_q24",
-   "hybrid": "moi_ffn6912_q24_u22",
+   "hybrid": "moi_ffn4864_q24_u28",
    "category": "run_identity",
    "why": "the arm"
   },
@@ -53,7 +53,7 @@
    "why": "the coefficient's binding: the hybrid's own record (null while EXPECTED)"
   },
   {
-   "leaf": "derivation_checks.moi_ffn6912_q24_u22-s20260726.differs_from_source_unit",
+   "leaf": "derivation_checks.moi_ffn4864_q24_u28-s20260726.differs_from_source_unit",
    "seed_1": "<absent>",
    "hybrid": [
     "lineage.initialization.model_safetensors_sha256",
@@ -69,14 +69,14 @@
    "why": "derived: this derivation's comparison with the Q24 + MOS unit"
   },
   {
-   "leaf": "derivation_checks.moi_ffn6912_q24_u22-s20260726.outside_declared",
+   "leaf": "derivation_checks.moi_ffn4864_q24_u28-s20260726.outside_declared",
    "seed_1": "<absent>",
    "hybrid": [],
    "category": "design_binding",
    "why": "derived: this derivation's comparison with the Q24 + MOS unit"
   },
   {
-   "leaf": "derivation_checks.moi_ffn6912_q24_u22-s20260726.source_unit",
+   "leaf": "derivation_checks.moi_ffn4864_q24_u28-s20260726.source_unit",
    "seed_1": "<absent>",
    "hybrid": "mos_q24-s20260726",
    "category": "design_binding",
@@ -125,7 +125,7 @@
   {
    "leaf": "design_sha256",
    "seed_1": "d8d0c8b1529ad6b59f1840a012c690d1c59d597011f0dfc4b052edd6385f3f19",
-   "hybrid": "553aebaf84320273b394905b04c7c8281b6444b6cbdba2758b9b2909679f8fef",
+   "hybrid": "af5ab175e72e057a2ff7a230cf73455b77b8ba57e5b4ac98f56b5d74ec3ebff5",
    "category": "design_binding",
    "why": "this round's design"
   },
@@ -195,7 +195,7 @@
   {
    "leaf": "engine_validation.record",
    "seed_1": "<absent>",
-   "hybrid": "logs/stages/stage-1/multi_operator_initialization/engine_check_moi_ffn6912_q24_u22.json",
+   "hybrid": "logs/stages/stage-1/multi_operator_initialization/engine_check_moi_ffn4864_q24_u28.json",
    "category": "structure",
    "why": "U-FL's engine check for a recurrent model, run in the hybrid's own session"
   },
@@ -237,7 +237,7 @@
   {
    "leaf": "execution.evidence.why_here",
    "seed_1": "Q24's measured least free device memory was 1.20 GiB (its first four steps' probes); the term's own device memory is transient (results/mos_memory.json), measured before the formal training by the diagnostic",
-   "hybrid": "the derived peak leaves 1.19 GiB expected and -2.10 GiB conservative (plans/structure.json :: hybrid.estimates.memory); measured by moi_prep before any formal training",
+   "hybrid": "the derived peak leaves little or no margin under the device's memory (plans/structure.json :: hybrid.estimates.memory, DERIVED, not measured); measured by moi_prep's engineering steps before any formal training",
    "category": "run_identity",
    "why": "the same trainer environment (expandable segments) from this round's execution file"
   },
@@ -251,7 +251,7 @@
   {
    "leaf": "execution.source.sha256",
    "seed_1": "f072aa0fef2c7a27177f70c047fa8ae68bbc495e7fb8913e791edc3271921d44",
-   "hybrid": "9f8fb438bfb3f74ff279be0ca65458b9ba4e0ad21618cae853ab5575f5bf88e3",
+   "hybrid": "931f329462d71d8fd39918df01a4fab6c138c8418d8d6a5802fcd29ce4dd86ad",
    "category": "run_identity",
    "why": "the same trainer environment (expandable segments) from this round's execution file"
   },
@@ -272,7 +272,7 @@
   {
    "leaf": "init_record.path",
    "seed_1": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json",
-   "hybrid": "logs/stages/stage-1/multi_operator_initialization/inits/moi_ffn6912_q24_u22/init_record.json",
+   "hybrid": "logs/stages/stage-1/multi_operator_initialization/inits/moi_ffn4864_q24_u28/init_record.json",
    "category": "initialization",
    "why": "the hybrid's adopted init record (null while EXPECTED)"
   },
@@ -324,7 +324,7 @@
     "mos_q24-s20260726"
    ],
    "hybrid": [
-    "moi_ffn6912_q24_u22-s20260726"
+    "moi_ffn4864_q24_u28-s20260726"
    ],
    "category": "run_identity",
    "why": "the arm's one unit"
@@ -332,28 +332,28 @@
   {
    "leaf": "units.0.arm",
    "seed_1": "mos_q24",
-   "hybrid": "moi_ffn6912_q24_u22",
+   "hybrid": "moi_ffn4864_q24_u28",
    "category": "run_identity",
    "why": "the arm"
   },
   {
    "leaf": "units.0.bytes.final",
    "seed_1": 8115451904,
-   "hybrid": 8073207808,
+   "hybrid": 8089065472,
    "category": "structure",
    "why": "the hybrid's checkpoint sizes (structure.json)"
   },
   {
    "leaf": "units.0.bytes.init",
    "seed_1": 4057725952,
-   "hybrid": 4036603904,
+   "hybrid": 4044532736,
    "category": "structure",
    "why": "the hybrid's checkpoint sizes (structure.json)"
   },
   {
    "leaf": "units.0.bytes.save_point",
    "seed_1": 21234706432,
-   "hybrid": 21107974144,
+   "hybrid": 21155547136,
    "category": "structure",
    "why": "the hybrid's checkpoint sizes (structure.json)"
   },
@@ -367,7 +367,7 @@
   {
    "leaf": "units.0.config.lineage.initialization.provenance.record",
    "seed_1": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json",
-   "hybrid": "logs/stages/stage-1/multi_operator_initialization/inits/moi_ffn6912_q24_u22/init_record.json",
+   "hybrid": "logs/stages/stage-1/multi_operator_initialization/inits/moi_ffn4864_q24_u28/init_record.json",
    "category": "initialization",
    "why": "the hybrid's untrained init (width -> depth from the original teacher); null in the expected plan"
   },
@@ -395,21 +395,21 @@
   {
    "leaf": "units.0.config.out_dir",
    "seed_1": "/workspace/module_output_supervision/units/mos_q24-s20260726/train",
-   "hybrid": "/workspace/multi_operator_initialization/units/moi_ffn6912_q24_u22-s20260726/train",
+   "hybrid": "/workspace/multi_operator_initialization/units/moi_ffn4864_q24_u28-s20260726/train",
    "category": "run_identity",
    "why": "the unit's training directory"
   },
   {
    "leaf": "units.0.config.run_name",
    "seed_1": "stage1_module_output_supervision_mos_q24-s20260726",
-   "hybrid": "stage1_multi_operator_initialization_moi_ffn6912_q24_u22-s20260726",
+   "hybrid": "stage1_multi_operator_initialization_moi_ffn4864_q24_u28-s20260726",
    "category": "run_identity",
    "why": "the run name"
   },
   {
    "leaf": "units.0.config.student_path",
    "seed_1": "/workspace/module_output_supervision/init/mos_q24",
-   "hybrid": "/workspace/multi_operator_initialization/init/moi_ffn6912_q24_u22",
+   "hybrid": "/workspace/multi_operator_initialization/init/moi_ffn4864_q24_u28",
    "category": "run_identity",
    "why": "the pod path of the hybrid's init"
   },
@@ -418,7 +418,7 @@
    "seed_1": "88554488a10af27c6780c932365be44af74b418971c567cd0a04ed473e8b3e15",
    "hybrid": null,
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.execution.layer_to_block",
@@ -426,57 +426,57 @@
    "hybrid": [
     0,
     1,
-    1,
+    2,
     2,
     3,
-    3,
-    4,
     4,
     5,
     5,
     6,
     7,
-    7,
-    8,
     8,
     9,
+    9,
     10,
-    10,
-    11,
     11,
     12,
+    12,
     13,
-    13,
-    14,
     14,
     15,
     15,
     16,
     17,
-    17,
     18,
     18,
     19,
     20,
-    20,
-    21
+    21,
+    22,
+    22,
+    23,
+    24,
+    25,
+    25,
+    26,
+    27
    ],
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.execution.n_logical_layers",
    "seed_1": "<absent>",
    "hybrid": 36,
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.execution.n_parameter_blocks",
    "seed_1": "<absent>",
-   "hybrid": 22,
+   "hybrid": 28,
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.execution.root_layer_of_layer",
@@ -520,126 +520,126 @@
     35
    ],
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.init_record",
    "seed_1": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json",
-   "hybrid": "logs/stages/stage-1/multi_operator_initialization/inits/moi_ffn6912_q24_u22/init_record.json",
+   "hybrid": "logs/stages/stage-1/multi_operator_initialization/inits/moi_ffn4864_q24_u28/init_record.json",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.recurrent_config.path",
    "seed_1": "<absent>",
    "hybrid": "configs/stages/stage-1/multi_operator_initialization/recurrent_config_hybrid.json",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.recurrent_config.sha256",
    "seed_1": "<absent>",
-   "hybrid": "0e931624574a1f0569dadb7d4059a0a640a462a471686e2d94e53978e0c721b3",
+   "hybrid": "c088b62843e831fd79ed5e16f3c277730f293f8c2c27fb0f054dacbf8e3de448",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.recurrent_config.text",
    "seed_1": "<absent>",
-   "hybrid": "{\n  \"architectures\": [\n    \"RecurrentDepthForCausalLM\"\n  ],\n  \"attention_bias\": false,\n  \"attention_dropout\": 0.0,\n  \"bo... (1909 chars)",
+   "hybrid": "{\n  \"architectures\": [\n    \"RecurrentDepthForCausalLM\"\n  ],\n  \"attention_bias\": false,\n  \"attention_dropout\": 0.0,\n  \"bo... (1912 chars)",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.relay",
    "seed_1": "<absent>",
    "hybrid": null,
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.relay.bytes.init/config.json",
    "seed_1": 1594,
    "hybrid": "<absent>",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.relay.bytes.init/model.safetensors",
    "seed_1": 4057771816,
    "hybrid": "<absent>",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.relay.downloaded_sha256.init/config.json",
    "seed_1": "d9c2db82b99cc38234dc7a3fb33685b68b63bbe8d17c136a30be0fd78edb6e31",
    "hybrid": "<absent>",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.relay.downloaded_sha256.init/model.safetensors",
    "seed_1": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
    "hybrid": "<absent>",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.relay.files_sha256.init/config.json",
    "seed_1": "d9c2db82b99cc38234dc7a3fb33685b68b63bbe8d17c136a30be0fd78edb6e31",
    "hybrid": "<absent>",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.relay.files_sha256.init/model.safetensors",
    "seed_1": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
    "hybrid": "<absent>",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.relay.prefix",
    "seed_1": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844",
    "hybrid": "<absent>",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.relay.present",
    "seed_1": [],
    "hybrid": "<absent>",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.relay.quota",
    "seed_1": "2 object(s), 3.78 GiB: ACCEPTED (200) 2/2 granted an upload action",
    "hybrid": "<absent>",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.relay.relay",
    "seed_1": "AlphaAvatar/aadistill-artifacts",
    "hybrid": "<absent>",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.relay.rule",
    "seed_1": "uploaded, downloaded again into a fresh cache and re-hashed",
    "hybrid": "<absent>",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.relay.upload_seconds",
    "seed_1": 29.0,
    "hybrid": "<absent>",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.relay.uploaded",
@@ -649,33 +649,33 @@
    ],
    "hybrid": "<absent>",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.relay.utc",
    "seed_1": "2026-12-23T16:29:59Z",
    "hybrid": "<absent>",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.relay.verified",
    "seed_1": true,
    "hybrid": "<absent>",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.initialization.relay.verify_seconds",
    "seed_1": 27.4,
    "hybrid": "<absent>",
    "category": "initialization",
-   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule: 22 blocks on 36 logical layers"
+   "why": "the init's artifact digest and relay copy (null in the expected plan), its recurrent config and the schedule (structure.json :: hybrid.depth)"
   },
   {
    "leaf": "units.0.unit",
    "seed_1": "mos_q24-s20260726",
-   "hybrid": "moi_ffn6912_q24_u22-s20260726",
+   "hybrid": "moi_ffn4864_q24_u28-s20260726",
    "category": "run_identity",
    "why": "the unit name (arm + seed)"
   }
