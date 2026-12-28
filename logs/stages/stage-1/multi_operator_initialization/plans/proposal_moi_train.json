@@ -2,7 +2,7 @@
  "schema": "aadistill.dmr1.proposal/v1",
  "study": "MOI",
  "status": "proposed",
- "recorded_utc": "2026-12-28T10:51:42Z",
+ "recorded_utc": "2026-12-28T11:04:06Z",
  "gpus": {
   "NVIDIA L40S": 1.11
  },
@@ -348,7 +348,7 @@
    "live": {
     "headroom_gib": 38.938,
     "used_gib": 48.574,
-    "utc": "2026-12-28T10:51:41Z",
+    "utc": "2026-12-28T11:04:04Z",
     "prep_fits": true,
     "pair_fits_after_prep": false
    }
@@ -576,25 +576,25 @@
      "slack_gib": 1.23,
      "closes_the_gap": true,
      "to_dev_box_bytes": 28262727069,
-     "dev_box_free_after_gib": 25.03,
+     "dev_box_free_after_gib": 16.72,
      "dev_box_keeps_reserve": true,
      "stages": {
       "now": {
        "relay_used_gib": 48.57,
        "relay_headroom_gib": 38.94,
-       "dev_box_free_gib": 51.35
+       "dev_box_free_gib": 43.05
       },
       "after_prep": {
        "relay_headroom_gib": 35.17,
-       "dev_box_free_gib": 50.85
+       "dev_box_free_gib": 42.55
       },
       "after_storage_option": {
        "relay_headroom_gib": 61.49,
-       "dev_box_free_gib": 24.53
+       "dev_box_free_gib": 16.22
       },
       "pair_peak": {
        "relay_headroom_left_gib": 1.23,
-       "dev_box_free_left_gib": 23.03
+       "dev_box_free_left_gib": 14.72
       },
       "after_the_round": {
        "relay_headroom_gib": 46.4
@@ -619,7 +619,7 @@
          "present": 4,
          "weights_lfs_sha256_match": true,
          "problems": [],
-         "utc": "2026-12-28T10:51:41Z"
+         "utc": "2026-12-28T11:04:04Z"
         }
        },
        {
@@ -637,7 +637,7 @@
          "present": 2,
          "weights_lfs_sha256_match": true,
          "problems": [],
-         "utc": "2026-12-28T10:51:41Z"
+         "utc": "2026-12-28T11:04:05Z"
         }
        },
        {
@@ -657,7 +657,7 @@
          "present": 4,
          "weights_lfs_sha256_match": true,
          "problems": [],
-         "utc": "2026-12-28T10:51:41Z"
+         "utc": "2026-12-28T11:04:05Z"
         }
        },
        {
@@ -677,16 +677,16 @@
          "present": 4,
          "weights_lfs_sha256_match": true,
          "problems": [],
-         "utc": "2026-12-28T10:51:42Z"
+         "utc": "2026-12-28T11:04:05Z"
         }
        }
       ],
-      "free_gib": 51.35,
+      "free_gib": 43.05,
       "to_fetch_gib": 26.32,
       "reserve_gib": 3.5,
-      "free_after_gib": 25.03,
+      "free_after_gib": 16.72,
       "fits": true,
-      "utc": "2026-12-28T10:51:42Z",
+      "utc": "2026-12-28T11:04:05Z",
       "ok": true,
       "tool": "scripts/maintenance/consolidation/relocate_dms_option_a.py :: plan (its dry run)",
       "not_done": "--fetch / --retire never run here; each object's own decision names it before either runs"
@@ -713,25 +713,25 @@
      "slack_gib": 1.23,
      "closes_the_gap": true,
      "to_dev_box_bytes": 16231009014,
-     "dev_box_free_after_gib": 36.23,
+     "dev_box_free_after_gib": 27.93,
      "dev_box_keeps_reserve": true,
      "stages": {
       "now": {
        "relay_used_gib": 48.57,
        "relay_headroom_gib": 38.94,
-       "dev_box_free_gib": 51.35
+       "dev_box_free_gib": 43.05
       },
       "after_prep": {
        "relay_headroom_gib": 35.17,
-       "dev_box_free_gib": 50.85
+       "dev_box_free_gib": 42.55
       },
       "after_storage_option": {
        "relay_headroom_gib": 61.49,
-       "dev_box_free_gib": 35.73
+       "dev_box_free_gib": 27.43
       },
       "pair_peak": {
        "relay_headroom_left_gib": 1.23,
-       "dev_box_free_left_gib": 34.23
+       "dev_box_free_left_gib": 25.93
       },
       "after_the_round": {
        "relay_headroom_gib": 46.4
@@ -756,7 +756,7 @@
          "present": 4,
          "weights_lfs_sha256_match": true,
          "problems": [],
-         "utc": "2026-12-28T10:51:42Z"
+         "utc": "2026-12-28T11:04:05Z"
         }
        },
        {
@@ -776,16 +776,16 @@
          "present": 4,
          "weights_lfs_sha256_match": true,
          "problems": [],
-         "utc": "2026-12-28T10:51:42Z"
+         "utc": "2026-12-28T11:04:06Z"
         }
        }
       ],
-      "free_gib": 51.35,
+      "free_gib": 43.05,
       "to_fetch_gib": 15.12,
       "reserve_gib": 3.5,
-      "free_after_gib": 36.23,
+      "free_after_gib": 27.93,
       "fits": true,
-      "utc": "2026-12-28T10:51:42Z",
+      "utc": "2026-12-28T11:04:06Z",
       "ok": true,
       "tool": "scripts/maintenance/consolidation/relocate_dms_option_a.py :: plan (its dry run)",
       "not_done": "--fetch / --retire never run here; each object's own decision names it before either runs"
@@ -829,8 +829,8 @@
   },
   "dev_box": {
    "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-   "free_gib": 51.35,
-   "utc": "2026-12-28T10:51:41Z",
+   "free_gib": 43.05,
+   "utc": "2026-12-28T11:04:04Z",
    "note": "the filesystem is shared with another project; its use moves without this project"
   }
  },
@@ -842,11 +842,11 @@
   "project_cap_needed_usd": 1639.0,
   "expected_both_usd": 53.09,
   "live": {
-   "fetched_utc": "2026-12-28T10:51:03+00:00",
-   "provider_billed_usd": 1568.0939,
-   "committed_usd": 1568.3889,
+   "fetched_utc": "2026-12-28T11:03:28+00:00",
+   "provider_billed_usd": 1568.21,
+   "committed_usd": 1568.389,
    "project_cap_usd": 1585.0,
-   "project_remaining_usd": 16.6111,
+   "project_remaining_usd": 16.611,
    "balance_usd": 16.6410765332,
    "account_pods": [],
    "account_volumes": []

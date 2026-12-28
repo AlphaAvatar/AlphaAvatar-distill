@@ -335,22 +335,7 @@ def supplement_paths(gpath: Path, root: Path = REPO_ROOT) -> list[Path]:
     return sorted((Path(root) / gpath.parent).glob(f"{gpath.stem}.supplement_*.json"))
 
 
-def with_supplement(study: Study, kind: str | None, root: Path, gpath: Path, g: dict) -> dict:
-    """The grant as its named supplement restates it (a later maintainer decision on the SAME study and kind): the
-    base grant file stays as written and keeps funding its own runs' record; the supplement binds it by path and
-    sha256 and restates `SUPPLEMENT_TERMS` (its own ceiling counts the kind's every run, the earlier ones included:
-    `envelope` reads the kind's spend, never a reset). Refused: more than one supplement, another study or kind, a
-    base that is not the bytes bound, no decision, a per-session cap above the ceiling. The supplement becomes the
-    grant's ``_source`` (an issued artifact binds it, and through it the base)."""
-    found = supplement_paths(gpath, root)
-    if not found:
-        return g
-    if len(found) > 1:
-        raise AuthorizationError(f"{gpath} has {len(found)} supplements; one is read, a second needs its own rule")
-    sp = found[0]
-    rel = sp.relative_to(Path(root)).as_posix()
-    doc = json.loads(sp.read_text())
-    want_base = {"path": Path(gpath).as_posix(), "sha256": sha256_file(Path(root) / gpath)}
+def _supplement_problems(study: Study, kind: str | None, doc: dict, want_base: dict) -> list[str]:
     bad = []
     if doc.get("schema") != SUPPLEMENT_SCHEMA or doc.get("status") != "granted":
         bad.append("not a granted supplement")
@@ -366,29 +351,87 @@ def with_supplement(study: Study, kind: str | None, root: Path, gpath: Path, g: 
             bad.append(f"its per-session cap ${per} exceeds its ceiling ${ceil}")
     except (KeyError, TypeError, ValueError):
         bad.append("it states no per-session cap or ceiling")
-    if bad:
-        raise AuthorizationError(f"{rel} does not stand: {bad}")
-    out = {**g, **{k: doc[k] for k in SUPPLEMENT_TERMS if k in doc}}
+    return bad
+
+
+def supplement_chain(study: Study, kind: str | None, root: Path, gpath: Path) -> list[tuple[Path, dict]]:
+    """A grant's supplements as ONE chain, oldest first: the first binds no earlier supplement, each later one binds
+    the one before it by path and sha256 (``previous_supplement``: a later maintainer decision on the same kind,
+    written over what the previous decision left, never over the base alone). Each must stand on its own
+    (`_supplement_problems`: schema, study and kind, the base grant's bytes, a decision, its caps). Refused: a
+    supplement that does not stand, two that bind the same predecessor or none, a chain that leaves a file out."""
+    found = supplement_paths(gpath, root)
+    if not found:
+        return []
+    want_base = {"path": Path(gpath).as_posix(), "sha256": sha256_file(Path(root) / gpath)}
+    docs = {}
+    for sp in found:
+        rel = sp.relative_to(Path(root)).as_posix()
+        doc = json.loads(sp.read_text())
+        bad = _supplement_problems(study, kind, doc, want_base)
+        if bad:
+            raise AuthorizationError(f"{rel} does not stand: {bad}")
+        docs[rel] = (sp, doc)
+    after: dict = {}
+    for rel, (sp, doc) in docs.items():
+        prev = doc.get("previous_supplement")
+        key = None
+        if prev is not None:
+            key = prev.get("path")
+            if key not in docs or prev.get("sha256") != sha256_file(docs[key][0]):
+                raise AuthorizationError(f"{rel} binds {prev}, not a supplement of this grant as it is")
+        if key in after:
+            raise AuthorizationError(f"{gpath} has {len(found)} supplements that do not form one chain: "
+                                     f"{after[key]} and {rel} both follow {key or 'the base grant'}")
+        after[key] = rel
+    chain, at = [], None
+    while at in after:
+        at = after[at]
+        chain.append(docs[at])
+    if len(chain) != len(docs):
+        raise AuthorizationError(f"{gpath} has {len(found)} supplements that do not form one chain")
+    return chain
+
+
+def with_supplement(study: Study, kind: str | None, root: Path, gpath: Path, g: dict) -> dict:
+    """The grant as its named supplements restate it (later maintainer decisions on the SAME study and kind): the base
+    grant file stays as written and keeps funding its own runs' record; each supplement binds it by path and sha256,
+    and every supplement after the first binds the one before it (`supplement_chain`); each restates
+    `SUPPLEMENT_TERMS` (its own ceiling counts the kind's every run, the earlier ones included: `envelope` reads the
+    kind's spend, never a reset), applied in order, the latest last. The latest supplement becomes the grant's
+    ``_source`` (an issued artifact binds it, and through the chain the base)."""
+    chain = supplement_chain(study, kind, root, gpath)
+    if not chain:
+        return g
+    out = dict(g)
+    for _sp, doc in chain:
+        out.update({k: doc[k] for k in SUPPLEMENT_TERMS if k in doc})
+    sp, doc = chain[-1]
+    rel = sp.relative_to(Path(root)).as_posix()
     out.update(decision=doc["decision"], granted_by=doc["granted_by"], _source=rel,
                supplement={"path": rel, "sha256": sha256_file(sp), "name": doc["name"],
-                           "decided_on": dict(doc.get("decided_on") or {})}, base_grant=want_base)
+                           "decided_on": dict(doc.get("decided_on") or {}),
+                           "chain": [d["name"] for _p, d in chain]},
+               base_grant={"path": Path(gpath).as_posix(), "sha256": sha256_file(Path(root) / gpath)})
     return out
 
 
 def write_grant_supplement(study: Study, *, kind: str, name: str, decision: str, granted_by: str,
                            per_session_hard_cap_usd: float, ceiling_usd: float, terms: dict,
                            root: Path = REPO_ROOT, bindings: dict | None = None) -> Path:
-    """A named supplement to ``kind``'s grant (`with_supplement`): the base grant read and bound as it is, the kind's
-    spend so far recorded beside the new ceiling (which includes it), the per-session cap and the ceiling set
-    separately. ``terms`` holds the restated `SUPPLEMENT_TERMS` other than the two caps; ``bindings``: the records
-    the supplement's decision was made on (path -> sha256: ``decided_on``, which a kind's issue check may hold the tree
-    to). Written once."""
+    """A named supplement to ``kind``'s grant (`with_supplement`): the base grant read and bound as it is, the latest
+    earlier supplement (if any) bound as ``previous_supplement``, the kind's spend so far recorded beside the new
+    ceiling (which includes it), the per-session cap and the ceiling set separately. ``terms`` holds the restated
+    `SUPPLEMENT_TERMS` other than the two caps; ``bindings``: the records the supplement's decision was made on
+    (path -> sha256: ``decided_on``, which a kind's issue check may hold the tree to). Each file is written once."""
     root = Path(root)
     gpath, _ = study.grant_of(kind)
     if not (root / gpath).is_file():
         raise AuthorizationError(f"no grant at {gpath} to supplement")
-    if supplement_paths(gpath, root):
-        raise AuthorizationError(f"{gpath} has a supplement already; it is written once")
+    dest = root / Path(gpath).parent / f"{Path(gpath).stem}.supplement_{name}.json"
+    if dest.exists():
+        raise AuthorizationError(f"{dest.relative_to(root).as_posix()} exists; a supplement is written once")
+    chain = supplement_chain(study, kind, root, gpath)
     base = grant(study, root, kind=kind)
     sp = spent(study, root, kind)
     if sp["unknown"]:
@@ -401,10 +444,15 @@ def write_grant_supplement(study: Study, *, kind: str, name: str, decision: str,
     bad = [k for k in terms if k not in SUPPLEMENT_TERMS or k in ("ceiling_usd", "per_session_hard_cap_usd")]
     if bad:
         raise AuthorizationError(f"a supplement restates only {SUPPLEMENT_TERMS}; not {bad}")
+    prev = None
+    if chain:
+        lp = chain[-1][0]
+        prev = {"path": lp.relative_to(root).as_posix(), "sha256": sha256_file(lp)}
     doc = {"schema": SUPPLEMENT_SCHEMA, "name": name, "study": study.key, "kind": kind, "status": "granted",
            "decision": decision, "granted_by": granted_by,
            "granted_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
            "base_grant": {"path": Path(gpath).as_posix(), "sha256": sha256_file(root / gpath)},
+           **({"previous_supplement": prev} if prev else {}),
            "base_terms": {k: base.get(k) for k in ("ceiling_usd", "per_session_hard_cap_usd", "teardown_reserve_usd")},
            "per_session_hard_cap_usd": round(float(per_session_hard_cap_usd), 4),
            "ceiling_usd": round(float(ceiling_usd), 4),
@@ -414,7 +462,6 @@ def write_grant_supplement(study: Study, *, kind: str, name: str, decision: str,
            "authorizes": (f"{study.key}'s {kind} only, the base grant's scope as restated here: one session at most "
                           "per_session_hard_cap_usd, every session of the kind inside ceiling_usd (its earlier spend "
                           "included) and the project cap; one-use artifacts from `issue`")}
-    dest = root / Path(gpath).parent / f"{Path(gpath).stem}.supplement_{name}.json"
     dest.write_text(json.dumps(doc, indent=1) + "\n")
     return dest
 

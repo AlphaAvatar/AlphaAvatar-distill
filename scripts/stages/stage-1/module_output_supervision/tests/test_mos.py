@@ -1293,13 +1293,28 @@ def test_a_named_supplement_restates_the_kinds_grant_and_keeps_its_spend(tmp_pat
     SE.write_grant_supplement(L.STUDY, kind=K, name="a", decision="d", granted_by="m", per_session_hard_cap_usd=1.4,
                               ceiling_usd=1.6, terms=terms, root=root2)
     with pytest.raises(SE.AuthorizationError, match="written once"):
-        SE.write_grant_supplement(L.STUDY, kind=K, name="b", decision="d", granted_by="m",
-                                  per_session_hard_cap_usd=1.4, ceiling_usd=1.6, terms=terms, root=root2)
-    extra = root2 / Path(gpath).parent / f"{Path(gpath).stem}.supplement_b.json"
-    extra.write_text((root2 / Path(gpath).parent / f"{Path(gpath).stem}.supplement_a.json").read_text())
-    with pytest.raises(SE.AuthorizationError, match="2 supplements"):
+        SE.write_grant_supplement(L.STUDY, kind=K, name="a", decision="d", granted_by="m",
+                                  per_session_hard_cap_usd=1.4, ceiling_usd=1.7, terms=terms, root=root2)
+    #: a later decision is a second supplement CHAINED to the first (MOI moi_prep, 2026-12-28): it binds the first by
+    #: path and sha256, the latest applies, the spend is never reset
+    sb = SE.write_grant_supplement(L.STUDY, kind=K, name="b", decision="d2", granted_by="m",
+                                   per_session_hard_cap_usd=1.4, ceiling_usd=1.7, terms=terms, root=root2)
+    sa = root2 / Path(gpath).parent / f"{Path(gpath).stem}.supplement_a.json"
+    assert json.loads(sb.read_text())["previous_supplement"] == {"path": sa.relative_to(root2).as_posix(),
+                                                                  "sha256": SE.sha256_file(sa)}
+    g2 = SE.grant(L.STUDY, root2, kind=K)
+    assert g2["ceiling_usd"] == 1.7 and g2["supplement"]["chain"] == ["a", "b"] and g2["decision"] == "d2"
+    assert SE.envelope(L.STUDY, g2, root2, K)["spent_usd"] == 0.1469
+    #: a copy that binds nothing before it (two roots) refuses; so does a first supplement changed under the second
+    extra = root2 / Path(gpath).parent / f"{Path(gpath).stem}.supplement_c.json"
+    extra.write_text(sa.read_text())
+    with pytest.raises(SE.AuthorizationError, match="3 supplements that do not form one chain"):
         SE.grant(L.STUDY, root2, kind=K)
     extra.unlink()
+    sa.write_text(sa.read_text().replace('"decision": "d"', '"decision": "d-edited"'))
+    with pytest.raises(SE.AuthorizationError, match="not a supplement of this grant as it is"):
+        SE.grant(L.STUDY, root2, kind=K)
+    sb.unlink()
     a = root2 / Path(gpath).parent / f"{Path(gpath).stem}.supplement_a.json"
     a.write_text(a.read_text().replace(f'"kind": "{K}"', '"kind": "mos_train"'))
     with pytest.raises(SE.AuthorizationError, match="not 'MOS' / 'mos_numerics'"):
