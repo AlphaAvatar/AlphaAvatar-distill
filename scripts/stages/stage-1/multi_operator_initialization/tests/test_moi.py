@@ -1016,3 +1016,34 @@ def test_adoption_carries_the_smoke_record_and_refuses_without_it(tmp_path):
     (ev / HYBRID / "checks/vllm_smoke.json").unlink()
     with pytest.raises(C.MOIError, match="smoke"):
         I.adopt(run, ev, root)
+
+
+def test_the_calibration_readout_is_the_derivation_of_the_sealed_records():
+    """The descriptive readout (maintainer 2026-12-28) re-derives from the sealed records it names (their sha256 as
+    recorded), changes none of them, keeps each half's own 1/2 weight, and states batch 2425 against Q24's same batch."""
+    from stages.multi_operator_initialization import calibration as CAL
+    doc = C.read_json(CAL.READOUT)
+    assert doc["problems"] == [] and all(C.sha256_file(REPO / s["path"]) == s["sha256"] for s in doc["sources"])
+    again = CAL.readout()
+    if any(r["teacher_side"]["status"] != "READ" for r in again["per_batch"]):
+        pytest.skip("the MOS diagnostic's row arrays are not on this machine")
+    assert CAL.readout_normalized(again) == CAL.readout_normalized(doc)
+    b = next(r for r in doc["per_batch"] if r["step"] == 2425)
+    assert b["hybrid"]["block_indices"] == b["q24_mos"]["block_indices"] == [4168, 4042]
+    assert b["hybrid"]["kd_rows"] == b["q24_mos"]["kd_rows"] == 5028
+    assert round(b["hybrid"]["position_ffn_mean_relative_error"], 3) == 3909.289
+    assert round(b["q24_mos"]["position_ffn_mean_relative_error"], 3) == 1.133
+    assert round(b["hybrid"]["norm_ffn_aux_gradient"], 2) == 34651.74 and round(b["q24_mos"]["norm_ffn_aux_gradient"], 2) == 44.67
+    assert round(b["hybrid"]["norm_base_gradient"], 2) == 357.42 and round(b["q24_mos"]["norm_base_gradient"], 2) == 2155.02
+    #: the halves as the objective weights them: their sum is the joint pass's mean loss, never re-normalized
+    h = C.read_json(REPO / next(s["path"] for s in doc["sources"] if s["path"].endswith("records/step_02425.json")
+                                and "multi_operator" in s["path"]))
+    assert b["hybrid"]["attention_half_mean_loss"] + b["hybrid"]["ffn_half_mean_loss"] == pytest.approx(
+        h["passes"]["aux"]["module_sum"] / h["passes"]["aux"]["module_total"], rel=1e-9)
+    s = doc["summary"]
+    assert round(s["rho_weighted_median"], 3) == 0.249 and round(s["rho_weighted_min"], 3) == 0.142
+    assert round(s["rho_weighted_max"], 3) == 1.842 and sorted(s["batches_weighted_above_1"]) == ["1212", "2425"]
+    assert doc["position"] == {**doc["position"], "parameter_block": 5, "block_source_teacher_layer": 6,
+                               "aligned_teacher_layer": 7}
+    #: the frozen records are the bytes the readout read, unchanged
+    assert C.read_json(C.COEFFICIENT)["weight"] == doc["lambda"] == 0.019

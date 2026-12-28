@@ -1,0 +1,656 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.calibration_readout/v1",
+ "computed_utc": "2026-12-28T12:31:13Z",
+ "prep_run": "moi_prep_20261228_110428",
+ "lambda": 0.019,
+ "problems": [],
+ "sources": [
+  {
+   "path": "logs/stages/stage-1/multi_operator_initialization/runs/moi_prep_20261228_110428/evidence/calibration/records/step_00000.json",
+   "sha256": "b2cb7d28378605e565052eb9e840ff9769819d973cb3d79f8ff174c1294aa279"
+  },
+  {
+   "path": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213/evidence/module_output_supervision/records/step_00000.json",
+   "sha256": "1f9db09158b46e16eda4e05e8c5b821ea7e190b72e1401406004fafdef6c5592"
+  },
+  {
+   "path": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213/evidence/module_output_supervision/stats/step_00000.json",
+   "sha256": "414de2a3f681579351bb48286d0e5f4681dc696411e24a910d98b21283d5c5a6"
+  },
+  {
+   "path": "logs/stages/stage-1/multi_operator_initialization/runs/moi_prep_20261228_110428/evidence/calibration/records/step_01212.json",
+   "sha256": "20ffe729e76f7168d46bc6d77d35958ef9097bddd5a1447ec2ab69f37ec519dc"
+  },
+  {
+   "path": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213/evidence/module_output_supervision/records/step_01212.json",
+   "sha256": "c7bdbe8b1ad377eaa7cc1b23a347172415bea4e5539ebff6ceb5dc007d5846e7"
+  },
+  {
+   "path": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213/evidence/module_output_supervision/stats/step_01212.json",
+   "sha256": "05f22e3c076f6a1941ad1c445ca801dc6259f031deb818b437b3c4bca5fc926f"
+  },
+  {
+   "path": "logs/stages/stage-1/multi_operator_initialization/runs/moi_prep_20261228_110428/evidence/calibration/records/step_02425.json",
+   "sha256": "98521bbae363dd08c6ef0cbb8e371756a5b607c75a380a3b0ecc81d597c320ab"
+  },
+  {
+   "path": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213/evidence/module_output_supervision/records/step_02425.json",
+   "sha256": "4c3837ec27a7fe9abf3e7069c978b6004a30f0a60ce8db42b3bf2dd7f789f67a"
+  },
+  {
+   "path": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213/evidence/module_output_supervision/stats/step_02425.json",
+   "sha256": "8bfbf4c21ff7bf0b64b06b475fc50131e15b09b1e17f8d48d596670cae317de0"
+  },
+  {
+   "path": "logs/stages/stage-1/multi_operator_initialization/runs/moi_prep_20261228_110428/evidence/calibration/records/step_03637.json",
+   "sha256": "39f8aaaf829ccb2e0d46daa4e37ecf416f7a5498999f85588f062aa5a2fbf247"
+  },
+  {
+   "path": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213/evidence/module_output_supervision/records/step_03637.json",
+   "sha256": "22372cfd756e667e91db831602974503f1043e50c91b896044631f13d605e2ec"
+  },
+  {
+   "path": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213/evidence/module_output_supervision/stats/step_03637.json",
+   "sha256": "8855a582d73a4d80be5b710cac342edd80c4ca7cb9a4a7131c506ff6b5fa09a1"
+  },
+  {
+   "path": "logs/stages/stage-1/multi_operator_initialization/runs/moi_prep_20261228_110428/evidence/calibration/records/step_04850.json",
+   "sha256": "13c8a920340419d51f2425b4b9b9cd1c8759cafda1bc080d1bd107182c0898f8"
+  },
+  {
+   "path": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213/evidence/module_output_supervision/records/step_04850.json",
+   "sha256": "9dff6aa38287a4c5e4dbdac4e9865e0ad1be6f10e3fd44f1f6067ffa2e99e5f0"
+  },
+  {
+   "path": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213/evidence/module_output_supervision/stats/step_04850.json",
+   "sha256": "7f406dc6dc3cd4b5b5e1d485fec352a88f7734448822fde4dfb8428e2613fba8"
+  },
+  {
+   "path": "logs/stages/stage-1/multi_operator_initialization/runs/moi_prep_20261228_110428/evidence/calibration/records/step_06063.json",
+   "sha256": "51b71d728c06f4e79b8b01edb2d870335bd51e206847fe32649d5ebf9b1a8483"
+  },
+  {
+   "path": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213/evidence/module_output_supervision/records/step_06063.json",
+   "sha256": "d81db5b98dcce0ef1bc0d48f642988275203acfd6dc39a1b94473409f5270a6a"
+  },
+  {
+   "path": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213/evidence/module_output_supervision/stats/step_06063.json",
+   "sha256": "1653124dcae53e778e8be9c9e32e196a7268a30024e03bdf758d284320c9560b"
+  },
+  {
+   "path": "logs/stages/stage-1/multi_operator_initialization/runs/moi_prep_20261228_110428/evidence/calibration/records/step_07275.json",
+   "sha256": "0e3ea07436da0e33f1d530c072063d80fb6ad5a8784d91921393c80a373c00f6"
+  },
+  {
+   "path": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213/evidence/module_output_supervision/records/step_07275.json",
+   "sha256": "c0efd57a3419520a668189c68b660fd7ff5ab87c2e0c72c703a16cd1dedeff2d"
+  },
+  {
+   "path": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213/evidence/module_output_supervision/stats/step_07275.json",
+   "sha256": "4e7f4eba51f3c078e67cbc634707a4e8154cd018fdabb4baf4052cd29eb4cc60"
+  },
+  {
+   "path": "logs/stages/stage-1/multi_operator_initialization/runs/moi_prep_20261228_110428/evidence/calibration/records/step_08488.json",
+   "sha256": "acb3acddbaa524c3b717f02250cfa9d73e55af3fc4d33a41b0ce9bba0a87dec2"
+  },
+  {
+   "path": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213/evidence/module_output_supervision/records/step_08488.json",
+   "sha256": "66bff660cbb68bc513dbeb13e2d87efb5129f4e8b0ec0b63dfd418338d8ca4c3"
+  },
+  {
+   "path": "logs/stages/stage-1/module_output_supervision/runs/mos_diag_20261226_102213/evidence/module_output_supervision/stats/step_08488.json",
+   "sha256": "ca6623bc8492734c31c1480c43fa5d70e6f9031b47b008ddf3cb4f1e6fd0e53e"
+  },
+  {
+   "path": "logs/stages/stage-1/multi_operator_initialization/results/moi_calibration.json",
+   "sha256": "361ec82ea7a7322a1323ccee4cb3c8eee90de0a4d4a4dd1f943525f80ab9ee52"
+  },
+  {
+   "path": "configs/stages/stage-1/multi_operator_initialization/coefficient.json",
+   "sha256": "9f24be6e4a8a58037e9acd16e79acffa9d57622a4e754062755172cf6631c736"
+  },
+  {
+   "path": "logs/stages/stage-1/multi_operator_initialization/plans/structure.json",
+   "sha256": "21d6bcc8dc86625fafb9a70f199674d0a9be5171f107973b3db0d6cdcc3c4a42"
+  },
+  {
+   "path": "logs/stages/stage-1/depth_recurrence/results/v3_mse_diagnostic.json",
+   "sha256": "05b0be7f8af99e497382ad4027ed00680bdd8063a0d3f4cd256401d7277b9b0c"
+  },
+  {
+   "path": "configs/stages/stage-1/module_output_supervision/coefficient.json",
+   "sha256": "e6919aa2492814aa25c0d8c0c10368bb7f2aa53ef58cd4ac5502b8768406cdd9"
+  }
+ ],
+ "what": "a descriptive readout of the frozen calibration's sealed records; no measurement, no change to the loss, the rule, the coefficient, the analysis, the init or the formal plan; no threshold",
+ "scope": "every reading is the UNTRAINED init on a FIXED registered batch: a batch's number (its step) names the batch, never a training step reached; ratios are of raw parameter-gradient norms, not AdamW update contributions, and are not claimed to hold during training",
+ "summary": {
+  "rho_unweighted_median": 13.084291069199823,
+  "rho_weighted_median": 0.24860153031479665,
+  "rho_weighted_min": 0.14203627232665084,
+  "rho_weighted_max": 1.8419583250557705,
+  "batches_weighted_above_1": {
+   "1212": 1.3805171475288243,
+   "2425": 1.8419583250557705
+  },
+  "position_ffn_share_min": 0.9233159029273637,
+  "position_ffn_share_max": 0.9866903317829445,
+  "q24_position_ffn_share_min": 0.016483923375685456,
+  "q24_position_ffn_share_max": 0.021447623641413328
+ },
+ "position": {
+  "logical_index_0based": 7,
+  "logical_position_1based": 8,
+  "parameter_block": 5,
+  "block_source_teacher_layer": 6,
+  "aligned_teacher_layer": 7,
+  "block_first_call_at_logical_index": 6,
+  "rule": "the registered previous-kept fill: deleted teacher layer T7 is executed by the block copied from T6 (its second call) and supervised against T7's output, as every logical position p is against teacher layer p; a large error there is not a mapping defect"
+ },
+ "per_batch": [
+  {
+   "step": 0,
+   "hybrid": {
+    "step": 0,
+    "block_indices": [
+     6246,
+     2499
+    ],
+    "kd_rows": 4584,
+    "rho_unweighted": 14.916427925895933,
+    "attention_half_mean_loss": 0.732813154215588,
+    "ffn_half_mean_loss": 30.79936449722377,
+    "position_ffn_mean_relative_error": 2167.2020887870854,
+    "position_ffn_share_of_ffn_error": 0.97729383389209,
+    "ffn_top_terms_share": {
+     "7:ffn": 0.97729383389209,
+     "4:ffn": 0.003954032558549444,
+     "3:ffn": 0.0017602622403803875
+    },
+    "norm_base_gradient": 271.06824698865165,
+    "norm_ffn_aux_gradient": 4065.1478715090225,
+    "norm_attention_aux_gradient": 9.964794339297496,
+    "norm_joint_aux_gradient": 4043.3699692051796,
+    "rho_weighted": 0.2834121305920227
+   },
+   "q24_mos": {
+    "step": 0,
+    "block_indices": [
+     6246,
+     2499
+    ],
+    "kd_rows": 4584,
+    "rho_unweighted": 0.08677242269864051,
+    "attention_half_mean_loss": 2.370436035225228,
+    "ffn_half_mean_loss": 0.7722592852202086,
+    "position_ffn_mean_relative_error": 1.1318337804984049,
+    "position_ffn_share_of_ffn_error": 0.020355745691747678,
+    "ffn_top_terms_share": {
+     "18:ffn": 0.044563535290541675,
+     "17:ffn": 0.04043786092212979,
+     "16:ffn": 0.040004711669992817
+    },
+    "norm_base_gradient": 1908.380820211815,
+    "norm_ffn_aux_gradient": 16.710198357926174,
+    "norm_attention_aux_gradient": 163.71146902303698,
+    "norm_joint_aux_gradient": 165.5948272013979
+   },
+   "teacher_side": {
+    "status": "READ",
+    "rows": {
+     "file": "step_00000.npz",
+     "sha256": "112d261d5e600d33cd041c48a891875e61b2fbe4f0d038819d880446d345f5d2"
+    },
+    "position_ffn_energy_min": 9.268312756580428,
+    "position_ffn_energy_p01": 14.74738753330678,
+    "position_ffn_energy_median": 82.54141464534794,
+    "position_rank_lowest_median_of_ffn_layers": 7,
+    "hybrid_mean_squared_error_lower_bound": 20086.306765593094,
+    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio"
+   }
+  },
+  {
+   "step": 1212,
+   "hybrid": {
+    "step": 1212,
+    "block_indices": [
+     5654,
+     2044
+    ],
+    "kd_rows": 3481,
+    "rho_unweighted": 72.65879723835917,
+    "attention_half_mean_loss": 0.7172765177639958,
+    "ffn_half_mean_loss": 40.18320656735972,
+    "position_ffn_mean_relative_error": 2831.8465958058027,
+    "position_ffn_share_of_ffn_error": 0.9787970169477028,
+    "ffn_top_terms_share": {
+     "7:ffn": 0.9787970169477028,
+     "3:ffn": 0.005645638732577491,
+     "4:ffn": 0.002645405772057387
+    },
+    "norm_base_gradient": 329.7796922806548,
+    "norm_ffn_aux_gradient": 23959.295469733195,
+    "norm_attention_aux_gradient": 10.162762801306215,
+    "norm_joint_aux_gradient": 23961.395794748576,
+    "rho_weighted": 1.3805171475288243
+   },
+   "q24_mos": {
+    "step": 1212,
+    "block_indices": [
+     5654,
+     2044
+    ],
+    "kd_rows": 3481,
+    "rho_unweighted": 0.04611421598147847,
+    "attention_half_mean_loss": 2.2964340059005877,
+    "ffn_half_mean_loss": 0.8205058683425646,
+    "position_ffn_mean_relative_error": 1.0400848958520361,
+    "position_ffn_share_of_ffn_error": 0.017605752878624627,
+    "ffn_top_terms_share": {
+     "3:ffn": 0.14471035773120833,
+     "18:ffn": 0.03712443447464043,
+     "17:ffn": 0.035883345599984885
+    },
+    "norm_base_gradient": 1795.9132003344844,
+    "norm_ffn_aux_gradient": 25.41045415775985,
+    "norm_attention_aux_gradient": 71.59684957608567,
+    "norm_joint_aux_gradient": 82.81712920421262
+   },
+   "teacher_side": {
+    "status": "READ",
+    "rows": {
+     "file": "step_01212.npz",
+     "sha256": "224958d3946d3bab994811d519d0f1f8ee936db3726f95aeb8d705cd8b239cc8"
+    },
+    "position_ffn_energy_min": 10.47181774896967,
+    "position_ffn_energy_p01": 14.767253491458533,
+    "position_ffn_energy_median": 78.17349476585355,
+    "position_rank_lowest_median_of_ffn_layers": 7,
+    "hybrid_mean_squared_error_lower_bound": 29654.581444318545,
+    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio"
+   }
+  },
+  {
+   "step": 2425,
+   "hybrid": {
+    "step": 2425,
+    "block_indices": [
+     4168,
+     4042
+    ],
+    "kd_rows": 5028,
+    "rho_unweighted": 96.94517500293529,
+    "attention_half_mean_loss": 0.7333501441339847,
+    "ffn_half_mean_loss": 55.02808586693163,
+    "position_ffn_mean_relative_error": 3909.288981702466,
+    "position_ffn_share_of_ffn_error": 0.9866903317829445,
+    "ffn_top_terms_share": {
+     "7:ffn": 0.9866903317829445,
+     "4:ffn": 0.0018971134545860305,
+     "3:ffn": 0.0017574437317533064
+    },
+    "norm_base_gradient": 357.42143456912106,
+    "norm_ffn_aux_gradient": 34651.74228272898,
+    "norm_attention_aux_gradient": 8.920877794199216,
+    "norm_joint_aux_gradient": 34650.28352410362,
+    "rho_weighted": 1.8419583250557705
+   },
+   "q24_mos": {
+    "step": 2425,
+    "block_indices": [
+     4168,
+     4042
+    ],
+    "kd_rows": 5028,
+    "rho_unweighted": 0.04744954804216387,
+    "attention_half_mean_loss": 2.38614079267943,
+    "ffn_half_mean_loss": 0.8949687542675513,
+    "position_ffn_mean_relative_error": 1.1326630439849343,
+    "position_ffn_share_of_ffn_error": 0.017577631723391433,
+    "ffn_top_terms_share": {
+     "3:ffn": 0.1262342129698628,
+     "18:ffn": 0.03473760442344976,
+     "2:ffn": 0.03350153784747792
+    },
+    "norm_base_gradient": 2155.0221821782225,
+    "norm_ffn_aux_gradient": 44.66715116724562,
+    "norm_attention_aux_gradient": 86.23558327090804,
+    "norm_joint_aux_gradient": 102.25482856519439
+   },
+   "teacher_side": {
+    "status": "READ",
+    "rows": {
+     "file": "step_02425.npz",
+     "sha256": "a77e6fc073bf6f844c7dd61baf987bb2be4a987227c4a61ff71481bb48314c87"
+    },
+    "position_ffn_energy_min": 9.249536624702444,
+    "position_ffn_energy_p01": 14.429232328668606,
+    "position_ffn_energy_median": 82.31722491968048,
+    "position_rank_lowest_median_of_ffn_layers": 7,
+    "hybrid_mean_squared_error_lower_bound": 36159.111612802684,
+    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio"
+   }
+  },
+  {
+   "step": 3637,
+   "hybrid": {
+    "step": 3637,
+    "block_indices": [
+     4676,
+     4441
+    ],
+    "kd_rows": 2764,
+    "rho_unweighted": 10.33409885339347,
+    "attention_half_mean_loss": 0.7229330985564131,
+    "ffn_half_mean_loss": 20.480863730802785,
+    "position_ffn_mean_relative_error": 1397.7680445007236,
+    "position_ffn_share_of_ffn_error": 0.9478821458741823,
+    "ffn_top_terms_share": {
+     "7:ffn": 0.9478821458741823,
+     "3:ffn": 0.01977304915946648,
+     "4:ffn": 0.00634121271221988
+    },
+    "norm_base_gradient": 276.12260721071095,
+    "norm_ffn_aux_gradient": 2854.822851457567,
+    "norm_attention_aux_gradient": 8.026987459947946,
+    "norm_joint_aux_gradient": 2853.4783185722235,
+    "rho_weighted": 0.19634787821447594
+   },
+   "q24_mos": {
+    "step": 3637,
+    "block_indices": [
+     4676,
+     4441
+    ],
+    "kd_rows": 2764,
+    "rho_unweighted": 0.05018857584180076,
+    "attention_half_mean_loss": 2.2843949316705348,
+    "ffn_half_mean_loss": 0.7726233924464565,
+    "position_ffn_mean_relative_error": 1.193107373117538,
+    "position_ffn_share_of_ffn_error": 0.021447623641413328,
+    "ffn_top_terms_share": {
+     "3:ffn": 0.05953830899889787,
+     "17:ffn": 0.03809259868232891,
+     "14:ffn": 0.0380155631430662
+    },
+    "norm_base_gradient": 1480.985926072405,
+    "norm_ffn_aux_gradient": 16.132243956525674,
+    "norm_attention_aux_gradient": 63.309019725797384,
+    "norm_joint_aux_gradient": 74.32857447132443
+   },
+   "teacher_side": {
+    "status": "READ",
+    "rows": {
+     "file": "step_03637.npz",
+     "sha256": "07d31fe502d867ae8f5f3e1d94e7058acbc2dc8dda31d327a70355d335220d62"
+    },
+    "position_ffn_energy_min": 9.417662630550488,
+    "position_ffn_energy_p01": 14.162961421184102,
+    "position_ffn_energy_median": 73.50219711592689,
+    "position_rank_lowest_median_of_ffn_layers": 7,
+    "hybrid_mean_squared_error_lower_bound": 13163.707878872096,
+    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio"
+   }
+  },
+  {
+   "step": 4850,
+   "hybrid": {
+    "step": 4850,
+    "block_indices": [
+     1793,
+     372
+    ],
+    "kd_rows": 6106,
+    "rho_unweighted": 12.705489031320747,
+    "attention_half_mean_loss": 0.7566643076206425,
+    "ffn_half_mean_loss": 33.8898055900604,
+    "position_ffn_mean_relative_error": 2392.0976089092696,
+    "position_ffn_share_of_ffn_error": 0.98034135407557,
+    "ffn_top_terms_share": {
+     "7:ffn": 0.98034135407557,
+     "4:ffn": 0.0024776317029838765,
+     "3:ffn": 0.0010102651475960341
+    },
+    "norm_base_gradient": 394.5683944493101,
+    "norm_ffn_aux_gradient": 5020.0262394218025,
+    "norm_attention_aux_gradient": 10.81892666387809,
+    "norm_joint_aux_gradient": 5013.184407781548,
+    "rho_weighted": 0.2414042915950942
+   },
+   "q24_mos": {
+    "step": 4850,
+    "block_indices": [
+     1793,
+     372
+    ],
+    "kd_rows": 6106,
+    "rho_unweighted": 0.06674886947340226,
+    "attention_half_mean_loss": 2.289010051678425,
+    "ffn_half_mean_loss": 0.8203018448926106,
+    "position_ffn_mean_relative_error": 0.9735690784423109,
+    "position_ffn_share_of_ffn_error": 0.016483923375685456,
+    "ffn_top_terms_share": {
+     "3:ffn": 0.07795355364234403,
+     "18:ffn": 0.045820923174472214,
+     "15:ffn": 0.04277298269945026
+    },
+    "norm_base_gradient": 1899.3943332302688,
+    "norm_ffn_aux_gradient": 37.680795736924516,
+    "norm_attention_aux_gradient": 116.26417890887622,
+    "norm_joint_aux_gradient": 126.78242442730715
+   },
+   "teacher_side": {
+    "status": "READ",
+    "rows": {
+     "file": "step_04850.npz",
+     "sha256": "4853a4b043ae9ac5ffe785f063e5acf86bffe556149e428466a64e4bd679068a"
+    },
+    "position_ffn_energy_min": 7.698430885110156,
+    "position_ffn_energy_p01": 19.24660493669395,
+    "position_ffn_energy_median": 71.90581849224068,
+    "position_rank_lowest_median_of_ffn_layers": 7,
+    "hybrid_mean_squared_error_lower_bound": 18415.398112625277,
+    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio"
+   }
+  },
+  {
+   "step": 6063,
+   "hybrid": {
+    "step": 6063,
+    "block_indices": [
+     5080,
+     459
+    ],
+    "kd_rows": 900,
+    "rho_unweighted": 11.989440110175952,
+    "attention_half_mean_loss": 0.7329628381905732,
+    "ffn_half_mean_loss": 25.001808009088762,
+    "position_ffn_mean_relative_error": 1662.0888194444444,
+    "position_ffn_share_of_ffn_error": 0.9233159029273637,
+    "ffn_top_terms_share": {
+     "7:ffn": 0.9233159029273637,
+     "3:ffn": 0.04730579860223483,
+     "4:ffn": 0.006716438032603078
+    },
+    "norm_base_gradient": 432.57460561335887,
+    "norm_ffn_aux_gradient": 5197.547761244849,
+    "norm_attention_aux_gradient": 10.294571581640046,
+    "norm_joint_aux_gradient": 5186.327327184348,
+    "rho_weighted": 0.2277993620933431
+   },
+   "q24_mos": {
+    "step": 6063,
+    "block_indices": [
+     5080,
+     459
+    ],
+    "kd_rows": 900,
+    "rho_unweighted": 0.06593016899315338,
+    "attention_half_mean_loss": 2.6297401739344184,
+    "ffn_half_mean_loss": 0.8062672214743527,
+    "position_ffn_mean_relative_error": 1.074458482530382,
+    "position_ffn_share_of_ffn_error": 0.01850879470493683,
+    "ffn_top_terms_share": {
+     "4:ffn": 0.051433334452248354,
+     "16:ffn": 0.037014212074860234,
+     "17:ffn": 0.03624886076457581
+    },
+    "norm_base_gradient": 1712.8963361945266,
+    "norm_ffn_aux_gradient": 39.95799646643821,
+    "norm_attention_aux_gradient": 91.790690447445,
+    "norm_joint_aux_gradient": 112.9315449130584
+   },
+   "teacher_side": {
+    "status": "READ",
+    "rows": {
+     "file": "step_06063.npz",
+     "sha256": "480a08c6c085386a21d4a122275d9d8d7bc6ec09eb2fd98566ad4473b8c096d9"
+    },
+    "position_ffn_energy_min": 12.217829421547549,
+    "position_ffn_energy_p01": 14.371409675227778,
+    "position_ffn_energy_median": 103.30268926073775,
+    "position_rank_lowest_median_of_ffn_layers": 8,
+    "hybrid_mean_squared_error_lower_bound": 20307.117679433566,
+    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio"
+   }
+  },
+  {
+   "step": 7275,
+   "hybrid": {
+    "step": 7275,
+    "block_indices": [
+     4390,
+     2803
+    ],
+    "kd_rows": 4016,
+    "rho_unweighted": 13.4630931070789,
+    "attention_half_mean_loss": 0.7290053027506789,
+    "ffn_half_mean_loss": 26.12924682508268,
+    "position_ffn_mean_relative_error": 1810.4565488047808,
+    "position_ffn_share_of_ffn_error": 0.9623404001210155,
+    "ffn_top_terms_share": {
+     "7:ffn": 0.9623404001210155,
+     "3:ffn": 0.01085049898526212,
+     "4:ffn": 0.0062623591631189995
+    },
+    "norm_base_gradient": 325.4707182137632,
+    "norm_ffn_aux_gradient": 4387.73195682087,
+    "norm_attention_aux_gradient": 9.867297806047564,
+    "norm_joint_aux_gradient": 4381.842582939734,
+    "rho_weighted": 0.2557987690344991
+   },
+   "q24_mos": {
+    "step": 7275,
+    "block_indices": [
+     4390,
+     2803
+    ],
+    "kd_rows": 4016,
+    "rho_unweighted": 0.08159860624715244,
+    "attention_half_mean_loss": 2.2634318232430775,
+    "ffn_half_mean_loss": 0.7006575745679254,
+    "position_ffn_mean_relative_error": 1.0514005987767678,
+    "position_ffn_share_of_ffn_error": 0.02084154460633195,
+    "ffn_top_terms_share": {
+     "18:ffn": 0.041348801241747425,
+     "32:ffn": 0.03928676586578412,
+     "15:ffn": 0.038528417906671705
+    },
+    "norm_base_gradient": 1975.6622560748933,
+    "norm_ffn_aux_gradient": 24.59278534044208,
+    "norm_attention_aux_gradient": 148.18853631174713,
+    "norm_joint_aux_gradient": 161.21128651081608
+   },
+   "teacher_side": {
+    "status": "READ",
+    "rows": {
+     "file": "step_07275.npz",
+     "sha256": "9291803bf5d174f66695fd2d0636e9312913105454573fd973cff7cf181b6aaf"
+    },
+    "position_ffn_energy_min": 8.460485622383866,
+    "position_ffn_energy_p01": 12.576379605440925,
+    "position_ffn_energy_median": 73.88307392785968,
+    "position_rank_lowest_median_of_ffn_layers": 7,
+    "hybrid_mean_squared_error_lower_bound": 15317.341601113561,
+    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio"
+   }
+  },
+  {
+   "step": 8488,
+   "hybrid": {
+    "step": 8488,
+    "block_indices": [
+     1468,
+     4759
+    ],
+    "kd_rows": 6381,
+    "rho_unweighted": 7.475593280350044,
+    "attention_half_mean_loss": 0.7603496422384285,
+    "ffn_half_mean_loss": 24.55284918842703,
+    "position_ffn_mean_relative_error": 1723.0039962388341,
+    "position_ffn_share_of_ffn_error": 0.9746571925409123,
+    "ffn_top_terms_share": {
+     "7:ffn": 0.9746571925409123,
+     "4:ffn": 0.002578182175019605,
+     "13:ffn": 0.0011850962133734468
+    },
+    "norm_base_gradient": 317.7249950934861,
+    "norm_ffn_aux_gradient": 2365.0129236357407,
+    "norm_attention_aux_gradient": 11.275869853232189,
+    "norm_joint_aux_gradient": 2375.182838320115,
+    "rho_weighted": 0.14203627232665084
+   },
+   "q24_mos": {
+    "step": 8488,
+    "block_indices": [
+     1468,
+     4759
+    ],
+    "kd_rows": 6381,
+    "rho_unweighted": 0.11160247884304936,
+    "attention_half_mean_loss": 2.279681826537041,
+    "ffn_half_mean_loss": 0.8239107883718205,
+    "position_ffn_mean_relative_error": 1.1877707699738482,
+    "position_ffn_share_of_ffn_error": 0.020022575844937204,
+    "ffn_top_terms_share": {
+     "18:ffn": 0.04346583076688447,
+     "17:ffn": 0.04193244096389938,
+     "16:ffn": 0.03846013085461772
+    },
+    "norm_base_gradient": 2432.0196493938574,
+    "norm_ffn_aux_gradient": 44.4712242832303,
+    "norm_attention_aux_gradient": 293.24179915186966,
+    "norm_joint_aux_gradient": 271.4194214673583
+   },
+   "teacher_side": {
+    "status": "READ",
+    "rows": {
+     "file": "step_08488.npz",
+     "sha256": "0c2279cb4cb3bd4204e2705b9e97da0e5f2ea17201a9b2c55ec4365c23f0f3a6"
+    },
+    "position_ffn_energy_min": 8.613265661640018,
+    "position_ffn_energy_p01": 17.701779231992806,
+    "position_ffn_energy_median": 80.7864156467042,
+    "position_rank_lowest_median_of_ffn_layers": 7,
+    "hybrid_mean_squared_error_lower_bound": 14840.691155672475,
+    "bound_rule": "for every row err = ratio x energy >= ratio x min energy, so the mean of ||s - t||^2 over the rows is at least min energy x the mean ratio"
+   }
+  }
+ ],
+ "history": {
+  "v3_mse_r": {
+   "source": "logs/stages/stage-1/depth_recurrence/results/v3_mse_diagnostic.json",
+   "token_rho_unweighted_median": 0.08958495474676305,
+   "lambda_for_25_percent_median": 2.7958536252743897,
+   "chosen_lambda": 2.5,
+   "weighted_ratio_at_2_5": 0.22396238686690761,
+   "decision": "logs/stages/stage-1/depth_recurrence/budget/decisions.md 2026-12-11 (recommended token-normalized MSE at 2.5, about 22% of CE + KD's gradient at the init; the maintainer froze it as V3-MSE-R's fixed recipe)",
+   "carried": "R-FL and U-FL (decisions.md 2026-12-14: V3-MSE-R's recovery from each init, the recipe unchanged) kept 2.5 to compare layer selections under one recipe; neither was calibrated on its own structure"
+  },
+  "not_comparable": "V3-MSE supervises the whole hidden state after each layer's residual additions; MOS supervises the attention and FFN outputs BEFORE their residual additions, each half-weighted. Both normalize per token, but the supervised vectors, their denominators and the parameter gradients differ: 2.5 and 0.019 are not comparable as numbers"
+ },
+ "conventions": {
+  "q24_mos_seed_20260801": "MOS's frozen 3.8, not recalibrated (the structure, init and objective are seed 1's)",
+  "hybrid": "calibrated once on its own untrained init by the registered rule (0.019)"
+ }
+}

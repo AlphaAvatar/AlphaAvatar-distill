@@ -200,3 +200,31 @@
   6. `launch.train_ready`: every check stands. moi_train is NOT authorized and was not issued.
 - Not decided here: moi_train (grant, cap, top-up), the relay option.
 - Revisit when: the maintainer reviews this result for the formal training.
+
+## 2026-12-28 (UTC) — The calibration's descriptive readout ($0): the FFN error at logical position 8, and what 2.5 and 0.019 are
+
+- Context: the maintainer's brief of 2026-12-28: a $0 diagnostic supplement and report revision; lambda 0.019, the
+  init, the raw measurements, the analysis, the frozen record and the formal plan unchanged; no loss change, no search,
+  no hard check restored, no GPU.
+- Decision / result (`calibration.py readout` -> `results/moi_calibration_readout.json`; every source file by path and
+  sha256; the hybrid's eight records the bytes the analysis verified):
+  1. Weighted ratio 0.019 x rho: median 24.86% (wording now: on the eight registered initialization batches, the median
+     ratio of the weighted auxiliary gradient norm to the base gradient norm is about 24.9%), range 14.2%-184.2%,
+     batches 1212 and 2425 at 138.1% and 184.2%; raw parameter-gradient norms, not AdamW contributions, not a
+     training-wide share; descriptive, no threshold.
+  2. Per batch: rho, 0.019 x rho, each half's mean loss as the objective weights it (never re-normalized), the 8th
+     logical position's FFN share of all FFN error (92.3%-98.7%; Q24 at the same batches 1.6%-2.1%) and its mean
+     relative error (1,398-3,909; Q24 0.97-1.19). Batch 2425 equals the review's figures: 3,909.289 vs 1.133;
+     98.67% vs 1.76%; FFN aux gradient 34,651.74 vs 44.67; base 357.42 vs 2,155.02 (fixed batch, untrained init).
+  3. The position is logical, not a block: index 7 runs block 5 (copied from T6), its second call, against T7 -- the
+     registered previous-kept fill; no implementation or mapping defect found.
+  4. Confirmed: the FFN error concentrates there and the FFN aux gradient grows; the base gradient shrinks too (rho moves
+     on both sides). Not confirmed: the mechanism. From the teacher side only (MOS's row arrays of the same teacher and
+     tokens, sha256-checked): T7's FFN energy is not unusually low (min 7.7-12.2, median 72-103, 7th-8th lowest of 36),
+     so the mean ||s - t||^2 there is at least 13,000-36,000; the hybrid's own outputs were not recorded, so magnitude,
+     direction, the second call's input distribution or the shared parameters' gradient sum are not attributed.
+  5. History (`depth_recurrence/results/v3_mse_diagnostic.json`): V3-MSE token rho median 0.0896; 2.5 gave about 22.4%;
+     25% exactly needed about 2.80; R-FL and U-FL kept 2.5 as V3-MSE-R's fixed recipe to compare layer selections. The
+     whole post-residual hidden state vs the pre-residual attention / FFN outputs: different vectors, denominators and
+     gradients -- 2.5 and 0.019 are not comparable as numbers. Q24 seed 2 keeps 3.8; the hybrid is calibrated once.
+- Report: PREPARATION.md section R.3 (rewritten). moi_train, money and storage still await the maintainer.
