@@ -1,0 +1,21 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.readiness/v1",
+ "kind": "moi_robust_train",
+ "arms": [
+  "moi_ffn4864_q24_u28"
+ ],
+ "checked_utc": "2026-12-29T15:24:00Z",
+ "ok": true,
+ "problems": [],
+ "checks": {
+  "derivations": [],
+  "hybrid_init": [],
+  "robust_coefficient": [],
+  "measurement": [],
+  "robust_plan": [],
+  "engineering": [],
+  "relay": [],
+  "account": [],
+  "dev_box": []
+ }
+}
