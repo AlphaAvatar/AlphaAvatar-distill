@@ -16,6 +16,7 @@ Everything this experiment produced, in one place.
 * [`moi_prep_20261228_094253`](runs/moi_prep_20261228_094253/)
 * [`moi_prep_20261228_103258`](runs/moi_prep_20261228_103258/)
 * [`moi_prep_20261228_110428`](runs/moi_prep_20261228_110428/)
+* [`moi_recal_20261229_201109`](runs/moi_recal_20261229_201109/)
 * [`moi_train_20261228_135952`](runs/moi_train_20261228_135952/)
 * [`moi_train_20261228_193605`](runs/moi_train_20261228_193605/)
 

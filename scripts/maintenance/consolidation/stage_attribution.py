@@ -2168,10 +2168,10 @@ STAGE_1 = [
         id="multi_operator_initialization",
         kind="experiment",
         stage_id="1",
-        status=("moi_prep COMPLETE 2026-12-28 on attempt 3 (moi_prep_20261228_110428; the kind $0.6934 of $5.00; "
-                "attempts 1-2 failed before the build, repaired): the hybrid's init adopted (761ba4aa...), lambda 0.019 "
-                "frozen by the rule, the formal plan derived; moi_train NOT authorized (expected $50.21, cap $63.5329); "
-                "round 2 registered (three candidates)"),
+        status=("round 1 STOPPED by the maintainer 2026-12-29 (moi_train closed, $19.2782; both arms "
+                "MAINTAINER_EARLY_TERMINATION, no formal comparison); Robust MOS Calibration: the hybrid's FFN 3, 4, 7, "
+                "13 excluded (Q24 none), moi_recal_20261229_201109 COMPLETE ($0.329, kind closed), lambda_robust 7.2 "
+                "COMPUTED, not frozen; at the maintainer's review; round 2 registered (three candidates)"),
         title="Multi-operator initialization: how width and depth share the parameter deletion at a fixed budget",
         question=("With the final parameter budget fixed, how should width (the existing attention + FFN initialization) "
                   "and depth (U-FL's uniform selection, previous-kept fill and recurrent sharing) share the deletion?"),

@@ -1,0 +1,12 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "moi_recal_20261229_201109",
+ "kind": "moi_recal",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_recal_20261229_201109",
+ "build_arm": "moi_ffn4864_q24_u28",
+ "report": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_recal_20261229_201109/store/out/report.json",
+ "status": "COMPLETE",
+ "unfinished": {},
+ "checked_utc": "2026-12-29T12:32:27Z"
+}

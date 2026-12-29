@@ -6,7 +6,7 @@
  "gpus": {
   "NVIDIA L40S": 1.11
  },
- "decision": "maintainer brief 2026-12-29 (UTC, second), on 0d65a233: \u300c\u4e0a\u8ff0\u4e94\u9879\u4fee\u590d\u5b8c\u6210\u3001\u76f8\u5173\u5b9a\u5411\u9a8c\u8bc1\u53ca\u5b9e\u9645\u53d1\u884c\u68c0\u67e5\u901a\u8fc7\u540e\uff0c\u6388\u6743\u76f4\u63a5\u6267\u884c\u300d kind moi_recal: expected $0.41, per-session cap $1.7151, the kind's cumulative cap $1.7151 over every attempt, $1.00 teardown reserve (teardown only), one secure L40S at <= $1.11/h for the whole pod, 100 GB container disk, no network volume, any datacenter with stock, project cap kept at $1,635; no reuse of moi_train's or moi_prep's remainders, no top-up, no cap raise",
+ "decision": "maintainer brief 2026-12-29 (UTC, second), on 0d65a233: 「上述五项修复完成、相关定向验证及实际发行检查通过后，授权直接执行」 kind moi_recal: expected $0.41, per-session cap $1.7151, the kind's cumulative cap $1.7151 over every attempt, $1.00 teardown reserve (teardown only), one secure L40S at <= $1.11/h for the whole pod, 100 GB container disk, no network volume, any datacenter with stock, project cap kept at $1,635; no reuse of moi_train's or moi_prep's remainders, no top-up, no cap raise",
  "granted_by": "maintainer",
  "teardown_reserve_usd": 1.0,
  "kind": "moi_recal",
@@ -21,7 +21,20 @@
    "driver_minutes": 36.5,
    "expected_usd": 0.41,
    "per_session_hard_cap_usd": 1.7151,
-   "max_price_per_pod_hour": 1.11
+   "max_price_per_pod_hour": 1.11,
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-29T12:40:00Z",
+    "by": "the measurement the grant funded is complete (driver ALL_DONE, report COMPLETE, the launcher's study completion COMPLETE, the dev-box readout's problems empty: results/moi_robust_lambda.json); closed by the existing rule (the unused allowance void, never an authorization of new work); recorded by the agent",
+    "record": "moi_recal_20261229_201109 COMPLETE on its first attempt: pod xi6xhg86f5fvo5 (one secure L40S, EUR-IS-1, $1.09/h, 100 GB container disk, no volume), created 12:13:57Z, the pod's portable contract CONTRACT_OK 12:20:10Z, the eight registered batches 12:22:21Z-12:29:05Z (none reused: a first attempt), deleted 12:31:50Z with the provider's confirmation; 17.88 min, $0.329 all-in (GPU $0.3249 + disk $0.0041), the cost settled by the runner's teardown (runtime/session.json :: cost, PROVISIONAL_UNTIL_POSTED)",
+    "spent_usd": 0.329,
+    "by_run_usd": {
+     "moi_recal_20261229_201109": 0.329
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $1.3861 the $1.7151 cap left and the $1.00 reserve fund nothing, in this kind or any other",
+    "provider_settlement": "REST v2 /v2/billing/pods read 2026-12-29T12:33:35Z: the pod not yet posted; the account balance fell from $47.0122 (12:08:04Z, before the issue) to $46.6870 (12:33:35Z): $0.3252 over the session, beside the recorded $0.329; the project position counts the record until the bill posts, then the larger, per pod, once (mixed_governance.position)"
+   }
   }
  },
  "hardware": "one NVIDIA L40S, secure cloud, at most the round's price bound per hour, any datacenter with stock, 100 GB container disk, no network volume",

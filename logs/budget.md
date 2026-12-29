@@ -25,9 +25,9 @@ From `logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_b
 | | USD |
 | --- | ---: |
 | provider billed | 1587.9874 |
-| committed | 1588.0583 |
-| project cap (logs/stages/stage-1/multi_operator_initialization/budget/approvals/moi_train_grant.json) | 1635.0 |
-| remaining under the cap | 46.9417 |
+| committed | 1588.3873 |
+| project cap (logs/stages/stage-1/multi_operator_initialization/budget/approvals/moi_recal_grant.json) | 1635.0 |
+| remaining under the cap | 46.6127 |
 | account balance at the fetch | 47.0121560386 |
 
 Re-render after committing a new snapshot. A paid launch reads the provider live, never this table.
@@ -99,7 +99,7 @@ Pods no run record created stay listed as such (`provider_billing.py report` sep
 | [`stages/stage-1/ffn_attention_allocation`](stages/stage-1/ffn_attention_allocation/budget/README.md) | 2 | 5 | 0 | 0 |  |
 | [`stages/stage-1/measurement`](stages/stage-1/measurement/budget/README.md) | 4 | 5 | 0 | 0 |  |
 | [`stages/stage-1/module_output_supervision`](stages/stage-1/module_output_supervision/budget/README.md) | 4 | 16 | 0 | 0 |  |
-| [`stages/stage-1/multi_operator_initialization`](stages/stage-1/multi_operator_initialization/budget/README.md) | 4 | 10 | 0 | 1 |  |
+| [`stages/stage-1/multi_operator_initialization`](stages/stage-1/multi_operator_initialization/budget/README.md) | 5 | 11 | 0 | 1 |  |
 | [`stages/stage-1/phase_a`](stages/stage-1/phase_a/budget/README.md) | 6 | 32 | 1 | 0 |  |
 | [`stages/stage-1/phase_a3`](stages/stage-1/phase_a3/budget/README.md) | 1 | 2 | 6 | 0 |  |
 | [`stages/stage-1/phase_b`](stages/stage-1/phase_b/budget/README.md) | 0 | 20 | 12 | 0 |  |

@@ -362,3 +362,20 @@
   100 GB container disk, no network volume, any datacenter with stock, project cap unchanged at $1,635; funded by its
   own grant, never by moi_train's or moi_prep's void remainders; no top-up. Live before the grant (12:08:04Z): balance
   $47.0122, $46.9486 under the project cap, no pod, no volume.
+- Outcome (2026-12-29): `moi_recal_20261229_201109` COMPLETE on its first attempt (issued at 472fd958's grant, session
+  commit 452e58bc, bundle `aad_autoinit_452e58bc.bundle`, launch dry run passed): pod xi6xhg86f5fvo5, one secure
+  L40S in EUR-IS-1 at $1.09/h, created 12:13:57Z, the pod's portable contract CONTRACT_OK 12:20:10Z, the eight
+  registered batches 12:22:21Z-12:29:05Z (none reused: a first attempt), deleted 12:31:50Z with the provider's
+  confirmation; 17.88 min, $0.329 all-in (GPU $0.3249 + disk $0.0041; the runner's own teardown settlement). Every
+  pass built the derived terms (0 / 36 / 32 / 68), the parameters' fingerprint unchanged, no optimizer step.
+- Reading (`recal_analysis.py lambda`, `results/moi_robust_lambda.json`, problems none): median rho_robust 0.03487
+  (0.02737-0.04967); lambda_robust = round_2sf(0.25 / 0.03487) = round_2sf(7.1696) = 7.2, COMPUTED, NOT frozen.
+  Applied to the full MOS kept for training, lambda_robust x rho_full = 94.2 at the batch median (53.8-698.0);
+  lambda_robust x rho_robust 0.251 (0.197-0.358). The base and attention norms reproduce the sealed session within
+  +0.021% / +0.026% at the median (base -0.026% to +0.088%, attention -0.254% to +0.280%). No rule changed on the
+  reading; a fixed coefficient, a warmup, dynamic weights or a training-time exclusion is the maintainer's next
+  decision.
+- Money: moi_recal CLOSED (`approvals/moi_recal_grant.json :: kinds.moi_recal.closed`), $0.329 of $1.7151; the $1.3861
+  left and the $1.00 reserve VOID. Provider at 12:33:35Z: the pod not yet posted; the balance fell $47.0122 ->
+  $46.6870 ($0.3252) over the session. Committed $1,588.3804, $46.6196 under the $1,635 project cap; no pod, no
+  volume. Stopped at the robust calibration's review: no training, no Q24 second seed, no round 2.
