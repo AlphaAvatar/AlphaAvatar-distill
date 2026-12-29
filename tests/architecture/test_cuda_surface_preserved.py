@@ -3177,6 +3177,37 @@ ROUNDS: tuple[tuple[str, str, dict[str, str]], ...] = (
             "late posting reconciled per pod, an unknown cost keeping the budget closed; three gates mutated and "
             "caught). No CUDA path.",
      }),
+    ("6fc721d57d90faf6106f78c148550d8f597b94c1",
+     "No-gradient diagnostic of the excluded module-output terms (diagnose_excluded)",
+     {
+        "src/aadistill/training/module_output.py":
+            "SEMANTIC CHANGE: NEW optional `loss.module_output.diagnose_excluded` (bool, default false; "
+            "`diagnoses_excluded`, `Layout.diagnosed` / `Layout.diagnoses`): the excluded terms' teacher targets are "
+            "captured in the same teacher forward (after the built terms' in the target buffer; not checked, they "
+            "refuse nothing); the student's hook of an excluded call measures the built terms' reduction (`_value`) "
+            "on the detached output under no_grad and moves the scalar to the host at once "
+            "(`ModuleSupervision.diagnose` -> `diagnosed`), never into `loss_sum`, `by_term`, autograd or a "
+            "refusal; `finish` requires each once; `summarize` keeps `aux` / `by_point` over the built terms, "
+            "`by_point_layer` holds every term, and adds `diagnostic` (retained / excluded / full means, mos_full at "
+            "1 / (P L_p), mos_robust = aux, mos_robust_weighted, counts, rule) only when diagnosing, and refuses an "
+            "excluded term nobody diagnosed; `implementation_identity` names the diagnosed terms, "
+            "`objective_identity` is unchanged. Absent / false: every number, log and identity bit for bit "
+            "(against 6fc721d5 on CPU: 6 configurations, gradients, step logs, evaluation, buffers, identities). "
+            "CPU: tests/training/test_module_output_diagnostics.py (27: absent/false bit for bit, loss + every "
+            "gradient + update bit-identical with the key, with and without checkpointing, uneven micro-batches, "
+            "float64 reference and bit-equality with the built term, mos_full / robust / weighted, shared-block "
+            "calls, recompute counted once, non-finite diagnostic logged and not refused while a non-finite built "
+            "term still refuses, buffer bytes, validation, identities, refusals). Unvalidated on CUDA.",
+        "src/aadistill/training/train.py":
+            "SEMANTIC CHANGE: `_accumulate` returns the diagnosed terms in `module_diagnosed_by_term` (only when the "
+            "layout diagnoses; `module_by_term`, `module` and the micro-batch evidence stay the optimized term's); "
+            "the step log passes them to `summarize` and logs `module_diagnostic` (and the per-layer log in strict "
+            "JSON names) only when present; validation the same (`val_module_diagnostic`). `module` stays the "
+            "optimized robust term. `diagnosed` is read with getattr so an implementation of the term without it "
+            "(the sealed module_output.py that scripts/stages/stage-1/multi_operator_initialization/compat.py runs "
+            "through this trainer) still runs: compat.compare reports EQUAL against the sealed a2f93d21 on CPU. "
+            "Without the key: bit for bit (as above).",
+     }),
 )
 
 

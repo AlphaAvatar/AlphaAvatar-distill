@@ -1,0 +1,347 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.tree_compat/v1",
+ "status": "EQUAL",
+ "base": {
+  "commit": "452e58bc763f",
+  "files_sha256": {
+   "src/aadistill/training/module_output.py": "d9ac3a8d98367a84e614e29371d5a9286467d1045868573a75fec4757f69c557",
+   "src/aadistill/training/train.py": "8bc817289b2fd0a00623110918e286902c6b7224a059c393ac0c6561bf3126af"
+  },
+  "is_the_measured_identity": true,
+  "bound_by": "moi_recal_20261229_201109 (its report's implementation identity)"
+ },
+ "current": {
+  "files_sha256": {
+   "src/aadistill/training/module_output.py": "0c5061184588689d2291da3487063fded421d3c63649dd74eebe0efa877be8ea",
+   "src/aadistill/training/train.py": "893691ca61c7745ca744d8620b8277cfe117a736e902f56f1e3c1093d29633ab"
+  }
+ },
+ "differing_files": [
+  "src/aadistill/training/module_output.py",
+  "src/aadistill/training/train.py"
+ ],
+ "cases": [
+  {
+   "case": {
+    "path": "recurrent",
+    "mode": "step",
+    "gc": false,
+    "weight": 0.5,
+    "points": [
+     "attention",
+     "ffn"
+    ],
+    "excluded": {
+     "ffn": [
+      1
+     ]
+    }
+   },
+   "off": {
+    "outputs_equal": true,
+    "gradients_equal": true,
+    "parameters_equal": true
+   },
+   "diagnose": {
+    "base_readings_unchanged": true,
+    "gradients_equal": true,
+    "parameters_equal": true,
+    "readings_added": [
+     "module_diagnostic"
+    ]
+   },
+   "tensors_compared": 24
+  },
+  {
+   "case": {
+    "path": "recurrent",
+    "mode": "step",
+    "gc": true,
+    "weight": 0.5,
+    "points": [
+     "attention",
+     "ffn"
+    ],
+    "excluded": {
+     "ffn": [
+      1
+     ]
+    }
+   },
+   "off": {
+    "outputs_equal": true,
+    "gradients_equal": true,
+    "parameters_equal": true
+   },
+   "diagnose": {
+    "base_readings_unchanged": true,
+    "gradients_equal": true,
+    "parameters_equal": true,
+    "readings_added": [
+     "module_diagnostic"
+    ]
+   },
+   "tensors_compared": 24
+  },
+  {
+   "case": {
+    "path": "recurrent",
+    "mode": "gradient",
+    "gc": false,
+    "weight": 0.5,
+    "points": [
+     "attention",
+     "ffn"
+    ],
+    "excluded": {
+     "ffn": [
+      1
+     ]
+    }
+   },
+   "off": {
+    "outputs_equal": true,
+    "gradients_equal": true,
+    "parameters_equal": true
+   },
+   "diagnose": {
+    "base_readings_unchanged": true,
+    "gradients_equal": true,
+    "parameters_equal": true,
+    "readings_added": []
+   },
+   "tensors_compared": 23
+  },
+  {
+   "case": {
+    "path": "recurrent",
+    "mode": "gradient",
+    "gc": true,
+    "weight": 0.5,
+    "points": [
+     "attention",
+     "ffn"
+    ],
+    "excluded": {
+     "ffn": [
+      1
+     ]
+    }
+   },
+   "off": {
+    "outputs_equal": true,
+    "gradients_equal": true,
+    "parameters_equal": true
+   },
+   "diagnose": {
+    "base_readings_unchanged": true,
+    "gradients_equal": true,
+    "parameters_equal": true,
+    "readings_added": []
+   },
+   "tensors_compared": 23
+  },
+  {
+   "case": {
+    "path": "recurrent",
+    "mode": "step",
+    "gc": false,
+    "weight": 0.5,
+    "points": [
+     "attention",
+     "ffn"
+    ],
+    "excluded": {}
+   },
+   "off": {
+    "outputs_equal": true,
+    "gradients_equal": true,
+    "parameters_equal": true
+   },
+   "diagnose": {
+    "base_readings_unchanged": true,
+    "gradients_equal": true,
+    "parameters_equal": true,
+    "readings_added": []
+   },
+   "tensors_compared": 24
+  },
+  {
+   "case": {
+    "path": "recurrent",
+    "mode": "step",
+    "gc": true,
+    "weight": 0.5,
+    "points": [
+     "attention",
+     "ffn"
+    ],
+    "excluded": {}
+   },
+   "off": {
+    "outputs_equal": true,
+    "gradients_equal": true,
+    "parameters_equal": true
+   },
+   "diagnose": {
+    "base_readings_unchanged": true,
+    "gradients_equal": true,
+    "parameters_equal": true,
+    "readings_added": []
+   },
+   "tensors_compared": 24
+  },
+  {
+   "case": {
+    "path": "recurrent",
+    "mode": "gradient",
+    "gc": false,
+    "weight": 0.5,
+    "points": [
+     "attention",
+     "ffn"
+    ],
+    "excluded": {}
+   },
+   "off": {
+    "outputs_equal": true,
+    "gradients_equal": true,
+    "parameters_equal": true
+   },
+   "diagnose": {
+    "base_readings_unchanged": true,
+    "gradients_equal": true,
+    "parameters_equal": true,
+    "readings_added": []
+   },
+   "tensors_compared": 23
+  },
+  {
+   "case": {
+    "path": "recurrent",
+    "mode": "gradient",
+    "gc": true,
+    "weight": 0.5,
+    "points": [
+     "attention",
+     "ffn"
+    ],
+    "excluded": {}
+   },
+   "off": {
+    "outputs_equal": true,
+    "gradients_equal": true,
+    "parameters_equal": true
+   },
+   "diagnose": {
+    "base_readings_unchanged": true,
+    "gradients_equal": true,
+    "parameters_equal": true,
+    "readings_added": []
+   },
+   "tensors_compared": 23
+  },
+  {
+   "case": {
+    "path": "ordinary",
+    "mode": "step",
+    "gc": false,
+    "weight": 0.5,
+    "points": [
+     "attention",
+     "ffn"
+    ],
+    "excluded": {}
+   },
+   "off": {
+    "outputs_equal": true,
+    "gradients_equal": true,
+    "parameters_equal": true
+   },
+   "diagnose": {
+    "base_readings_unchanged": true,
+    "gradients_equal": true,
+    "parameters_equal": true,
+    "readings_added": []
+   },
+   "tensors_compared": 35
+  },
+  {
+   "case": {
+    "path": "ordinary",
+    "mode": "step",
+    "gc": true,
+    "weight": 0.5,
+    "points": [
+     "attention",
+     "ffn"
+    ],
+    "excluded": {}
+   },
+   "off": {
+    "outputs_equal": true,
+    "gradients_equal": true,
+    "parameters_equal": true
+   },
+   "diagnose": {
+    "base_readings_unchanged": true,
+    "gradients_equal": true,
+    "parameters_equal": true,
+    "readings_added": []
+   },
+   "tensors_compared": 35
+  },
+  {
+   "case": {
+    "path": "ordinary",
+    "mode": "gradient",
+    "gc": false,
+    "weight": 0.5,
+    "points": [
+     "attention",
+     "ffn"
+    ],
+    "excluded": {}
+   },
+   "off": {
+    "outputs_equal": true,
+    "gradients_equal": true,
+    "parameters_equal": true
+   },
+   "diagnose": {
+    "base_readings_unchanged": true,
+    "gradients_equal": true,
+    "parameters_equal": true,
+    "readings_added": []
+   },
+   "tensors_compared": 34
+  },
+  {
+   "case": {
+    "path": "ordinary",
+    "mode": "gradient",
+    "gc": true,
+    "weight": 0.5,
+    "points": [
+     "attention",
+     "ffn"
+    ],
+    "excluded": {}
+   },
+   "off": {
+    "outputs_equal": true,
+    "gradients_equal": true,
+    "parameters_equal": true
+   },
+   "diagnose": {
+    "base_readings_unchanged": true,
+    "gradients_equal": true,
+    "parameters_equal": true,
+    "readings_added": []
+   },
+   "tensors_compared": 34
+  }
+ ],
+ "reading": "this tree's term and trainer compute the measured implementation's training step and gradient bit for bit on these inputs, with the diagnostic off and on (on, it only adds readings)",
+ "scope": "CPU, float32, a tiny recurrent-depth student through each tree's real trainer; not a CUDA claim"
+}

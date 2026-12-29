@@ -259,10 +259,11 @@
   "record": "logs/stages/stage-1/multi_operator_initialization/results/moi_mos_compat.json",
   "status": "EQUAL",
   "differing_files": [
-   "src/aadistill/training/module_output.py"
+   "src/aadistill/training/module_output.py",
+   "src/aadistill/training/train.py"
   ],
   "seed_1_session": "4126edee: the sealed module_output.py (a2f93d21...)",
-  "seed_2_session": "this tree's module_output.py (d9ac3a8d...): the logical-position layer map and (2026-12-29) the optional excluded_terms key added; without the key the ordinary path computes the sealed implementation's numbers bit for bit on CPU (compat.py). The seed-2 session that ran, moi_train_20261228_193605 (stopped by the maintainer 2026-12-29), ran a09214c4... at its session commit 31361ab3",
+  "seed_2_session": "this tree's module_output.py (0c506118...): the logical-position layer map and (2026-12-29) the optional excluded_terms key added; without the key the ordinary path computes the sealed implementation's numbers bit for bit on CPU (compat.py). The seed-2 session that ran, moi_train_20261228_193605 (stopped by the maintainer 2026-12-29), ran a09214c4... at its session commit 31361ab3",
   "not_claimed": "that the two seeds' sessions ran byte-identical code beside the seed: they did not"
  }
 }

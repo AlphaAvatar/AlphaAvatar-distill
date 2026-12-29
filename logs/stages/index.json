@@ -2195,7 +2195,7 @@
    "experiment_id": "multi_operator_initialization",
    "stage_id": "1",
    "classification": "experiment",
-   "status": "round 1 STOPPED by the maintainer 2026-12-29 (moi_train closed, $19.2782; both arms MAINTAINER_EARLY_TERMINATION, no formal comparison); Robust MOS Calibration: the hybrid's FFN 3, 4, 7, 13 excluded (Q24 none), moi_recal_20261229_201109 COMPLETE ($0.329, kind closed), lambda_robust 7.2 COMPUTED, not frozen; at the maintainer's review; round 2 registered (three candidates)",
+   "status": "round 1 STOPPED by the maintainer 2026-12-29 (moi_train closed, $19.2782); robust calibration moi_recal COMPLETE ($0.329, closed); robust MOS recovery recipe PREPARED at $0 2026-12-29 (lambda 7.2 FROZEN for the 68-term robust MOS, plan _rmos, kind moi_robust_train, cap $30.7076): READY_FOR_REVIEW, the relay 26.24 GiB short; round 2 registered (three candidates)",
    "title": "Multi-operator initialization: how width and depth share the parameter deletion at a fixed budget",
    "question": "With the final parameter budget fixed, how should width (the existing attention + FFN initialization) and depth (U-FL's uniform selection, previous-kept fill and recurrent sharing) share the deletion?",
    "canonical_path": "logs/stages/stage-1/multi_operator_initialization",

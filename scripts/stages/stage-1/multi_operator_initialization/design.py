@@ -266,7 +266,89 @@ def seed2_design(root: Path = C.REPO) -> dict:
     return d
 
 
-FILES = {"hybrid": (C.DESIGN, hybrid_design), "seed2": (C.SEED2_DESIGN, seed2_design)}
+ROBUST_PLAN = "logs/stages/stage-1/multi_operator_initialization/plans/training_plan_moi_ffn4864_q24_u28_rmos.json"
+ROBUST_FINALS = "logs/stages/stage-1/multi_operator_initialization/storage/finals_moi_ffn4864_q24_u28_rmos.json"
+ROBUST_RELAY_ROOT = "durable/stage1_multi_operator_initialization_rmos"
+ROBUST_DECISION = ("maintainer brief 2026-12-29 (UTC, third), on 6fc721d5: the robust MOS calibration's result and the "
+                   "engineering repairs accepted; the hybrid's formal recovery recipe changed -- the outlier exclusion "
+                   "is used in TRAINING as well as in the calibration, at the fixed lambda 7.2 on the robust MOS "
+                   "(68 terms), for all 9,701 steps; no re-measurement, no coefficient search, no continuation of the "
+                   "stopped lambda = 0.019 training, no Q24 second seed")
+
+
+def robust_design(root: Path = C.REPO) -> dict:
+    """The robust MOS recovery recipe's design: the hybrid's committed design (``design.json``) with ONLY the recipe's
+    keys replaced (module docstring of `robust_recipe`): the term's config (the frozen exclusion, the no-gradient
+    diagnostic of the excluded terms), the coefficient (the frozen 7.2), the plan, finals and relay roots (its own),
+    the run name prefix and the status. Every other key -- the teacher, lineage, data, packing, KD mask, optimizer,
+    schedule, precision, evaluation protocol, comparator -- is the hybrid design's, verbatim."""
+    from stages.multi_operator_initialization import recal_driver as RD
+    src = C.read_json(Path(root) / C.rel(C.DESIGN))
+    arm = C.hybrid_arm(root)
+    sess = C.robust_train_session(root)
+    d = copy.deepcopy(src)
+    ex = {p: sorted(int(x) for x in ls) for p, ls in RD.excluded_terms(root).items() if ls}
+    coef = Path(root) / C.rel(C.ROBUST_COEFFICIENT)
+    d.update(status=("the robust MOS recovery recipe: PREPARED at $0 (READY_FOR_REVIEW), nothing granted, issued or "
+                     "trained"),
+             decided={**copy.deepcopy(src["decided"]), "recipe": {"by": ROBUST_DECISION}},
+             derived_from={**pin(C.rel(C.DESIGN), root),
+                           "rule": "the hybrid's design with ONLY the term's config, the coefficient, the plan / finals "
+                                   "/ relay roots, the run name prefix, the kind and the status replaced "
+                                   "(plans.py robust_diff lists every changed leaf of the plan)"})
+    mo = d["arms"][arm]["module_output"]
+    mo["config"] = {**mo["config"], "excluded_terms": ex, "diagnose_excluded": True}
+    mo["status"] = "FROZEN: robust_coefficient.json, 7.2 -- the ROBUST objective's coefficient only (never the full MOS)"
+    mo["recipe"] = {
+        "objective": "L_train = 0.25 L_CE + L_KD + 7.2 L_MOS^robust; L_MOS^robust = 1/2 (mean over the retained "
+                     "attention terms + mean over the retained FFN terms), the frozen exclusion's terms not built",
+        "fixed": "the exclusion and the coefficient fixed for all steps: no dynamic outlier detection, no reselection, "
+                 "no warmup, no dynamic or grouped weights, no extra loss",
+        "not_a_layer_deletion": "an excluded term is the module-output supervision of that logical position only: every "
+                                "logical position still executes; nothing is frozen or detached; CE, KD and later "
+                                "terms' gradients flow through it; the shared block's other calls keep their terms",
+        "diagnostic": "the excluded terms' errors are read on the same forwards without gradient "
+                      "(loss.module_output.diagnose_excluded) and logged beside the optimized term, with the full MOS "
+                      "as a diagnostic aggregate"}
+    d["arms"] = {arm: d["arms"][arm]}
+    tr = d["training"]
+    tr.update(run_name_prefix="stage1_moi_rmos_", seeds=[int(d["arms"][arm]["seeds"][0])],
+              unit_order={"arms": [arm], "seeds": [int(d["arms"][arm]["seeds"][0])]},
+              plan=ROBUST_PLAN,
+              plans=f"{ROBUST_PLAN} (plans.py robust --write); round 1's hybrid plan stays as committed",
+              kind=sess["kind"],
+              independence=("its own unit run name, relay prefix root, finals record, evidence and closeouts; the "
+                            "stopped lambda = 0.019 training's save points are never a resume source (another config "
+                            "hash), and its plan, logs and checkpoints are left as they are"))
+    tr["coefficient"] = {"record": C.rel(C.ROBUST_COEFFICIENT), "status": "FROZEN",
+                         "record_sha256": C.sha256_file(coef) if coef.is_file() else None,
+                         "rule": "robust_calibration.json :: re_measurement (lambda = round_2sf(0.25 / median_b "
+                                 "rho_b^robust), measured once by moi_recal_20261229_201109)",
+                         "binding": "the frozen robust record (7.2) by sha256; its standing is "
+                                    "robust_recipe.coefficient_problems"}
+    d["storage"] = {**d["storage"], "relay_prefix_root": ROBUST_RELAY_ROOT, "finals_record": ROBUST_FINALS,
+                    "phase_2_finals": {**d["storage"]["phase_2_finals"], "placement": {arm: "relay"}}}
+    d["evaluation"] = {**d["evaluation"], "models": {"post_recovery": f"{arm} (robust recipe) after the full "
+                                                                      "recovery, both modes"}}
+    d["analysis"] = {**d["analysis"], "question": (
+        "at a near-equal final parameter budget, recovered under ONE robust rule for the auxiliary term (persistent "
+        "outliers excluded, lambda by the same gradient-ratio rule), does the ~3.3:1 width-depth hybrid beat pure "
+        "attention + FFN width compression (Q24 + MOS seed 20260726, whose robust set is empty, lambda 3.8)?"),
+        "caveats": ["a comparison of two structures under one rule that generates each recipe, not of two models at "
+                    "the same coefficient and supervision set (3.8 / 72 terms against 7.2 / 68 terms)",
+                    "the robust rule was set after diagnosing the failed hybrid training: a method iteration, not a "
+                    "confirmatory experiment blind to earlier results",
+                    "the final parameter counts are close (2.029B / 2.022B); the training compute is not equal (36 "
+                    "independent blocks against 28 blocks at 36 logical positions, FFN 3,200 against 4,864)",
+                    "one seed: no evidence across training seeds",
+                    "eval-set-1 is development-exposed and reported as such"]}
+    d["budget"] = {"proposals": {sess["kind"]: f"logs/stages/stage-1/multi_operator_initialization/plans/"
+                                               f"proposal_{sess['kind']}.json"}, "grants": None}
+    return d
+
+
+FILES = {"hybrid": (C.DESIGN, hybrid_design), "seed2": (C.SEED2_DESIGN, seed2_design),
+         "robust": (C.ROBUST_RECIPE, robust_design)}
 
 
 def main(argv=None) -> int:

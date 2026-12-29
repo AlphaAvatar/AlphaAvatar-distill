@@ -100,6 +100,18 @@ ROBUST_DESIGN = CONFIGS / "robust_calibration.json"
 ROBUST_EXCLUSION = CONFIGS / "robust_exclusion.json"
 
 
+#: the robust MOS recovery recipe (maintainer decision 2026-12-29, third brief): its session terms, its training design
+#: (an extra design of the hybrid arm, `depth_merge.common.EXTRA_DESIGNS`) and its frozen coefficient
+ROBUST_TRAIN_SESSION = CONFIGS / "robust_train_session.json"
+ROBUST_RECIPE = CONFIGS / "robust_recipe_design.json"
+ROBUST_COEFFICIENT = CONFIGS / "robust_coefficient.json"
+
+
+def robust_train_session(root: Path = REPO) -> dict:
+    """The robust recipe's training session terms (its kind, GPU, disk); its science is `ROBUST_RECIPE`."""
+    return read_json(Path(root) / rel(ROBUST_TRAIN_SESSION))
+
+
 def recal_session(root: Path = REPO) -> dict:
     """Robust MOS Calibration's session terms (its kind, GPU and disk); its science is `ROBUST_DESIGN`."""
     return read_json(Path(root) / rel(RECAL_SESSION))

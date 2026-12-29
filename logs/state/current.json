@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. MOI moi_recal COMPLETE 2026-12-29 ($0.329; kind closed): robust lambda 7.2 COMPUTED, not frozen; at the maintainer's review. Owner: multi_operator_initialization/budget/decisions.md.",
+ "blocker": "BLOCKED NO. MOI robust MOS recipe PREPARED 2026-12-29 (lambda 7.2 frozen, kind moi_robust_train, cap $30.7076): READY_FOR_REVIEW; the relay is 26.24 GiB short. Owner: multi_operator_initialization/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",
@@ -139,12 +139,12 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 OPEN. The maintainer reviews the robust lambda and the full-MOS gradient scale (ROBUST_CALIBRATION.md section 7) before any recovery recipe.",
+ "next": "Stage 1 OPEN. The maintainer reviews ROBUST_RECIPE.md and decides the relay room (section 7) and the moi_robust_train grant.",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "the maintainer's review of ROBUST_CALIBRATION.md section 7 (lambda_robust 7.2; lambda x rho_full 94 at the median), then a new recovery recipe",
-  "not_next": "no training, no hybrid retraining, no Q24 seed-2 continuation, no round 2, no cap change, no coefficient frozen. Owner: multi_operator_initialization/budget/decisions.md.",
-  "status": "Stage 1 OPEN; MOS above Q24 in both modes (one seed); MOI round 1 stopped (moi_train $19.2782); robust recalibration done (moi_recal $0.329): hybrid FFN 3,4,7,13 excluded, lambda_robust 7.2 COMPUTED; depth: U-FL reference.",
+  "next_work": "the maintainer's review of ROBUST_RECIPE.md: the relay storage decision (26.24 GiB short) and a moi_robust_train grant ($30.7076 + $1.00)",
+  "not_next": "no issue without a grant and relay room; no retirement or relocation without the maintainer; no Q24 seed 2, no round 2, no cap change, no coefficient search. Owner: multi_operator_initialization/budget/decisions.md.",
+  "status": "Stage 1 OPEN; MOS above Q24 in both modes (one seed); MOI round 1 stopped ($19.2782); moi_recal done ($0.329); robust recipe prepared: lambda 7.2 FROZEN for the 68-term robust MOS; depth: U-FL reference.",
   "then": "nothing follows automatically: every further grant is the maintainer's"
  },
  "phase_b_result": {

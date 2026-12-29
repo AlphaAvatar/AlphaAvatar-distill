@@ -69,6 +69,19 @@ teacher half leases them, the student's backward reads them, `ModuleSupervision.
 on the device's current stream, so a later micro-batch's writes into a released buffer are ordered after the
 earlier backward's reads.
 
+**Diagnosing the excluded terms** (``diagnose_excluded: true``, 2026-12-29). The excluded terms stay out of the
+objective -- no student term, nothing in ``loss_sum``, no gradient, no refusal -- and their errors are measured beside
+it. The teacher's forward that already runs captures their targets too (after the built terms' in the target buffer,
+so a built term's slot, its inverse energies and every number of it are the ones without diagnostics); a diagnosed
+term's target is not checked (it refuses nothing: a zero or non-finite energy gives a non-finite diagnostic value).
+The student's hook of an excluded call computes the built terms' reduction (`_value`: the same per-row arithmetic,
+row blocks and float32 sum over the rows as `_ModuleRowError`'s forward) on the detached output under ``no_grad``,
+moves the scalar to the host at once (one device sync per diagnosed term) and drops the term's inverse energies;
+nothing of it stays on the device past the hook, and no student row is kept for it. Hooks exist for the forward call
+only, so a checkpoint recompute collects nothing a second time. A non-finite diagnostic value is kept as it is.
+`summarize` reports the optimized term (``aux``, ``by_point``) over the built terms only, every term per logical
+layer, and the diagnostics (``diagnostic``: the excluded means and the full term before exclusion).
+
 Nothing here names a model, a depth, a width or an experiment: the points, the layer map and the weight are the
 caller's configuration, the modules the family adapter's (P3).
 """
@@ -102,10 +115,18 @@ LAYER_MAP_IDS = {"same_index": "student block l against teacher block l; each st
                                      "config.layer_to_block[p] under a schedule) against teacher block p; a block "
                                      "executed at several logical layers is supervised at each call, its gradient the "
                                      "sum over its calls"}
+#: what `summarize`'s ``diagnostic`` block says about its own numbers
+DIAGNOSTIC_RULE = ("aux = mos_robust: the optimized term over the built terms, each point weighted 1 / (P |S_p|); "
+                   "mos_robust_weighted = weight x mos_robust is what enters the loss and the backward. excluded (per "
+                   "point the mean over its excluded terms), full (per point the mean over all its terms) and "
+                   "mos_full (every term, each point weighted 1 / (P L_p) over all its layers: the term before "
+                   "excluded_terms) are diagnostics only: measured without a graph, never in the loss, the backward "
+                   "or a refusal")
 
 __all__ = ["OBJECTIVE_ID", "POINTS", "LAYER_MAPS", "LAYER_MAP_IDS", "ROW_SETS", "ERRORS", "COMBINES", "ROW_CHUNK",
-           "REDUCTION_ID", "schedule_of",
-           "validate_config", "excluded_terms", "objective_identity", "implementation_identity", "Layout", "resolve",
+           "REDUCTION_ID", "DIAGNOSTIC_RULE", "schedule_of",
+           "validate_config", "excluded_terms", "diagnoses_excluded", "objective_identity", "implementation_identity",
+           "Layout", "resolve",
            "HostBuffers",
            "TeacherTargets",
            "capture_teacher", "ModuleSupervision", "step_normalizer", "summarize"]
@@ -122,10 +143,15 @@ def validate_config(spec) -> dict:
     the layers it still supervises, its weight ``1 / (P |S_p|)``. Nothing else changes: the module's parameters stay
     trainable, every other term's gradient still flows through the excluded position, and a block executed at several
     logical layers keeps the terms of its other calls. The caller decides the set (a calibration's frozen record);
-    nothing here chooses one. Without the key, or with every list empty, the term is the one before, bit for bit."""
+    nothing here chooses one. Without the key, or with every list empty, the term is the one before, bit for bit.
+
+    Optional ``diagnose_excluded: bool`` (default false; `diagnoses_excluded`): true measures the excluded terms'
+    errors beside the objective without building them (module docstring, Diagnosing the excluded terms); the
+    objective, its gradient and its identity are the ones without the key."""
     if not isinstance(spec, dict):
         raise HiddenStateError("loss.module_output must be an object")
-    extra = sorted(set(spec) - {"weight", "points", "layers", "rows", "error", "combine", "excluded_terms"})
+    extra = sorted(set(spec) - {"weight", "points", "layers", "rows", "error", "combine", "excluded_terms",
+                                "diagnose_excluded"})
     if extra:
         raise HiddenStateError(f"loss.module_output has unknown keys {extra}")
     w = spec.get("weight")
@@ -140,6 +166,7 @@ def validate_config(spec) -> dict:
         if spec.get(key) not in legal:
             raise HiddenStateError(f"loss.module_output.{key} must be one of {legal}")
     excluded_terms(spec)
+    diagnoses_excluded(spec)
     return spec
 
 
@@ -163,6 +190,18 @@ def excluded_terms(spec: Mapping) -> dict[str, frozenset]:
                                    "(ints >= 0)")
         out[p] = frozenset(ls)
     return out
+
+
+def diagnoses_excluded(spec: Mapping) -> bool:
+    """The configured ``diagnose_excluded`` (absent: false); refused: a value that is not a bool, and true with no
+    excluded term (nothing to diagnose)."""
+    raw = spec.get("diagnose_excluded", False)
+    if not isinstance(raw, bool):
+        raise HiddenStateError("loss.module_output.diagnose_excluded must be true or false")
+    if raw and not any(excluded_terms(spec).values()):
+        raise HiddenStateError("loss.module_output.diagnose_excluded is true but excluded_terms excludes no term: "
+                               "nothing to diagnose")
+    return raw
 
 
 class Layout:
@@ -197,10 +236,18 @@ class Layout:
             raise HiddenStateError(f"excluded_terms leaves no supervised layer for point(s) {empty}")
         self.weights = {p: 1.0 / (len(self.points) * n[p]) for p in self.points}
         self.terms = [(l, p) for l in self.layers for p in self.points if l not in self.excluded[p]]
+        #: ``diagnose_excluded``: the excluded terms whose error is measured beside the objective (empty when off)
+        self.diagnose = diagnoses_excluded(self.spec)
+        self.diagnosed = ([(l, p) for l in self.layers for p in self.points if l in self.excluded[p]]
+                          if self.diagnose else [])
 
     def supervised(self, layer: int, point: str) -> bool:
         """Whether the (logical layer, point) term is built (not in ``excluded_terms``)."""
         return layer not in self.excluded[point]
+
+    def diagnoses(self, layer: int, point: str) -> bool:
+        """Whether the (logical layer, point) term is excluded and its error measured (``diagnose_excluded``)."""
+        return self.diagnose and layer in self.excluded[point]
 
     def built(self, points=None) -> tuple[str, ...]:
         """The configured points a pass builds: all (None), none (``()``), or a subset (refused if not configured)."""
@@ -322,7 +369,8 @@ def implementation_identity(spec: Mapping, layout: Layout) -> dict:
     the layer map, the rows, the error, the combine rule and the weight): the objective and reduction ids, the row
     chunk, the resolved terms and families, and the sha256 of this module's source; under a layer map other than
     ``same_index`` also the map and the student's schedule (the same weights on another schedule are another model,
-    and another set of terms)."""
+    and another set of terms); with ``diagnose_excluded`` the diagnosed terms (`objective_identity`, what a
+    coefficient binds, does not change with it: the objective optimized is the same)."""
     import hashlib
     from pathlib import Path
     ident = objective_identity(spec, layout)
@@ -333,6 +381,9 @@ def implementation_identity(spec: Mapping, layout: Layout) -> dict:
         out.update(layers=spec["layers"], schedule=list(layout.schedule))
     if "excluded_terms" in ident:
         out["excluded_terms"] = ident["excluded_terms"]
+    if layout.diagnosed:
+        out["diagnosed_terms"] = {p: sorted(l for l, q in layout.diagnosed if q == p)
+                                  for p in layout.points if any(q == p for _, q in layout.diagnosed)}
     return out
 
 
@@ -392,13 +443,17 @@ def _to_device(src: torch.Tensor, device) -> torch.Tensor:
 
 class TeacherTargets:
     """The teacher half of one micro-batch: the rows (device), per term the target rows (host views) and their
-    inverse energies (device), and the per-term refusal flags read in one device sync by `check`."""
+    inverse energies (device), and the per-term refusal flags read in one device sync by `check`. ``terms`` are the
+    built terms, ``diagnosed`` the excluded terms whose error is measured (`Layout.diagnoses`), captured after them in
+    the buffer; a diagnosed term's target is not checked (it refuses nothing)."""
 
     def __init__(self, layout: Layout, rows: torch.Tensor, points: tuple[str, ...], buffers: HostBuffers,
                  record: bool = False):
         self.layout, self.rows, self.points, self.buffers = layout, rows, points, buffers
         self.terms = [(l, p) for l in layout.layers for p in points if layout.supervised(l, p)]
-        self.index = {k: i for i, k in enumerate(self.terms)}
+        self.diagnosed = [(l, p) for l in layout.layers for p in points if layout.diagnoses(l, p)]
+        #: built terms first: a built term's slot is the one it has without diagnostics
+        self.index = {k: i for i, k in enumerate(self.terms + self.diagnosed)}
         self.n = int(rows.shape[0])
         self.targets: dict = {}
         self.inv: dict = {}
@@ -411,7 +466,8 @@ class TeacherTargets:
 
     def _host_view(self, dtype):
         if self._host is None:
-            self._host = self.buffers.view("teacher", len(self.terms), self.n, self.layout.width, dtype)
+            self._host = self.buffers.view("teacher", len(self.terms) + len(self.diagnosed), self.n,
+                                           self.layout.width, dtype)
         return self._host
 
     def put(self, key, out: torch.Tensor) -> None:
@@ -423,24 +479,29 @@ class TeacherTargets:
                                    f"{self.layout.width}")
         dst = self._host_view(flat.dtype)[self.index[key]]
         acc = _acc(flat.dtype)
+        built = self.layout.supervised(*key)           #: else a diagnosed term: its target refuses nothing
         e = torch.empty(self.n, dtype=acc, device=flat.device)
         ok_t = torch.ones((), dtype=torch.bool, device=flat.device)
         for a in range(0, self.n, ROW_CHUNK):
             t = flat.index_select(0, self.rows[a:a + ROW_CHUNK])
             _copy(dst[a:a + ROW_CHUNK], t)
-            ok_t = ok_t & torch.isfinite(t).all()
+            if built:
+                ok_t = ok_t & torch.isfinite(t).all()
             e[a:a + ROW_CHUNK] = (t.to(acc) ** 2).sum(-1)
         inv = 1.0 / e
-        self._flags[key] = torch.stack([ok_t, torch.isfinite(e).all(), (e > 0).all(), torch.isfinite(inv).all()])
+        if built:
+            self._flags[key] = torch.stack([ok_t, torch.isfinite(e).all(), (e > 0).all(),
+                                            torch.isfinite(inv).all()])
         self.targets[key] = dst
         self.inv[key] = inv
         if self.record:
             self.energies[key] = e.float().cpu()
 
     def check(self) -> None:
-        """Every term captured exactly once; then one device sync for every term's flags (a non-finite target, a
-        non-finite row energy, a zero row energy, an overflowing inverse), refused with the offending blocks."""
-        missing = [k for k in self.terms if k not in self.targets]
+        """Every term captured exactly once (the diagnosed ones too); then one device sync for every built term's
+        flags (a non-finite target, a non-finite row energy, a zero row energy, an overflowing inverse), refused with
+        the offending blocks."""
+        missing = [k for k in self.terms + self.diagnosed if k not in self.targets]
         if missing:
             raise HiddenStateError(f"the teacher's forward produced no output for {missing[:4]}")
         flags = torch.stack([self._flags[k] for k in self.terms]).cpu().tolist()
@@ -467,8 +528,8 @@ def capture_teacher(layout: Layout, rows: torch.Tensor, buffers: HostBuffers, po
     try:
         for l in layout.layers:
             for p in built:
-                if not layout.supervised(l, p):
-                    continue                    #: an excluded term captures no target
+                if not (layout.supervised(l, p) or layout.diagnoses(l, p)):
+                    continue                    #: an excluded term captures no target, unless it is diagnosed
                 def hook(_m, _args, out, key=(l, p)):
                     if not isinstance(out, torch.Tensor):
                         raise HiddenStateError(f"teacher block {key[0]} {key[1]}: the residual write's output is "
@@ -558,7 +619,9 @@ class ModuleSupervision:
     graph-carrying float32 scalar when the forward built a graph), ``by_term[(block, point)]`` each term's detached
     unweighted sum over the rows. `release` returns the host buffers (after the micro-batch's backward, or at once
     without one); from then on only the autograd graph refers to anything of the micro-batch, and it frees it.
-    ``record_rows``: per term the float32 per-row errors on the host (a diagnostic's)."""
+    ``record_rows``: per term the float32 per-row errors on the host (a diagnostic's). ``diagnosed[(layer, point)]``:
+    each diagnosed term's unweighted sum over the rows (a host float, `diagnose`), never in ``loss_sum`` or
+    ``by_term``; `finish` requires each of them exactly once too, and refuses none of their values."""
 
     def __init__(self, targets: TeacherTargets, record_rows: bool = False):
         if not targets.checked:
@@ -567,6 +630,7 @@ class ModuleSupervision:
         self.layout = targets.layout
         self.loss_sum: torch.Tensor | None = None
         self.by_term: dict = {}
+        self.diagnosed: dict = {}
         self.record_rows = bool(record_rows)
         self.per_row: dict = {}
         self._student_host = None
@@ -604,6 +668,24 @@ class ModuleSupervision:
         if pr is not None:
             self.per_row[key] = pr
 
+    def diagnose(self, key, out: torch.Tensor) -> None:
+        """A diagnosed term's error: the built terms' reduction (`_value`) on the detached output without a graph,
+        moved to the host at once (one device sync); its inverse energies dropped. Never added to ``loss_sum``; a
+        non-finite value is kept as it is (it refuses nothing)."""
+        if self.finished:
+            raise HiddenStateError(f"student block {key[0]} {key[1]} output handed over after finish()")
+        if key in self.diagnosed:
+            raise HiddenStateError(f"student block {key[0]} {key[1]} output handed over twice in one forward")
+        if out.shape[-1] != self.layout.width:
+            raise HiddenStateError(f"student block {key[0]} {key[1]} output width {out.shape[-1]}, not "
+                                   f"{self.layout.width}")
+        pr = torch.empty(self.t.n, dtype=torch.float32) if self.record_rows else None
+        with torch.no_grad():
+            v = _value(out, self.t.rows, self.t.inv.pop(key), self.t.targets[key], pr)
+        self.diagnosed[key] = float(v)
+        if pr is not None:
+            self.per_row[key] = pr
+
     @contextlib.contextmanager
     def attach(self, student_modules=None):
         """Hooks on the student's residual-write modules (the layout's) for the forward run inside the block: one per
@@ -635,18 +717,23 @@ class ModuleSupervision:
                                        f"{k + 1} times in one forward; its schedule executes it {len(layers)} time(s) "
                                        "(twice for one call is refused)")
             seen[0] = k + 1
-            if not self.layout.supervised(layers[k], point):
+            built = self.layout.supervised(layers[k], point)
+            if not (built or self.layout.diagnoses(layers[k], point)):
                 return                          #: the call is counted; its excluded term is not built
             if not isinstance(out, torch.Tensor):
                 raise HiddenStateError(f"student layer {layers[k]} {point}: the residual write's output is a "
                                        f"{type(out).__name__}, not a tensor")
-            self.add((layers[k], point), out)
+            if built:
+                self.add((layers[k], point), out)
+            else:
+                self.diagnose((layers[k], point), out)
         return hook
 
     def finish(self) -> None:
         if self.finished:
             raise HiddenStateError("finish() called twice")
-        missing = [k for k in self.t.terms if k not in self.by_term]
+        missing = ([k for k in self.t.terms if k not in self.by_term]
+                   + [k for k in self.t.diagnosed if k not in self.diagnosed])
         if missing:
             raise HiddenStateError(f"the student's forward handed over no output for {missing[:4]}")
         self.finished = True
@@ -665,13 +752,57 @@ class ModuleSupervision:
 
 def summarize(by_term: Mapping, rows: int, layout: Layout) -> dict:
     """For logs: per point the mean over its blocks and the rows, per point and block the mean over the rows, and
-    ``L_aux`` (the configured weights over the points summed: `module docstring`)."""
+    ``L_aux`` (the configured weights over the points summed: `module docstring`).
+
+    ``by_term`` may hold the diagnosed terms beside the built ones (``diagnose_excluded``): ``aux`` and ``by_point``
+    are the optimized term's, over the BUILT terms only; ``by_point_layer`` holds every term; ``diagnostic`` (only
+    when the layout diagnoses) per point the retained, excluded and full means, ``mos_full`` (every term, each point
+    weighted ``1 / (P L_p)`` over all its layers), ``mos_robust`` (= ``aux``), ``mos_robust_weighted`` (the
+    configured weight x ``aux``), the term counts and `DIAGNOSTIC_RULE`. Refused: an excluded term the layout does
+    not diagnose, and with diagnostics a point whose terms do not cover its layers (no full term)."""
     if not rows:
         return {}
+    built = {k: v for k, v in by_term.items() if layout.supervised(*k)}
+    diagnosed = {k: v for k, v in by_term.items() if not layout.supervised(*k)}
+    stray = sorted(k for k in diagnosed if not layout.diagnoses(*k))
+    if stray:
+        raise HiddenStateError(f"module-output terms {stray[:4]} are excluded and not diagnosed: no value of theirs "
+                               "is a term of this layout")
     by_point: dict = {}
     for (l, p), v in sorted(by_term.items()):
         by_point.setdefault(p, {})[str(l)] = round(float(v) / rows, 6)
-    means = {p: round(sum(float(v) for (l, q), v in by_term.items() if q == p)
-                      / (rows * sum(1 for (l, q) in by_term if q == p)), 6) for p in by_point}
-    aux = sum(layout.weights[p] * sum(float(v) for (l, q), v in by_term.items() if q == p) for p in by_point) / rows
-    return {"aux": round(aux, 6), "by_point": means, "by_point_layer": by_point}
+    pts = list(dict.fromkeys(p for _, p in sorted(built)))     #: the built terms' points, in today's order
+    means = {p: round(sum(float(v) for (l, q), v in built.items() if q == p)
+                      / (rows * sum(1 for (l, q) in built if q == p)), 6) for p in pts}
+    aux = sum(layout.weights[p] * sum(float(v) for (l, q), v in built.items() if q == p) for p in pts) / rows
+    out = {"aux": round(aux, 6), "by_point": means, "by_point_layer": by_point}
+    if layout.diagnosed:
+        out["diagnostic"] = _diagnostic(built, diagnosed, rows, layout, pts, means, aux)
+    return out
+
+
+def _diagnostic(built: Mapping, diagnosed: Mapping, rows: int, layout: Layout, pts, means, aux: float) -> dict:
+    """`summarize`'s ``diagnostic`` block, every number from the layout and the values (none written here)."""
+    every = {**built, **diagnosed}
+    carries = {p: [l for l in layout.layers if p in layout.student[l]] for p in layout.points}
+    for p in pts:
+        lack = sorted(set(carries[p]) - {l for l, q in every if q == p})
+        if lack:
+            raise HiddenStateError(f"the {p} terms of logical layers {lack[:4]} are missing: no full term")
+
+    def mean(vals):
+        return round(sum(vals) / (rows * len(vals)), 6) if vals else None
+
+    def of(src, p):
+        return [float(src[(l, p)]) for l in carries[p] if (l, p) in src]
+
+    full = sum(sum(of(every, p)) / (len(layout.points) * len(carries[p])) for p in pts) / rows
+    w = float(layout.spec["weight"])
+    return {"rule": DIAGNOSTIC_RULE,
+            "terms": {"built": len(built), "diagnosed": len(diagnosed)},
+            "diagnosed_terms": {p: [l for l in carries[p] if (l, p) in diagnosed] for p in pts
+                                if any(q == p for _, q in diagnosed)},
+            "by_point": {p: {"retained": means[p], "excluded": mean(of(diagnosed, p)), "full": mean(of(every, p))}
+                         for p in pts},
+            "mos_full": round(full, 6), "mos_robust": round(aux, 6), "weight": w,
+            "mos_robust_weighted": round(w * aux, 6)}

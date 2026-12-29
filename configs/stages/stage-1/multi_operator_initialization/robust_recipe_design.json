@@ -1,0 +1,554 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.design/v1",
+ "study_id": "MOI",
+ "experiment": "multi_operator_initialization",
+ "stage": "stage-1",
+ "status": "the robust MOS recovery recipe: PREPARED at $0 (READY_FOR_REVIEW), nothing granted, issued or trained",
+ "question": "with the final parameter budget fixed, how should width and depth share the parameter deletion? Width: the existing attention + FFN initialization; depth: U-FL's uniform selection, previous-kept fill and recurrent parameter sharing; the build order fixed as width -> depth (no order control)",
+ "decided": {
+  "by": "maintainer brief (2026-12-27 UTC), revised by the maintainer's brief of 2026-12-28 UTC",
+  "question": "with the final parameter budget fixed, how should width and depth share the parameter deletion? Width: the existing attention + FFN initialization; depth: U-FL's uniform selection, previous-kept fill and recurrent parameter sharing; the build order fixed as width -> depth (no order control)",
+  "fixed": [
+   "round 1: ONE hybrid configuration only, chosen by the maintainer 2026-12-28: Q24's 24 query heads, FFN 4,864, 28 parameter blocks executed on 36 logical positions (4B -> attention + FFN -> ~2.49B -> U-FL depth -> ~2.02B; the width step deletes ~1.53B and the depth step ~0.47B, the ratio of the two DELETED counts r = (P_teacher - P_width) / (P_width - P_final) about 3.29, 'approximately 3:1' -- not a ratio of layer counts or of compression factors, and never adjusted toward an exact 3:1), against the completed Q24 + MOS seed 20260726 (4B -> attention + FFN -> 2B), its final e4175b18... and both modes' sealed sets reused, never retrained or regenerated",
+   "in parallel with it: Q24 + MOS at seed 20260801 (a repeat of the reference recipe): the same untrained Q24 init 1d37d5f9... trained from scratch, lambda 3.8 unchanged, the same pack, packing, 9,701 steps, optimizer, schedule and evaluation protocol; only the training seed changes, by the project's existing mechanism; no seed-1 save point or final is ever a starting point",
+   "no other FAA configuration, no Q24 without MOS, no second seed of the hybrid, no 24-block or other depth control; no 8x, residual-width initialization or initialization-order study",
+   "the objective of every new candidate: L = 0.25 L_CE + L_KD + lambda L_MOS, MOS as frozen (o_proj output before the first residual add, down_proj output before the second; per-token ||s - t||^2 / ||t||^2; attention and FFN each half; averaged over logical execution positions; the KD mask, the whole effective batch's KD rows and the numerics as registered); U-FL's whole-layer hidden-state MSE and its 2.5 coefficient are NOT carried over",
+   "a recurrent model is supervised per logical call: student logical position p against teacher layer p's attention / FFN output; a shared block called several times gives a term per call; its parameters are registered once and their gradient sums every call; no call is aligned to the teacher layer its weights came from; checkpointing recomputation never collects or counts a term twice; nothing in src/aadistill names a layer count, block count, size, model or experiment",
+   "lambda: Q24 seed 2 keeps the frozen 3.8 (the structure, initialization and objective are unchanged); every NEW structure is calibrated once on its real untrained initialization by the same rule (rho_b = ||grad L_MOS,b|| / ||grad(0.25 L_CE,b + L_KD,b)||, lambda = round to two significant digits of 0.25 / median_b rho_b) on MOS's same eight registered training batches and the same gradient-norm reading, the norm over the unique trainable parameters (a shared parameter counted once, never once per call); never from formal evaluation results, never adjusted during training, no attention / FFN split coefficients, no lambda grid; 0.25 stays the empirical convention, not a claim about the term's share over training or in AdamW's update. The seven earlier empirical hard checks are not restored; the closed MOS numerics study is not reopened. A coefficient not yet measured stays undetermined: 3.8 is never the hybrid's placeholder",
+   "no recovery training between the two initialization operators: teacher weights -> width initialization -> depth initialization -> final candidate -> one full recovery training; the width intermediate (round 1: ~2.49B; round 2: per candidate) is an untrained initialization, recorded by structure, mapping and parameter count, never persisted as weights for show; the teacher, KD and MOS targets stay the original teacher, never an intermediate compressed model",
+   "width selection: the existing method and its statistics on the original teacher; a complete importance table and selection whose input identity is the same are reused, not re-measured; the width is never re-selected on the depth-compressed model",
+   "old and new identities: Q24's coefficient source, frozen records, generations, scores and results stay as they are; the new implementation and candidates bind their real identities; no historical hash is rewritten; the ordinary non-recurrent Q24 path is verified to keep the registered loss and reduction; if the second seed runs a new compatible implementation, the plan difference says so",
+   "execution: the existing two-GPU independent chain (one pod, two L40S, one independent training process per GPU, not DDP), released together by the barrier once both arms' initialization, coefficient and own checks are in place; each arm's unit, plan, resume identity, outputs, evaluation and completion independent; one arm finishing is not the round finishing; a lawful continuation reuses progress and never retrains a finished arm; seed 1's, the other arm's or another coefficient's save points never cross; L40S first with no needless datacenter restriction, A100 only after a measured L40S out-of-memory, proposed separately",
+   "this round: $0 only -- no paid session issued or launched, no GPU build, calibration, training or evaluation, no change to the project cap, no top-up, no storage bought, no merge to main; the GPU work is a separate, concrete request"
+  ],
+  "revisions": [
+   {
+    "utc_date": "2026-12-28",
+    "by": "maintainer brief 2026-12-28 (UTC)",
+    "what": "round 1's hybrid replaced: Q24's 24 heads + FFN 4,864 + 28 blocks on 36 logical positions instead of the 22-block FFN-6,912 candidate; round 2 re-registered (three candidates, three comparisons); the earlier candidate's preparation kept as history (superseded), never built or trained; limited repairs of the preparation chain (model release before the engineering steps, the archive takeover, the host-memory plan, the engineering cases' completeness, the quote by current state, disk units, entry dry runs)"
+   }
+  ],
+  "recipe": {
+   "by": "maintainer brief 2026-12-29 (UTC, third), on 6fc721d5: the robust MOS calibration's result and the engineering repairs accepted; the hybrid's formal recovery recipe changed -- the outlier exclusion is used in TRAINING as well as in the calibration, at the fixed lambda 7.2 on the robust MOS (68 terms), for all 9,701 steps; no re-measurement, no coefficient search, no continuation of the stopped lambda = 0.019 training, no Q24 second seed"
+  }
+ },
+ "round": {
+  "path": "configs/stages/stage-1/multi_operator_initialization/round.json",
+  "sha256": "2be4e1613c811383bd6c0add11581d8fe368ad641c7b1aa247267da131c3358c"
+ },
+ "derived_from": {
+  "path": "configs/stages/stage-1/multi_operator_initialization/design.json",
+  "sha256": "af5ab175e72e057a2ff7a230cf73455b77b8ba57e5b4ac98f56b5d74ec3ebff5",
+  "rule": "the hybrid's design with ONLY the term's config, the coefficient, the plan / finals / relay roots, the run name prefix, the kind and the status replaced (plans.py robust_diff lists every changed leaf of the plan)"
+ },
+ "teacher": {
+  "model": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_sha256": "a8b9dec375a8f2c5238cac67e7542b3cbaed02d02385e08b05806a75be911192",
+  "identity": {
+   "path": "configs/stages/stage-2/teacher_modes/teacher_identity.json",
+   "sha256": "624027db1f8608f9637a72ef77e82e30c2a8b1b4c1ebd513422f89bbdeba7b7f"
+  },
+  "lineage": "the hybrid Qwen3-4B, NOT Qwen3-4B-Thinking-2507 (AGENTS.md P17.1): selection, calibration, statistics, training data, the online KD teacher, tokenizer, chat template and configuration all derive from this one checkpoint",
+  "config_sha256": "8ba006f74fecfaaeb392872a60f4a480e7ec9860153d2e1b769ec81f9a147f8a",
+  "num_parameters": 4022468096
+ },
+ "lineage": "one teacher lineage end to end (AGENTS.md P17.1): the teacher above for calibration, selection, statistics, the training data (the A-MIX-6cat-sr pack, generated by it), the online KD teacher, the tokenizer, chat template and configuration",
+ "operators": {
+  "rule": "A's: each operator's implementation and calibration profile as A used it, run on the unmodified teacher; a selection already recorded on the teacher is reused when its target is this round's, and every rebuild must equal its recorded digest",
+  "FFN": {
+   "impl_id": "ffn.activation_importance_v0",
+   "profile_id": "calib.hybrid_d4_base@v2",
+   "legal": "any intermediate size up to 9,728 (per-block top-k of E[|a|] x ||down column||); this round uses multiples of 128"
+  },
+  "DEPTH": {
+   "impl_id": "depth.causal_kl_greedy_v1",
+   "profile_id": "calib.hybrid_d4_base@v2",
+   "legal": "any layer count; greedy removal, each round scoring every remaining layer against the unbypassed teacher (reference parent_state)"
+  },
+  "ATTENTION": {
+   "impl_id": "attention.activation_importance_v1",
+   "profile_id": "calib.hybrid_d4_rh@v2",
+   "legal": "query heads a multiple of the 8 KV heads (8, 16, 24 or 32); KV heads, head_dim 128 and the GQA grouping are preserved by the operator's contract (refuse_unless_reducible_within_groups)"
+  },
+  "RESIDUAL_WIDTH": {
+   "impl_id": "width.global_pca_v0",
+   "profile_id": "calib.hybrid_d4_rh@v2",
+   "legal": "any hidden size (the result equals the target exactly); this round uses multiples of 128",
+   "points": "A's rule with every layer kept: K = 0..35, points = sorted({0, *K}) + [36] = all 37 residual points, weights 9 (embedding output) / 1 / 8 (post-final-norm)"
+  }
+ },
+ "calibration": {
+  "rule": "the packed search's own session inputs (v3), as TPI1: random shuffle -> sequential packing -> truncation -> standard causal attention over 8,192-token sequences (AGENTS.md P19)",
+  "forward_context": {
+   "attention": "causal_continuous_positions_v1",
+   "materialization": "prefix_restart_v1",
+   "packing": "sequential_truncate_v1",
+   "sequence_length": 8192,
+   "shuffle": "sha256_keyed_v1",
+   "shuffle_seed": 20261105,
+   "truncate": true
+  },
+  "profiles_doc": {
+   "path": "configs/stages/stage-2/teacher_modes/hybrid_profiles_v2.json",
+   "sha256": "87fb310d0e66ddab0a17f1e37e8196c67b50a62d5c49c79becaaa8181665467b"
+  },
+  "before_packing": {
+   "calib.hybrid_d4_base@v2": {
+    "items": 558,
+    "cells": 28,
+    "unique_scored_positions": 211203,
+    "used_by": [
+     "FFN",
+     "DEPTH"
+    ]
+   },
+   "calib.hybrid_d4_rh@v2": {
+    "items": 388,
+    "cells": 28,
+    "unique_scored_positions": 213361,
+    "used_by": [
+     "ATTENTION",
+     "RESIDUAL_WIDTH"
+    ]
+   }
+  },
+  "after_packing": {
+   "calib.hybrid_d4_base@v2": {
+    "packed_sequences": 79,
+    "source": "the journal's DEPTH reference_fills"
+   },
+   "calib.hybrid_d4_rh@v2": {
+    "packed_sequences": 58,
+    "non_padding_tokens": 236939,
+    "scored_positions": 213361,
+    "executed_positions": 476466,
+    "source": "the journal's ATTENTION trace"
+   }
+  }
+ },
+ "training_execution_stage": "stage3_recovery",
+ "evaluation": {
+  "set": "eval-set-1 (development-exposed: no result here is a never-seen blind one)",
+  "every_item": "every item of every unit, in both modes, for the recovered hybrid",
+  "protocol": {
+   "eval_set": "eval-set-1",
+   "manifest_sha256": "62a1a5d3357d73c94f7eadf56809e3853b24ff3a6a948e19c0177168cce77571",
+   "decoding": {
+    "path": "configs/shared/evaluation/decoding/nucleus_v1.json",
+    "sha256": "912214c68db6acd8a42643b24e4aa7a420603884ca6b20ba845a099cfe5b00c4"
+   },
+   "context": {
+    "tokens": 8192,
+    "rule": "every model here -- each untrained arm, the teacher, each recovered arm -- generates until EOS or 8,192 tokens minus its rendered prompt, passed explicitly to both runners (--trained-context 8192): the recovered students' trained context, and the same value for the other two so the three are read under one context (maintainer 2026-11-19)"
+   },
+   "action_protocol": "v2",
+   "system_message": "You are a helpful Assistant.",
+   "degeneration_check_every": 256,
+   "modes": {
+    "H-T": {
+     "template_kwargs": {
+      "enable_thinking": true
+     },
+     "dir": "evaluation_thinking",
+     "role": "primary",
+     "think_state": "self_opening"
+    },
+    "H-N": {
+     "template_kwargs": {
+      "enable_thinking": false
+     },
+     "dir": "evaluation_non_thinking",
+     "role": "key secondary",
+     "think_state": "preclosed"
+    }
+   },
+   "package": {
+    "rule": "teacher_sidecars_v1",
+    "sidecars": [
+     "tokenizer.json",
+     "tokenizer_config.json",
+     "vocab.json",
+     "merges.txt",
+     "generation_config.json"
+    ],
+    "what": "the model's weights and config linked, the teacher's tokenizer files and generation config copied and hashed against teacher_identity.json -- one rule for every model evaluated (common.package), as RI-S1 packaged its groups"
+   },
+   "resume": "each finished sample is streamed and sealed (reasoning_inheritance.driver.fluid / capability with this protocol passed in): a later attempt generates only the samples without a sealed record, each under the seed its item derives; nothing is generated twice and nothing is chosen by outcome",
+   "think_state_rule": "the think state every rendered prompt of the mode carries, as the A-MIX plan's evaluations declare it (training_plan.json :: evaluations[].think_state): thinking self_opening, non-thinking preclosed; checked record by record (completion.py)"
+  },
+  "models": {
+   "post_recovery": "moi_ffn4864_q24_u28 (robust recipe) after the full recovery, both modes"
+  },
+  "comparator": "the completed Q24 + MOS seed 20260726 unit's sealed sets (both modes), reused after their identity and protocol are re-checked, never regenerated",
+  "not_planned": "no evaluation of the untrained initialization (the study compares recovered models)"
+ },
+ "baseline": {
+  "comparator": {
+   "study": "MOS",
+   "arm": "mos_q24",
+   "unit": "mos_q24-s20260726",
+   "training_plan": "logs/stages/stage-1/module_output_supervision/plans/training_plan_mos_q24.json",
+   "training_run": "mos_train_20261226_185111",
+   "finals_record": "logs/stages/stage-1/module_output_supervision/storage/finals_mos_q24.json",
+   "analysis": "logs/stages/stage-1/module_output_supervision/results/mos_analysis.json"
+  },
+  "rule": "the one comparator is the completed Q24 + MOS seed 20260726 unit, reused"
+ },
+ "arms": {
+  "moi_ffn4864_q24_u28": {
+   "label": "Q24's attention + FFN 4,864 (width, ~2.49B) -> U-FL 28 blocks on 36 logical positions (depth, ~2.02B) + CE / KD + MOS per logical call",
+   "label_zh": "宽度：Q24 的 attention 选择 + FFN 4,864（约 2.49B）→ 深度：U-FL 均匀保留 28 块、36 个逻辑位置（约 2.02B）；CE / KD + 按逻辑调用的 MOS",
+   "structure": "FAA's attention (24 of 32 query heads, every KV head) and FFN 4,864 on the teacher's 36 blocks (the width step: 2,488,925,696 parameters, never persisted), then U-FL's 28 kept blocks executed on 36 logical positions (previous-kept fill, recurrent sharing): 2,022,266,368",
+   "initialization": {
+    "record": "logs/stages/stage-1/multi_operator_initialization/inits/moi_ffn4864_q24_u28/init_record.json",
+    "status": "NOT BUILT",
+    "rule": "built once by moi_prep from the original teacher (width -> depth, no recovery between them), adopted by inits.py; never a trained weight"
+   },
+   "module_output": {
+    "config": {
+     "weight": null,
+     "points": [
+      "attention",
+      "ffn"
+     ],
+     "layers": "logical_position",
+     "rows": "kd",
+     "error": "relative_squared_error_v1",
+     "combine": "point_mean_of_layer_means",
+     "excluded_terms": {
+      "ffn": [
+       3,
+       4,
+       7,
+       13
+      ]
+     },
+     "diagnose_excluded": true
+    },
+    "status": "FROZEN: robust_coefficient.json, 7.2 -- the ROBUST objective's coefficient only (never the full MOS)",
+    "objective_id": "module_output_relative_squared_error/v1",
+    "recipe": {
+     "objective": "L_train = 0.25 L_CE + L_KD + 7.2 L_MOS^robust; L_MOS^robust = 1/2 (mean over the retained attention terms + mean over the retained FFN terms), the frozen exclusion's terms not built",
+     "fixed": "the exclusion and the coefficient fixed for all steps: no dynamic outlier detection, no reselection, no warmup, no dynamic or grouped weights, no extra loss",
+     "not_a_layer_deletion": "an excluded term is the module-output supervision of that logical position only: every logical position still executes; nothing is frozen or detached; CE, KD and later terms' gradients flow through it; the shared block's other calls keep their terms",
+     "diagnostic": "the excluded terms' errors are read on the same forwards without gradient (loss.module_output.diagnose_excluded) and logged beside the optimized term, with the full MOS as a diagnostic aggregate"
+    }
+   },
+   "num_parameters": 2022266368,
+   "seeds": [
+    20260726
+   ],
+   "checkpoint_bytes": {
+    "final_fp32": 8089065472,
+    "init_bf16": 4044532736,
+    "rule": "derived: 2P / 4P / 4P + 8T (SOB1's structures.py)",
+    "save_point": 21155547136
+   },
+   "execution": {
+    "layer_to_block": [
+     0,
+     1,
+     2,
+     2,
+     3,
+     4,
+     5,
+     5,
+     6,
+     7,
+     8,
+     9,
+     9,
+     10,
+     11,
+     12,
+     12,
+     13,
+     14,
+     15,
+     15,
+     16,
+     17,
+     18,
+     18,
+     19,
+     20,
+     21,
+     22,
+     22,
+     23,
+     24,
+     25,
+     25,
+     26,
+     27
+    ],
+    "recurrent_config": {
+     "path": "configs/stages/stage-1/multi_operator_initialization/recurrent_config_hybrid.json",
+     "sha256": "c088b62843e831fd79ed5e16f3c277730f293f8c2c27fb0f054dacbf8e3de448"
+    }
+   }
+  }
+ },
+ "training": {
+  "same_for_every_arm": "the pack, data proportions and order, seeds, packing, pre-packing token budget, steps, batch size, optimizer, schedule, losses, KD support, trainable patterns and save-point cadence: tpi1 training block :: unchanged",
+  "recipe": "every other field of each A-MIX-6cat-sr unit config, compared field by field (`plan.py`): stage stage3_recovery; seeds 20260726 and 20260801 in that order; 9,701 optimizer steps, 3 epochs of 6,467 packed sequences of 8,192 tokens; batch size 2, micro-batch size 1, 2 gradient accumulation steps; fp32 parameters with bf16 autocast and gradient checkpointing; the teacher in bf16 as the online KD teacher; CE 0.25 + KD 1.0, temperature 1.0, assistant scope, Top-200 + tail; AdamW lr 5e-5, weight decay 0.01, betas (0.9, 0.95), eps 1e-8, clip 1.0; 485 warmup steps, cosine to 0.1; the same trainable patterns (embedding / tied head frozen); cross_context packing (sequential, truncation allowed, standard causal attention); the same pack, tokenizer and save points (every 1,104 steps, keep 1)",
+  "data": {
+   "before_packing": {
+    "examples": 45363,
+    "turns": 56408,
+    "unique_supervised_tokens": 11862564,
+    "reasoning_tokens": 4945744,
+    "answer_tokens": 6916820,
+    "tool_calling_tokens": 995341,
+    "thinking_unique_supervised_tokens": 5935809,
+    "non_thinking_unique_supervised_tokens": 5926755
+   },
+   "after_packing": {
+    "packed_sequences": 6467,
+    "sequence_length": 8192,
+    "epochs": 3,
+    "optimizer_steps": 9701,
+    "kd_positions_per_step_median_measured": [
+     3541.5,
+     3585.5
+    ],
+    "note": "supervised-token exposure is counted from the trainer's log (sum of kd_positions), never derived"
+   },
+   "source": "logs/stages/stage-2/teacher_modes/plans/mixed_training_plan.json :: units[*].data"
+  },
+  "counted_before_packing": "calibration (`calibration.before_packing`: items, cells, unique scored positions per profile) and training (`training.data.before_packing`: examples, turns, unique supervised tokens) are separate data sets, each counted before packing; packed sequences, non-padding tokens and exposure are compute records only",
+  "durability": {
+   "listing_attempts": 5,
+   "listing_wait_seconds": 60,
+   "listing_timeout_seconds": 600,
+   "handoff_attempts": 4,
+   "handoff_wait_seconds": 120,
+   "upload_floor_bytes_per_second": 120000000.0,
+   "download_floor_bytes_per_second": 2600000.0,
+   "transfer_margin": 1.25,
+   "closeout_reserve_seconds": 1800,
+   "memory_probe_steps": 4,
+   "basis": "TPI1's 20 save points and finals: uploads 121-161 MB/s; verifying downloads 128-386 MB/s, with an episode of 2.6-4.6 MB/s on the private-repo download path (2026-11-17/18). A 2B save point is 20.9-22.6 GB, so a floor-rate verify takes up to 2.4 h: copies get their time from their bytes, and a session stops training early enough to secure its last save point and the final before its hard deadline",
+   "rules": [
+    "an unreadable relay listing is retried and never read as empty: a unit goes back to step 0 only when a listing that WAS read holds no save point (train_driver.restore_savepoint)",
+    "weights uploaded and verified are never sent again: only their record's publication (the handoff) is retried (SavepointMirror.mirror_once, hand_off_with_retries)",
+    "a save point is retired only after the next one hands off; save points only after the final hands off"
+   ]
+  },
+  "changed_fields": [
+   "unit",
+   "arm",
+   "config.run_name",
+   "config.student_path",
+   "config.out_dir",
+   "config.lineage.initialization",
+   "config.loss.module_output"
+  ],
+  "changed_fields_rule": "the unit's name, run name and pod paths (this round's), the initialization's identity (the hybrid's built untrained init) and the term's layer map and weight (layers logical_position, the hybrid's own calibrated coefficient); every other field of the unit config is the completed Q24 + MOS unit's (depth_merge/plan.py compares them)",
+  "derived_from": {
+   "path": "logs/stages/stage-1/module_output_supervision/plans/training_plan_mos_q24.json",
+   "sha256": "a1a4b809d41c113021d8e99d760787935f72919fedfdf79ac209caf3e20335fc",
+   "rule": "the unit is the completed Q24 + MOS seed-20260726 unit (MOS's FROZEN formal plan) with only changed_fields replaced"
+  },
+  "source_plan": {
+   "path": "logs/stages/stage-1/module_output_supervision/plans/training_plan_mos_q24.json",
+   "sha256": "a1a4b809d41c113021d8e99d760787935f72919fedfdf79ac209caf3e20335fc",
+   "unit": "mos_q24-s20260726"
+  },
+  "run_name_prefix": "stage1_moi_rmos_",
+  "seeds": [
+   20260726
+  ],
+  "unit_order": {
+   "arms": [
+    "moi_ffn4864_q24_u28"
+   ],
+   "seeds": [
+    20260726
+   ]
+  },
+  "plans": "logs/stages/stage-1/multi_operator_initialization/plans/training_plan_moi_ffn4864_q24_u28_rmos.json (plans.py robust --write); round 1's hybrid plan stays as committed",
+  "memory": {
+   "first_steps": "every unit's trainer logs, for its first `durability.memory_probe_steps` optimizer steps, the peak allocated, peak reserved and the device's free memory after each phase (forward + KD/CE loss, backward, gradient clip, optimizer step: AdamW allocates its state at the first one), and an out-of-memory error with the phase it was raised in (aadistill.training.train.MEMORY_PROBE_ENV; execution only, never in the config hash); the driver keeps them in units.json :: memory",
+   "on_oom": [
+    "locate the phase (units.json :: memory.oom_phase)",
+    "in the forward / KD phase: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True, then a smaller loss.kd_chunk (512 -> 256; the same reduction in smaller row chunks), recorded as a deviation",
+    "in the optimizer step: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True, then AdamW without the multi-tensor (foreach) temporaries, recorded as a deviation",
+    "never: a shorter sequence, another attention, another effective batch size",
+    "an 80 GB card only for the affected arm, after these fail on a measured OOM, as a proposal to the maintainer (AGENTS.md P8.2)"
+   ],
+   "card": "one NVIDIA L40S per arm",
+   "estimate": "plans/structure.json :: hybrid.estimates (DERIVED); the real peaks are the prep session's engineering steps on the built init (typical and worst-case KD rows)"
+  },
+  "single_seed": {
+   "rule": "AGENTS.md 4.3: one seed per condition; no second hybrid seed this round (maintainer brief 2026-12-27); no promotion threshold"
+  },
+  "coefficient": {
+   "record": "configs/stages/stage-1/multi_operator_initialization/robust_coefficient.json",
+   "status": "FROZEN",
+   "record_sha256": "b768c320ae90c9a934d42338e2fec91768fe4c28f9695594dc248f44675fc067",
+   "rule": "robust_calibration.json :: re_measurement (lambda = round_2sf(0.25 / median_b rho_b^robust), measured once by moi_recal_20261229_201109)",
+   "binding": "the frozen robust record (7.2) by sha256; its standing is robust_recipe.coefficient_problems"
+  },
+  "plan": "logs/stages/stage-1/multi_operator_initialization/plans/training_plan_moi_ffn4864_q24_u28_rmos.json",
+  "kind": "moi_robust_train",
+  "independence": "its own unit run name, relay prefix root, finals record, evidence and closeouts; the stopped lambda = 0.019 training's save points are never a resume source (another config hash), and its plan, logs and checkpoints are left as they are"
+ },
+ "structure": {
+  "path": "logs/stages/stage-1/multi_operator_initialization/plans/structure.json",
+  "sha256": "21d6bcc8dc86625fafb9a70f199674d0a9be5171f107973b3db0d6cdcc3c4a42"
+ },
+ "selection": {
+  "path": "configs/stages/stage-1/multi_operator_initialization/selection.json",
+  "sha256": "a62883fad3b05bab97a0623243a56c6bb4c23eea445853f7fa1e5e0c4335554f"
+ },
+ "engine_validation": {
+  "where": "the hybrid's own training session (its arm of the pair), on the pod, after setup and before its READY: a result that does not stand trains nothing (the pair then releases neither arm)",
+  "script": "scripts/stages/stage-1/depth_recurrence/engine_check.py",
+  "models": {
+   "recurrent": "the arm's staged init: its base's weights + its base's recurrent config (36 logical layers)",
+   "control": "the SAME function in stock code: the arm's staged weights UNROLLED into a stock Qwen3 of its 36 logical layers (layer p a copy of block layer_to_block[p]), under the stock config derived from the plan's recurrent config (engine_check.unrolled_dir / unrolled_config_text): the bf16 noise floor of each engine path for THIS computation, measured in the same session on the same weights"
+  },
+  "inputs": "the first 4 validation sequences of the training pack, their first 384 tokens as prompts; 64 greedy continuation tokens each",
+  "checks": {
+   "hf_cache": "HF, bf16 on the GPU: logits of incremental decoding with the cache vs one full no-cache forward over the same tokens (the last 64 positions); the recurrent cache must hold 36 entries",
+   "vllm_generation": "vLLM (plugin, the evaluation runner's engine settings): greedy continuations with the top-20 logprobs, re-scored by HF without a cache on prompt + continuation",
+   "sensitivity": "the same HF cache check on the recurrent model with a deliberately WRONG cache (every logical layer of a block writing one shared entry): it must FAIL the gate, or the check proves nothing and the session stops"
+  },
+  "metrics": "per check: top-1 agreement (the reference's argmax equals the compared path's token) and the mean absolute difference of the compared token's log-probability",
+  "gate": "PASS iff for hf_cache and vllm_generation alike: recurrent mean |dlogp| <= 3 x control's + 0.02 nats AND recurrent top-1 agreement >= control's - 0.02; AND the shared-cache variant FAILS the hf_cache gate. Fixed before any GPU reading; the thresholds bound bf16 noise relative to the measured control, not an absolute accuracy",
+  "not_validated_until_then": "for each arm in its session: the vLLM plugin's import under the vLLM env, torch.compile / CUDA graphs over 36 per-logical-layer Attention modules on that arm's layer_to_block, the KV-cache sizing, HF / vLLM agreement, the recurrent model's L40S memory and step time (the first four training steps' memory_probe)",
+  "reuse": "an arm REUSES an earlier arm's adopted record only when both plans bind the same recurrent config and execution (plan.engine_validation derives it; record_problems re-derives the whole binding). This round neither does: V2-D's schedule runs 16 blocks, V2-M's 18 (different layer_to_block, configs, control configs), so each session runs its own check and D's PASS is never read as M's",
+  "complete_or_fail": "before any threshold: every check scores exactly n_prompts x new_tokens positions with finite metrics; vLLM returns n_prompts outputs of new_tokens tokens each, ended by length, with one finite log-probability per token; every prompt is prompt_tokens long; one cache entry per logical layer for both models. Anything else is FAIL",
+  "reuse_rederives": "the verdict is recomputed from the saved metrics; a stored PASS string is never trusted",
+  "covers": "both mappings, each in its own session: HF with the cache (one KV-cache entry per LOGICAL layer: 36 for each, while the blocks are 16 or 18) against a full no-cache forward; vLLM through the plugin against HF re-scoring; the shared-cache fault (every logical layer of a block writing one entry) must FAIL. Shared parameters and gradients through every call are the model's (tests/initialization: the HF recurrent model's gradients are the sum over a block's calls); the training's first four steps' memory probe measures the recurrent model's memory -- v1-new's single-execution run does not stand for it",
+  "engine_context": "each vLLM probe loads its model at the FORMAL evaluation's context: the plan's evaluation_protocol.context.tokens through the runners' own uncapped_eval.resolve_context (8,192 for both arms; maintainer 2026-11-29, replacing the probe's earlier fixed 1,024), recorded with the length the engine reports and bound in the record (binding.engine_context); a record whose engine ran at another length is refused. The inputs stay as registered (4 prompts of 384 tokens + 64 generated): loading, compilation, CUDA graphs and KV-cache sizing are exercised at 8,192, HF / vLLM agreement only on those 448 positions -- not long-context behaviour",
+  "control_revised_2026_11_29": "until 2026-11-29 the control was the base's stock depth (16 layers for V2-D, 18 for V2-M). V2-D's first session (dmr1_loop_train_20261129_130930, $0.269, nothing trained) measured against it: complete, 36 cache entries, the shared-cache fault failing decisively (top-1 0.109, 2.72 nats), but the recurrent path missed the gate (HF cache mean |dlogp| 0.214 vs 3 x 0.064 + 0.02, top-1 0.871 vs 0.934 - 0.02; vLLM 0.205 vs 0.120, 0.816 vs 0.960). A 16-layer model is another computation: 36 layer applications accumulate more bf16 error, and the untrained recurrent init's logits are near-uniform (step-0 CE 12.46, ln V = 11.93), so bf16 noise flips its argmax far more than the confident 16-layer model's. The harness's control did not reproduce the computation it claimed to bound, an ordinary failure of the harness (AGENTS.md P12.1); the gate's thresholds and the fault check are unchanged"
+ },
+ "engine_validation_rule": "U-FL's (depth_recurrence/engine_check.py): vLLM generates the recurrent model's and its unrolled stock control's continuations, HF re-scores them; run in the hybrid's own session (mode run), never reused from another schedule",
+ "analysis": {
+  "primary_items": {
+   "n": 570,
+   "sha256": "40293ab158372c1eca07c308ed791e8f3f83f99e749fdfc3d603286d5cdbb051",
+   "rule": "fluid_reasoning_720/dev_v1 minus the set's formal-core exclusions (eval_set_scoring.unit_masks) minus the interactive episodes; sha256 over the sorted task ids each followed by a newline"
+  },
+  "units_of_independence": {
+   "file": "fluid_reasoning_720/independence_v1.json",
+   "sha256": "4e5a06d48624c14a1eb20aaa5267198b2dfd801d268b7cf13a3f67b8ef17a1c5",
+   "groups": 558,
+   "rule": "an item and its other-seed copy are never two independent observations: a group holds its items under both seeds"
+  },
+  "exposure": "eval-set-1 is development-exposed: nothing here is a never-seen blind result; the legacy in-sample unit is never read as generalization",
+  "statistic": "per pair (X, Y): delta = (1 / 570) sum_items (y_X - y_Y) at seed 20260726; per independence group g, d_g sums the group's item differences, n_g = |g| (SOB1's statistic at one seed)",
+  "test": "per pair, TPI1's two-sided group-level paired sign-flip test, B = 100,000, numpy default_rng(20261119) (SOB1's)",
+  "effect_interval": "per pair, the percentile 95% group-bootstrap interval of sum d / sum n, 10,000 resamples, default_rng(20261120); reported beside the test, not the decision",
+  "registered_before": "any MOI set exists, the hybrid's init is built or its coefficient measured (2026-12-27; the hybrid's configuration revised 2026-12-28, still before any of them)",
+  "comparator": {
+   "mos_q24-s20260726": "the completed Q24 + MOS seed 20260726 unit (mos_train_20261226_185111): its final e4175b18... and both modes' sealed sets as MOS's analysis read them (results/mos_analysis.json), never retrained or regenerated"
+  },
+  "comparisons": [
+   [
+    "moi_ffn4864_q24_u28",
+    "mos_q24"
+   ]
+  ],
+  "comparison_roles": {
+   "moi_ffn4864_q24_u28 - mos_q24": "the hybrid (width 1,533,542,400 + depth 466,659,328 deleted, r = 3.2862) against Q24 + MOS (width 1,993,605,120 deleted): the same objective, data, recipe and recovery budget, seed 20260726 both, the hybrid's final count -6,596,608 (-0.325%) from the comparator's"
+  },
+  "primary": "thinking mode (H-T), static fluid formal core (570 items), after the full recovery: the one pair moi_ffn4864_q24_u28 - mos_q24 at seed 20260726, each record paired with the other arm's record of the same item",
+  "key_secondary": "non-thinking mode (H-N), the same pair",
+  "multiplicity": "one pair per mode, so Holm with m = 1 (the plain two-sided test at 0.05). Family 1 (primary): the thinking-mode pair. Family 2 (key secondary): the non-thinking pair, tested only if family 1 rejects (SOB1's serial gatekeeping); otherwise reported descriptively (delta and interval, no test). MOS's registered analysis, one pair",
+  "decision": "formal only when both arms' records cover all 570 items in the mode; then HYBRID_BETTER / Q24_MOS_BETTER when the (m = 1) p <= 0.05, NOT_DISTINGUISHED otherwise -- never equivalence",
+  "repeatability": {
+   "what": "Q24 + MOS seed 20260801 (mos_q24-s20260801) and seed 20260726 (mos_q24-s20260726), each reported per mode in full (correct items, axes, terminations), and their difference (seed 20260801 - seed 20260726) with a 95% group-bootstrap interval that resamples the independence groups -- each item's two seeds together -- (10,000 resamples, default_rng(20261120)); DESCRIPTIVE: no test, no decision",
+   "never": [
+    "pooled with the hybrid into a two-seed paired comparison (one hybrid seed against two baseline seeds is not a two-seed comparison)",
+    "a choice of the lower baseline seed as the hybrid's comparator: the primary pair is fixed above, before any set exists",
+    "read as equivalence or stability: two seeds do not characterize training randomness"
+   ]
+  },
+  "no_elimination": "no arm is dropped or stopped on its initial or validation figures: both train 9,701 steps and are evaluated in both modes",
+  "scope": [
+   "eval-set-1 has been used in development: not a blind result",
+   "the intervals resample item groups at FIXED checkpoints: they do not contain the distribution of training randomness",
+   "one hybrid seed: exploratory evidence (AGENTS.md 4.1); two Q24 + MOS seeds cannot establish equivalence or stability",
+   "token- and step-matched, not FLOPs-matched: the hybrid executes 36 logical layers on 28 parameter blocks with a wider FFN (training FLOPs per token 1.114 x the comparator's, structure.json); a fixed-budget comparison of parameters, not of compute"
+  ],
+  "question": "at a near-equal final parameter budget, recovered under ONE robust rule for the auxiliary term (persistent outliers excluded, lambda by the same gradient-ratio rule), does the ~3.3:1 width-depth hybrid beat pure attention + FFN width compression (Q24 + MOS seed 20260726, whose robust set is empty, lambda 3.8)?",
+  "caveats": [
+   "a comparison of two structures under one rule that generates each recipe, not of two models at the same coefficient and supervision set (3.8 / 72 terms against 7.2 / 68 terms)",
+   "the robust rule was set after diagnosing the failed hybrid training: a method iteration, not a confirmatory experiment blind to earlier results",
+   "the final parameter counts are close (2.029B / 2.022B); the training compute is not equal (36 independent blocks against 28 blocks at 36 logical positions, FFN 3,200 against 4,864)",
+   "one seed: no evidence across training seeds",
+   "eval-set-1 is development-exposed and reported as such"
+  ]
+ },
+ "design_history": {
+  "superseded": [
+   {
+    "candidate": "moi_ffn6912_q24_u22",
+    "structure": "Q24's 24 heads + FFN 6,912 on 36 blocks (3,055,156,736), then U-FL's 22 kept blocks on 36 logical positions (2,018,301,952; deletions 967,311,360 + 1,036,854,784, -0.52% vs Q24)",
+    "rule": "moi.width_then_depth.equal_split_v1 (the equal split of Q24's total deletion, B = round(22.39), F the closest multiple of 128)",
+    "prepared": "commit ea2728d3 (2026-12-27 UTC): its structure, selection, recurrent config, design, expected plan, plan diff and quote; round.json at sha256 d99e79777ff2b2ccd1fa8c8c357b416fb1995c9f6900cfe543bd15c52751b762",
+    "withdrawn": "maintainer brief 2026-12-28 (UTC): replaced by moi_ffn4864_q24_u28; never built, calibrated, trained or evaluated; not a control of this round; its derived figures (compute, memory, step time, quote) are not carried to the new candidate",
+    "files": "git show ea2728d3:<path> (configs/stages/stage-1/multi_operator_initialization/{round,selection,recurrent_config_hybrid,design,execution}.json, logs/stages/stage-1/multi_operator_initialization/plans/{structure.json,expected/training_plan_moi_ffn6912_q24_u22.json}, results/moi_{plan_diff_hybrid,quote}.json)"
+   }
+  ],
+  "revisions": [
+   {
+    "utc_date": "2026-12-28",
+    "by": "maintainer brief 2026-12-28 (UTC)",
+    "what": "round 1's hybrid replaced: Q24's 24 heads + FFN 4,864 + 28 blocks on 36 logical positions instead of the 22-block FFN-6,912 candidate; round 2 re-registered (three candidates, three comparisons); the earlier candidate's preparation kept as history (superseded), never built or trained; limited repairs of the preparation chain (model release before the engineering steps, the archive takeover, the host-memory plan, the engineering cases' completeness, the quote by current state, disk units, entry dry runs)"
+   }
+  ],
+  "rule": "a superseded candidate is never built, trained or used as a control in this round; its figures are not carried to the current one"
+ },
+ "storage": {
+  "relay_rotation": "keep",
+  "relay_margin_gib": 1.0,
+  "closeout_archive_bytes_bound": 134217728,
+  "rotation": "SOB1's two-copy save-point rotation, unchanged: a new save point is uploaded, re-downloaded and re-hashed and its pointer handed off while the previous one stays; only then is the previous one removed; the final is put beside ONE save point",
+  "object_allowance": {
+   "bytes": 2097152,
+   "rule": "4 x the largest measured overhead over the formula size, rounded up to a whole MiB; every relay object (save point, final) is priced and admitted at its formula size + this",
+   "measured_on_central": {
+    "source": "logs/stages/stage-1/single_operator_budget/runs/sob1_train_ffn_attention_20261124_033254/evidence/ffn_attention-s20260726/{savepoints,final}.json",
+    "save_points": 8,
+    "save_point_bytes": [
+     21093570568
+    ],
+    "final_bytes": 8068316426,
+    "formula_bytes": {
+     "save_point": 21093148672,
+     "final": 8068265984
+    },
+    "overhead_bytes": {
+     "save_point": 421896,
+     "final": 50442
+    },
+    "factor_vs_overhead": 4.97
+   }
+  },
+  "physical_objects": "an object on the relay or the dev box is counted once by its sha256 (a path that shares an object adds nothing)",
+  "relay_prefix_root": "durable/stage1_multi_operator_initialization_rmos",
+  "pod_root": "/workspace/multi_operator_initialization",
+  "local_store": "~/aad-artifacts/stage1_multi_operator_initialization",
+  "phase_2_finals": {
+   "placement": {
+    "moi_ffn4864_q24_u28": "relay"
+   },
+   "_placement": "each fp32 final stays on the relay where its session verified it; the dev box receives the evidence"
+  },
+  "finals_record": "logs/stages/stage-1/multi_operator_initialization/storage/finals_moi_ffn4864_q24_u28_rmos.json"
+ },
+ "budget": {
+  "proposals": {
+   "moi_robust_train": "logs/stages/stage-1/multi_operator_initialization/plans/proposal_moi_robust_train.json"
+  },
+  "grants": null
+ },
+ "authorizes": "nothing"
+}

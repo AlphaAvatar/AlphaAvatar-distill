@@ -188,7 +188,9 @@ def test_the_second_seed_differs_from_seed_1_only_in_the_seed_and_this_rounds_na
     assert s2["evaluation_protocol"] == C.read_json(C.source_path("training_plan"))["evaluation_protocol"]
     #: its own unit, relay prefix and finals record: nothing of seed 1 is a resume source
     assert s2["relay_prefix_root"] == "durable/stage1_multi_operator_initialization"
-    assert d["implementation_difference"]["differing_files"] == ["src/aadistill/training/module_output.py"]
+    #: the term and (2026-12-29: the excluded terms' diagnostic logs) the trainer; each certified by its EQUAL record
+    assert d["implementation_difference"]["differing_files"] == ["src/aadistill/training/module_output.py",
+                                                                 "src/aadistill/training/train.py"]
 
 
 def test_the_hybrids_expected_plan_leaves_the_init_and_the_coefficient_unknown():
@@ -260,7 +262,11 @@ def test_mos_frozen_3_8_stands_for_the_second_seed_only_through_the_compatibilit
 def test_the_new_implementation_computes_the_sealed_term_bit_for_bit_on_the_ordinary_path(tmp_path):
     from stages.multi_operator_initialization import compat as CO
     doc = CO.compare(tmp=tmp_path)
-    assert doc["status"] == "EQUAL" and doc["differing_files"] == [CO.MODULE]
+    from stages.multi_operator_initialization import compat_tree as CT
+    #: the term swapped into this trainer (this record) and the trainer itself (the cross-tree record): EQUAL only when
+    #: every differing file is certified at exactly its bytes
+    assert doc["status"] == "EQUAL" and doc["differing_files"] == sorted([CO.MODULE, "src/aadistill/training/train.py"])
+    assert doc["certified"]["src/aadistill/training/train.py"].startswith(C.rel(CT.OUT))
     assert all(r["outputs_equal"] and r["gradients_equal"] for r in doc["cases"])
     assert {r["case"]["gc"] for r in doc["cases"]} == {True, False}
     assert C.read_json(C.REPO / C.rel(CO.OUT))["cases"] == doc["cases"]

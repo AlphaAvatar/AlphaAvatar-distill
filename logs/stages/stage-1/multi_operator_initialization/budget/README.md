@@ -16,7 +16,7 @@ This experiment's money and permission records (`logs/stages/stage-1/multi_opera
 
 * [`provider/runpod_billing_v2_2026-12-29T1001Z.json`](provider/runpod_billing_v2_2026-12-29T1001Z.json) — account-wide snapshot fetched 2026-12-29T10:01:57+00:00: every pod and volume of the account in its window; held here because this experiment fetched or settled it; rows of other experiments' pods are theirs (`logs/budget.md`)
 
-* [`decisions.md`](decisions.md) — decision records: 11 entries, 2026-12-27 .. 2026-12-29
+* [`decisions.md`](decisions.md) — decision records: 12 entries, 2026-12-27 .. 2026-12-29
 
 ## Runs: each cost is its own closeout
 

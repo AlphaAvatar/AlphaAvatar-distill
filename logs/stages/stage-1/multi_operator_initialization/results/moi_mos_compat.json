@@ -16,15 +16,20 @@
  },
  "current": {
   "files_sha256": {
-   "src/aadistill/training/module_output.py": "d9ac3a8d98367a84e614e29371d5a9286467d1045868573a75fec4757f69c557",
+   "src/aadistill/training/module_output.py": "0c5061184588689d2291da3487063fded421d3c63649dd74eebe0efa877be8ea",
    "src/aadistill/training/hidden_state.py": "4a549f28d077fe9accb3ce8bf250812015a766ec42d2aeee2302f8def94f5c68",
-   "src/aadistill/training/train.py": "8bc817289b2fd0a00623110918e286902c6b7224a059c393ac0c6561bf3126af",
+   "src/aadistill/training/train.py": "893691ca61c7745ca744d8620b8277cfe117a736e902f56f1e3c1093d29633ab",
    "scripts/stages/stage-1/module_output_supervision/driver.py": "bf6de0c85458c7fd9bf20f3f2a3b8bf618f90d3b2496a022b65ef163e0d1dcfa"
   }
  },
  "differing_files": [
-  "src/aadistill/training/module_output.py"
+  "src/aadistill/training/module_output.py",
+  "src/aadistill/training/train.py"
  ],
+ "certified": {
+  "src/aadistill/training/module_output.py": "this record (the sealed term swapped into this tree's trainer)",
+  "src/aadistill/training/train.py": "logs/stages/stage-1/multi_operator_initialization/results/moi_rmos_compat.json (cross-tree, EQUAL at these bytes)"
+ },
  "what_changed": "module_output.py only: the new layer map 'logical_position' (a recurrent student supervised per logical call), the student's adapter resolved through the family of its blocks, one forward hook per distinct module whose k-th call is the k-th logical layer executing it; and (2026-12-29) the optional key 'excluded_terms' (absent: every term built, the same weights); under 'same_index' with a stock student and no key the same modules, terms, weights, arithmetic and order",
  "cases": [
   {

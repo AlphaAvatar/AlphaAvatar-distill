@@ -379,3 +379,35 @@
   left and the $1.00 reserve VOID. Provider at 12:33:35Z: the pod not yet posted; the balance fell $47.0122 ->
   $46.6870 ($0.3252) over the session. Committed $1,588.3804, $46.6196 under the $1,635 project cap; no pod, no
   volume. Stopped at the robust calibration's review: no training, no Q24 second seed, no round 2.
+
+## 2026-12-29 (UTC, third brief) -- the robust MOS recovery recipe: lambda 7.2 frozen; prepared at $0, READY_FOR_REVIEW
+
+- Decision (maintainer, on 6fc721d5): the robust calibration's result and the engineering repairs ACCEPTED; the
+  hybrid's formal recovery recipe CHANGED -- the outlier exclusion is used in training as well: 0.25 CE + KD + 7.2 x
+  L_MOS^robust (the frozen exclusion: attention none, FFN [3, 4, 7, 13]; 68 terms on the hybrid's layout), the set and
+  the coefficient fixed for all 9,701 steps (no dynamic detection, no reselection, no warmup, no dynamic or grouped
+  weights). From the adopted untrained init 761ba4aa, seed 20260726, one L40S; comparator Q24 + MOS seed 20260726.
+  No re-measurement, no coefficient search, no continuation of the stopped lambda = 0.019 training, no Q24 second
+  seed, no round 2 preparation.
+- Frozen: `configs/.../robust_coefficient.json` (7.2; the measurement `results/moi_robust_lambda.json` stays COMPUTED,
+  unchanged; round 1's `coefficient.json` 0.019 stays the stopped run's historical record). 7.2 applies to the robust
+  MOS ONLY -- never to the full 72-term MOS, another exclusion or another model. Design
+  `configs/.../robust_recipe_design.json` (the hybrid's design with only the recipe's keys replaced), plan
+  `plans/training_plan_moi_ffn4864_q24_u28_rmos.json` (12 leaves differ from round 1's formal plan, each registered:
+  `results/moi_plan_diff_robust.json`), kind `moi_robust_train` (`robust_train_session.json`: one secure L40S, 150 GB,
+  no volume, its own grant), its own run names and relay root `durable/stage1_multi_operator_initialization_rmos`.
+- Core: `loss.module_output.diagnose_excluded` -- the excluded terms' errors read without gradient on the same
+  forwards (`module_diagnostic`: per point retained / excluded / full means, the full MOS, the robust and weighted
+  robust MOS; `module` stays the optimized robust term). Off: bit for bit; on: every gradient and update unchanged.
+  The three frozen measurements (MOS 3.8, round-1 0.019, moi_recal 7.2) bind module_output.py and train.py: each
+  difference certified by an EQUAL record (`results/moi_rmos_compat.json` cross-tree from 452e58bc on three paths;
+  `moi_mos_compat.json`, `moi_robust_compat.json` regenerated).
+- Quote (live 14:17:55Z, `results/moi_robust_quote.json`, `plans/proposal_moi_robust_train.json`): the hybrid's measured
+  6.949 s per step (moi_train_20261228_193605) x 9,701 = 1,123.5 min; expected 1,253 billed minutes, $23.61; cap $30.7076
+  all-in (driver bound 1,501.4 min, hard stop 1,628.5 min) = the kind's cumulative cap; need $31.7076 with the $1.00
+  reserve; balance $46.6870, $46.6196 under the $1,635 cap: no money shortfall.
+- Storage BLOCKS the issue: the relay holds 14.17 GiB free (73.35 GiB used), the recipe's peak needs 40.41 GiB --
+  a 26.24 GiB shortfall. Not resolved here (no retirement, deletion or purchase without the maintainer): the options
+  (relocating the stopped hybrid's step_001104 to the dev box and relocating or retiring Q24 seed 2's non-resumable
+  partial step_003312, or retiring Q24 seed 2's save points) are in `ROBUST_RECIPE.md` section 7. The dry-run issue
+  refuses on the relay alone; every other check passes.

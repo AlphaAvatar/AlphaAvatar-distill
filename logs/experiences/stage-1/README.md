@@ -47,6 +47,7 @@ template: [`../README.md`](../README.md).
 | [The pod recomputes a kind's conditions from the files it holds](records/the-pod-recomputes-the-conditions-from-tracked-files.md) | 2026-12-11 (twice) | repaired (`v3_mse.baseline`, `v3_mse_training.comparator`); clean bundle clone and the experiment's tests before a new kind's grant |
 | [Price every attempt from what is left, in integer ticks](records/price-every-attempt-from-what-is-left.md) | 2026-12-12, 2026-12-15 | repaired at $0 (caught in review, twice) |
 | [A test never writes a real record](records/a-test-never-writes-a-real-record.md) | 2026-12-13 | repaired (test isolated; record restored by the real retention check) |
+| [A sealed identity binds every file it names](records/a-sealed-identity-binds-every-file-it-names.md) | 2026-12-29 | repaired at $0 before any session (caught by the targeted suites) |
 | [Pass the evidence root; never rebuild it](records/pass-the-evidence-root-never-rebuild-it.md) | 2026-12-15 | repaired at $0 (caught in review) |
 | [Derive a pod product's identity for the device the pod will use](records/derive-a-pod-identity-for-the-pod-s-device.md) | 2026-12-17 | near miss at $0; checks run with `--device cuda` |
 | [A copy is redundant only to the readers that can reach the other copy](records/a-copy-is-redundant-only-to-readers-of-the-other.md) | 2026-12-18 | repaired at $0 before the session (caught in review: the final's relay copy waits for its evaluation) |

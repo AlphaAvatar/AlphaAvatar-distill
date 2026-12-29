@@ -249,6 +249,148 @@ def train_terms(p: float, root: Path = C.REPO) -> dict:
                                                 "30 min for an init's fetch in the bound, 10 min closeout"]}}
 
 
+# ---- the robust MOS recovery recipe: one unit on one L40S (maintainer brief 2026-12-29, third) -------------------
+
+ROBUST_STEP_RUN = "logs/stages/stage-1/multi_operator_initialization/runs/moi_train_20261228_193605"
+ROBUST_OUT = C.RESULTS / "moi_robust_quote.json"
+
+
+def measured_hybrid_step(root: Path = C.REPO) -> dict:
+    """The hybrid's own training pace, MEASURED: its trainer's log in the stopped lambda = 0.019 session (the same model,
+    init, data, packing, optimizer and step definition on one L40S of a 2 x L40S pod), from the first to the last
+    logged step: wall seconds per optimizer step with the trainer's own local save points included."""
+    log = Path(root) / ROBUST_STEP_RUN / "evidence" / f"{C.hybrid_arm(root)}-s20260726" / "train_at_stop" / \
+        "train_log.jsonl"
+    rows = [json.loads(x) for x in log.read_text().splitlines() if '"train_step"' in x]
+    a, b = rows[0], rows[-1]
+    secs = _utc(b["time"][:19] + "Z") - _utc(a["time"][:19] + "Z")
+    n = int(b["step"]) - int(a["step"])
+    return {"seconds_per_step": secs / n, "from_step": int(a["step"]), "to_step": int(b["step"]), "seconds": secs,
+            "source": C.rel(log), "basis": "MEASURED: the hybrid's trainer, lambda 0.019 on the FULL MOS (72 terms in "
+                                           "the graph), one L40S each in a pair session, local save points at 1,104 / "
+                                           "2,208 / 3,312 inside the span"}
+
+
+def robust_terms(p: float, root: Path = C.REPO) -> dict:
+    """The recipe's one session: the hybrid's parts as the round priced them (`arm_parts`: Q24 + MOS's measured
+    single-arm session, the engine check and both evaluations bounded by U-FL seed 2's, copies by bytes) with its
+    TRAINING the hybrid's own measured pace x 9,701 steps; FL's one-arm rule and driver-minute bound; the launcher's
+    own all-in at that bound on one L40S at the round's price bound."""
+    from shared.study_engineering import DISK_USD_PER_GB_MONTH
+    from stages.depth_merge import session as S
+    from stages.depth_recurrence import fl_quote as FQ
+    from stages.multi_operator_initialization import launch as L
+    hy = C.hybrid_arm(root)
+    per = arm_parts(root)
+    m = dict(per[hy]["minutes"])
+    step = measured_hybrid_step(root)
+    steps = int(C.read_json(Path(root) / C.rel(C.PLANS / f"training_plan_{hy}.json"))["units"][0]["effective_schedule"][
+        "optimizer_steps"])
+    derived = m["training"]
+    m["training"] = round(steps * step["seconds_per_step"] / 60, 2)
+    rule = _rules(m, p, hy)[1]
+    one = FQ.driver_minutes_for(rule, training_bound=FQ.TRAINING_BOUND)
+    got = S.launcher_pricing(L.VARIANT, L.Authorization, L.ROBUST, hy, p)(one["driver_minutes"])
+    disk = int(C.robust_train_session(root)["container_disk_gb"])
+    rate = p + disk * DISK_USD_PER_GB_MONTH / (24 * 30.4375)
+    parts = {"setup": m["setup"], "setup_to_train_start_and_init_fetch": m["setup_to_train_start"],
+             "training": m["training"], "final_copy_and_durable": round(m["final_copy"] + m["final_durable"], 2),
+             "evaluation_thinking": m["evaluation_thinking"], "evaluation_non_thinking": m["evaluation_non_thinking"],
+             "session_end": m["session_end"], "closeout": CLOSEOUT_MINUTES}
+    exp_min = round(sum(parts.values()), 1)
+    return {"kind": L.ROBUST, "arm": hy, "gpus": 1, "price_per_hour": p, "container_disk_gb": disk, "steps": steps,
+            "measured_step": step, "training_minutes_derived_before": derived,
+            "parts_minutes_expected": parts, "save_point_copy_minutes_each": m["save_point_copy_max"],
+            "attempt_rule": rule, "driver_terms": one, "driver_minutes": one["driver_minutes"],
+            "expected_minutes_billed": exp_min, "expected_usd": round(exp_min / 60 * rate, 2),
+            "cap": {"hard_terminate_minutes": round(got["plan"].hard_terminate_minutes, 1),
+                    "disk_gb": got["launch"].disk_gb, **got["all_in"]},
+            "measured_vs_derived": {
+                "measured": [f"the hybrid's step pace ({step['seconds_per_step']:.3f} s per step, {step['source']})",
+                             "setup, setup-to-train-start, both evaluations' bound, the final's copy (Q24 + MOS's "
+                             "single-arm session; U-FL seed 2's evaluations, the larger)"],
+                "derived": ["the save point and final copies by bytes (structure.json)",
+                            "the driver-minute bound: FL's one-arm rule (x 1.5 on the measured parts, the training "
+                            "bound x 1.15)"],
+                "assumed": ["the robust objective (68 terms in the graph, the 4 excluded ones computed without gradient "
+                            "on the same forwards) runs no slower than the measured full MOS (72 terms in the graph)",
+                            "30 min for the init's fetch inside the bound, 10 min closeout"]}}
+
+
+def robust_storage(root: Path = C.REPO, live: dict | None = None, dev: dict | None = None) -> dict:
+    """The recipe's storage: on the relay its own rotation (two save points at once while a new one hands off, then
+    the final beside the last) + one margin, from the round's registered per-arm need for this arm; on the dev box the
+    evidence bound and its reserve. Every object already on the relay is counted where it is (the live usage); nothing
+    is retired or moved here."""
+    q = C.read_json(Path(root) / C.rel(OUT))["storage"]["relay"]
+    need_gib = float(q["per_arm_need_gib"][C.hybrid_arm(root)])
+    out = {"relay": {"need_gib": need_gib, "need_bytes": int(round(need_gib * GIB)),
+                     "basis": "round 1's registered per-arm need for this arm (results/moi_quote.json :: storage.relay."
+                              "per_arm_need_gib: the two-copy rotation's peak of 2 save points + the margin; the final "
+                              "beside one save point is smaller); the recipe's checkpoint is the same model's"}}
+    if live is not None:
+        out["relay"]["live"] = {k: live[k] for k in ("headroom_gib", "used_gib", "utc")}
+        out["relay"]["live"]["fits"] = int(live["headroom_bytes"]) >= out["relay"]["need_bytes"]
+        out["relay"]["live"]["shortfall_gib"] = round(max(0.0, need_gib - float(live["headroom_gib"])), 2)
+    if dev is not None:
+        out["dev_box"] = {k: dev[k] for k in ("path", "free_gib", "utc")}
+    return out
+
+
+def robust_quote(live: bool = False, root: Path = C.REPO) -> dict:
+    """The recipe's request: its terms, its storage and (``live``) the provider's position, the relay's headroom and
+    the dev box's free space; the need is the cap + the $1.00 teardown reserve, against the project cap's remainder and
+    the balance."""
+    p = price()
+    t = robust_terms(p, root)
+    need = round(float(t["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD, 4)
+    funding = {"need_usd": need, "rule": "the session's cap (the launcher's all-in at its driver-minute bound) + the "
+                                         "$1.00 teardown reserve; its own grant, never a closed kind's remainder"}
+    live_relay = dev = None
+    if live:
+        from shared import study_engineering as SE
+        from stages.depth_merge import storage as STO
+        pos = SE.live_position()
+        live_relay, dev = STO.live(), STO.dev_box_live()
+        rem, bal = float(pos["project_remaining_usd"]), float(pos.get("balance_usd") or 0.0)
+        funding.update(live={k: pos.get(k) for k in ("fetched_utc", "provider_billed_usd", "committed_usd",
+                                                     "project_cap_usd", "project_remaining_usd", "balance_usd",
+                                                     "account_pods", "account_volumes")},
+                       fits_project_cap=need <= rem, fits_balance=need <= bal,
+                       shortfall_usd=round(max(0.0, need - min(rem, bal)), 4))
+    return {"schema": f"{SCHEMA.rsplit('/', 1)[0]}_robust/v1", "computed_utc": C.utc(), "terms": t,
+            "funding": funding, "storage": robust_storage(root, live_relay, dev),
+            "hardware": ("one NVIDIA L40S, secure cloud, at most the round's price bound per hour, any datacenter with "
+                         f"stock, {t['container_disk_gb']} GB container disk, no network volume; an A100 only after a "
+                         "measured L40S out-of-memory and the maintainer's approval"),
+            "not_counted": ["the hybrid's untrained init (on the relay already)", "the pack and the teacher",
+                            "the comparator Q24 + MOS seed 20260726's sealed scores (reused, never regenerated)",
+                            "the closed kinds' remainders (void)"],
+            "authorizes": "nothing"}
+
+
+def robust_proposal(q: dict, root: Path = C.REPO) -> dict:
+    t, f = q["terms"], q["funding"]
+    cap = float(t["cap"]["all_in_usd"])
+    live = f.get("live") or {}
+    return {"schema": "aadistill.dmr1.proposal/v1", "study": "MOI", "status": "proposed", "recorded_utc": C.utc(),
+            "gpus": {"NVIDIA L40S": t["price_per_hour"]}, "decision": "PENDING", "granted_by": "nobody",
+            "teardown_reserve_usd": TEARDOWN_RESERVE_USD,
+            "authorizes": "nothing: a proposal; the maintainer's grant decides",
+            "kind": t["kind"], "gpu_count_max": 1, "project_cumulative_cap_usd": live.get("project_cap_usd"),
+            "scope": ("ONE training session of the robust MOS recovery recipe: the hybrid (moi_ffn4864_q24_u28, seed "
+                      "20260726) from its adopted untrained init, 9,701 steps of 0.25 CE + KD + 7.2 x the robust MOS "
+                      "(the frozen exclusion), the final durable and evaluated in both modes; a later attempt resumes "
+                      "from the recipe's own durable save point (failure recovery only)"),
+            "ceiling_usd": cap, "per_session_hard_cap_usd": cap,
+            "ceiling_rule": "the session's cap is the kind's CUMULATIVE ceiling over every attempt",
+            "kinds": {t["kind"]: {"per_arm": {t["arm"]: {
+                "driver_minutes": t["driver_minutes"], "unit_deadline_hours": t["driver_terms"]["unit_deadline_hours"],
+                "expected_usd": t["expected_usd"], "per_session_hard_cap_usd": cap,
+                "max_price_per_pod_hour": t["price_per_hour"], "attempt_rule": t["attempt_rule"]}}}},
+            "hardware": q["hardware"], "terms": t, "funding": f, "storage": q["storage"]}
+
+
 #: the prep driver's parts a durable, legal init no longer needs (the build, its gates and reload, its relay copy)
 BUILD_PARTS = ("teacher_load_materialize_keep_save", "q24_gates", "recurrent_reload_and_layout", "relay_put_verify")
 
@@ -908,7 +1050,21 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--live", action="store_true")
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--robust", action="store_true", help="the robust recipe's request only (round 1's quote untouched)")
     a = ap.parse_args(argv)
+    if a.robust:
+        doc = robust_quote(live=a.live)
+        if a.write:
+            C.write_json(ROBUST_OUT, doc)
+            print(f"wrote {C.rel(ROBUST_OUT)}")
+            if a.live:
+                prop = C.PLANS / f"proposal_{doc['terms']['kind']}.json"
+                C.write_json(prop, robust_proposal(doc))
+                print(f"wrote {C.rel(prop)}")
+        print(C.dumps({"terms": {k: doc["terms"][k] for k in ("driver_minutes", "expected_minutes_billed",
+                                                               "expected_usd", "cap")},
+                       "funding": doc["funding"], "storage": doc["storage"]}))
+        return 0
     doc = quote(live=a.live)
     if a.write:
         C.write_json(OUT, doc)

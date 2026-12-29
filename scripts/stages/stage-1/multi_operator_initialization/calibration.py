@@ -64,14 +64,36 @@ def expected_identity(root: Path = C.REPO) -> dict:
     return PD.run_identity(inputs, root)
 
 
+def certified_to_current(f: str, sha: str | None, root: Path = C.REPO) -> bool:
+    """Whether bytes ``sha`` of the computation file ``f`` compute what this tree's ``f`` computes: they ARE this tree's
+    bytes; or an EQUAL record compares exactly them with this tree's -- the term's source by the recurrent compatibility
+    record (`compat.compare_recurrent`: the sealed term swapped into this tree's trainer), the term and the trainer by
+    the cross-tree record (`compat_tree`: each tree's own trainer)."""
+    from stages.multi_operator_initialization import compat as CO
+    from stages.multi_operator_initialization import compat_tree as CT
+    if not sha:
+        return False
+    now = C.sha256_file(Path(root) / f)
+    if sha == now:
+        return True
+    if f == CO.MODULE:
+        p = Path(root) / C.rel(CO.RECURRENT_OUT)
+        rec = C.read_json(p) if p.is_file() else {}
+        if rec.get("status") == "EQUAL" and (rec.get("sealed") or {}).get("module_output_sha256") == sha and \
+                (rec.get("current") or {}).get("module_output_sha256") == now:
+            return True
+    return CT.certifies(f, sha, now, root)
+
+
 def identity_matches(got: dict | None, want: dict, root: Path = C.REPO) -> bool:
-    """Whether a record's identity ``got`` is this tree's ``want``: equal, or different ONLY in the term's source
-    (``module_output.py``) at exactly the two sha256 an EQUAL recurrent compatibility record compares
-    (`compat.compare_recurrent`, ``results/moi_robust_compat.json``: the current term computes what the measured one
-    computed on the recurrent path without ``excluded_terms``) -- the rule MOS's 3.8 already follows for the second
-    seed (`coefficients.seed2_problems`). Any other difference is another computation."""
+    """Whether two calibration identities (``got`` a record's, ``want`` this tree's or another session's) name one
+    computation: equal, or different ONLY in the term's source (``module_output.py``) and the trainer (``train.py``),
+    each side's bytes of each such file certified to compute what this tree's file computes (`certified_to_current`:
+    the recurrent compatibility record, the cross-tree record) -- equality through this tree, every step an EQUAL record.
+    Any other difference is another computation."""
     import copy
     from stages.multi_operator_initialization import compat as CO
+    from stages.multi_operator_initialization import compat_tree as CT
     if got == want:
         return True
     if not isinstance(got, dict):
@@ -79,14 +101,15 @@ def identity_matches(got: dict | None, want: dict, root: Path = C.REPO) -> bool:
     g, w = copy.deepcopy(got), copy.deepcopy(want)
     gf = (g.get("implementation") or {}).get("files_sha256") or {}
     wf = (w.get("implementation") or {}).get("files_sha256") or {}
-    a, b = gf.pop(CO.MODULE, None), wf.pop(CO.MODULE, None)
-    if a is None or b is None or g != w:
+    if CO.MODULE not in gf or CO.MODULE not in wf:
         return False
-    p = Path(root) / C.rel(CO.RECURRENT_OUT)
-    rec = C.read_json(p) if p.is_file() else {}
-    return (rec.get("status") == "EQUAL" and (rec.get("sealed") or {}).get("module_output_sha256") == a
-            and (rec.get("current") or {}).get("module_output_sha256") == b
-            and C.sha256_file(Path(root) / CO.MODULE) == b)
+    for f in dict.fromkeys((CO.MODULE, *CT.FILES)):
+        if f in gf and f in wf and gf[f] != wf[f]:
+            if not (certified_to_current(f, gf[f], root) and certified_to_current(f, wf[f], root)):
+                return False
+            gf.pop(f)
+            wf.pop(f)
+    return g == w
 
 
 def store_of(run_id: str) -> Path:

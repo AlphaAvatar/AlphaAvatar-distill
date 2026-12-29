@@ -1,0 +1,124 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.plan_diff/v1",
+ "what": "the robust recipe's plan against round 1's formal hybrid plan (lambda 0.019, full MOS; its training stopped by the maintainer)",
+ "leaves_compared": 293,
+ "leaves_differing": 12,
+ "by_category": {
+  "objective": 6,
+  "design_binding": 4,
+  "run_identity": 2
+ },
+ "not_allowed": [],
+ "ok": true,
+ "leaves": [
+  {
+   "leaf": "coefficient.record",
+   "robust": "configs/stages/stage-1/multi_operator_initialization/robust_coefficient.json",
+   "category": "objective",
+   "why": "the binding of the frozen robust coefficient (record, sha256, weight)",
+   "round_1_formal": "configs/stages/stage-1/multi_operator_initialization/coefficient.json"
+  },
+  {
+   "leaf": "coefficient.sha256",
+   "robust": "b768c320ae90c9a934d42338e2fec91768fe4c28f9695594dc248f44675fc067",
+   "category": "objective",
+   "why": "the binding of the frozen robust coefficient (record, sha256, weight)",
+   "round_1_formal": "9f24be6e4a8a58037e9acd16e79acffa9d57622a4e754062755172cf6631c736"
+  },
+  {
+   "leaf": "coefficient.weight",
+   "robust": 7.2,
+   "category": "objective",
+   "why": "the binding of the frozen robust coefficient (record, sha256, weight)",
+   "round_1_formal": 0.019
+  },
+  {
+   "leaf": "derivation_checks.moi_ffn4864_q24_u28-s20260726.differs_from_source_unit",
+   "robust": [
+    "lineage.initialization.model_safetensors_sha256",
+    "lineage.initialization.provenance.record",
+    "lineage.initialization.provenance.record_sha256",
+    "loss.module_output.diagnose_excluded",
+    "loss.module_output.excluded_terms",
+    "loss.module_output.layers",
+    "loss.module_output.weight",
+    "out_dir",
+    "run_name",
+    "student_path"
+   ],
+   "category": "design_binding",
+   "why": "derived: this derivation's comparison with its source unit",
+   "round_1_formal": [
+    "lineage.initialization.model_safetensors_sha256",
+    "lineage.initialization.provenance.record",
+    "lineage.initialization.provenance.record_sha256",
+    "loss.module_output.layers",
+    "loss.module_output.weight",
+    "out_dir",
+    "run_name",
+    "student_path"
+   ]
+  },
+  {
+   "leaf": "design_sha256",
+   "robust": "a20a3007b67e39fd6d05b83625638c3831a086a245e2ea612fefe245dcc4b41c",
+   "category": "design_binding",
+   "why": "the recipe's design (robust_recipe_design.json)",
+   "round_1_formal": "af5ab175e72e057a2ff7a230cf73455b77b8ba57e5b4ac98f56b5d74ec3ebff5"
+  },
+  {
+   "leaf": "relay_prefix_root",
+   "robust": "durable/stage1_multi_operator_initialization_rmos",
+   "category": "run_identity",
+   "why": "the recipe's own relay root: no prefix of the stopped training is shared",
+   "round_1_formal": "durable/stage1_multi_operator_initialization"
+  },
+  {
+   "leaf": "training_design.path",
+   "robust": "configs/stages/stage-1/multi_operator_initialization/robust_recipe_design.json",
+   "category": "design_binding",
+   "why": "the plan's binding of the registered extra design it trains under (path, sha256)",
+   "round_1_formal": "<absent>"
+  },
+  {
+   "leaf": "training_design.sha256",
+   "robust": "a20a3007b67e39fd6d05b83625638c3831a086a245e2ea612fefe245dcc4b41c",
+   "category": "design_binding",
+   "why": "the plan's binding of the registered extra design it trains under (path, sha256)",
+   "round_1_formal": "<absent>"
+  },
+  {
+   "leaf": "units.0.config.loss.module_output.diagnose_excluded",
+   "robust": true,
+   "category": "objective",
+   "why": "the excluded terms read without gradient on the same forwards (logs only)",
+   "round_1_formal": "<absent>"
+  },
+  {
+   "leaf": "units.0.config.loss.module_output.excluded_terms.ffn",
+   "robust": [
+    3,
+    4,
+    7,
+    13
+   ],
+   "category": "objective",
+   "why": "the frozen persistent-outlier set (robust_exclusion.json): the robust MOS",
+   "round_1_formal": "<absent>"
+  },
+  {
+   "leaf": "units.0.config.loss.module_output.weight",
+   "robust": 7.2,
+   "category": "objective",
+   "why": "the robust recipe's frozen 7.2 (robust_coefficient.json), replacing 0.019 (the full MOS's, round 1)",
+   "round_1_formal": 0.019
+  },
+  {
+   "leaf": "units.0.config.run_name",
+   "robust": "stage1_moi_rmos_moi_ffn4864_q24_u28-s20260726",
+   "category": "run_identity",
+   "why": "the recipe's own run name (its run_name_prefix)",
+   "round_1_formal": "stage1_multi_operator_initialization_moi_ffn4864_q24_u28-s20260726"
+  }
+ ]
+}

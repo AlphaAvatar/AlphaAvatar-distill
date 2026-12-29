@@ -1,0 +1,10 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.robust_train_session/v1",
+ "kind": "moi_robust_train",
+ "arm": "moi_ffn4864_q24_u28",
+ "role": "the session terms of the robust MOS recovery recipe's formal training (one unit: the hybrid at seed 20260726 from its adopted untrained init); its science is robust_recipe_design.json and the frozen robust_coefficient.json, never this file",
+ "gpu": {"type": "NVIDIA L40S", "count": 1, "cloud": "secure", "datacenter": "any with stock", "network_volume": "none"},
+ "container_disk_gb": 150,
+ "container_disk_rule": "round.json :: gpu.container_disk_gb.train_one_arm (registered from the derived peaks, quote.py :: container_disk)",
+ "funding": "its own grant (budget/approvals/moi_robust_train_grant.json); never moi_train's, moi_prep's or moi_recal's remainder"
+}

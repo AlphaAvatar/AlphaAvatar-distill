@@ -90,6 +90,50 @@ HYBRID_REASONS = {
     "derivation_checks": (DESIGN, "derived: this derivation's comparison with the Q24 + MOS unit"),
     "seed_policy": (RUN, "this design's one-seed rule text"),
 }
+#: the robust recipe's plan against round 1's FORMAL hybrid plan (the stopped lambda = 0.019 training): every leaf that
+#: may differ -> (category, why); the recipe changes the auxiliary term's recipe and the run's identity, nothing else
+ROBUST_REASONS = {
+    "units.0.config.loss.module_output.weight": (TERM, "the robust recipe's frozen 7.2 (robust_coefficient.json), "
+                                                       "replacing 0.019 (the full MOS's, round 1)"),
+    "units.0.config.loss.module_output.excluded_terms": (TERM, "the frozen persistent-outlier set "
+                                                               "(robust_exclusion.json): the robust MOS"),
+    "units.0.config.loss.module_output.diagnose_excluded": (TERM, "the excluded terms read without gradient on the "
+                                                                  "same forwards (logs only)"),
+    "units.0.config.run_name": (RUN, "the recipe's own run name (its run_name_prefix)"),
+    "coefficient": (TERM, "the binding of the frozen robust coefficient (record, sha256, weight)"),
+    "design_sha256": (DESIGN, "the recipe's design (robust_recipe_design.json)"),
+    "training_design": (DESIGN, "the plan's binding of the registered extra design it trains under (path, sha256)"),
+    "relay_prefix_root": (RUN, "the recipe's own relay root: no prefix of the stopped training is shared"),
+    "derived_from": (DESIGN, "the source plan's binding under the recipe's design"),
+    "derivation_checks": (DESIGN, "derived: this derivation's comparison with its source unit"),
+}
+
+
+def robust_path() -> Path:
+    from stages.depth_merge import plan as PL
+    return PL.out_path(C.hybrid_arm(), C.rel(C.ROBUST_RECIPE))
+
+
+def robust(root: Path = C.REPO) -> dict:
+    """The robust recipe's formal plan: the hybrid's adopted init under the recipe's design (its coefficient standing,
+    `coefficients.problems` -> `robust_recipe.coefficient_problems`)."""
+    from stages.depth_merge import plan as PL
+    from stages.multi_operator_initialization import inits as I
+    return PL.derive(C.hybrid_arm(root), Path(root) / I.adopted_path(C.hybrid_arm(root)), root,
+                     design=C.rel(C.ROBUST_RECIPE))
+
+
+def robust_diff(doc: dict, root: Path = C.REPO) -> dict:
+    """Every leaf the robust plan differs from round 1's committed formal hybrid plan in, with its reason; a leaf no
+    reason allows refuses (`ok` false)."""
+    old = C.read_json(Path(root) / C.rel(hybrid_formal_path()))
+    d = leaf_diff(doc, old, ROBUST_REASONS, "robust")
+    for row in d["leaves"]:
+        row["round_1_formal"] = row.pop("seed_1")
+    return {"schema": SCHEMA, "what": "the robust recipe's plan against round 1's formal hybrid plan (lambda 0.019, "
+                                      "full MOS; its training stopped by the maintainer)", **d}
+
+
 #: a FORMAL hybrid plan may differ from its EXPECTED plan only in these leaves
 FORMAL_ONLY = ("status", "coefficient", "init_record", "units.0.config.lineage.initialization",
                "units.0.initialization.artifact_digest", "units.0.initialization.relay",
@@ -265,6 +309,14 @@ def outputs(root: Path = C.REPO, formal_hybrid: bool = False) -> dict:
         out[hybrid_formal_path()] = render(f)
         out[C.RESULTS / "moi_plan_diff_hybrid.json"] = C.dumps(hybrid_diff(f, root))
         out[C.RESULTS / "moi_plan_formal_vs_expected.json"] = C.dumps(formal_vs_expected(f, ex))
+    if (Path(root) / C.rel(C.ROBUST_COEFFICIENT)).is_file():
+        r = robust(root)
+        diff = robust_diff(r, root)
+        if not diff["ok"]:
+            raise C.MOIError(f"the robust plan differs from round 1's formal plan beyond the recipe: "
+                             f"{diff['not_allowed'][:6]}")
+        out[robust_path()] = render(r)
+        out[C.RESULTS / "moi_plan_diff_robust.json"] = C.dumps(diff)
     return out
 
 

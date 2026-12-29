@@ -78,7 +78,14 @@ def seed2_problems(root: Path = C.REPO) -> list[str]:
 
 
 def problems(d: dict, arm: str, root: Path = C.REPO) -> list[str]:
-    """The standing of the coefficient an MOI design gives ``arm`` (empty when it stands)."""
+    """The standing of the coefficient an MOI design gives ``arm`` (empty when it stands): the design's OWN record
+    decides -- the robust recipe's frozen 7.2 (`robust_recipe.coefficient_problems`), the hybrid's round-1 0.019, or
+    MOS's 3.8 for the second seed."""
+    rec = ((d.get("training") or {}).get("coefficient") or {}).get("record")
+    if rec == C.rel(C.ROBUST_COEFFICIENT):
+        from stages.multi_operator_initialization import robust_recipe as RR
+        return RR.coefficient_problems(root, design=d) if arm == C.hybrid_arm(root) else [
+            f"{arm} is not the robust recipe's arm"]
     if arm == C.hybrid_arm(root):
         from stages.multi_operator_initialization import calibration as CAL
         return CAL.coefficient_problems(root)

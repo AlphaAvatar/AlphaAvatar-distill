@@ -106,8 +106,11 @@ UFL_SEED2_DESIGN = REPO / "configs/stages/stage-1/depth_recurrence/ufl_training_
 #: Q24 + MOS's second training seed (MOI round 1, maintainer brief 2026-12-27): seed 20260801 only, the same untrained Q24
 #: init, MOS's frozen coefficient; its own plan, finals record, relay prefix and pod paths (`multi_operator_initialization`)
 MOI_SEED2_DESIGN = REPO / "configs/stages/stage-1/multi_operator_initialization/mos_training_design_s20260801.json"
+#: the hybrid's robust MOS recovery recipe (MOI, maintainer brief 2026-12-29, third): the same arm and init, the frozen
+#: exclusion and lambda 7.2; its own plan, finals record, relay prefix and run names (`multi_operator_initialization`)
+MOI_ROBUST_DESIGN = REPO / "configs/stages/stage-1/multi_operator_initialization/robust_recipe_design.json"
 EXTRA_DESIGNS = {DMS_SEED2_DESIGN: ("depth_margin_real",), UFL_SEED2_DESIGN: ("depth_loop_ufl_mse",),
-                 MOI_SEED2_DESIGN: ("mos_q24",)}
+                 MOI_SEED2_DESIGN: ("mos_q24",), MOI_ROBUST_DESIGN: ("moi_ffn4864_q24_u28",)}
 #: the control arm of SOB1 (its sealed sets are reused, never regenerated)
 SOB1_DEPTH = "depth_only"
 

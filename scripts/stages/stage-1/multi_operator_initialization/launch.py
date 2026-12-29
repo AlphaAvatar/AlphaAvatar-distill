@@ -49,6 +49,8 @@ DESIGN = C.rel(C.DESIGN)
 SEED2_DESIGN = C.rel(C.SEED2_DESIGN)
 PREP, TRAIN = C.kinds()["prep"], C.kinds()["train"]
 RECAL = C.recal_session()["kind"]
+ROBUST = C.robust_train_session()["kind"]
+ROBUST_DESIGN = C.rel(C.ROBUST_RECIPE)
 ARMS = C.pair_arms()
 HYBRID = C.hybrid_arm()
 GIB = 2 ** 30
@@ -56,7 +58,7 @@ DEV_BOX_RESERVE_BYTES = 2 * GIB
 SCRIPTS = tuple(f"scripts/stages/stage-1/multi_operator_initialization/{n}" for n in (
     "__init__.py", "common.py", "structure.py", "design.py", "compat.py", "coefficients.py", "plans.py", "inits.py",
     "calibration.py", "prep_driver.py", "quote.py", "analysis.py", "launch.py", "robust_calibration.py",
-    "recal_driver.py", "recal_analysis.py", "takeover.py")) + tuple(
+    "recal_driver.py", "recal_analysis.py", "takeover.py", "robust_recipe.py", "compat_tree.py")) + tuple(
     f"scripts/stages/stage-1/module_output_supervision/{n}" for n in (
         "__init__.py", "common.py", "design.py", "plans.py", "driver.py", "diagnostic.py", "numerics_resources.py",
         "analysis.py", "launch.py")) + (
@@ -316,6 +318,95 @@ def recal_ready(arm: str | None, request: dict | None = None, root: Path = REPO,
             "checked_utc": C.utc(), "ok": not problems, "problems": problems, "checks": checks}
 
 
+def robust_plan_problems(root: Path = REPO) -> list[str]:
+    """The robust recipe's committed plan binds what the recipe is: the hybrid's adopted init, the frozen coefficient by
+    sha256 at its weight, and the design's term (the frozen exclusion, the diagnostic) in the unit config -- a frozen
+    7.2 that the config does not apply, or a full-MOS config at 7.2, refuses."""
+    from stages.depth_merge import plan as PL
+    from stages.multi_operator_initialization import inits as I
+    root = Path(root)
+    p = PL.out_path(HYBRID, ROBUST_DESIGN)
+    if not p.is_file():
+        return [f"no robust plan ({C.rel(p)}: plans.py write)"]
+    plan, d = C.read_json(p), C.read_json(root / ROBUST_DESIGN)
+    rec = C.read_json(root / C.rel(C.ROBUST_COEFFICIENT))
+    bad = []
+    mo = plan["units"][0]["config"]["loss"]["module_output"]
+    want = {**d["arms"][HYBRID]["module_output"]["config"], "weight": float(rec["weight"])}
+    if mo != want:
+        bad.append(f"the plan's term {mo} is not the design's robust term at the frozen weight {want}")
+    if not (mo.get("excluded_terms") or {}) or mo.get("excluded_terms") != rec["objective"]["excluded_terms"]:
+        bad.append("the plan's term does not exclude the frozen set: 7.2 is the robust objective's coefficient only")
+    c = plan.get("coefficient") or {}
+    if c.get("record") != C.rel(C.ROBUST_COEFFICIENT) or c.get("sha256") != SE.sha256_file(root / C.rel(
+            C.ROBUST_COEFFICIENT)) or c.get("weight") != rec["weight"]:
+        bad.append("the plan does not bind the frozen robust coefficient by sha256 at its weight")
+    ir = plan.get("init_record") or {}
+    adopted = root / I.adopted_path(HYBRID)
+    if ir.get("path") != I.adopted_path(HYBRID) or not adopted.is_file() or ir.get("sha256") != SE.sha256_file(adopted) \
+            or ir.get("model_safetensors_sha256") != C.read_json(adopted)["checkpoint"]["files_sha256"]["model.safetensors"]:
+        bad.append("the plan does not bind the hybrid's adopted untrained init (its record and its weights' sha256)")
+    if plan.get("relay_prefix_root") != d["storage"]["relay_prefix_root"]:
+        bad.append("the plan's relay root is not the recipe's own")
+    return bad
+
+
+def robust_measurement_problems(root: Path = REPO) -> list[str]:
+    """Dev box: the measurement re-derives from its secured records now exactly as committed (`recal_analysis`)."""
+    from stages.multi_operator_initialization import recal_analysis as RA
+    from stages.multi_operator_initialization import robust_recipe as RR
+    try:
+        again = RA.lambda_from_run(RR.MEASURED_RUN, root)
+    except (OSError, KeyError, ValueError) as exc:
+        return [f"the measurement does not re-derive: {exc}"]
+    keep = C.read_json(Path(root) / C.rel(RA.LAMBDA_RESULT))
+
+    def stable(doc):
+        return {k: v for k, v in doc.items() if k != "computed_utc"}
+    return [] if stable(again) == stable(keep) else ["the committed measurement is not its re-derivation now"]
+
+
+def robust_relay_problems(root: Path = REPO, live: dict | None = None) -> list[str]:
+    """The relay's live headroom against the recipe's peak need (`quote.robust_storage`); nothing on the relay is
+    retired or moved to make room without the maintainer's decision."""
+    from stages.multi_operator_initialization import quote as Q
+    if live is None:
+        return []
+    need = Q.robust_storage(root)["relay"]["need_bytes"]
+    if int(live["headroom_bytes"]) < need:
+        return [f"the relay holds {live['headroom_bytes'] / GIB:.2f} GiB free, the recipe's peak needs "
+                f"{need / GIB:.2f} GiB: a storage decision (relocation or retirement) is the maintainer's"]
+    return []
+
+
+def robust_ready(arm: str | None, request: dict | None = None, root: Path = REPO, *, dev: dict | None = None,
+                 relay: dict | None = None) -> dict:
+    """``moi_robust_train``'s pre-issue checks: every derived record (designs, plans) is the derivation; the hybrid's
+    init adopted and legal; the frozen 7.2 stands for the recipe's design (`robust_recipe.coefficient_problems`: its
+    bindings, the measured objective, the implementation) and its measurement re-derives (dev box); the plan binds the
+    init, the coefficient and the robust term; the memory evidence (the full MOS's engineering cases, which bound the
+    robust term's: the same 72 term errors, 4 of them outside the graph) OK; the relay's live room; no pod or volume;
+    the dev box keeps its reserve."""
+    from stages.multi_operator_initialization import coefficients as K
+    from stages.multi_operator_initialization import inits as I
+    request = request or {}
+    root = Path(root)
+    ip = root / I.adopted_path(HYBRID)
+    init = (["the hybrid's init is not adopted"] if not ip.is_file() else
+            I.record_problems(HYBRID, C.read_json(ip), root))
+    if relay is None and request.get("position"):
+        from stages.depth_merge import storage as STO
+        relay = STO.live()
+    checks = {"derivations": _derivations(root), "hybrid_init": init,
+              "robust_coefficient": K.problems(C.read_json(root / ROBUST_DESIGN), HYBRID, root),
+              "measurement": robust_measurement_problems(root), "robust_plan": robust_plan_problems(root),
+              "engineering": engineering_problems(root), "relay": robust_relay_problems(root, relay),
+              "account": _account(request.get("position") or {}), "dev_box": _dev_box(ROBUST, dev)}
+    problems = [f"{k}: {x}" for k, v in checks.items() for x in v]
+    return {"schema": "aadistill.stage1.multi_operator_initialization.readiness/v1", "kind": ROBUST, "arms": [HYBRID],
+            "checked_utc": C.utc(), "ok": not problems, "problems": problems, "checks": checks}
+
+
 def init_relay_bytes() -> int:
     """What the prep session adds to the relay: the hybrid's bf16 init, its config and mapping, and the margin."""
     st = C.read_json(C.STRUCTURE)["hybrid"]["final"]
@@ -340,15 +431,19 @@ VARIANT = S.Variant(
     key="MOI", plan_id="stage1.multi_operator_initialization", logs=Path(C.rel(C.LOGS)),
     session_kind="stage1_multi_operator_initialization",
     build_kinds={PREP: HYBRID, RECAL: HYBRID},
-    train_kinds={TRAIN: ARMS},
+    train_kinds={TRAIN: ARMS, ROBUST: (HYBRID,)},
     pair_kinds={TRAIN: ARMS},
     pair_disk_gb={TRAIN: int(C.round_doc()["gpu"]["container_disk_gb"]["train_pair"])},
-    kind_designs={TRAIN: {"mos_q24": SEED2_DESIGN}},
+    kind_designs={TRAIN: {"mos_q24": SEED2_DESIGN}, ROBUST: ROBUST_DESIGN},
+    kind_files={ROBUST: (ROBUST_DESIGN, C.rel(C.ROBUST_COEFFICIENT), C.rel(C.ROBUST_TRAIN_SESSION),
+                         C.rel(C.ROBUST_EXCLUSION), "logs/stages/stage-1/multi_operator_initialization/results/"
+                                                    "moi_robust_lambda.json",
+                         "logs/stages/stage-1/multi_operator_initialization/results/moi_rmos_compat.json")},
     identity_files=(ROUND, DESIGN, SEED2_DESIGN, C.rel(C.SELECTION), C.rel(C.RECURRENT_CONFIG), C.rel(C.STRUCTURE),
                     C.rel(C.EXECUTION), C.rel(C.ROBUST_DESIGN), C.rel(C.RECAL_SESSION)),
     artifact_spec=C.rel(C.ARTIFACTS),
     label="MOI", grant_prefix="", scripts=SCRIPTS,
-    issue_checks={PREP: prep_ready, TRAIN: train_ready, RECAL: recal_ready},
+    issue_checks={PREP: prep_ready, TRAIN: train_ready, RECAL: recal_ready, ROBUST: robust_ready},
     custom={
         PREP: S.CustomKind(
             arm=HYBRID,

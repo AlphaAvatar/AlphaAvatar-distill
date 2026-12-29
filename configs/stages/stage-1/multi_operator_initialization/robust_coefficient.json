@@ -1,0 +1,90 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.robust_coefficient/v1",
+ "status": "FROZEN",
+ "weight": 7.2,
+ "frozen_utc": "2026-12-29T13:37:18Z",
+ "decision": "maintainer brief 2026-12-29 (UTC, third), on 6fc721d5: 「异常值排除不仅用于定标，也用于正式训练，固定使用 λ = 7.2 的鲁棒 MOS」「请根据本次维护者决定，将 7.2 登记为新恢复配方的正式冻结系数」 -- 7.2 applies only to the robust MOS defined by the frozen exclusion (68 terms on the hybrid's layout); never to the full 72-term MOS",
+ "granted_by": "maintainer",
+ "applies_to": {
+  "objective": "the robust MOS of this recipe: L_MOS^robust = 1/2 (mean over the retained attention terms + mean over the retained FFN terms), the frozen exclusion's terms not built (on the hybrid's layout 36 attention + 32 FFN = 68 terms, derived from the config and the layout)",
+  "model": "moi_ffn4864_q24_u28 from its adopted untrained init (761ba4aa...), seed 20260726",
+  "never": "the full MOS (every term, 72 on this layout), another exclusion, another model or layout; a later candidate is measured by the same rule, never given 7.2"
+ },
+ "objective": {
+  "points": [
+   "attention",
+   "ffn"
+  ],
+  "layers": "logical_position",
+  "rows": "kd",
+  "error": "relative_squared_error_v1",
+  "combine": "point_mean_of_layer_means",
+  "excluded_terms": {
+   "ffn": [
+    3,
+    4,
+    7,
+    13
+   ]
+  }
+ },
+ "measurement": {
+  "record": "logs/stages/stage-1/multi_operator_initialization/results/moi_robust_lambda.json",
+  "run_id": "moi_recal_20261229_201109",
+  "status": "COMPUTED",
+  "raw": 7.169598377534744,
+  "value": 7.2,
+  "rule": "round_2sf(0.25 / median_b rho_b^robust), half up",
+  "rho_robust": {
+   "median": 0.03486945667463763,
+   "min": 0.027373710149518487,
+   "max": 0.04967204451878883
+  },
+  "lambda_x_rho_robust": {
+   "median": 0.25106008805739094,
+   "min": 0.19709071307653311,
+   "max": 0.35763872053527956
+  },
+  "lambda_x_rho_full": {
+   "median": 94.20689569823872,
+   "min": 53.824271618520314,
+   "max": 698.0052600211341
+  },
+  "session_records_sha256": {
+   "step_00000.json": "c60e4d8fe51fcf1a934b5f3e749340efe81fddfb6529bed147e5501f2e445b06",
+   "step_01212.json": "2fc00458994458b00ee2187bbf197625d991e7d5ee39a242378965e08e3fd02c",
+   "step_02425.json": "47c9aff082dc5843ef1744d870fd4f710170a1546fccd680632c7a587bee3226",
+   "step_03637.json": "c06a460dfb3dab523ea75ea070f76593847a0d0d4b8892abc39e78eec3f29341",
+   "step_04850.json": "5c01243b16fcd1c78aba0a169e2f56a127e6804232aeff6638d1c96bef2a7bd0",
+   "step_06063.json": "4130141009e57e23be9456add839e4a0e25c8f05fefb24ba2efe71c2893b1c34",
+   "step_07275.json": "2ae3cd82ceb346d10b6a839ca1c5f872616ad332edb5b5b751d0b569ba2b14c1",
+   "step_08488.json": "b67bbb372435b7e0b10c2776283208c0bd20cca3488675c2804eebf8238a81b7"
+  },
+  "role": "the measurement stays COMPUTED in its own record, never rewritten"
+ },
+ "measured_implementation": {
+  "session_commit": "452e58bc763f",
+  "files_sha256": {
+   "src/aadistill/training/module_output.py": "d9ac3a8d98367a84e614e29371d5a9286467d1045868573a75fec4757f69c557",
+   "src/aadistill/training/hidden_state.py": "4a549f28d077fe9accb3ce8bf250812015a766ec42d2aeee2302f8def94f5c68",
+   "src/aadistill/training/train.py": "8bc817289b2fd0a00623110918e286902c6b7224a059c393ac0c6561bf3126af",
+   "src/aadistill/initialization/adapters/recurrent_depth.py": "15adec365922d27938174c81613c841b646124460f85e5e2d4e44a1f58607016",
+   "scripts/stages/stage-1/module_output_supervision/driver.py": "bf6de0c85458c7fd9bf20f3f2a3b8bf618f90d3b2496a022b65ef163e0d1dcfa",
+   "scripts/stages/stage-1/multi_operator_initialization/prep_driver.py": "85b2c1acac26dea7689c7b17a29acfb5aa4e266bd639d8fbd255793fd8a9f505",
+   "scripts/stages/stage-1/multi_operator_initialization/recal_driver.py": "8cccfa918431e8b04e0f15766e354ff14a950615a7d4a5275e9ac911dea6b40c"
+  }
+ },
+ "bindings": {
+  "logs/stages/stage-1/multi_operator_initialization/results/moi_robust_lambda.json": "773b3fa4c1ad16ebd238142faeb86b5818ae852bdd7705406b78c1e6ca40f82f",
+  "configs/stages/stage-1/multi_operator_initialization/robust_exclusion.json": "3e1907de5f76c6e718c10902d3b306667119c95e2ae3ace62a1845852cafb922",
+  "logs/stages/stage-1/multi_operator_initialization/results/moi_robust_outliers.json": "b1a67d3f47ab146173f7f085c3b0e0174f08a4b8ea86d0bbd5000bbe8eeed5f8",
+  "configs/stages/stage-1/multi_operator_initialization/robust_calibration.json": "aaa48b232de5538794e76843f18d4e08e205512e95c68a53b74350031d67db13",
+  "logs/stages/stage-1/multi_operator_initialization/runs/moi_recal_20261229_201109/evidence/report.json": "67bc2c4c209c741700c7dce9b67c0185c5637fc297b0a39a74226e3d836665d2",
+  "logs/stages/stage-1/multi_operator_initialization/runs/moi_recal_20261229_201109/closeout/outcome.json": "6c064a26f7a8e617e28477e83dafe3a274708a62e1e7ba9d7fa00bbfe0c3e1cd"
+ },
+ "historical": {
+  "record": "configs/stages/stage-1/multi_operator_initialization/coefficient.json",
+  "what": "round 1's lambda 0.019, calibrated on the FULL MOS; kept as the stopped run's record, never applied to the robust objective and never overwritten"
+ },
+ "authorizes": "nothing: a coefficient; the training's grant decides"
+}

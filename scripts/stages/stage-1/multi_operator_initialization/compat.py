@@ -140,15 +140,26 @@ def compare(root: Path = REPO, tmp: Path | None = None) -> dict:
                          "objective_identity_equal": a["objective"] == b["objective"],
                          "implementation_identity_differs_in": id_diff,
                          "module": a["out"].get("module")})
+    from stages.multi_operator_initialization import compat_tree as CT
     now = {f: C.sha256_file(Path(root) / f) for f in BOUND}
     ok = all(r["outputs_equal"] and r["gradients_equal"] and r["layout_equal"] and r["objective_identity_equal"]
              and r["implementation_identity_differs_in"] == ["source_sha256"] for r in rows)
+    #: this record swaps the TERM into the current trainer, so it certifies the term's file only; any other bound file
+    #: that differs (the trainer, 2026-12-29: the excluded terms' diagnostic logs) must be certified by the cross-tree
+    #: record at exactly the sealed and the current bytes, or this record is not EQUAL
+    others = sorted(f for f in BOUND if f != MODULE and now[f] != sealed_files[f])
+    elsewhere = {f: CT.certifies(f, sealed_files[f], now[f], root) for f in others}
+    ok = ok and all(elsewhere.values())
     return {"schema": SCHEMA, "status": "EQUAL" if ok else "DIFFERENT",
             "sealed": {"commit": BASE_COMMIT, "files_sha256": sealed_files,
                        "bound_by": ["MOS's sealed diagnostic (mos_diag_20261226_102213) and its frozen coefficient 3.8",
                                     "seed 1's training session commit 4126edee (the same four files)"]},
             "current": {"files_sha256": now},
             "differing_files": sorted(f for f in BOUND if now[f] != sealed_files[f]),
+            "certified": {MODULE: "this record (the sealed term swapped into this tree's trainer)",
+                          **{f: (f"{C.rel(CT.OUT)} (cross-tree, EQUAL at these bytes)" if v else
+                                 f"NOT certified: {C.rel(CT.OUT)} does not compare these bytes")
+                             for f, v in elsewhere.items()}},
             "what_changed": ("module_output.py only: the new layer map 'logical_position' (a recurrent student "
                              "supervised per logical call), the student's adapter resolved through the family of its "
                              "blocks, one forward hook per distinct module whose k-th call is the k-th logical layer "

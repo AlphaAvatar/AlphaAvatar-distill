@@ -1880,7 +1880,13 @@ class Trainer:
 
         A fourth weight (``loss.module_output``'s) adds ``module_w x L_aux`` over ``module_points`` (all configured
         points by default; the point weights stay the configured ones, so a pass over one point measures that point's
-        share of ``L_aux``); each micro-batch's host buffers are returned after its backward, or on any failure."""
+        share of ``L_aux``); each micro-batch's host buffers are returned after its backward, or on any failure.
+
+        With ``loss.module_output.diagnose_excluded`` the excluded terms' errors (measured without a graph) come back
+        in ``module_diagnosed_by_term``, summed over the micro-batches like the built terms, and only there:
+        ``module_by_term``, ``module`` and a micro-batch's non-finite evidence stay the optimized term's (as without
+        the key), and the key is absent without diagnostics -- also under an implementation of the term that has none
+        (an earlier `module_output` run through this trainer to compare it: no ``diagnosed`` to read)."""
         ce_w, kd_w, hidden_w = weights[:3]
         module_w = float(weights[3]) if len(weights) > 3 else 0.0
         head, hidden = (True, True) if build_unweighted else (bool(ce_w or kd_w), bool(hidden_w))
@@ -1888,6 +1894,7 @@ class Trainer:
                    if (build_unweighted or module_w) else ())
         module_total = MO.step_normalizer(kd_total) if mpoints and kd_total else 0
         module_acc, module_by_term, module_rows, module_records = 0.0, {}, 0, []
+        module_diagnosed = {}
         self._step_positions = self._step_nonpad = 0
         self._step_kd_diag = {"rows": 0, "teacher_tail_mass": 0.0, "target_in_support": 0}
         ce_acc = kd_acc = 0.0
@@ -1929,6 +1936,8 @@ class Trainer:
                     for k2, v in msup.by_term.items():
                         module_by_term[k2] = module_by_term.get(k2, 0.0) + v
                         module_acc += self.module_layout.weights[k2[1]] * v
+                    for k2, v in getattr(msup, "diagnosed", {}).items():
+                        module_diagnosed[k2] = module_diagnosed.get(k2, 0.0) + v
                     if msup.record_rows:
                         module_records.append({"rows": msup.rows, "per_row": msup.per_row,
                                                "energies": msup.t.energies})
@@ -1958,7 +1967,9 @@ class Trainer:
                 "hidden_energy_by_layer": hidden_energy, "layer_energy": layer_energy,
                 "hidden_states_by_layer": hidden_states, "hidden_rows": hidden_rows,
                 "module": module_acc, "module_total": module_total, "module_by_term": module_by_term,
-                "module_rows": module_rows, "module_points": list(mpoints), "module_records": module_records}
+                "module_rows": module_rows, "module_points": list(mpoints), "module_records": module_records,
+                **({"module_diagnosed_by_term": module_diagnosed}
+                   if self.module_cfg and getattr(self.module_layout, "diagnosed", None) else {})}
 
     def _micro_step(self, k, i, micro, mids, mmask, mcontent, mpos, teachers, layer_energy, head, hidden, mpoints,
                     stashed, ce_total, kd_total, hidden_total, module_total, weights, mark) -> None:
@@ -2088,11 +2099,17 @@ class Trainer:
         if self.module_cfg:
             #: the module-output term beside CE and KD (`loss` includes it with its weight): L_aux, per point its mean
             #: relative squared error over its blocks and the step's KD rows, and per point and block
-            summ = MO.summarize(acc["module_by_term"], kd_total, self.module_layout)
+            summ = MO.summarize({**acc["module_by_term"], **acc.get("module_diagnosed_by_term", {})}, kd_total,
+                                self.module_layout)
             extra_metrics["module"] = round(module_mean, 6) if module_mean is not None else None
             extra_metrics["module_weight"] = module_w
             extra_metrics["module_by_point"] = summ.get("by_point")
             extra_metrics["module_by_point_layer"] = summ.get("by_point_layer")
+            if "diagnostic" in summ:
+                #: `diagnose_excluded`: the excluded terms per logical layer and the diagnostics beside the optimized
+                #: term (`module` stays it); a non-finite diagnostic is named (`json_number`), never dropped
+                extra_metrics["module_by_point_layer"] = _strict(summ["by_point_layer"])
+                extra_metrics["module_diagnostic"] = _strict(summ["diagnostic"])
         if self.hidden_cfg:
             #: the hidden-state term beside CE and KD (`loss` includes it with its weight); per student layer its
             #: mean relative squared error over the step's KD rows
@@ -2171,6 +2188,8 @@ class Trainer:
                     m_rows += msup.rows
                     for k, v in msup.by_term.items():
                         m_terms[k] = m_terms.get(k, 0.0) + v
+                    for k, v in getattr(msup, "diagnosed", {}).items():     #: as in `_accumulate`
+                        m_terms[k] = m_terms.get(k, 0.0) + v
             finally:
                 self._release_module()          #: no backward follows: the host buffers are returned at once
             ce_s += float(ce_sum)
@@ -2201,6 +2220,9 @@ class Trainer:
             out["val_module"] = summ["aux"]
             out["val_module_by_point"] = summ["by_point"]
             out["val_module_by_point_layer"] = summ["by_point_layer"]
+            if "diagnostic" in summ:
+                out["val_module_by_point_layer"] = _strict(summ["by_point_layer"])
+                out["val_module_diagnostic"] = _strict(summ["diagnostic"])
         if self.hidden_cfg and h_n and self.hidden_error == HS.TOKEN:
             out["val_hidden"] = round(h_s / h_n, 6)
             out["val_hidden_by_layer"] = HS.summarize_by_layer(h_layers, h_n // len(self.hidden_pairs))
