@@ -15,12 +15,20 @@ completed ``moi_recal`` session's secured records afterwards.
   adds the provider's position (balance, billed, committed, the project cap's remainder). ``--write`` writes
   ``results/moi_recal_quote.json`` and the kind's proposal ``plans/proposal_moi_recal.json`` (a proposal authorizes
   nothing; the maintainer's grant decides).
-* ``lambda``: the session's records re-read (schema, identity, the frozen exclusion, the registered batches, finite
-  gradients) beside the SEALED calibration's (re-hashed: the full-MOS readings reused when the inputs' identity --
-  init, recurrent config, pack, teacher, batches -- is the same; the base and attention passes, re-measured under the
-  same definitions, are set beside the sealed ones as the reuse's check); per batch the full and robust ratios, the
-  attention and FFN norms; ``lambda_robust = round_2sf(0.25 / median_b rho_b^robust)``; lambda_robust times each
-  ratio. Descriptive beside the rule; COMPUTED, never frozen here (a training coefficient is a later decision).
+* ``lambda``: the session's records re-read beside the SEALED calibration's (re-hashed). Refused unless the measurement
+  is complete and valid (`readout`, with `recal_driver.step_problems`): the registered batches exactly once; each
+  pass's supervision terms EQUAL to the set the unit config's points, the recurrent config's logical layers and the
+  frozen exclusion derive (`recal_driver.expected_terms`: none for the base pass, the retained terms of each point for
+  the split passes, both for the whole term); the batch's KD rows in every pass; finite non-negative sums and a module
+  sum that is the configured weights over its terms; every Gram entry finite, recomputed rather than read from
+  ``nonfinite_tensors``; the base and each built pass's squared norm positive; the parameters' fingerprint the same
+  before and after every batch; the frozen objective; and the sealed full readings reusable (the same inputs, the
+  implementation equal but for the term's compatible source, `calibration.identity_matches`). Then, per batch, the
+  base, attention, FFN (full and robust) and joint (full and robust) norms, the full and robust ratios, the base and
+  attention reproduction against the sealed session, ``lambda_robust = round_2sf(0.25 / median_b rho_b^robust)`` and
+  lambda_robust times each ratio, with medians and ranges. These checks are the measurement's integrity, never a
+  threshold on a ratio. Descriptive beside the rule; COMPUTED, never frozen here (a training coefficient is a later
+  decision).
 """
 from __future__ import annotations
 
@@ -168,32 +176,65 @@ def _norms(rec: dict) -> dict:
             "joint": math.sqrt(w["xx"])}
 
 
-def readout(robust: list[dict], sealed: list[dict], frozen_doc: dict, report: dict) -> dict:
+def readout(robust: list[dict], sealed: list[dict], frozen_doc: dict, report: dict, *, batches: list[dict],
+            lay: dict, sealed_identity: dict, root: Path = C.REPO) -> dict:
     """The robust session's records (``robust``) beside the sealed full-MOS records (``sealed``), both in step order.
-    Problems refuse the coefficient; everything else is descriptive."""
+    Problems refuse the coefficient -- they are the measurement's integrity and numerics (`recal_driver.step_problems`:
+    each pass's terms EQUAL to the set the config and layout derive, rows, finite sums and Gram entries, positive
+    norms), the registered batches exactly once, the frozen objective, unchanged parameters, and the reuse identity of
+    the sealed full readings -- never a threshold on a ratio. Everything else is descriptive."""
     from stages.module_output_supervision import diagnostic as MD
+    from stages.multi_operator_initialization import calibration as CAL
+    from stages.multi_operator_initialization import prep_driver as PD
     from stages.multi_operator_initialization import recal_driver as RD
     bad = []
-    if len(robust) != len(sealed) or len(robust) != 8:
-        bad.append(f"{len(robust)} robust and {len(sealed)} sealed records, not 8 each")
     want_ex = frozen_doc["sets"]["hybrid"]["excluded_terms"]
+    terms_r, terms_s = RD.expected_terms(lay, want_ex), RD.expected_terms(lay, {})
+    steps = [int(b["step"]) for b in batches]
+    by = {int(b["step"]): b for b in batches}
+    for name, recs in (("robust", robust), ("sealed", sealed)):
+        got = [r.get("step") for r in recs]
+        if sorted(got, key=str) != sorted(steps, key=str) or len(set(got)) != len(got):
+            bad.append(f"the {name} records are batches {got}, not the registered {steps} once each")
+    if bad:
+        return {"problems": bad}
+    cal = report.get("calibration") or {}
+    fp = cal.get("fingerprint_before")
     for r in robust:
-        if r.get("schema") != RD.STEP_SCHEMA:
-            bad.append(f"step {r.get('step')}: schema {r.get('schema')!r}")
+        s = r["step"]
+        bad += RD.step_problems(r, batch=by[s], terms=terms_r, points=lay["points"], schema=RD.STEP_SCHEMA)
         if r.get("identity") != report.get("identity"):
-            bad.append(f"step {r.get('step')}: made under another identity than the report's")
-        if (r.get("identity") or {}).get("robust", {}).get("excluded_terms") != want_ex:
-            bad.append(f"step {r.get('step')}: excludes {(r.get('identity') or {}).get('robust')}, not the frozen set")
-        if r.get("nonfinite_tensors"):
-            bad.append(f"step {r.get('step')}: non-finite gradients {r['nonfinite_tensors'][:3]}")
-        built = set(r["passes"]["aux"]["module_by_term"])
-        if any(f"{l}:{p}" in built for p, ls in want_ex.items() for l in ls):
-            bad.append(f"step {r.get('step')}: an excluded term was built")
-    for r, s in zip(robust, sealed):
-        if r["step"] != s["step"] or r["batch"] != s["batch"]:
-            bad.append(f"step {r['step']}: another batch than the sealed calibration's")
-        if (r.get("identity") or {}).get("inputs") != (s.get("identity") or {}).get("inputs"):
-            bad.append(f"step {r['step']}: the inputs' identity differs from the sealed calibration's (no reuse)")
+            bad.append(f"step {s}: made under another identity than the report's")
+        rb = (r.get("identity") or {}).get("robust") or {}
+        if rb.get("excluded_terms") != want_ex or rb.get("rule_sha256") != frozen_doc["rule_sha256"]:
+            bad.append(f"step {s}: excludes {rb.get('excluded_terms')}, not the frozen set under its rule")
+        if r.get("run_id") not in {report.get("run_id"), *(report.get("attempt_chain") or [])}:
+            bad.append(f"step {s}: made by run {r.get('run_id')!r}, not one of the report's chain")
+        lr = r.get("layout") or {}
+        if lr.get("excluded_terms") != want_ex or set(lr.get("terms") or []) != set(terms_r["aux"]) or \
+                lr.get("logical_layers") != lay["logical_layers"] or lr.get("schedule") != lay["schedule"]:
+            bad.append(f"step {s}: built on another layout than the config and recurrent config derive")
+        pr = r.get("parameters") or {}
+        if not (isinstance(fp, str) and fp and pr.get("before") == pr.get("after") == fp):
+            bad.append(f"step {s}: the parameters' fingerprint before / after its passes is not the session's")
+    for r in sealed:
+        s = r["step"]
+        bad += [f"sealed {x}" for x in RD.step_problems(r, batch=by[s], terms=terms_s, points=lay["points"],
+                                                         schema=PD.STEP_SCHEMA)]
+        if r.get("identity") != sealed_identity:
+            bad.append(f"sealed step {s}: not made under the sealed calibration's identity")
+    if not (cal.get("parameters_unchanged") is True and cal.get("fingerprint_after") == fp):
+        bad.append("the report does not show the parameters unchanged across the passes")
+    if cal.get("refused_optimizer_steps") not in (0, None):
+        bad.append(f"{cal.get('refused_optimizer_steps')} optimizer steps were attempted (and refused)")
+    #: the full readings are reused only when the session computed what the sealed calibration computed apart from the
+    #: robust objective: the same inputs, and the implementation equal but for the term's compatible source
+    ident = report.get("identity") or {}
+    if ident.get("inputs") != sealed_identity.get("inputs"):
+        bad.append("the session's inputs (init, recurrent config, pack, teacher) are not the sealed calibration's")
+    elif not CAL.identity_matches(sealed_identity, RD.strip_robust(ident), root):
+        bad.append("the session's implementation is not the sealed calibration's beyond the compatible term source: "
+                   "its full-MOS readings are not reusable")
     out = {"problems": bad}
     if bad:
         return out
@@ -201,34 +242,53 @@ def readout(robust: list[dict], sealed: list[dict], frozen_doc: dict, report: di
     for r, s in zip(robust, sealed):
         nr, ns = _norms(r), _norms(s)
         rows.append({"step": r["step"],
-                     "norms_robust_session": nr, "norms_sealed_full": ns,
-                     "rho_robust": nr["joint"] / nr["base"], "rho_full": ns["joint"] / ns["base"],
+                     "norm_base": nr["base"], "norm_attention": nr["attention"],
+                     "norm_ffn_full": ns["ffn"], "norm_ffn_robust": nr["ffn"],
+                     "norm_joint_full": ns["joint"], "norm_joint_robust": nr["joint"],
+                     "rho_full": ns["joint"] / ns["base"], "rho_robust": nr["joint"] / nr["base"],
                      "rho_attention": nr["attention"] / nr["base"], "rho_ffn_robust": nr["ffn"] / nr["base"],
                      "rho_ffn_full": ns["ffn"] / ns["base"],
-                     "reuse_check": {"base_norm_relative_difference": nr["base"] / ns["base"] - 1,
-                                     "attention_norm_relative_difference": nr["attention"] / ns["attention"] - 1}})
+                     "reproduction": {"sealed_norm_base": ns["base"], "sealed_norm_attention": ns["attention"],
+                                      "base_relative_difference": nr["base"] / ns["base"] - 1,
+                                      "attention_relative_difference": nr["attention"] / ns["attention"] - 1},
+                     "retained_terms": {k: len(v) for k, v in terms_r.items()},
+                     "excluded_terms": want_ex,
+                     "parameters": {k: (r.get("parameters") or {}).get(k) for k in ("before", "after", "unchanged")}})
     med = statistics.median(x["rho_robust"] for x in rows)
+    if not (math.isfinite(med) and med > 0):
+        return {"problems": [f"the median robust ratio {med} is not finite and positive"]}
     raw = TARGET_RATIO / med
     lam = MD.round_sig(raw)
     for x in rows:
-        x["weighted"] = {"lambda_robust_x_rho_full": lam * x["rho_full"], "lambda_robust_x_rho_robust": lam * x["rho_robust"]}
+        x["weighted"] = {"lambda_robust_x_rho_full": lam * x["rho_full"],
+                         "lambda_robust_x_rho_robust": lam * x["rho_robust"]}
 
     def spread(key, sub=None):
         xs = [x[key] if sub is None else x[key][sub] for x in rows]
         return {"median": statistics.median(xs), "min": min(xs), "max": max(xs)}
-    out.update(per_batch=rows, rho_robust=spread("rho_robust"), rho_full=spread("rho_full"),
+    out.update(per_batch=rows,
+               norms={k: spread(k) for k in ("norm_base", "norm_attention", "norm_ffn_full", "norm_ffn_robust",
+                                             "norm_joint_full", "norm_joint_robust")},
+               rho_robust=spread("rho_robust"), rho_full=spread("rho_full"),
                rho_attention=spread("rho_attention"), rho_ffn_robust=spread("rho_ffn_robust"),
                rho_ffn_full=spread("rho_ffn_full"),
+               reproduction={k: spread("reproduction", k) for k in ("base_relative_difference",
+                                                                    "attention_relative_difference")},
                weighted={"lambda_robust_x_rho_full": spread("weighted", "lambda_robust_x_rho_full"),
                          "lambda_robust_x_rho_robust": spread("weighted", "lambda_robust_x_rho_robust")},
+               supervision={"expected_terms_robust": {k: len(v) for k, v in terms_r.items()},
+                            "expected_terms_full": {k: len(v) for k, v in terms_s.items()},
+                            "derived_from": "the unit config's points, the recurrent config's logical layers and the "
+                                            "frozen exclusion (recal_driver.expected_terms)"},
                coefficient={"status": "COMPUTED", "raw": raw, "value": lam, "rule": "round_2sf(0.25 / median_b "
                             "rho_b^robust), half up", "frozen": False,
-                            "role": "the robust calibration's reading; freezing a training coefficient is a later "
-                                    "maintainer decision"})
+                            "role": "the robust calibration's reading; freezing a training coefficient, a warmup, "
+                                    "dynamic weights or a training-time exclusion is a later maintainer decision"})
     return out
 
 
 def lambda_from_run(run_id: str, root: Path = C.REPO) -> dict:
+    from stages.multi_operator_initialization import prep_driver as PD
     from stages.multi_operator_initialization import recal_driver as RD
     from stages.multi_operator_initialization import robust_calibration as RC
     root = Path(root)
@@ -240,12 +300,17 @@ def lambda_from_run(run_id: str, root: Path = C.REPO) -> dict:
     src = RC.sources(root)["hybrid"]
     recs, bad = RC.read_records(src)
     frozen_doc = C.read_json(root / C.rel(RC.FROZEN))
-    doc = readout(sorted(robust, key=lambda r: int(r["step"])), [x["doc"] for x in recs], frozen_doc, report)
+    doc = readout(sorted(robust, key=lambda r: int(r["step"])), [x["doc"] for x in recs], frozen_doc, report,
+                  batches=PD.mos_diagnostic(root)["batches"]["block_indices"], lay=RD.layout(root),
+                  sealed_identity=RD.sealed_calibration(root)["identity"], root=root)
     doc["problems"] = bad + doc["problems"] + ([] if report.get("status") == "COMPLETE"
                                                else [f"the session's report is {report.get('status')!r}"])
     return {"schema": SCHEMA, "computed_utc": C.utc(), "run_id": run_id, "report_status": report.get("status"),
+            "attempt_chain": report.get("attempt_chain"),
+            "reused_batches": {str(k): v for k, v in ((report.get("calibration") or {}).get("batches") or {}).items()},
             "frozen_exclusion_sha256": C.sha256_file(root / C.rel(RC.FROZEN)),
             "sealed_calibration": {"run_id": src["run_id"], "records": {x["path"]: x["sha256"] for x in recs}},
+            "session_records": {p.name: C.sha256_file(p) for p in sorted((out / RD.RECORDS).glob("step_*.json"))},
             **doc}
 
 
@@ -269,7 +334,8 @@ def main(argv=None) -> int:
     doc = lambda_from_run(a.run_id)
     if a.write and not doc["problems"]:
         C.write_json(C.REPO / C.rel(LAMBDA_RESULT), doc)
-    print(C.dumps({k: doc.get(k) for k in ("problems", "rho_robust", "rho_full", "weighted", "coefficient")}))
+    print(C.dumps({k: doc.get(k) for k in ("problems", "rho_robust", "rho_full", "weighted", "reproduction",
+                                            "coefficient")}))
     return 0 if not doc["problems"] else 1
 
 

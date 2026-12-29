@@ -334,3 +334,31 @@
   1.5 x the measured 7.1 + the init's relay fetch at the plan's 2.6 MB/s floor 25.9 min; hard stop 90.3 min); need
   $2.7151 with the $1.00 reserve; balance $47.0122, $46.9417 under the $1,635 project cap. Q24 needs no GPU work.
   READY_FOR_REVIEW.
+
+## 2026-12-29 (UTC, second brief) -- the robust recalibration's chain repaired at $0; moi_recal authorized
+
+- Decision (maintainer, 2026-12-29): the Robust MOS Calibration of 16f8870c ACCEPTED -- the method, the outlier
+  results and the frozen sets (Q24 + MOS none; `moi_ffn4864_q24_u28` FFN [3, 4, 7, 13], attention none; the hybrid's
+  robust term over all 36 attention terms and the 32 retained FFN terms). Five problems repaired first, at $0, then
+  `moi_recal` run inside the brief's grant. No retraining, no Q24 second seed, no round 2, no Q24 GPU work.
+- Repairs (`docs/stages/stage-1/multi_operator_initialization/ROBUST_CALIBRATION.md` section 7):
+  1. the pod's contract reads the issued tree only (`recal_driver.bound_problems`, `execution_problems`; the analysis,
+     the sealed calibration's result and the compatibility record bound in `launch.recal_conditions`); the dev box's
+     raw re-hash stays the issuer's (`launch.recal_ready`);
+  2. the takeover through moi_prep's mechanism, extracted to `takeover.py` (manifest and report schema added),
+     `prep_driver.py` left byte for byte (it is the sealed 0.019 calibration's implementation identity) and held to it
+     by parity;
+  3. the readout's set equality of each pass's supervision terms with what the config and layout derive, the
+     registered batches once each, rows, recomputed finite Gram entries, positive norms, unchanged parameters and the
+     reuse identity -- integrity checks, no ratio threshold;
+  4. shared: `SessionRunner.settle_cost` books every path out once (POD_GONE included), conservative until posted,
+     the cap when the runtime is unknown, never zero;
+  5. shared: relay transfers told stalled from slow by byte progress (`durability.stall_seconds` 900 s), a stalled
+     verify killed, cleaned and verified again (never re-uploaded or re-priced), small evidence on its own thread,
+     the relay lock narrowed to admission, intent, state changes, handoff and removals (leases guard the copies
+     outside it). Real large-object transfers are not validated by these $0 tests.
+- Grant (the brief's terms): kind `moi_recal`, expected $0.41, per-session cap $1.7151, the kind's cumulative cap
+  $1.7151 over every attempt, $1.00 teardown reserve (teardown only), one secure L40S at <= $1.11/h for the whole pod,
+  100 GB container disk, no network volume, any datacenter with stock, project cap unchanged at $1,635; funded by its
+  own grant, never by moi_train's or moi_prep's void remainders; no top-up. Live before the grant (12:08:04Z): balance
+  $47.0122, $46.9486 under the project cap, no pod, no volume.

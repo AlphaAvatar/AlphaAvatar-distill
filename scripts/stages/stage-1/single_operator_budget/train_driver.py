@@ -38,6 +38,7 @@ plan's pod root and on the relay.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import sys
@@ -383,13 +384,15 @@ def secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit: 
     (`relay_lock`'s ``deadline``), so the bound is a bound (review 2026-12-15, P2). Past the wait's end a free lock is
     still taken and the final sent at once -- but never after the LATEST START (`wait_deadline`), checked under the
     lock right before any byte moves, on the first try and on every retry (`FinalTooLate`; review of 08e8f625, P2):
-    a free lock does not make time. The upload, its verification and the handoff that follow have their own bounds
+    a free lock does not make time. The upload and its verifying download run with the lock given up, protected by the
+    intent the ledger counts and its lease (`_secure_final`); the record's state change and the handoff are under it
+    again. The upload, its verification and the handoff that follow have their own bounds
     (their timeouts at the floor rates, the handoff's attempts). A failed
     upload is tried again (``final_put_attempts``, ``final_put_wait_seconds`` apart, inside the same bound): the same
     bytes to the same prefix, counted once. When the bound passes: the final stays on this pod, the last recoverable
     save point on the relay, and nothing is allocated past the allowance. ``row["final_timing"]`` keeps the seconds
     spent waiting for the lock, waiting for room, uploading, verifying and handing off."""
-    from shared.pod.parallel_units import RelayLockTimeout, relay_lock
+    from shared.pod.parallel_units import RelayLockTimeout, relay_lock, released
     if room_wait_s is not None:
         dur = {**dur, "final_room_wait_s": float(room_wait_s)}
     t = TD.upkeep_terms(dur)
@@ -405,11 +408,11 @@ def secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit: 
     while True:
         lk: dict = {}
         try:
-            with relay_lock(timing=lk, deadline=until, clock=clock):
+            with relay_lock(timing=lk, deadline=until, clock=clock) as hold:
                 timing["lock_wait_seconds"] = round(timing["lock_wait_seconds"] + float(lk.get("waited_seconds", 0)), 1)
                 got = _secure_final(name, model_dir, out_dir, cfg, ev_unit, unit_prefix, dur, row,
                                     formula_bytes=formula_bytes, alert=alert, clock=clock,
-                                    start_by=(latest, latest_handoff))
+                                    start_by=(latest, latest_handoff), unlocked=released(hold))
         except FinalTooLate as exc:
             timing["too_late"] = {"utc": utc(), "why": str(exc)[:300], "clock": round(clock(), 1)}
             if alert is not None:
@@ -477,13 +480,17 @@ def final_room(name: str, ev_unit: Path, nbytes: int, row: dict, *, formula_byte
 
 def _secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit: Path, unit_prefix: str,
                   dur: dict, row: dict, *, formula_bytes: int | None = None, alert=None, clock=time.time,
-                  start_by: tuple[float, float] = (float("inf"), float("inf"))) -> dict:
+                  start_by: tuple[float, float] = (float("inf"), float("inf")), unlocked=None) -> dict:
     """Step 4: the final weights on the relay with the trainer's completion record, re-hashed and published. The
     upload's identity (every file's sha256) is recorded before any byte moves; an earlier try of OTHER bytes (another
     prefix) is confirmed absent before this one is sent, and a try of the same bytes is sent again to the same prefix
-    (files already there are not sent again) and counted once. ``start_by`` = (the latest an upload may start, the
-    latest a handoff alone may start): past it nothing starts (`FinalTooLate`). Another final PUBLISHED for this unit
-    is never deleted to make room: `FinalConflict`."""
+    (files already there are not sent again) and counted once -- or, when every byte of it reached the relay and only
+    its verifying download did not finish (`TD.can_verify_again`), only verified again: nothing sent, nothing asked of
+    the ledger. ``start_by`` = (the latest an upload may start, the latest a handoff alone may start): past it nothing
+    starts (`FinalTooLate`), and no copy runs past the first + its floor-rate time. Another final PUBLISHED for this
+    unit is never deleted to make room: `FinalConflict`. Called under the relay lock; ``unlocked`` (the holder's
+    `parallel_units.LockHold.released`) gives it up for the copy itself, the intent's reservation and lease
+    (`TD.lease_open`) recorded first."""
     from shared.pod.parallel_units import identity, object_key, object_state
     from stages.teacher_modes import a1_units as AU
     from stages.teacher_parent_initialization import relay as R
@@ -527,24 +534,54 @@ def _secure_final(name: str, model_dir: Path, out_dir: Path, cfg: dict, ev_unit:
             if st["outcome"] != "removed":
                 raise NoRelayRoom(f"an earlier final's bytes at {prev.get('prefix')} are not confirmed absent "
                                   f"({st.get('state')}: {st.get('why') or st.get('outcome')})")
-        final_room(name, ev_unit, nbytes, row, formula_bytes=formula_bytes, alert=alert, d=dur,
-                   key=object_key(ev_unit, "final", prefix, ident))
+        again = bool(prev) and prev.get("prefix") == prefix and identity(prev) == ident and TD.can_verify_again(prev)
+        if not again:
+            final_room(name, ev_unit, nbytes, row, formula_bytes=formula_bytes, alert=alert, d=dur,
+                       key=object_key(ev_unit, "final", prefix, ident))
         late = start_problem(clock(), latest_upload, "the final's upload")
         if late:
             raise FinalTooLate(late)
-        earlier = TD.flat_tries([prev]) if prev else []
-        intent = {"state": "uploading", "planned_bytes": nbytes, "prefix": prefix, "relay": R._repo(None),
-                  "files_sha256": want, "bytes": {k: Path(v).stat().st_size for k, v in files.items()},
-                  "intent_utc": utc(), "intent_epoch": time.time(), **({"earlier_tries": earlier} if earlier else {})}
+        end_by = None if latest_upload == float("inf") else latest_upload + TD.transfer_seconds(nbytes, dur)
+        lease = TD.lease_open(out_dir, row.get("attempt"), "final")
+        if again:
+            #: every byte is on the relay, counted under its key since its intent: verified again, in place
+            intent = {**{k: v for k, v in prev.items() if k != "lease"}, "state": "verifying", "lease": lease}
+        else:
+            earlier = TD.flat_tries([prev]) if prev else []
+            intent = {"state": "uploading", "planned_bytes": nbytes, "prefix": prefix, "relay": R._repo(None),
+                      "files_sha256": want, "bytes": {k: Path(v).stat().st_size for k, v in files.items()},
+                      "intent_utc": utc(), "intent_epoch": time.time(), "lease": lease,
+                      **({"earlier_tries": earlier} if earlier else {})}
         write_json(fin, intent)              #: an upload that ends with its process stays counted
-        res = R.run_online("put", {"files": files, "scratch": str(out_dir), "prefix": prefix,
-                                   "message": f"{name}: final weights", "expected": want, "no_overwrite": True},
-                           timeout_s=TD.transfer_seconds(nbytes, dur) + 600)
-        #: a failed put keeps its identity, planned bytes and prefix: what it may have left stays counted
-        prev = {**intent, **{k: v for k, v in res.items() if k not in ("files_sha256", "bytes")}, "ended_utc": utc(),
-                "ended_epoch": time.time()}
-        prev["state"] = "verified" if prev.get("verified") else object_state(prev)
-        write_json(fin, prev)
+        try:
+            #: the long part with the relay lock given up: the copy's floor-rate bound, a stalled verifying download
+            #: restarted without a second upload (`TD.secure_copy`)
+            with (unlocked or contextlib.nullcontext)():
+                res = TD.secure_copy(None if again else {k: Path(v) for k, v in files.items()}, prefix, want,
+                                     nbytes=nbytes, d=dur, scratch=out_dir, message=f"{name}: final weights",
+                                     relay=intent.get("relay"), lease=lease, end_by=end_by,
+                                     prior_failures=TD.verify_failures(prev) if again else 0)
+            now = read_json(fin) if fin.is_file() else {}
+            if (now.get("lease") or {}).get("token") != lease["token"]:
+                row["final_record_changed_in_flight"] = {"utc": utc(), "found": {k: now.get(k) for k in (
+                    "prefix", "state", "verified")}}
+            base = {k: v for k, v in intent.items() if k != "lease"}
+            if again:
+                prev = {**base, "verify_tries": list(base.get("verify_tries") or []) + list(res.get("verify_tries") or [])}
+                if res.get("verified"):
+                    prev.update(verified=True, downloaded_sha256=res.get("downloaded_sha256"), utc=utc(),
+                                verified_again={"utc": utc(), "rule": "every byte uploaded before; downloaded again and "
+                                                                      "re-hashed (nothing sent again, nothing asked of "
+                                                                      "the ledger)"})
+                    prev.pop("error", None)
+            else:
+                #: a failed put keeps its identity, planned bytes and prefix: what it may have left stays counted
+                prev = {**base, **{k: v for k, v in res.items() if k not in ("files_sha256", "bytes", "outcome")},
+                        "ended_utc": utc(), "ended_epoch": time.time()}
+            prev["state"] = "verified" if prev.get("verified") else object_state(prev)
+            write_json(fin, prev)
+        finally:
+            TD.lease_close(lease)
         timing = row.setdefault("final_timing", {})
         timing["upload_seconds"] = res.get("upload_seconds")
         timing["verify_seconds"] = res.get("verify_seconds")

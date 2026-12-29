@@ -3157,6 +3157,25 @@ ROUNDS: tuple[tuple[str, str, dict[str, str]], ...] = (
             "persistent when flagged in at least min_batches; a point left with no retained term refused); the "
             "thresholds are the caller's, no model or experiment named. CPU: tests/training/test_module_outliers.py "
             "(18). Read by scripts/stages/stage-1/multi_operator_initialization/robust_calibration.py only.",
+     }),    ("16f8870cb5e0876888e3928bfbc117f254e2bfaf",
+     "MOI robust recalibration chain and the shared POD_GONE cost settlement (maintainer brief 2026-12-29 UTC, "
+     "second round)",
+     {
+        "src/aadistill/infrastructure/session_runner.py":
+            "SEMANTIC CHANGE: a created resource's cost is settled ONCE on every path out (`SessionRunner.settle_cost`): "
+            "the orderly teardown (`teardown_now`, as before) and now a resource that stopped billing without one "
+            "(POD_GONE: an operator's deletion, a provider reclaim, the watchdog), which `finish_emergency` left with "
+            "no `cost` (moi_train_20261228_193605, $18.61 reconstructed by hand) -- `close_gone_resource` releases a "
+            "pod the provider still lists, else confirms it gone by a fresh read (a failed read is unknown, never gone) "
+            "and books the runner's clock from the resource's start to the first poll that saw it not billing (the "
+            "last billing poll kept as the lower bound). A repeated closeout returns the settled record unchanged; a "
+            "created resource with no recorded start books the authorization's hard cap, never zero; the record says "
+            "PROVISIONAL_UNTIL_POSTED and the provider's posting is reconciled by the existing per-pod rule "
+            "(mixed_governance.position). A negative runtime (a start after the clock) is clamped at 0. "
+            "tests/infrastructure/test_pod_gone_cost_is_settled.py (15: teardown, external deletion, a still-listed "
+            "stopped pod, failed and transient confirmation reads, repeated closeouts, unknown runtime and price, "
+            "late posting reconciled per pod, an unknown cost keeping the budget closed; three gates mutated and "
+            "caught). No CUDA path.",
      }),
 )
 

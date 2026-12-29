@@ -40,6 +40,7 @@ tail), ``<unit>/evaluation_<mode>/`` (sealed parts, generations, rows, formal re
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import shutil
@@ -250,12 +251,272 @@ UPKEEP = {"uncertain_settle_seconds": 300.0,   #: an upload that ended this rece
           "final_put_attempts": 3,             #: a final's upload tries in one session (each resumes the last)
           "final_put_wait_seconds": 300.0,     #: between them
           "keeper_every_seconds": 300.0,       #: the relay upkeep while a trained unit evaluates
-          "verify_attempts_max": 24}           #: verifying downloads of one complete object that did not finish:
+          "verify_attempts_max": 24,           #: verifying downloads of one complete object that did not finish:
                                                #: then the pod stops trying it (still kept and counted)
+          #: -- how a long copy is watched (`secure_copy`, `relay._run_watched`); basis below
+          "stall_seconds": 900.0,
+          "stall_poll_seconds": 15.0,
+          "stall_retries": 2,
+          "lease_stale_seconds": 300.0,
+          "evidence_every_seconds": float(WATCH_EVERY_S)}
+#: The basis of the watch terms (moi_train_20261228_193605; `relay._run_watched`):
+#:
+#: * ``stall_seconds`` -- a verifying download is a STALLED client when what it effectively did (bytes written under
+#:   its transfer directory, allocated or not; the files it re-hashed; the hash's own progress) has not changed for
+#:   this long. A healthy download is slower than the plan's floor (``download_floor_bytes_per_second``, 2.6 MB/s,
+#:   TPI1's measured low) only on a host the floor-rate bound would fail anyway; at the floor, plain HTTP writes every
+#:   10 MiB (huggingface_hub 1.23's ``DOWNLOAD_CHUNK_SIZE``: 4 s apart), and xet fills ranges of xorbs of at most
+#:   64 MiB (hf_xet 1.5's ``MAX_XORB_BYTES``) several at a time, so its first write may come one in-flight window
+#:   after its first byte. 900 s at the floor is 2.34 GB in flight before anything lands -- about 35 xorbs of the
+#:   largest size, far more than one client holds open -- so a slow download that moves is never cut. The re-hash
+#:   reports every 16 MiB chunk (at most once a second): the largest file of a save point (trainer_state.pt, 13.07 GB
+#:   at step_001104) hashes in minutes even on a contended disk, each report seconds apart. The stall this catches read
+#:   nothing from 05:38:58Z to 07:03:17Z (84 min) and was waited out to its 3.06 h bound; 900 s finds it 69 min sooner.
+#:   While the child UPLOADS the clock does not run (what it sends is not observable): the upload keeps the
+#:   whole-transfer bound (`transfer_seconds` + 600 s) only.
+#: * ``stall_poll_seconds`` -- the watch reads the transfer directory every 15 s (60 reads per stall window); the
+#:   lease's heartbeat rides on it.
+#: * ``stall_retries`` -- verifying downloads restarted after a stall within one copy (a fresh client, a fresh
+#:   directory, only the files not yet re-hashed), inside the copy's whole-transfer bound and the session's remaining
+#:   time; each that does not finish counts toward ``verify_attempts_max`` across rounds.
+#: * ``lease_stale_seconds`` -- a record in flight whose holder has not beaten for 20 polls is its holder's no more
+#:   (`lease_live`; a holder whose process is gone is dead at once).
+#: * ``evidence_every_seconds`` -- the small evidence's own cadence (`EvidenceSync`), the mirror's round as before.
 
 
 def upkeep_terms(d: dict | None) -> dict:
     return {**UPKEEP, **{k: v for k, v in (d or {}).items() if k in UPKEEP}}
+
+
+# ---- a copy in flight: its lease, and the transfer itself outside the relay lock --------------------------------------
+
+def work_root(scratch: Path) -> Path:
+    """Where a unit's watched transfers and leases live: a dedicated directory of ``scratch`` (the pod's out_dir), never
+    measured as part of it and never a place the trainer writes."""
+    return Path(scratch) / ".relay_work"
+
+
+def lease_open(scratch: Path, attempt: str | None, what: str) -> dict:
+    """A lease on a record whose copy is about to run outside the relay lock: who holds it (pid, host, attempt) and
+    the heartbeat file its watch rewrites every poll (`relay._run_watched`). Recorded on the record under the lock,
+    before the lock is given up."""
+    import socket
+    from stages.teacher_parent_initialization import relay as R
+    token = f"{os.getpid()}-{threading.get_ident()}-{time.time_ns()}"
+    beat = work_root(scratch) / "leases" / f"{token}.json"
+    lease = {"token": token, "pid": os.getpid(), "host": socket.gethostname(), "attempt": attempt, "what": what,
+             "since_utc": utc(), "since_epoch": time.time(), "beat": str(beat)}
+    R._beat({"path": str(beat), "token": token})
+    return lease
+
+
+def lease_live(rec: dict | None, d: dict | None = None) -> bool:
+    """Whether ``rec``'s copy is IN FLIGHT: its lease's heartbeat file is there, names the lease, is younger than
+    ``lease_stale_seconds``, and -- on the holder's own host -- the holder's process lives. An object in flight is
+    never cleaned, reconciled or sent again by anyone else (every path that deletes or settles reads this); a dead
+    holder's object is settled as any uncertain one (`reconcile`). No lease, a lease written elsewhere (another pod,
+    the dev box), or a closed one: not in flight."""
+    import socket
+    from stages.teacher_parent_initialization import relay as R
+    lease = (rec or {}).get("lease")
+    if not isinstance(lease, dict) or not lease.get("beat"):
+        return False
+    try:
+        beat = json.loads(Path(lease["beat"]).read_text())
+    except (OSError, ValueError):
+        return False
+    if beat.get("token") != lease.get("token"):
+        return False
+    if time.time() - float(beat.get("epoch") or 0) > float(upkeep_terms(d)["lease_stale_seconds"]):
+        return False
+    if lease.get("host") == socket.gethostname() and (lease.get("pid") is None or not R._alive(lease["pid"])):
+        return False
+    return True
+
+
+def lease_close(lease: dict | None) -> None:
+    if lease and lease.get("beat"):
+        Path(lease["beat"]).unlink(missing_ok=True)
+
+
+def copies_in_flight(roots, d: dict | None = None, *, but: Path | None = None) -> list[str]:
+    """Every copy in flight (`lease_live`) among the records under ``roots`` (the ledger's: each unit's
+    ``savepoints.json`` and ``final.json``), but the unit ``but``'s own (its evidence directory): ``<unit>:<tag>``.
+    Read without the relay lock -- each file is written whole -- so a unit that waits for room never holds it."""
+    mine = None if but is None else os.path.realpath(str(but))
+    out = []
+    for root in roots:
+        root = Path(root)
+        if not root.is_dir():
+            continue
+        for p in sorted([*root.rglob("savepoints.json"), *root.rglob("final.json")]):
+            if mine is not None and os.path.realpath(str(p.parent)) == mine:
+                continue
+            try:
+                doc = read_json(p)
+            except (OSError, ValueError):
+                continue
+            for r in (doc if isinstance(doc, list) else [doc]):
+                if isinstance(r, dict) and lease_live(r, d):
+                    out.append(f"{p.parent.name}:{r.get('tag') or 'final'}")
+    return out
+
+
+def _find_leased(recs: list[dict], lease: dict) -> int | None:
+    return next((i for i, r in enumerate(recs) if (r.get("lease") or {}).get("token") == lease["token"]), None)
+
+
+def _try_note(by: str, v: dict, files) -> dict:
+    """One verifying download of a copy, as its record keeps it (`verify_failures` counts the ``error`` ones)."""
+    w = v.get("watch") or {}
+    outcome = v.get("outcome") or ("match" if v.get("verified") else
+                                   "mismatch" if v.get("downloaded_sha256") else "error")
+    return {"utc": utc(), "by": by, "outcome": outcome, "verified": bool(v.get("verified")),
+            "error": str(v.get("error"))[:300] if v.get("error") else None, "stalled": bool(w.get("stalled")),
+            "timed_out": bool(w.get("timed_out")), "seconds": w.get("seconds") or v.get("verify_seconds"),
+            "files": sorted(files)}
+
+
+def _call(fn) -> dict:
+    try:
+        return fn()
+    except Exception as exc:  # noqa: BLE001 -- a copy that raised is a copy that did not verify (never a verdict)
+        return {"verified": False, "error": f"{type(exc).__name__}: {str(exc)[:800]}"}
+
+
+def secure_copy(files: dict[str, Path] | None, prefix: str, want: dict[str, str], *, nbytes: int, d: dict,
+                scratch: Path, message: str, relay: str | None = None, lease: dict | None = None,
+                end_by: float | None = None, prior_failures: int = 0) -> dict:
+    """The long part of a durable copy -- meant to run OUTSIDE the relay lock, once its reservation, identity and
+    lease are recorded under it: ``files`` sent to ``prefix`` (`relay.put`, ``no_overwrite``, the identity ``want``)
+    and downloaded again and re-hashed, in a watched child (`relay._run_watched`); ``files`` None -- an object every
+    byte of which is already on the relay -- verified only (`relay.verify`).
+
+    A verifying download whose client STALLED after every upload had finished is run again (`relay.verify`, a fresh
+    client in a fresh directory, only the files no try of THIS copy has downloaded and re-hashed with the recorded
+    sha256): never an upload, never a question to the ledger. At most ``stall_retries`` times, only while the copy's
+    own bound holds -- its floor-rate time + 600 s from now, the same bound as before (`transfer_seconds`), and
+    ``end_by`` (the session's: no copy runs past it) -- and while the object's verifying downloads that did not
+    finish (``prior_failures`` + this copy's) are under ``verify_attempts_max``. A hash of other bytes is a definite
+    mismatch and is never tried again. Integrity is the put's: every file downloaded and re-hashed against ``want``.
+
+    Returns the put's answer (or, verify-only, the verification's) with ``verified`` and ``downloaded_sha256`` over
+    every file, ``upload_complete`` when every upload had finished, and ``verify_tries``: each verifying download that
+    did not end in a verdict of its own child, then each retry."""
+    from stages.teacher_parent_initialization import relay as R
+    t = upkeep_terms(d)
+    end = time.time() + transfer_seconds(nbytes, d, up=files is not None) + 600
+    if end_by is not None:
+        end = min(end, float(end_by))
+    watch = {"root": str(work_root(scratch)), "stall_seconds": float(t["stall_seconds"]),
+             "poll_seconds": float(t["stall_poll_seconds"]),
+             **({"heartbeat": {"path": lease["beat"], "token": lease["token"]}} if lease else {})}
+    tries: list[dict] = []
+    if files is not None:
+        res = _call(lambda: R.run_online("put", {"files": {k: str(v) for k, v in files.items()}, "prefix": prefix,
+                                                 "scratch": str(scratch), "message": message, "expected": want,
+                                                 "no_overwrite": True, "watch": watch},
+                                         timeout_s=max(1.0, end - time.time())))
+        if res.get("verified"):
+            return res
+        w = res.get("watch") or {}
+        seen = {**(w.get("hashed") or {}), **(res.get("downloaded_sha256") or {})}
+        if res.get("upload_complete") and not res.get("downloaded_sha256"):
+            tries.append(_try_note("put", res, want))       #: the put's own verifying download did not finish
+        again = bool(w.get("stalled")) and bool(res.get("upload_complete"))
+    else:
+        res = {"relay": relay, "prefix": prefix, "files_sha256": dict(want), "upload_complete": True, "uploaded": []}
+        seen, again = {}, True
+    hashed = {k: v for k, v in seen.items() if want.get(k) == v}
+    mismatched = sorted(k for k, v in seen.items() if want.get(k) != v)
+    retries = 0
+    while again and not mismatched:
+        first = files is None and not tries
+        if not first:
+            if retries >= int(t["stall_retries"]):
+                break
+            retries += 1
+        failed = int(prior_failures) + sum(1 for x in tries if x["outcome"] == "error")
+        if failed >= int(t["verify_attempts_max"]):
+            res["verify_bound"] = f"{failed} verifying downloads of this object did not finish: no more tries here"
+            break
+        left = end - time.time()
+        if left <= float(t["stall_poll_seconds"]):
+            res["no_time_left"] = {"utc": utc(), "seconds_left": round(left, 1)}
+            break
+        need = sorted(k for k in want if k not in hashed)
+        v = _call(lambda: R.run_online("verify", {"record": {"relay": relay or res.get("relay"), "prefix": prefix,
+                                                             "files_sha256": dict(want)},
+                                                  "only": need, "scratch": str(scratch), "watch": watch},
+                                       timeout_s=left))
+        tries.append(_try_note("put retry" if files is not None else "verify", v, need))
+        got = {**((v.get("watch") or {}).get("hashed") or {}), **(v.get("downloaded_sha256") or {})}
+        hashed.update({k: x for k, x in got.items() if want.get(k) == x})
+        if v.get("verified"):
+            #: the child compared what it downloaded with the recorded sha256 itself (`relay.verify`)
+            hashed.update({k: want[k] for k in need})
+        mismatched = sorted(k for k, x in got.items() if want.get(k) != x)
+        if mismatched or v.get("outcome") == "mismatch" or set(hashed) == set(want):
+            break
+        again = bool((v.get("watch") or {}).get("stalled"))
+    out = {**res, "verify_tries": tries}
+    if tries or files is None:
+        ok = not mismatched and set(hashed) == set(want)
+        out.update(verified=ok, downloaded_sha256={**hashed, **{k: seen.get(k) for k in mismatched if k in seen}},
+                   outcome="match" if ok else "mismatch" if mismatched else "error", utc=utc())
+        if ok:
+            out.pop("error", None)
+    return out
+
+
+def can_verify_again(rec: dict | None) -> bool:
+    """Whether an uncertain record's object is ON the relay with only its verifying download unfinished: every upload
+    of it finished (``upload_complete``, from its watched child) and no download of it hashed to other bytes. Such an
+    object is verified again (`secure_copy` without files): nothing sent again, nothing asked of the ledger, which has
+    counted it under its key at its planned bytes since its intent."""
+    if not rec or not uncertain(rec) or not rec.get("upload_complete") or not rec.get("files_sha256"):
+        return False
+    want = {k: v for k, v in rec["files_sha256"].items() if k != "record.json"}
+    if any(want.get(k) != v for k, v in (rec.get("downloaded_sha256") or {}).items()):
+        return False
+    return not any(x.get("outcome") == "mismatch" for x in rec.get("verify_tries") or [])
+
+
+def verify_object(rec: dict, relay: str | None, nbytes: int, *, d: dict, scratch: Path,
+                  lease: dict | None = None) -> dict:
+    """``rec``'s object downloaded again and re-hashed (`secure_copy` verify-only), as `reconcile` verifies one."""
+    want = {k: v for k, v in (rec.get("files_sha256") or {}).items() if k != "record.json"}
+    return secure_copy(None, rec["prefix"], want, nbytes=nbytes, d=d, scratch=scratch, message="", relay=relay,
+                       lease=lease, prior_failures=verify_failures(rec))
+
+
+def released_verifier(unlocked, path: Path, recs: list[dict] | None, *, d: dict, scratch: Path,
+                      attempt: str | None):
+    """A `reconcile` ``verify`` that gives the relay lock up for the download: the record is leased and written under
+    the lock, the verification runs with the lock released (``unlocked``: `parallel_units.LockHold.released`), and
+    once the lock is taken back the evidence is read again -- ``recs`` (a ``savepoints.json`` list, refreshed in place)
+    keeps every other record as its writers left it, the leased one is the caller's -- before the caller records the
+    outcome. ``recs`` None: ``path`` holds the one record (a ``final.json``)."""
+    def verify(rec: dict, relay: str | None, nbytes: int) -> dict:
+        lease = lease_open(scratch, attempt, f"verify {rec.get('tag') or rec.get('prefix')}")
+        rec["lease"] = lease
+        write_json(path, recs if recs is not None else rec)
+        try:
+            with unlocked():
+                v = verify_object(rec, relay, nbytes, d=d, scratch=scratch, lease=lease)
+            if recs is not None:
+                fresh = read_json(path) if Path(path).is_file() else []
+                i = _find_leased(fresh, lease)
+                if i is None:
+                    fresh.append(rec)        #: never lost: kept and counted (a record is never rewritten while leased)
+                else:
+                    fresh[i] = rec
+                recs[:] = fresh
+            rec.pop("lease", None)
+            return v
+        finally:
+            lease_close(lease)
+    return verify
 
 
 def _epoch(t) -> float | None:
@@ -290,14 +551,16 @@ def flat_tries(prior: list[dict]) -> list[dict]:
     return out
 
 
-def local_identity(files: dict[str, Path], rec: dict | None = None) -> tuple[dict, dict]:
+def local_identity(files: dict[str, Path], rec: dict | None = None, known: dict | None = None) -> tuple[dict, dict]:
     """(rel -> sha256, rel -> [size, mtime_ns]) of the files an upload is about to send: the identity its record
-    carries from before any byte moves. A retry of the same files reuses ``rec``'s hashes when every file's size and
-    modification time are unchanged."""
+    carries from before any byte moves. A retry of the same files reuses ``rec``'s hashes -- or ``known``'s (the same
+    shape: ``local_stat``, ``files_sha256``; hashed outside the relay lock, `SavepointMirror.identity_outside_lock`)
+    -- when every file's size and modification time are unchanged."""
     from stages.teacher_parent_initialization import relay as R
     stat = {k: [Path(p).stat().st_size, Path(p).stat().st_mtime_ns] for k, p in files.items()}
-    if rec and rec.get("local_stat") == stat and set(rec.get("files_sha256") or {}) == set(files):
-        return dict(rec["files_sha256"]), stat
+    for r in (rec, known):
+        if r and r.get("local_stat") == stat and set(r.get("files_sha256") or {}) == set(files):
+            return dict(r["files_sha256"]), stat
     return {k: R.sha256_file(Path(p)) for k, p in files.items()}, stat
 
 
@@ -317,12 +580,20 @@ def adopt(rec: dict, pub: dict, *, why: str) -> None:
 
 
 def verify_failures(rec: dict) -> int:
-    """Verifying downloads of ``rec``'s object that did not finish (``outcome`` ``error``): never a verdict."""
-    return sum(1 for x in rec.get("reconciled") or [] if (x.get("verify") or {}).get("outcome") == "error"
-               or ((x.get("verify") or {}).get("verified") is False and not (x.get("verify") or {}).get("outcome")))
+    """Verifying downloads of ``rec``'s object that did not finish (``outcome`` ``error``): never a verdict. Counted
+    over the reconciliations that recorded one (those before ``verify_tries`` existed) and over ``verify_tries`` of
+    every try of the same bytes (`secure_copy`: a stalled put's own download, its retries, a verification again)."""
+    from shared.pod.parallel_units import identity
+    legacy = sum(1 for x in rec.get("reconciled") or [] if not (x.get("verify") or {}).get("tries_recorded") and (
+        (x.get("verify") or {}).get("outcome") == "error"
+        or ((x.get("verify") or {}).get("verified") is False and not (x.get("verify") or {}).get("outcome"))))
+    me = identity(rec)
+    tries = [r for r in flat_tries(rec.get("earlier_tries") or []) if identity(r) == me] + [rec]
+    return legacy + sum(1 for r in tries for x in r.get("verify_tries") or [] if x.get("outcome") == "error")
 
 
-def reconcile(rec: dict, *, d: dict, scratch: Path, message: str, recover: bool, now: float | None = None) -> dict:
+def reconcile(rec: dict, *, d: dict, scratch: Path, message: str, recover: bool, now: float | None = None,
+              verify=None) -> dict:
     """One UNCERTAIN object (`uncertain`): what the relay holds at its prefix (`relay.probe`, against the bytes its
     record says it meant to write), then (review of 08e8f625, P1-A):
 
@@ -344,8 +615,17 @@ def reconcile(rec: dict, *, d: dict, scratch: Path, message: str, recover: bool,
       ago (a commit the relay was still processing has landed by then).
 
     ``rec`` is updated in place (its ``reconciled`` history); returns this step (``state``, ``outcome``: verified |
-    adopted | removed | kept)."""
+    adopted | removed | kept).
+
+    An object IN FLIGHT (`lease_live`: its holder is copying or verifying it outside the relay lock) is not touched at
+    all -- not probed, not verified, not deleted, its record not written: ``kept``, ``in_flight``. The verifying
+    download is the watched one (`verify_object`); ``verify(rec, relay, nbytes)`` replaces it -- the mirror's and the
+    coordinator's give the relay lock up for it (`released_verifier`)."""
     from stages.teacher_parent_initialization import relay as R
+    if lease_live(rec, d):
+        return {"utc": utc(), "recover": bool(recover), "state": None, "outcome": "kept", "in_flight": True,
+                "lease": {k: (rec.get("lease") or {}).get(k) for k in ("attempt", "pid", "what", "since_utc")},
+                "why": "its copy is in flight (a live lease): never probed, verified or deleted by anyone else"}
     now = time.time() if now is None else now
     t = upkeep_terms(d)
     step = {"utc": utc(), "recover": bool(recover)}
@@ -377,11 +657,12 @@ def reconcile(rec: dict, *, d: dict, scratch: Path, message: str, recover: bool,
         rec.setdefault("reconciled", []).append(step)
         return step
     if got["state"] == "complete" and recover and rec.get("files_sha256"):
-        v = R.run_online("verify", {"record": {**rec, "relay": relay}, "scratch": str(scratch)},
-                         timeout_s=transfer_seconds(nbytes, d, up=False) + 600)
+        v = (verify or (lambda r, rl, n: verify_object(r, rl, n, d=d, scratch=scratch)))(rec, relay, nbytes)
         outcome = v.get("outcome") or ("match" if v.get("verified") else "error")
+        rec.setdefault("verify_tries", []).extend(v.get("verify_tries") or [])
         step["verify"] = {**{k: v.get(k) for k in ("verified", "verify_seconds", "error", "utc", "mismatched")},
-                          "outcome": outcome}
+                          "outcome": outcome, "tries_recorded": True,
+                          "tries": len(v.get("verify_tries") or [])}
         if v.get("verified"):
             rec.update(relay=relay, verified=True, downloaded_sha256=v.get("downloaded_sha256"), state="verified",
                        recovered={"utc": utc(), "rule": "complete on the relay with the intended bytes; downloaded "
@@ -390,7 +671,7 @@ def reconcile(rec: dict, *, d: dict, scratch: Path, message: str, recover: bool,
             rec.setdefault("reconciled", []).append(step)
             return step
         if outcome != "mismatch":
-            step.update(outcome="kept", verify_failures=verify_failures(rec) + 1,
+            step.update(outcome="kept", verify_failures=verify_failures(rec),
                         why=f"complete on the relay; its verifying download did not finish ({str(v.get('error'))[:160]})"
                             ": nothing is known about the bytes, so nothing is deleted -- kept, counted, verified "
                             "again later")
@@ -500,29 +781,45 @@ def last_durable_step(recs: list[dict]) -> int:
 
 
 def reconcile_save_points(ev_unit: Path, name: str, scratch: Path, d: dict, *, keep_tag: str | None = None,
-                          recover: bool = True, alert=None, now: float | None = None, force: bool = False) -> list[dict]:
+                          recover: bool = True, alert=None, now: float | None = None, force: bool = False,
+                          unlocked=None, attempt: str | None = None) -> list[dict]:
     """Every uncertain save point of the unit but ``keep_tag`` (the one whose local files the mirror is about to send
     again): `reconcile`d on the upkeep's cadence (``removal_retry_seconds`` between tries of one object; ``force``: a
     new upload is about to ask for room). An object newer than the last durable save point is recovered when it is
     complete (it advances what a takeover restores) and ``recover``; any other is cleaned -- unless the relay PUBLISHES
     it, which `reconcile` adopts (these bytes) or protects (other bytes). A complete object whose verifying downloads
-    keep failing is tried at most ``verify_attempts_max`` times, then left kept and counted. Returns the steps taken."""
+    keep failing is tried at most ``verify_attempts_max`` times, then left kept and counted. An object in flight
+    (`lease_live`) is left alone. ``unlocked`` (the caller's `parallel_units.LockHold.released`): a recovery's
+    verifying download runs with the relay lock given up (`released_verifier`, ``attempt`` names its lease). Returns
+    the steps taken."""
     p = Path(ev_unit) / "savepoints.json"
     recs = read_json(p) if p.is_file() else []
     t = upkeep_terms(d)
     done = []
-    for r in sorted((r for r in recs if uncertain(r) and r.get("tag") != keep_tag and r.get("prefix")),
-                    key=lambda r: int(r.get("step", -1))):
+    tags = [r["tag"] for r in sorted((r for r in recs if uncertain(r) and r.get("tag") != keep_tag and r.get("prefix")),
+                                     key=lambda r: int(r.get("step", -1)))]
+    for tag in tags:
+        #: found again each time: a verification with the lock given up reads the evidence again (`released_verifier`)
+        r = next((x for x in recs if x.get("tag") == tag and uncertain(x) and x.get("prefix")), None)
+        if r is None:
+            continue
+        if lease_live(r, d):
+            done.append({"tag": tag, "state": None, "outcome": "kept", "in_flight": True,
+                         "why": "its copy is in flight (a live lease): left alone"})
+            continue
         if not force and not due(r, "reconciled", t["removal_retry_seconds"], now):
             continue
-        if verify_failures(r) >= int(t["verify_attempts_max"]):
+        before = verify_failures(r)
+        if before >= int(t["verify_attempts_max"]):
             done.append({"tag": r["tag"], "state": None, "outcome": "kept",
-                         "why": f"{verify_failures(r)} verifying downloads did not finish: no more tries on this pod"})
+                         "why": f"{before} verifying downloads did not finish: no more tries on this pod"})
             continue
         newer = int(r.get("step", -1)) > last_durable_step(recs)
         st = reconcile(r, d=d, scratch=scratch, recover=recover and newer, now=now,
                        message=f"{name}: {r['tag']} an uncertain upload "
-                               f"{'cleaned' if not (recover and newer) else 'not complete: cleaned'}")
+                               f"{'cleaned' if not (recover and newer) else 'not complete: cleaned'}",
+                       verify=None if unlocked is None else released_verifier(unlocked, p, recs, d=d, scratch=scratch,
+                                                                              attempt=attempt))
         write_json(p, recs)
         done.append({"tag": r["tag"], **{k: st.get(k) for k in ("state", "outcome", "why", "protected")}})
         if alert is not None:
@@ -533,7 +830,7 @@ def reconcile_save_points(ev_unit: Path, name: str, scratch: Path, d: dict, *, k
             elif st.get("protected"):
                 alert(f"RELAY_IDENTITY_CONFLICT:{name}:{r['tag']}", st)
             elif (st.get("verify") or {}).get("outcome") == "error" and \
-                    verify_failures(r) == int(t["removal_alert_after"]):
+                    before < int(t["removal_alert_after"]) <= verify_failures(r):
                 alert(f"RELAY_VERIFY_DEFERRED:{name}:{r['tag']}", st)
     return done
 
@@ -570,7 +867,16 @@ class SavepointMirror(threading.Thread):
     cleaned (`reconcile_save_points`), unfinished handoffs finished (`finish_rotation`), pending removals retried
     (`retry_pending_removals`, bounded). The latest save point's own failed upload is sent again to the SAME prefix
     with the SAME bytes: the ledger credits what that object already holds (`parallel_units.RelayLedger.admit`'s
-    ``key``), files already on the relay are not sent again, and the upload verifies as usual."""
+    ``key``), files already on the relay are not sent again, and the upload verifies as usual. One whose every byte
+    was uploaded and whose verifying download did not finish is only verified again (`verify_again`).
+
+    The relay lock is held for what must be atomic -- the upkeep's decisions and removals, the ledger's admission
+    and the intent (planned bytes, identity, a LEASE on the record), the record's state change, the handoff, the
+    previous save point's removal -- and given up for the upload and its verifying download (`secure_copy`) and for
+    a recovery's verifying download (`released_verifier`): another unit's rotation never waits for this one's
+    transfer, and nobody cleans or sends an object whose lease is live (`lease_live`). The small evidence
+    (`copy_small`) has a thread of its own (`EvidenceSync`, started with the mirror): it never waits for the lock or
+    a transfer."""
 
     def __init__(self, unit: str, out_dir: Path, ev_unit: Path, total_steps: int, prefix: str, every: float = WATCH_EVERY_S,
                  d: dict | None = None, attempt: str | None = None, formula_bytes: int | None = None, alert=None,
@@ -593,9 +899,44 @@ class SavepointMirror(threading.Thread):
             raise ValueError(f"attempt {self.attempt!r} is not a directory name")
         self.stop = threading.Event()
         self.path = self.ev_unit / "savepoints.json"
+        self.evidence = None                    #: the small evidence's own thread (`start`)
+        self._known: dict[str, dict] = {}       #: tag -> the identity of its local files, hashed outside the lock
+
+    def start(self) -> None:
+        """The rotation's thread, and beside it the small evidence's own (`EvidenceSync`)."""
+        self.evidence = EvidenceSync(self.copy_small, float(upkeep_terms(self.d)["evidence_every_seconds"]),
+                                     self.ev_unit)
+        super().start()
+        self.evidence.start()
 
     def records(self) -> list[dict]:
         return read_json(self.path) if self.path.is_file() else []
+
+    def identity_outside_lock(self) -> None:
+        """The trainer's latest save point's identity (every file's sha256), hashed BEFORE the relay lock is taken and
+        kept for its tag (``local_stat``: re-hashed only when a file changes), so admitting it under the lock costs no
+        hashing -- and a save point deferred for room is not hashed again every round. Nothing when its record already
+        carries these files' hashes, when it is verified, or when it is the final step."""
+        latest = self.out_dir / "checkpoints" / "latest.txt"
+        try:
+            tag = latest.read_text().strip()
+            if int(tag.removeprefix("step_")) >= self.total:
+                return
+            ckpt = self.out_dir / "checkpoints" / tag
+            if not (ckpt / "model").is_dir():
+                return
+            rec = next((r for r in self.records() if r.get("tag") == tag), None)
+            if rec is not None and rec.get("verified"):
+                return
+            files = savepoint_files(ckpt)
+            stat = {k: [Path(p).stat().st_size, Path(p).stat().st_mtime_ns] for k, p in files.items()}
+            for r in (rec, self._known.get(tag)):
+                if r and r.get("local_stat") == stat and set(r.get("files_sha256") or {}) == set(files):
+                    return
+            sha, stat = local_identity(files)
+        except (OSError, ValueError):
+            return                              #: a checkpoint being rotated away: the round hashes under the lock
+        self._known = {tag: {"local_stat": stat, "files_sha256": sha}}
 
     def alert(self, marker: str, detail: dict) -> None:
         with (self.ev_unit / "relay_alerts.jsonl").open("a") as fh:
@@ -612,14 +953,50 @@ class SavepointMirror(threading.Thread):
         (`parallel_units.RelayLedger`) every upload is admitted against the bytes every unit holds. The wait for the
         lock ends at ``deadline`` (an epoch) or when the mirror is told to stop: the round is skipped, never forced.
         ``start_by`` (an epoch): no upload starts after it, the lock free or not -- the time it takes is no longer
-        there before the session's hard deadline (`single_operator_budget.train_driver.wait_deadline`)."""
+        there before the session's hard deadline (`single_operator_budget.train_driver.wait_deadline`), and no copy runs
+        past ``start_by`` + its own floor-rate time. The upload and its verifying download run with the lock given up
+        (class docstring); once the lock is taken back the round goes on under it.
+
+        A save point that does not fit the ledger while ANOTHER unit's copy is in flight waits for that copy to end
+        (`wait_for_copies`, outside the lock: the room it holds is freed by its own rotation) and the round starts
+        again from the trainer's latest save point -- as a round used to wait for the lock behind it, but holding
+        nothing. Only a shortage no copy in flight explains, or a wait that ended first (the deadline, the latest
+        start, or a stop), is asked of the ledger and deferred."""
         from shared.pod.parallel_units import RelayLockTimeout, relay_lock
-        try:
-            with relay_lock(deadline=deadline, stop=self.stop.is_set if deadline is None else None,
-                            poll_s=self.lock_poll_s):
-                return self._mirror_once(start_by=start_by)
-        except RelayLockTimeout as exc:
-            return {"skipped": str(exc)}
+        wait = True
+        while True:
+            self.identity_outside_lock()
+            try:
+                with relay_lock(deadline=deadline, stop=self.stop.is_set if deadline is None else None,
+                                poll_s=self.lock_poll_s) as hold:
+                    got = self._mirror_once(start_by=start_by, hold=hold, wait_for_room=wait)
+            except RelayLockTimeout as exc:
+                return {"skipped": str(exc)}
+            if not (isinstance(got, dict) and got.get("waiting_for_room")):
+                return got
+            wait = self.wait_for_copies(got, deadline=deadline, start_by=start_by)
+
+    def wait_for_copies(self, why: dict, *, deadline: float | None = None, start_by: float | None = None) -> bool:
+        """Wait, holding no lock, until no other unit's copy is in flight (`copies_in_flight`). True when they ended;
+        False when the wait ended first -- told to stop (a round without a deadline), the ``deadline``, or
+        ``start_by`` -- so the next round asks the ledger. Each wait is kept in ``relay_room_waits.jsonl``."""
+        from shared.pod.parallel_units import ledger_from_env
+        led = ledger_from_env()
+        t0, ended = time.time(), None
+        while ended is None:
+            if led is None or not copies_in_flight(led.doc["roots"], self.d, but=self.ev_unit):
+                ended = True
+            elif (deadline is None and self.stop.is_set()) or (deadline is not None and time.time() >= deadline) \
+                    or (start_by is not None and time.time() > start_by):
+                ended = False
+            elif deadline is None:
+                self.stop.wait(self.lock_poll_s)
+            else:
+                time.sleep(max(0.0, min(self.lock_poll_s, deadline - time.time())))
+        with (self.ev_unit / "relay_room_waits.jsonl").open("a") as fh:
+            fh.write(json.dumps({"utc": utc(), "tag": why.get("tag"), "in_flight": why.get("in_flight"),
+                                 "waited_seconds": round(time.time() - t0, 1), "ended": ended}) + "\n")
+        return ended
 
     def finish_rotation(self, recs: list[dict], keep_tag: str | None = None) -> list[str]:
         """An earlier rotation of this unit left unfinished (a verified save point whose handoff failed): its handoff
@@ -646,13 +1023,15 @@ class SavepointMirror(threading.Thread):
                 write_json(self.path, recs)
         return done
 
-    def upkeep(self, current: str | None) -> dict:
+    def upkeep(self, current: str | None, unlocked=None) -> dict:
         """The unit's relay upkeep before anything new is sent (class docstring); under the relay lock. A save point
         the mirror has not tried yet (``current`` with no record) is about to ask for room: every pending object is
-        tried once now, whatever the cadence (as each new save point always did)."""
+        tried once now, whatever the cadence (as each new save point always did). ``unlocked`` (the lock holder's
+        `parallel_units.LockHold.released`): a recovery's verifying download runs with the lock given up."""
         new = current is not None and not any(r.get("tag") == current for r in self.records())
         out = {"reconciled": reconcile_save_points(self.ev_unit, self.unit, self.out_dir, self.d, keep_tag=current,
-                                                   alert=self.alert, force=new)}
+                                                   alert=self.alert, force=new, unlocked=unlocked,
+                                                   attempt=self.attempt)}
         out["handed_off"] = self.finish_rotation(self.records(), keep_tag=current)
         out["removals"] = retry_pending_removals(self.ev_unit, self.unit, d=self.d, alert=self.alert, force=new)
         return out
@@ -673,7 +1052,8 @@ class SavepointMirror(threading.Thread):
             self.alert(f"RELAY_ROTATION_STALLED:{self.unit}:{len(self.not_durable)}",
                        {"not_durable": list(self.not_durable), "last_durable_step": last or None, "why": why})
 
-    def _mirror_once(self, start_by: float | None = None) -> dict | None:
+    def _mirror_once(self, start_by: float | None = None, hold=None, wait_for_room: bool = False) -> dict | None:
+        from shared.pod.parallel_units import released
         latest = self.out_dir / "checkpoints" / "latest.txt"
         if not latest.is_file():
             return None
@@ -681,7 +1061,8 @@ class SavepointMirror(threading.Thread):
         step = int(tag.removeprefix("step_"))
         if step >= self.total:
             return None
-        self.upkeep(tag)
+        unlocked = released(hold)
+        self.upkeep(tag, unlocked=unlocked)
         recs = self.records()
         rec = next((r for r in recs if r["tag"] == tag), None)
         if rec is not None and relay_incomplete(rec):
@@ -695,7 +1076,9 @@ class SavepointMirror(threading.Thread):
             self.watch(tag)
             return None
         if rec is None or not rec.get("verified"):
-            rec = self.upload(recs, rec, tag, step, start_by=start_by)
+            rec = self.upload(recs, rec, tag, step, start_by=start_by, unlocked=unlocked, wait_for_room=wait_for_room)
+            if rec.get("waiting_for_room"):
+                return rec                      #: not a failure: `mirror_once` waits for the copies, then goes again
             if not rec.get("verified"):
                 self.watch(tag, rec.get("why") or rec.get("error") or rec.get("refused"))
                 return rec
@@ -720,13 +1103,21 @@ class SavepointMirror(threading.Thread):
         self.watch(tag)
         return rec
 
-    def upload(self, recs: list[dict], rec: dict | None, tag: str, step: int, start_by: float | None = None) -> dict:
-        """The latest save point's upload: admitted by the ledger for what it adds, its identity and intent recorded
-        before any byte moves, then sent (`relay.put`, ``no_overwrite``). Returns the record (or a deferral)."""
+    def upload(self, recs: list[dict], rec: dict | None, tag: str, step: int, start_by: float | None = None,
+               unlocked=None, wait_for_room: bool = False) -> dict:
+        """The latest save point's upload: admitted by the ledger for what it adds, its identity, intent and lease
+        recorded before any byte moves (under the relay lock), then sent and verified with the lock given up
+        (``unlocked``: `secure_copy`), then -- the lock taken back -- its record's state changed. An upload of these
+        bytes whose every file reached the relay is only verified again (`verify_again`). ``wait_for_room``: when it
+        would not fit while another unit's copy is in flight, nothing is asked -- ``waiting_for_room`` (`mirror_once`
+        waits). Returns the record (or a deferral)."""
         from shared.pod.parallel_units import identity, ledger_from_env, object_key, object_state
         from stages.teacher_parent_initialization import relay as R
         t = upkeep_terms(self.d)
         prefix = f"{self.prefix}/savepoints/{tag}"
+        if rec is not None and lease_live(rec, self.d):
+            #: another thread of this unit (a round after `close` gave up waiting) is copying it: never twice at once
+            return {**rec, "why": "this save point's copy is in flight (its lease is live): not sent a second time"}
         if rec is not None and not rec.get("verified") and not due(rec, "upload_tries", t["upload_retry_seconds"]):
             return {**rec, "why": "the last upload of this save point failed moments ago: tried again later"}
         if rec is not None and rec.get("conflict"):
@@ -738,8 +1129,10 @@ class SavepointMirror(threading.Thread):
         ckpt = self.out_dir / "checkpoints" / tag
         files = savepoint_files(ckpt)
         nbytes = sum(f.stat().st_size for f in files.values())
-        sha, stat = local_identity(files, rec)
+        sha, stat = local_identity(files, rec, self._known.get(tag))
         ident = identity({"files_sha256": sha})
+        if rec is not None and identity(rec) == ident and can_verify_again(rec):
+            return self.verify_again(recs, rec, tag, start_by=start_by, unlocked=unlocked)
         if rec is not None and uncertain(rec) and identity(rec) != ident:
             #: other bytes may be at this prefix (an earlier attempt's): confirmed absent before these are sent
             st = reconcile(rec, d=self.d, scratch=self.out_dir, recover=False,
@@ -763,8 +1156,13 @@ class SavepointMirror(threading.Thread):
                 self.alert(f"RELAY_OBJECT_ABOVE_BOUND:{self.unit}:{tag}",
                            {"bytes": nbytes, "bound": ledger.bound(self.formula_bytes),
                             "formula_bytes": self.formula_bytes})
-            verdict = ledger.admit(nbytes, who=self.unit, what=f"save point {tag}",
-                                   key=object_key(self.ev_unit, "savepoint", tag, ident))
+            key = object_key(self.ev_unit, "savepoint", tag, ident)
+            if wait_for_room and not ledger.would_fit(nbytes, key=key)["fits"]:
+                flying = copies_in_flight(ledger.doc["roots"], self.d, but=self.ev_unit)
+                if flying:
+                    return {"tag": tag, "step": step, "waiting_for_room": True, "in_flight": flying,
+                            "why": "no room while other units' copies are in flight: waited for outside the lock"}
+            verdict = ledger.admit(nbytes, who=self.unit, what=f"save point {tag}", key=key)
             if not verdict["fits"]:
                 #: deferred, never forced: the unit keeps training and its last durable save point stays; the
                 #: next round asks again (after the other units' rotations or this unit's own handoff free bytes)
@@ -782,37 +1180,113 @@ class SavepointMirror(threading.Thread):
                         "why": "deferred: the ledger does not admit it now"}
         #: the intent before any byte moves, with the identity of the bytes it sends: a process that ends mid-upload
         #: leaves its planned bytes counted (`parallel_units.object_state`: uncertain) until a verification or a
-        #: confirmed cleanup settles them (`reconcile`)
+        #: confirmed cleanup settles them (`reconcile`); its LEASE keeps every other path off it while it is in flight
         prior = [r for r in recs if r["tag"] == tag]
         recs = [r for r in recs if r["tag"] != tag]
+        lease = lease_open(self.out_dir, self.attempt, f"save point {tag}")
         intent = {"tag": tag, "step": step, "state": "uploading", "planned_bytes": nbytes, "prefix": prefix,
                   "relay": R._repo(None), "files_sha256": sha, "bytes": {k: v[0] for k, v in stat.items()},
                   "local_stat": stat, "attempt": self.attempt, "intent_utc": utc(), "intent_epoch": time.time(),
                   "upload_tries": list((rec or {}).get("upload_tries") or []) + [{"utc": utc(), "attempt": self.attempt}],
-                  **({"earlier_tries": flat_tries(prior)} if prior else {})}
+                  **({"earlier_tries": flat_tries(prior)} if prior else {}), "lease": lease}
         recs.append(intent)
         write_json(self.path, recs)
-        #: the time a copy of these bytes can take at the floor rates, never a fixed hour: a 2B save point is
-        #: about 22 GB, and a verifying download at 2.6 MB/s takes about 2.4 h
-        res = R.run_online("put", {"files": {k: str(v) for k, v in files.items()}, "prefix": prefix,
-                                   "scratch": str(self.out_dir), "message": f"{self.unit}: save point {tag}",
-                                   "expected": sha, "no_overwrite": True},
-                           timeout_s=transfer_seconds(nbytes, self.d) + 600)
-        new = {**intent, **{k: v for k, v in res.items() if k not in ("files_sha256", "bytes")}, "latest_txt": tag,
-               "ended_utc": utc(), "ended_epoch": time.time()}
-        if res.get("files_sha256") not in (None, sha):
-            new["put_files_sha256"] = res["files_sha256"]
-        new["state"] = "verified" if new.get("verified") else object_state(new)
-        recs[recs.index(intent)] = new
-        write_json(self.path, recs)         #: what the poll pulls, before anything on the relay is deleted
+        try:
+            #: the long part, with the relay lock given up: the time a copy of these bytes can take at the floor
+            #: rates, never a fixed hour (a 2B save point is about 22 GB; a verifying download at 2.6 MB/s takes about
+            #: 2.4 h), a stalled verifying download restarted without a second upload (`secure_copy`)
+            with (unlocked or contextlib.nullcontext)():
+                res = secure_copy(files, prefix, sha, nbytes=nbytes, d=self.d, scratch=self.out_dir,
+                                  message=f"{self.unit}: save point {tag}", lease=lease,
+                                  end_by=self.copy_end(start_by, nbytes))
+            #: the lock is held again: the evidence is read back, and only this record changes
+            recs = self.records()
+            i = _find_leased(recs, lease)
+            base = {k: v for k, v in intent.items() if k != "lease"}
+            new = {**base, **{k: v for k, v in res.items() if k not in ("files_sha256", "bytes", "outcome")},
+                   "latest_txt": tag, "ended_utc": utc(), "ended_epoch": time.time()}
+            if res.get("files_sha256") not in (None, sha):
+                new["put_files_sha256"] = res["files_sha256"]
+            new["state"] = "verified" if new.get("verified") else object_state(new)
+            if i is None:
+                new["record_missing_at_end"] = True      #: never lost: recorded, so the ledger keeps counting it
+                recs.append(new)
+            else:
+                recs[i] = new
+            write_json(self.path, recs)         #: what the poll pulls, before anything on the relay is deleted
+        finally:
+            lease_close(lease)
         if res.get("foreign"):
             self.foreign_at_prefix(recs, new, tag, step, files)
         elif new["state"] == "uncertain":
             self.alert(f"RELAY_UPLOAD_UNCERTAIN:{self.unit}:{tag}",
                        {"error": str(res.get("error"))[:300], "planned_bytes": nbytes,
-                        "rule": "counted at its planned bytes; sent again to the same prefix, or recovered or "
-                                "cleaned once a later save point exists"})
+                        "stalled": any(x.get("stalled") for x in res.get("verify_tries") or []),
+                        "upload_complete": bool(res.get("upload_complete")),
+                        "rule": "counted at its planned bytes; verified again when every byte was uploaded, else sent "
+                                "again to the same prefix, or recovered or cleaned once a later save point exists"})
         return new
+
+    def copy_end(self, start_by: float | None, nbytes: int) -> float | None:
+        """The latest a copy may still run (None: its own bound only): ``start_by`` (the latest an upload may START
+        before the session's hard deadline, `single_operator_budget.train_driver.wait_deadline`) plus the copy's own
+        floor-rate time -- what still leaves the handoff and the closeout their reserve."""
+        return None if start_by is None else float(start_by) + transfer_seconds(nbytes, self.d)
+
+    def verify_again(self, recs: list[dict], rec: dict, tag: str, *, start_by: float | None = None,
+                     unlocked=None) -> dict:
+        """A save point every byte of which reached the relay and whose verifying download did not finish
+        (`can_verify_again`: a stall, a timeout, an error): downloaded again and re-hashed against its record
+        (`secure_copy` without files) -- nothing uploaded, nothing asked of the ledger (the object has been counted
+        under its key at its planned bytes since its intent), its record leased (state ``verifying``) while the lock
+        is given up, its state changed once the lock is held again. At most ``verify_attempts_max`` verifying downloads
+        of one object that did not finish; then it stays kept and counted, and the next save point goes on."""
+        from shared.pod.parallel_units import object_state
+        t = upkeep_terms(self.d)
+        n_failed = verify_failures(rec)
+        if n_failed >= int(t["verify_attempts_max"]):
+            return {**rec, "why": f"{n_failed} verifying downloads of this save point did not finish: no more tries "
+                                  "on this pod (kept and counted)"}
+        if not due(rec, "verify_tries", t["upload_retry_seconds"]):
+            return {**rec, "why": "its last verifying download ended moments ago: tried again later"}
+        if start_by is not None and time.time() > start_by:
+            return {**rec, "too_late": True,
+                    "why": "past the latest moment a copy may start before the session's hard deadline"}
+        nbytes = int(rec.get("planned_bytes") or sum((rec.get("bytes") or {}).values()) or 0)
+        want = {k: v for k, v in rec["files_sha256"].items() if k != "record.json"}
+        lease = lease_open(self.out_dir, self.attempt, f"save point {tag} (verified again)")
+        rec["lease"], rec["state"] = lease, "verifying"
+        write_json(self.path, recs)
+        try:
+            with (unlocked or contextlib.nullcontext)():
+                res = secure_copy(None, rec["prefix"], want, nbytes=nbytes, d=self.d, scratch=self.out_dir,
+                                  message=f"{self.unit}: save point {tag}", relay=rec.get("relay"), lease=lease,
+                                  end_by=self.copy_end(start_by, nbytes), prior_failures=n_failed)
+            recs = self.records()
+            i = _find_leased(recs, lease)
+            r = recs[i] if i is not None else rec
+            r.pop("lease", None)
+            r.setdefault("verify_tries", []).extend(res.get("verify_tries") or [])
+            if res.get("verified"):
+                r.update(verified=True, downloaded_sha256=res.get("downloaded_sha256"), state="verified", utc=utc(),
+                         verified_again={"utc": utc(), "rule": "every byte uploaded before; downloaded again and "
+                                                               "re-hashed (nothing sent again, nothing asked of the "
+                                                               "ledger)"})
+                r.pop("error", None)
+            else:
+                r["state"] = object_state(r)
+            if i is None:
+                r["record_missing_at_end"] = True
+                recs.append(r)
+            write_json(self.path, recs)
+        finally:
+            lease_close(lease)
+        if not r.get("verified"):
+            after = verify_failures(r)
+            if n_failed < int(t["removal_alert_after"]) <= after:
+                self.alert(f"RELAY_VERIFY_DEFERRED:{self.unit}:{tag}", {"verify_failures": after,
+                                                                        "last": (r.get("verify_tries") or [{}])[-1]})
+        return r
 
     def foreign_at_prefix(self, recs: list[dict], new: dict, tag: str, step: int, files: dict[str, Path]) -> dict:
         """Other bytes at this save point's prefix, which no record of this evidence names (`relay.put` refused them,
@@ -867,13 +1341,17 @@ class SavepointMirror(threading.Thread):
         return out
 
     def copy_small(self) -> None:
+        """The trainer's small files into the unit's evidence, each PUBLISHED whole (`publish_small`: a temporary name,
+        then a rename; an append-only log up to its last complete line; a JSON only once it parses): the launcher's
+        poll, reading at any moment, sees the previous copy or the new one, never a part of either. Never takes the
+        relay lock and never waits for a transfer (`EvidenceSync` runs it on its own cadence)."""
         dest = self.ev_unit / "train"
         dest.mkdir(parents=True, exist_ok=True)
         for n in SMALL_TRAIN_FILES:
             if (self.out_dir / n).is_file():
-                shutil.copyfile(self.out_dir / n, dest / n)
+                publish_small(self.out_dir / n, dest / n)
         for p in self.out_dir.glob("run_completion_resume_step*.json"):
-            shutil.copyfile(p, dest / p.name)
+            publish_small(p, dest / p.name)
         #: the trainer's refusal evidence (`aadistill.training.train`: ``nonfinite/step_<n>.json``,
         #: ``nonfinite/checkpoint_<n>.json``, each written whole by an atomic rename), into this attempt's own
         #: directory: the poll secures it to the dev box, so it outlives the pod, and a later attempt -- which takes
@@ -883,16 +1361,14 @@ class SavepointMirror(threading.Thread):
             nf = dest / "nonfinite" / self.attempt
             nf.mkdir(parents=True, exist_ok=True)
             for p in refused:
-                if not (nf / p.name).is_file() or (nf / p.name).read_bytes() != p.read_bytes():
-                    shutil.copyfile(p, nf / p.name)
+                publish_small(p, nf / p.name)
         log = self.out_dir / "train_stdout.log"
         if log.is_file():
-            (dest / "train_stdout.tail.log").write_bytes(log.read_bytes()[-200_000:])
+            publish_bytes(log.read_bytes()[-200_000:], dest / "train_stdout.tail.log")
 
     def run(self):
         while not self.stop.wait(self.every):
             try:
-                self.copy_small()
                 self.mirror_once()
             except Exception as exc:  # noqa: BLE001 -- the watcher never stops training; the error is recorded
                 with (self.ev_unit / "savepoint_errors.log").open("a") as fh:
@@ -900,15 +1376,86 @@ class SavepointMirror(threading.Thread):
 
     def close(self, wait_s: float = 60.0) -> bool:
         """Stop watching. A copy in progress (the upload, its verifying download, the handoff, the previous save
-        point's removal) is waited for up to ``wait_s``; True when the watcher has stopped. A round still waiting for
-        the relay lock gives up (`mirror_once`)."""
+        point's removal) is waited for up to ``wait_s`` -- the evidence keeps flowing meanwhile -- then the evidence's
+        own thread is stopped and the small files copied one last time; True when the watcher has stopped. A round
+        still waiting for the relay lock gives up (`mirror_once`)."""
         self.stop.set()
         self.join(timeout=wait_s)
+        if self.evidence is not None:
+            self.evidence.close()
         self.copy_small()
         return not self.is_alive()
 
 
-def settle_unit(name: str, out_dir: Path, ev_unit: Path, total_steps: int, prefix: str, d: dict) -> dict:
+def publish_bytes(data: bytes, dest: Path) -> bool:
+    """``data`` as ``dest``, whole or not at all: written under a temporary name of this writer's own (a dot name, as
+    every partial file here) and renamed over ``dest``. Unchanged bytes are not written again. True when written."""
+    dest = Path(dest)
+    try:
+        if dest.is_file() and dest.stat().st_size == len(data) and dest.read_bytes() == data:
+            return False
+    except OSError:
+        pass
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_name(f".{dest.name}.{os.getpid()}.{threading.get_ident()}.partial")
+    tmp.write_bytes(data)
+    os.replace(tmp, dest)
+    return True
+
+
+def publish_small(src: Path, dest: Path) -> bool:
+    """A small evidence file copied so a reader never sees it incomplete (`publish_bytes`). An append-only stream
+    (``.jsonl``) is copied up to its last complete line, and never replaced by a shorter prefix of what is already
+    published (two writers racing never move it back); a ``.json`` that does not parse (its writer is mid-write) is
+    not copied this round -- the last whole copy stays. True when written."""
+    src, dest = Path(src), Path(dest)
+    try:
+        data = src.read_bytes()
+    except OSError:
+        return False
+    if dest.suffix == ".jsonl":
+        data = data[:data.rfind(b"\n") + 1]
+        try:
+            if dest.is_file() and dest.stat().st_size > len(data) and dest.read_bytes().startswith(data):
+                return False
+        except OSError:
+            pass
+    elif dest.suffix == ".json":
+        try:
+            json.loads(data)
+        except ValueError:
+            return False
+    return publish_bytes(data, dest)
+
+
+class EvidenceSync(threading.Thread):
+    """A unit's small evidence on its own cadence (``copy()``, `SavepointMirror.copy_small`, every ``every``
+    seconds): never behind the relay lock and never behind a transfer, so the dev box holds the newest whole evidence
+    whatever the relay is doing when the pod is lost. Errors are recorded, never raised."""
+
+    def __init__(self, copy, every: float, ev_unit: Path):
+        super().__init__(daemon=True, name="evidence-sync")
+        self.copy, self.every, self.ev_unit = copy, float(every), Path(ev_unit)
+        self.stop = threading.Event()
+        self.rounds = 0
+
+    def run(self):
+        while not self.stop.wait(self.every):
+            try:
+                self.copy()
+                self.rounds += 1
+            except Exception as exc:  # noqa: BLE001 -- recorded; training and the rotation go on
+                with (self.ev_unit / "evidence_sync_errors.log").open("a") as fh:
+                    fh.write(f"{utc()} {type(exc).__name__}: {str(exc)[:500]}\n")
+
+    def close(self, wait_s: float = 30.0) -> bool:
+        self.stop.set()
+        self.join(timeout=wait_s)
+        return not self.is_alive()
+
+
+def settle_unit(name: str, out_dir: Path, ev_unit: Path, total_steps: int, prefix: str, d: dict, *,
+                unlocked=None) -> dict:
     """The relay leftovers of a unit whose PROCESS ENDED while units beside it still run (their coordinator calls this,
     under the relay lock, on the upkeep's cadence): what that process can no longer settle itself would otherwise stay
     counted in the shared ledger for the rest of the session and hold the other units' rotations back (review
@@ -916,15 +1463,19 @@ def settle_unit(name: str, out_dir: Path, ev_unit: Path, total_steps: int, prefi
     (`SavepointMirror.upkeep`): an uncertain save point newer than its last durable one is recovered and handed off
     when complete, else cleaned; superseded ones are removed; pending removals retried. An uncertain final is
     recovered when complete (it is then the unit's verified final, published by its takeover) or cleaned. Its last
-    durable save point is never removed. Returns what was done and what is still open."""
+    durable save point is never removed. ``unlocked`` (the coordinator's `parallel_units.LockHold.released`): a
+    recovery's verifying download runs with the relay lock given up (`released_verifier`), so the units still running
+    are not held back by it. Returns what was done and what is still open."""
     m = SavepointMirror(name, out_dir, ev_unit, total_steps, prefix, d=d, attempt="settle")
-    out = {"utc": utc(), "upkeep": m.upkeep(None)}
+    out = {"utc": utc(), "upkeep": m.upkeep(None, unlocked=unlocked)}
     fin = Path(ev_unit) / "final.json"
     rec = read_json(fin) if fin.is_file() else None
     if rec and uncertain(rec) and rec.get("prefix") and due(rec, "reconciled", upkeep_terms(d)["removal_retry_seconds"]) \
             and verify_failures(rec) < int(upkeep_terms(d)["verify_attempts_max"]):
         out["final"] = reconcile(rec, d=d, scratch=Path(out_dir), recover=True,
-                                 message=f"{name}: an uncertain final settled after its process ended")
+                                 message=f"{name}: an uncertain final settled after its process ended",
+                                 verify=None if unlocked is None else released_verifier(
+                                     unlocked, fin, None, d=d, scratch=Path(out_dir), attempt="settle"))
         write_json(fin, rec)
     recs = m.records()
     out["open"] = ([r["tag"] for r in recs if uncertain(r)]

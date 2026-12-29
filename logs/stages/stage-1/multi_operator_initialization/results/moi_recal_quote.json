@@ -1,6 +1,6 @@
 {
  "schema": "aadistill.stage1.multi_operator_initialization.recal_quote/v1",
- "computed_utc": "2026-12-29T07:57:44Z",
+ "computed_utc": "2026-12-29T12:08:06Z",
  "terms": {
   "kind": "moi_recal",
   "gpus": 1,
@@ -44,11 +44,11 @@
   "need_usd": 2.7151,
   "rule": "the session's cap (the launcher's all-in at its driver-minute bound) + the $1.00 teardown reserve; funded by its own grant, never by moi_train's or moi_prep's remainder (both void)",
   "live": {
-   "fetched_utc": "2026-12-29T07:57:42+00:00",
-   "provider_billed_usd": 1586.5823,
-   "committed_usd": 1588.0583,
+   "fetched_utc": "2026-12-29T12:08:04+00:00",
+   "provider_billed_usd": 1587.9874,
+   "committed_usd": 1588.0514,
    "project_cap_usd": 1635.0,
-   "project_remaining_usd": 46.9417,
+   "project_remaining_usd": 46.9486,
    "balance_usd": 47.0121560386,
    "account_pods": [],
    "account_volumes": []

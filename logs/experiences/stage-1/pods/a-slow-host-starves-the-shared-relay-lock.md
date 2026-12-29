@@ -1,8 +1,10 @@
 # A slow host starves the shared relay lock
 
 - **Date:** 2026-12-29 (UTC)
-- **Status:** not changed in code; recorded for review. The session was stopped by the maintainer for another reason
-  before a final was due.
+- **Status:** repaired in the shared durability code at $0 2026-12-29 (stall vs slow by byte progress, small evidence
+  on its own thread, the relay lock narrowed to admission, intent, state changes, handoff and removals; tests
+  `scripts/shared/tests/test_relay_durability.py`). Not yet exercised on a real large object on a pod: the next formal
+  training's first save point is the check. The session itself was stopped by the maintainer for another reason.
 - **Where:** `moi_train_20261228_193605` (MOI pair session, pod `s5299ycmwdy119`); decisions in
   `logs/stages/stage-1/multi_operator_initialization/budget/decisions.md` (2026-12-29).
 - **Applies to:** every pair session whose arms rotate save points through one relay lock
@@ -39,3 +41,21 @@ small evidence (the mirror's round blocks on the lock). The verify's timeout is 
 Before trusting a pair session's durability, check the rotation's first save point end to end (upload, verify,
 handoff, removal) and the evidence timestamps on the dev box; a gap of an hour in `secured` lines means a driver is
 waiting on the lock.
+
+## The repair (2026-12-29)
+
+- **Stall vs slow** (`relay._run_watched`, `train_driver.secure_copy`): a put or verify runs in its own process group
+  and transfer directory; a change in what it downloaded, re-hashed or listed resets a stall clock
+  (`durability.stall_seconds`, default 900 s: at the 2.6 MB/s floor about 35 of hf_xet's largest 64 MiB ranges in
+  flight before anything lands; the incident's client read nothing for 84 min); the upload phase keeps the whole-copy
+  bound. A stalled client is killed with its children, its directory removed, and the copy VERIFIED again (never
+  re-uploaded, never priced again), bounded by `stall_retries`, the copy's own bound, the session's end and
+  `verify_attempts_max`.
+- **Evidence** (`EvidenceSync`): its own thread; temp name and rename; a `.jsonl` copied to its last complete line, a
+  `.json` only when it parses.
+- **Lock scope**: under the lock, upkeep decisions, admission with the intent (planned bytes, identity, a lease), every
+  state change, handoff and removals; outside it, the upload, the verifying download and recovery verifies, protected
+  by the reservation and the lease (`lease_live`) that every cleanup and settle path honours. A unit short of room only
+  because another's copy is in flight waits for it without the lock (the pair's pricing is unchanged).
+- **Not covered**: an upload-phase stall (whole-copy bound only); the takeover's final reconcile and `_repair_final`'s
+  put; the third lesson (read the host's relay rate at setup).

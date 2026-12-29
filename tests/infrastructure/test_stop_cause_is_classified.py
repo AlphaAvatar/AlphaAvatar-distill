@@ -134,6 +134,7 @@ def _emergency_runner(tmp_path, streams: tuple[str, ...], cause: dict | None):
         "artifacts": type("A", (), {
             "event_streams": staticmethod(lambda ctx: streams)})()})()
     runner.context = lambda **kw: None
+    runner.pod_id = ""                 #: no resource to settle: the gate alone (`test_pod_gone_cost_is_settled`)
     return runner
 
 

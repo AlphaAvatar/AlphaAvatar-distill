@@ -17,8 +17,11 @@ authorized_plan_problems`). What the children share is coordinated here, on the 
   admitted) and waits; this parent RELEASES all of them at once, or ABORTS all of them when one ended before READY or
   the last has not arrived ``--barrier-timeout-minutes`` after the first: no arm trains while another is being set up,
   and no arm trains alone. The release, each arrival and each child's release are recorded;
-* **the relay**: one lock file (``AADISTILL_RELAY_LOCK``) around every save-point rotation and final put, so at most
-  one transient save point exists across the arms.
+* **the relay**: one lock file (``AADISTILL_RELAY_LOCK``) around every step that must be atomic across the arms (an
+  admission and its intent, a record's state change, a handoff, a removal) and one ledger (``AADISTILL_RELAY_LEDGER``)
+  every upload is admitted against: the transfers themselves run with the lock given up, under their reservations and
+  leases (`shared.pod.parallel_units`), so the arms' copies together never exceed the allowance and no arm's transfer
+  holds another's rotation or evidence back.
 
 After the release the arms are independent: a child that fails is recorded, never stops the other, and keeps its last
 verified save point; the session ends when every child has ended. A child that ended while another still runs leaves
@@ -108,8 +111,11 @@ def start_timing(out: Path) -> dict:
 def settle_ended(arm: str, plan_path: str, out: Path, lock: Path, prefix_root: str | None, *, wait_s: float = 600.0,
                  settle=None) -> dict:
     """An ended child's relay leftovers, settled under the relay lock (`train_driver.settle_unit`, each unit of the
-    arm's plan); the lock is waited for no longer than ``wait_s`` (the step is then retried on the next round)."""
-    from shared.pod.parallel_units import RelayLockTimeout, relay_lock
+    arm's plan); the lock is waited for no longer than ``wait_s`` (the step is then retried on the next round). A
+    recovery's verifying download gives the lock up while it runs (`train_driver.released_verifier`): the arms still
+    running never wait for it."""
+    import functools
+    from shared.pod.parallel_units import RelayLockTimeout, relay_lock, released
     from stages.teacher_parent_initialization import train_driver as TD
     try:
         p = Path(plan_path) if Path(plan_path).is_absolute() else REPO / plan_path
@@ -120,12 +126,13 @@ def settle_ended(arm: str, plan_path: str, out: Path, lock: Path, prefix_root: s
         return {"utc": utc(), "skipped": f"the plan {plan_path} is not readable here: {type(exc).__name__}: {exc}"}
     rows = {}
     try:
-        with relay_lock(lock, deadline=time.time() + wait_s):
+        with relay_lock(lock, deadline=time.time() + wait_s) as hold:
+            fn = settle or functools.partial(TD.settle_unit, unlocked=released(hold))
             for name in plan["unit_order"]:
                 u = next(x for x in plan["units"] if x["unit"] == name)
                 cfg = u["config"]
                 try:
-                    rows[name] = (settle or TD.settle_unit)(name, Path(cfg.get("out_dir") or out / arm / name),
+                    rows[name] = fn(name, Path(cfg.get("out_dir") or out / arm / name),
                                                             out / arm / name,
                                                             int(cfg["schedule"]["total_steps"]),
                                                             f"{root}/{arm}/{name}", dur)
@@ -208,24 +215,52 @@ def run(a, *, popen=subprocess.Popen, clock=time.time, sleep=time.sleep, settle=
     every = {arm: float(TD.upkeep_terms(TD.durability(json.loads(
         (Path(pl) if Path(pl).is_absolute() else REPO / pl).read_text())))["keeper_every_seconds"])
         for arm, pl in zip(arms, plans)}
+    #: an ended arm's settle runs in a thread of its own: its lock wait and any verifying download never hold back the
+    #: markers this loop relays or ``pair.json`` (what the launcher's poll reads)
+    settling: dict[str, tuple] = {}
+
+    def settled(arm: str) -> None:
+        th, box = settling.pop(arm)
+        got = box.get("got") or {"utc": utc(), "skipped": f"the settle raised: {box.get('error')}"}
+        st = doc["arms"][arm].get("settle") or {}
+        doc["arms"][arm]["settle"] = {"utc_epoch": clock(), "rounds": int(st.get("rounds", 0)) + 1,
+                                      "open": got.get("open", True) if "skipped" not in got else True, "last": got}
+        write_json(out / "pair.json", doc)
+
+    def settle_in_thread(arm: str) -> None:
+        import threading
+        box: dict = {}
+
+        def go():
+            try:
+                box["got"] = settle_ended(arm, doc["arms"][arm]["plan"], out, lock, a.prefix_root, settle=settle)
+            except Exception as exc:  # noqa: BLE001 -- recorded as a skipped round; tried again later
+                box["error"] = f"{type(exc).__name__}: {str(exc)[:300]}"
+        th = threading.Thread(target=go, daemon=True, name=f"settle-{arm}")
+        settling[arm] = (th, box)
+        th.start()
+
     while any(p.poll() is None for p in procs.values()):
         relay_markers()
         for arm, p in procs.items():
             if p.poll() is not None and "ended_utc" not in doc["arms"][arm]:
                 doc["arms"][arm].update(ended_utc=utc(), returncode=p.returncode)
                 write_json(out / "pair.json", doc)
+            if arm in settling:
+                if not settling[arm][0].is_alive():
+                    settled(arm)
+                continue
             st = doc["arms"][arm].get("settle") or {}
             others = any(q.poll() is None for x, q in procs.items() if x != arm)
             if p.poll() is not None and others and st.get("open", True) and (
                     not st.get("utc_epoch") or clock() - st["utc_epoch"] >= every[arm]) \
                     and int(st.get("rounds", 0)) < int(TD.UPKEEP["removal_attempts_max"]):
                 #: an ended child's leftovers must not hold the arms still running back
-                got = settle_ended(arm, doc["arms"][arm]["plan"], out, lock, a.prefix_root, settle=settle)
-                doc["arms"][arm]["settle"] = {"utc_epoch": clock(), "rounds": int(st.get("rounds", 0)) + 1,
-                                              "open": got.get("open", True) if "skipped" not in got else True,
-                                              "last": got}
-                write_json(out / "pair.json", doc)
+                settle_in_thread(arm)
         sleep(a.poll_seconds)
+    for arm in list(settling):
+        settling[arm][0].join()                 #: a settle in progress finishes (its own bounds) and is recorded
+        settled(arm)
     relay_markers()
     for arm, p in procs.items():
         doc["arms"][arm].setdefault("ended_utc", utc())

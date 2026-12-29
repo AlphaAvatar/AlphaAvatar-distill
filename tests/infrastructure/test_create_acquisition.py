@@ -204,7 +204,9 @@ def test_every_resource_of_the_sessions_requests_is_registered_and_the_extras_re
                                               "billing": False}
     r.teardown_now("end")
     assert r.ev["cost"]["extra_resources_usd"] == extra[0]["usd"]
-    assert r.ev["cost"]["actual_usd"] == pytest.approx(r.usd() + extra[0]["usd"], abs=1e-4)
+    #: the fake clock puts the owned pod's createdAt 20 s after "now": its runtime is clamped at 0, never a negative
+    #: cost netted against the released extra (`SessionRunner.settle_cost`)
+    assert r.ev["cost"]["actual_usd"] == pytest.approx(max(0.0, r.usd()) + extra[0]["usd"], abs=1e-4)
 
 
 def test_two_pods_listed_for_one_uncertain_request_keep_the_earliest_and_release_the_other(tmp_path, monkeypatch):

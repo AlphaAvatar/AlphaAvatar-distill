@@ -14,11 +14,18 @@ it needs no network and holds only while the pod does.
   the first (or none arrives within ``first_ready_timeout_s``). A READY of another attempt is ignored and recorded;
   a unit takes only a release that names its own READY; a unit whose coordinator stops beating is never released.
   The coordinator's heartbeat, every arrival, the release or the abort and its reason are files and records.
-* **Relay lock** (`relay_lock`): one exclusive ``flock`` on a pod-wide file (``AADISTILL_RELAY_LOCK``) around each
-  relay mutation sequence (a save point's upload, verifying download, handoff and the previous one's removal; a
-  final's put): never two units' sequences interleave. Without the variable it does nothing. A caller with a deadline
+* **Relay lock** (`relay_lock`): one exclusive ``flock`` on a pod-wide file (``AADISTILL_RELAY_LOCK``) around what
+  must be ATOMIC across units: the ledger's admission and the intent it reserves (planned bytes and the object's
+  identity, written before any byte moves), every state change of a record (in flight -> verified / uncertain), the
+  handoff that publishes it, and every removal. Without the variable it does nothing. A caller with a deadline
   (``deadline``, an epoch) waits for the lock only until then (`RelayLockTimeout`): the lock is polled, never waited
-  for in one blocking call, so a wait bound is a bound (maintainer review 2026-12-15, P2).
+  for in one blocking call, so a wait bound is a bound (maintainer review 2026-12-15, P2). The LONG part of a copy --
+  the upload and its read-only verifying download -- runs with the lock given up (`LockHold.released`): one unit's
+  hours-long transfer never holds another unit's rotation or evidence back (`logs/experiences/stage-1/pods/
+  a-slow-host-starves-the-shared-relay-lock.md`). What protects
+  it then is what was recorded under the lock: the reservation the ledger counts (an object in flight is uncertain,
+  at its planned bytes), its identity, and a lease on its record that every cleanup honours
+  (`teacher_parent_initialization.train_driver.lease_live`).
 * **Relay ledger** (`RelayLedger`, ``AADISTILL_RELAY_LEDGER``): what the units of this session may ADD to the relay
   (``capacity_bytes``, the room the launch verified), counted in BYTES from every unit's own durable records -- held
   save points, save points whose removal is not confirmed, uploads in flight or failed (their planned bytes, until a
@@ -261,6 +268,40 @@ def _acquire_bounded(fh, *, deadline: float | None, clock, stop, poll_s: float) 
             return False
 
 
+class LockHold:
+    """The relay lock as its holder holds it (what `relay_lock` yields). `released` gives it up around a long
+    transfer and takes it back, blocking, before the holder goes on: what follows (the record's state change, the
+    handoff, a removal) is again under the lock. ``released_seconds`` / ``reacquire_wait_seconds`` add up. Without a
+    lock file (a single unit) it does nothing."""
+
+    def __init__(self, fh=None, timing: dict | None = None):
+        self.fh, self.timing = fh, timing
+        self.released_seconds = self.reacquire_wait_seconds = 0.0
+
+    @contextlib.contextmanager
+    def released(self):
+        if self.fh is None:
+            yield
+            return
+        fcntl.flock(self.fh.fileno(), fcntl.LOCK_UN)
+        t0 = time.time()
+        try:
+            yield
+        finally:
+            t1 = time.time()
+            fcntl.flock(self.fh.fileno(), fcntl.LOCK_EX)
+            self.released_seconds += t1 - t0
+            self.reacquire_wait_seconds += time.time() - t1
+            if self.timing is not None:
+                self.timing.update(released_seconds=round(self.released_seconds, 1),
+                                   reacquire_wait_seconds=round(self.reacquire_wait_seconds, 1))
+
+
+def released(hold):
+    """``hold.released`` (a `LockHold`), or a no-op for a holder that is not one (None, a test's own lock)."""
+    return getattr(hold, "released", None) or contextlib.nullcontext
+
+
 @contextlib.contextmanager
 def relay_lock(path: str | os.PathLike | None = None, *, timing: dict | None = None, deadline: float | None = None,
                poll_s: float = 1.0, clock=time.time, sleep=time.sleep, stop=None):
@@ -269,10 +310,11 @@ def relay_lock(path: str | os.PathLike | None = None, *, timing: dict | None = N
     epoch of ``clock``): the wait ends there with `RelayLockTimeout` -- never later than one ``poll_s`` past it; ``stop``
     (optional, ``() -> bool``) ends it the same way (a watcher that was told to stop). The waiter is a blocking one
     either way (`_acquire_bounded`), so it is woken the moment the lock is released. Without a deadline and a stop the
-    wait is unbounded (each holder bounds its own sequence). ``sleep`` is kept for callers that pass it."""
+    wait is unbounded (each holder bounds its own sequence). ``sleep`` is kept for callers that pass it. Yields a
+    `LockHold`: its ``released()`` gives the lock up around a long transfer."""
     p = path or os.environ.get(LOCK_ENV)
     if not p:
-        yield
+        yield LockHold(None, timing)
         return
     Path(p).parent.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
@@ -289,7 +331,7 @@ def relay_lock(path: str | os.PathLike | None = None, *, timing: dict | None = N
     if timing is not None:
         timing.update(waited_seconds=round(t1 - t0, 1), acquired=True)
     try:
-        yield
+        yield LockHold(fh, timing)
     finally:
         fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
         fh.close()
@@ -570,15 +612,23 @@ class RelayLedger:
                 "uncertain_bytes": sum(x["bytes"] for x in occ["items"] if x["state"] == "uncertain"),
                 "items": occ["items"], "unregistered": missing}
 
+    def would_fit(self, nbytes: int, *, key: str | None = None) -> dict:
+        """What `admit` would answer now -- ``fits``, ``asked_bytes``, ``already_counted_bytes`` and the usage -- with
+        nothing logged and nothing reserved: a caller that may WAIT for room (another unit's copy in flight) looks
+        first, and asks (`admit`) once it would fit or it stops waiting."""
+        u = self.usage()
+        counted = sum(int(x["bytes"]) for x in u["items"] if key is not None and x.get("key") == key)
+        ask = max(0, int(nbytes) - counted)
+        return {"fits": not u["unregistered"] and u["added_bytes"] + ask <= u["capacity_bytes"], "asked_bytes": ask,
+                "already_counted_bytes": counted, "usage": u}
+
     def admit(self, nbytes: int, *, who: str, what: str, key: str | None = None) -> dict:
         """Whether an object of ``nbytes`` fits the allowance now (call under the relay lock); logged either way.
         Refused while a root has no baseline (its unit has not taken over yet). ``key`` (`object_key`): the object
         this upload writes; what that key already holds (an uncertain earlier try of the SAME bytes at the same
         prefix) is credited, so only what the upload can add beyond it is asked (``asked_bytes``)."""
-        u = self.usage()
-        counted = sum(int(x["bytes"]) for x in u["items"] if key is not None and x.get("key") == key)
-        ask = max(0, int(nbytes) - counted)
-        fits = not u["unregistered"] and u["added_bytes"] + ask <= u["capacity_bytes"]
+        w = self.would_fit(nbytes, key=key)
+        u, counted, ask, fits = w["usage"], w["already_counted_bytes"], w["asked_bytes"], w["fits"]
         doc = {"utc": _utc(), "who": who, "what": what, "bytes": int(nbytes), "already_counted_bytes": counted,
                "asked_bytes": ask, "added_bytes": u["added_bytes"], "after_bytes": u["added_bytes"] + ask,
                "capacity_bytes": u["capacity_bytes"], "fits": fits, "unregistered": u["unregistered"],

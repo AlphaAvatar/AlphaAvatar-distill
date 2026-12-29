@@ -56,7 +56,7 @@ DEV_BOX_RESERVE_BYTES = 2 * GIB
 SCRIPTS = tuple(f"scripts/stages/stage-1/multi_operator_initialization/{n}" for n in (
     "__init__.py", "common.py", "structure.py", "design.py", "compat.py", "coefficients.py", "plans.py", "inits.py",
     "calibration.py", "prep_driver.py", "quote.py", "analysis.py", "launch.py", "robust_calibration.py",
-    "recal_driver.py", "recal_analysis.py")) + tuple(
+    "recal_driver.py", "recal_analysis.py", "takeover.py")) + tuple(
     f"scripts/stages/stage-1/module_output_supervision/{n}" for n in (
         "__init__.py", "common.py", "design.py", "plans.py", "driver.py", "diagnostic.py", "numerics_resources.py",
         "analysis.py", "launch.py")) + (
@@ -240,20 +240,28 @@ def recal_conditions(root: Path) -> dict:
     """The records the recalibration artifact binds by sha256: the hybrid's expected plan (its unit config), MOS's
     design (the registered batches), the adopted init record, Robust MOS Calibration's design and its frozen
     exclusion."""
+    from stages.multi_operator_initialization import compat as CO
     from stages.multi_operator_initialization import inits as I
     from stages.multi_operator_initialization import plans as P
+    from stages.multi_operator_initialization import recal_driver as RD
+    from stages.multi_operator_initialization import robust_calibration as RC
     root = Path(root)
     return {"expected_plan_sha256": SE.sha256_file(root / C.rel(P.hybrid_expected_path())),
             "mos_design_sha256": SE.sha256_file(C.source_path("design", root)),
             "init_record_sha256": SE.sha256_file(root / I.adopted_path(HYBRID)),
             "robust_design_sha256": SE.sha256_file(root / C.rel(C.ROBUST_DESIGN)),
-            "robust_exclusion_sha256": SE.sha256_file(root / C.rel(C.ROBUST_EXCLUSION))}
+            "robust_exclusion_sha256": SE.sha256_file(root / C.rel(C.ROBUST_EXCLUSION)),
+            #: what the pod's contract re-derives the sets from and reuses the full readings by (`recal_driver.contract`):
+            #: the derived analysis, the sealed calibration's committed result and the term's compatibility record
+            "robust_analysis_sha256": SE.sha256_file(root / C.rel(RC.RESULT)),
+            "sealed_calibration_sha256": SE.sha256_file(root / C.rel(RD.SEALED)),
+            "recurrent_compat_sha256": SE.sha256_file(root / C.rel(CO.RECURRENT_OUT))}
 
 
 def recal_completion(out: Path) -> dict:
-    """Why the recalibration session is not complete on its secured files (empty when it is): the report COMPLETE and
-    every registered batch's record present, of the recalibration's schema, made under the report's identity by a run
-    of its chain."""
+    """Why the recalibration session is not complete on its secured files (empty when it is): the report COMPLETE, and
+    every registered batch's record present, made under the report's identity by a run of its chain, and a complete,
+    valid measurement (`recal_driver.step_problems`)."""
     from stages.multi_operator_initialization import prep_driver as PD
     from stages.multi_operator_initialization import recal_driver as RD
     out = Path(out)
@@ -262,34 +270,45 @@ def recal_completion(out: Path) -> dict:
     if rep.get("status") != "COMPLETE":
         bad["report"] = f"the driver's report is {rep.get('status')!r}, not COMPLETE"
     allowed = {rep.get("run_id"), *(rep.get("attempt_chain") or [])} - {None}
+    terms = ((rep.get("contract") or {}).get("expected_terms")) or {}
+    points = (((rep.get("contract") or {}).get("layout")) or {}).get("points") or []
     for b in PD.mos_diagnostic()["batches"]["block_indices"]:
         p = RD.step_path(out, int(b["step"]))
         r = C.read_json(p) if p.is_file() else {}
-        if r.get("schema") != RD.STEP_SCHEMA or r.get("identity") != rep.get("identity") or \
-                r.get("run_id") not in allowed:
-            bad[f"batch:{b['step']}"] = "missing, or made under another schema, identity or run"
+        why = RD.step_problems(r, batch=b, terms=terms, points=points, schema=RD.STEP_SCHEMA) if r and terms else \
+            ["missing"]
+        if r.get("identity") != rep.get("identity") or r.get("run_id") not in allowed:
+            why.append("made under another identity or run")
+        if why:
+            bad[f"batch:{b['step']}"] = "; ".join(why[:3])
     return bad
 
 
 def recal_ready(arm: str | None, request: dict | None = None, root: Path = REPO, *, dev: dict | None = None) -> dict:
-    """``moi_recal``'s pre-issue checks: the frozen exclusion is this tree's analysis and excludes something for the
-    hybrid; the hybrid's init is adopted and legal; the measurement is still owed (no committed robust lambda); no
+    """``moi_recal``'s pre-issue checks: the frozen exclusion is this tree's analysis, re-derived from the raw sealed
+    records (dev box); the pod's portable contract holds on this tree (it excludes something for the hybrid, the
+    bound records re-derive, the implementation and init are the sealed calibration's); the hybrid's init is adopted
+    and legal; the measurement is still owed (no committed robust lambda); no
     pod or volume; the dev box keeps its reserve."""
     from stages.multi_operator_initialization import inits as I
     from stages.multi_operator_initialization import recal_analysis as RA
     from stages.multi_operator_initialization import robust_calibration as RC
+    from stages.multi_operator_initialization import recal_driver as RD
     request = request or {}
     root = Path(root)
+    #: the dev box's check (the raw sealed records re-read and re-hashed, the analysis re-derived from them, the frozen
+    #: sets its) beside the pod's portable contract on the same tree (`recal_driver.contract`)
     exclusion = RC.check(root)
-    if not exclusion:
-        sets = C.read_json(root / C.rel(C.ROBUST_EXCLUSION))["sets"]["hybrid"]["excluded_terms"]
-        if not any(sets.values()):
-            exclusion = ["the frozen exclusion excludes nothing for the hybrid: its sealed gradients are the robust "
-                         "ones; no GPU session is owed"]
+    try:
+        RD.contract(root)
+        pod_contract = []
+    except RD.DriverError as exc:
+        pod_contract = [str(exc)]
     ip = root / I.adopted_path(HYBRID)
     init = (["the hybrid's init is not adopted"] if not ip.is_file() else I.record_problems(HYBRID, C.read_json(ip), root))
     done = root / C.rel(RA.LAMBDA_RESULT)
-    checks = {"derivations": _derivations(root, formal=False), "exclusion": exclusion, "hybrid_init": init,
+    checks = {"derivations": _derivations(root, formal=False), "exclusion": exclusion, "pod_contract": pod_contract,
+              "hybrid_init": init,
               "owed": ([f"{C.rel(RA.LAMBDA_RESULT)} exists: the robust lambda is measured"] if done.is_file() else []),
               "account": _account(request.get("position") or {}), "dev_box": _dev_box(RECAL, dev)}
     problems = [f"{k}: {x}" for k, v in checks.items() for x in v]

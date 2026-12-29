@@ -1519,8 +1519,16 @@ class SessionRunner:
                         f"{type(exc).__name__}: {exc}")
 
             state = self.provider.get(self.pod_id)
+            if state.billing:
+                #: the latest moment the provider still showed this resource billing (or could not be read: unknown
+                #: counts as billing): the lower bound of its end, kept beside the upper bound `settle_cost` uses
+                self._last_billing_epoch = time.time()
             if not state.billing:
                 terminal = "POD_GONE"
+                self.ev["pod_gone_observed"] = {
+                    "utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "epoch": time.time(),
+                    "exists": state.exists, "desired_status": state.desired_status,
+                    "last_billing_seen_epoch": getattr(self, "_last_billing_epoch", None)}
                 #: CLASSIFIED, not asserted. This said "the watchdog acted"
                 #: unconditionally; see `observed_stop_cause`.
                 self.ev["stop_cause"] = observed_stop_cause(
@@ -1788,6 +1796,96 @@ class SessionRunner:
         self.ev["relayed_events"] = events
         self.say(f"EMERGENCY: only relayed snapshots survive — {events}")
         self.save()
+        self.close_gone_resource()
+
+    def close_gone_resource(self) -> None:
+        """The resource stopped billing without this runner deleting it (an operator's deletion, the provider's
+        reclaim, the watchdog, an exhausted balance): it still enters the closeout's money. A pod the provider still
+        LISTS (stopped, not deleted) is released and confirmed like any teardown (`teardown_now`); one it no longer
+        lists is confirmed gone by a fresh read (a failed read is unknown, never gone) and its cost settled from the
+        runner's own clock to the moment the stop was observed (`settle_cost`: the conservative bound until the
+        provider posts its bill)."""
+        if not self.pod_id:
+            return
+        seen = self.ev.get("pod_gone_observed") or {}
+        if seen.get("exists"):
+            self.teardown_now("the pod stopped billing but is still listed: released and confirmed")
+            return
+        st = None
+        for i in range(3):
+            st = self.provider.get(self.pod_id)
+            if st.error is None:
+                break
+            time.sleep(10 * (i + 1))
+        confirmed = bool(st is not None and st.error is None and not st.billing)
+        if st is not None and st.error is None and st.exists:
+            self.teardown_now("the pod stopped billing but is still listed: released and confirmed")
+            return
+        self.ev["final_pod_state"] = {"exists": None if st is None else st.exists,
+                                      "desired_status": None if st is None else st.desired_status,
+                                      "billing": None if st is None else st.billing,
+                                      "read_error": None if st is None else st.error}
+        self.ev["provider_confirms_gone"] = confirmed
+        self.settle_cost("pod_gone_observed", end_epoch=seen.get("epoch"),
+                         lower_end_epoch=seen.get("last_billing_seen_epoch"))
+        self.say(f"pod gone without a teardown — {self.ev['cost']['elapsed_minutes']} min, "
+                 f"${self.ev['cost']['actual_usd']:.2f} ({self.ev['cost']['status']}); provider confirms gone: "
+                 f"{confirmed}")
+        self.save()
+
+    def settle_cost(self, basis: str, *, end_epoch: float | None = None,
+                    lower_end_epoch: float | None = None) -> dict:
+        """The session's cost (``ev["cost"]``), settled ONCE for every path out of a session that had a resource:
+        an orderly teardown (``basis`` ``teardown``), a resource gone without one (``pod_gone_observed``), a launcher
+        error's teardown. A repeated closeout returns the settled record unchanged (its call is noted), so no path
+        and no repetition counts a session twice.
+
+        The figure is the conservative one the provider's bill later replaces: the resource's start (the provider's
+        ``createdAt`` when read, else the request's start, `own`) to ``end_epoch`` (the confirmed release, or the
+        first poll that saw the resource not billing -- an upper bound of its end; ``lower_end_epoch``, the last poll
+        that saw it billing, is kept as the lower bound), at the quoted price (the priced ceiling when none was read),
+        plus the session's further resources. ``status`` says it is the runner's estimate until the provider posts;
+        the posting is reconciled by the existing rule (`mixed_governance.position`: per pod, the larger of the
+        posted bill and this record inside the posting window, the bill after it). With no start the runtime is
+        UNKNOWN: the record is the authorization's hard cap over the plan's hard window -- never zero, so an unknown
+        cost never widens a budget."""
+        now = time.time()
+        prior = self.ev.get("cost")
+        if isinstance(prior, dict) and prior.get("settled"):
+            prior.setdefault("repeated_settlements", []).append(
+                {"utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "basis": basis})
+            return prior
+        end = now if end_epoch is None else float(end_epoch)
+        extra = sum(float(e.get("usd") or 0.0) for e in self.ev.get("extra_resources") or [])
+        cap = float(self.auth.hard_cap_usd)
+        price = self.price if self.price is not None else self.a.max_price
+
+        def utc(e):
+            return None if not e else datetime.fromtimestamp(float(e), timezone.utc).isoformat(timespec="seconds")
+        if self.start_epoch:
+            minutes = max(0.0, (end - self.start_epoch) / 60)
+            total = minutes / 60 * float(price) + extra
+            status = "PROVISIONAL_UNTIL_POSTED"
+            rule = ("the runner's clock from the resource's start to its end at the quoted price (the priced ceiling "
+                    "when none was read): the conservative figure until the provider posts")
+        else:
+            minutes = float(self.plan.hard_terminate_minutes) if self.plan is not None else 0.0
+            total = max(cap, extra)
+            status = "UNKNOWN_RUNTIME_BOUNDED_BY_CAP"
+            rule = ("no start was recorded for a created resource: its runtime is unknown, so the record is the "
+                    "authorization's hard cap (what the watchdog bounds it to), never zero")
+        self.ev["cost"] = {"price_per_hour": self.price, "price_basis": "quoted" if self.price is not None else
+                           "the priced ceiling (no price was read)",
+                           "elapsed_minutes": round(minutes, 2), "actual_usd": round(total, 4),
+                           "extra_resources_usd": round(extra, 4), "authorized_usd": self.auth.hard_cap_usd,
+                           "within_authorization": total <= cap, "settled": True, "basis": basis,
+                           "status": status, "start_utc": utc(self.start_epoch), "end_utc": utc(end),
+                           "end_bounds": {"lower_utc": utc(lower_end_epoch), "upper_utc": utc(end)},
+                           "settled_utc": utc(now), "rule": rule,
+                           "reconciliation": ("mixed_governance.position: per pod the larger of the provider's posted "
+                                              "rows and this record inside the posting window, the posted bill after "
+                                              "it; this record is never edited")}
+        return self.ev["cost"]
 
     #: Module-level, so a launcher that detaches its own backstop rather than
     #: going through `SessionRunner` names the journal the same way. Two
@@ -1912,17 +2010,10 @@ class SessionRunner:
             "desired_status": released["desired_status"],
             "billing": released["billing"]}
         self.ev["provider_confirms_gone"] = released["confirmed_not_billing"]
-        #: a further resource of this session's requests, released at once, is
-        #: billed too: from its request start to its confirmed release
-        extra = sum(float(e.get("usd") or 0.0) for e in self.ev.get("extra_resources") or [])
-        total = self.usd() + extra
-        self.ev["cost"] = {"price_per_hour": self.price,
-                           "elapsed_minutes": round(self.elapsed(), 2),
-                           "actual_usd": round(total, 4),
-                           "extra_resources_usd": round(extra, 4),
-                           "authorized_usd": self.auth.hard_cap_usd,
-                           "within_authorization": total <= self.auth.hard_cap_usd}
-        self.say(f"pod deleted — {self.elapsed():.1f} min, ${self.usd():.2f}; "
+        #: a further resource of this session's requests, released at once, is billed too (from its request
+        #: start to its confirmed release); settled once, whichever path reaches here first (`settle_cost`)
+        cost = self.settle_cost("teardown", lower_end_epoch=getattr(self, "_last_billing_epoch", None))
+        self.say(f"pod deleted — {cost['elapsed_minutes']:.1f} min, ${cost['actual_usd']:.2f}; "
                  f"provider confirms gone: {self.ev['provider_confirms_gone']}")
         self.save()
 

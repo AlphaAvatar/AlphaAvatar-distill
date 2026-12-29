@@ -94,64 +94,7 @@ def test_scalar_losses_re_average_each_point_over_its_retained_terms():
     assert s["attention"]["excluded_share"] == 0.0
 
 
-# ---- the readout of a completed session -------------------------------------------------------------------------
-
-EX = {"ffn": [3, 7]}
-
-
-def _rec(step, bb, aa, ff, xx, schema=RD.STEP_SCHEMA, ident=None, built=None):
-    built = built if built is not None else [f"{l}:{p}" for l in range(10) for p in ("attention", "ffn")
-                                              if not (p == "ffn" and l in EX["ffn"])]
-    return {"schema": schema, "step": step, "batch": {"block_indices": [step, step + 1], "kd_total": 100},
-            "identity": ident if ident is not None else {"inputs": {"init": "a"}, "robust": {"excluded_terms": EX}},
-            "gram": {"whole": {"bb": bb, "aa": aa, "ff": ff, "xx": xx}}, "nonfinite_tensors": [],
-            "passes": {"aux": {"module_by_term": dict.fromkeys(built, 1.0)}}}
-
-
-def _sealed(step, bb, aa, ff, xx):
-    return {"step": step, "batch": {"block_indices": [step, step + 1], "kd_total": 100},
-            "identity": {"inputs": {"init": "a"}}, "gram": {"whole": {"bb": bb, "aa": aa, "ff": ff, "xx": xx}}}
-
-
-def _pair(k=8):
-    rob = [_rec(s, 100.0, 1.0, 4.0 * (1 + s / 10), 9.0 * (1 + s / 10)) for s in range(k)]
-    seal = [_sealed(s, 100.0, 1.0, 400.0, 900.0) for s in range(k)]
-    return rob, seal
-
-
-def test_the_readout_computes_lambda_by_the_registered_rule_and_reports_both_ratios():
-    rob, seal = _pair()
-    rep = {"identity": rob[0]["identity"]}
-    out = RA.readout(rob, seal, {"sets": {"hybrid": {"excluded_terms": EX}}}, rep)
-    assert out["problems"] == []
-    rhos = sorted(math.sqrt(9.0 * (1 + s / 10)) / 10 for s in range(8))
-    med = (rhos[3] + rhos[4]) / 2
-    assert out["coefficient"]["raw"] == pytest.approx(0.25 / med)
-    from stages.module_output_supervision import diagnostic as MD
-    assert out["coefficient"]["value"] == MD.round_sig(0.25 / med) and out["coefficient"]["frozen"] is False
-    row = out["per_batch"][0]
-    assert row["rho_full"] == pytest.approx(3.0) and row["rho_attention"] == pytest.approx(0.1)
-    assert row["weighted"]["lambda_robust_x_rho_full"] == pytest.approx(out["coefficient"]["value"] * 3.0)
-    assert row["reuse_check"]["base_norm_relative_difference"] == pytest.approx(0.0)
-
-
-@pytest.mark.parametrize("mutate,match", [
-    (lambda r, s: r[2].update(schema="other"), "schema"),
-    (lambda r, s: r[1].update(identity={"inputs": {"init": "b"}, "robust": {"excluded_terms": EX}}), "identity"),
-    (lambda r, s: r[0]["passes"]["aux"]["module_by_term"].update({"3:ffn": 1.0}), "excluded term was built"),
-    (lambda r, s: r[4]["identity"]["robust"].update(excluded_terms={"ffn": [3]}), "not the frozen set"),
-    (lambda r, s: s[5]["batch"].update(kd_total=99), "another batch"),
-    (lambda r, s: r.pop(), "not 8 each"),
-    (lambda r, s: r[3].update(nonfinite_tensors=["w"]), "non-finite")])
-def test_the_readout_refuses_records_it_cannot_read_as_the_frozen_robust_objective(mutate, match):
-    rob, seal = _pair()
-    rob = [copy.deepcopy(r) for r in rob]
-    for r in rob:                                          #: every record its own identity object, equal to the report's
-        r["identity"] = copy.deepcopy(r["identity"])
-    rep = {"identity": copy.deepcopy(rob[0]["identity"])}
-    mutate(rob, seal)
-    out = RA.readout(rob, seal, {"sets": {"hybrid": {"excluded_terms": EX}}}, rep)
-    assert any(match in p for p in out["problems"]) and "coefficient" not in out
+# ---- the readout of a completed session: `test_recal_chain.py` (on records built from the sealed ones) ----------
 
 
 # ---- the session kind -------------------------------------------------------------------------------------------
@@ -171,27 +114,11 @@ def test_the_recalibration_kind_is_wired_with_its_own_driver_conditions_and_read
     assert not any("formal" in p or "frozen coefficient" in p for p in r["problems"]), r["problems"]
 
 
-def test_the_completion_needs_every_registered_batch_under_the_reports_identity(tmp_path):
-    from stages.multi_operator_initialization import launch as L
-    from stages.multi_operator_initialization import prep_driver as PD
-    steps = [int(b["step"]) for b in PD.mos_diagnostic()["batches"]["block_indices"]]
-    ident = {"x": 1}
-    C.write_json(tmp_path / "report.json", {"status": "COMPLETE", "run_id": "r2", "attempt_chain": ["r1"],
-                                            "identity": ident})
-    for i, s in enumerate(steps):
-        C.write_json(RD.step_path(tmp_path, s), {"schema": RD.STEP_SCHEMA, "identity": ident,
-                                                             "run_id": "r1" if i % 2 else "r2"})
-    assert L.recal_completion(tmp_path) == {}
-    C.write_json(RD.step_path(tmp_path, steps[3]), {"schema": RD.STEP_SCHEMA, "identity": {"x": 2},
-                                                                "run_id": "r2"})
-    assert list(L.recal_completion(tmp_path)) == [f"batch:{steps[3]}"]
-
-
 def test_the_driver_contract_refuses_an_empty_hybrid_set_and_a_stale_analysis(monkeypatch):
-    monkeypatch.setattr(RC, "check", lambda root=C.REPO: ["stale"])
+    monkeypatch.setattr(RD, "bound_problems", lambda root=C.REPO: ["stale"])
     with pytest.raises(RD.DriverError, match="stale"):
         RD.contract()
-    monkeypatch.setattr(RC, "check", lambda root=C.REPO: [])
+    monkeypatch.setattr(RD, "bound_problems", lambda root=C.REPO: [])
     monkeypatch.setattr(RD, "frozen", lambda root=C.REPO: {"sets": {"hybrid": {"excluded_terms": {}}},
                                                            "rule_sha256": "r"})
     with pytest.raises(RD.DriverError, match="excludes nothing"):

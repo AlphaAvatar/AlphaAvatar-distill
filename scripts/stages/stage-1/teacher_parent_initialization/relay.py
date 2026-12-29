@@ -20,13 +20,24 @@ names; `verify` tells a definite mismatch (every file downloaded, a hash differs
 timeout, an error: nothing is known); `remove` refuses a prefix whose pointer names other bytes than the record it was
 asked to remove; `put` never writes a pointer over a pointer of other bytes, and with ``no_overwrite`` never writes
 files beside one.
+
+A long `put` or `verify` is WATCHED when its payload carries ``watch`` (`run_online`, `_run_watched`): the child runs
+in its own process group and downloads into a transfer directory of its own (never the trainer's output directory),
+and writes its progress there (`Progress`: its phase, the files it uploaded, every file it downloaded and re-hashed,
+and how far the current hash has got). A child whose downloads and hashes stop moving for ``stall_seconds`` is a
+STALLED client, not a slow one (`logs/experiences/stage-1/pods/a-slow-host-starves-the-shared-relay-lock.md`: a
+verifying download that read nothing for 84 minutes was waited out to its 3.06 h bound): it is killed with everything
+it started, its directory removed, and the answer says
+so (``watch.stalled``, with what it had uploaded and re-hashed), so the caller can verify again without uploading.
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -44,12 +55,59 @@ class RelayError(RuntimeError):
     pass
 
 
-def sha256_file(p: Path) -> str:
+def sha256_file(p: Path, beat=None) -> str:
+    """The file's sha256, read in 16 MiB chunks; ``beat(bytes_hashed)`` (optional) after each chunk."""
     h = hashlib.sha256()
+    n = 0
     with open(p, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 24), b""):
             h.update(chunk)
+            n += len(chunk)
+            if beat is not None:
+                beat(n)
     return h.hexdigest()
+
+
+#: a watched child's progress file in its transfer directory (`Progress`, read by `_run_watched`)
+PROGRESS = "progress.json"
+
+
+class Progress:
+    """What a watched child (`run_online` with ``watch``) tells its parent, in ``<work>/progress.json``: ``phase``
+    (``start``: listing and quota; ``upload``; ``verify``: the verifying download and re-hash), ``uploaded`` (the
+    files sent), ``hashed`` (rel -> sha256 of every file downloaded and re-hashed so far), and while a file is being
+    re-hashed its name and ``hashed_bytes``. Written whole (a rename) at every phase and file, and at most once per
+    ``every_s`` while a large file hashes -- the parent's evidence that a slow hash is alive. Without a work directory
+    (an unwatched call) nothing is written."""
+
+    def __init__(self, work: Path | None, every_s: float = 1.0):
+        self.path = None if work is None else Path(work) / PROGRESS
+        if self.path is not None:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.every_s, self.last = float(every_s), 0.0
+        self.doc: dict = {"phase": "start", "uploaded": [], "hashed": {}}
+
+    def _write(self) -> None:
+        if self.path is None:
+            return
+        tmp = self.path.with_name(f".{PROGRESS}.partial")
+        tmp.write_text(json.dumps({**self.doc, "epoch": time.time()}))
+        os.replace(tmp, self.path)
+        self.last = time.time()
+
+    def set(self, **kw) -> None:
+        self.doc.update(kw)
+        self._write()
+
+    def hashing(self, name: str, n: int) -> None:
+        self.doc.update(file=name, hashed_bytes=int(n))
+        if time.time() - self.last >= self.every_s:
+            self._write()
+
+    def hashed(self, name: str, sha: str) -> None:
+        self.doc["hashed"] = {**self.doc["hashed"], name: sha}
+        self.doc.update(file=None, hashed_bytes=0)
+        self._write()
 
 
 def git_blob_sha1(p: Path) -> str:
@@ -106,20 +164,34 @@ def published(rec: dict | None) -> dict | None:
                                     "utc", "intent_utc")}
 
 
-def _download_hashes(repo: str, prefix: str, names, token: str | None, scratch: Path | None) -> dict[str, str]:
+def _download_hashes(repo: str, prefix: str, names, token: str | None, scratch: Path | None,
+                     work: Path | None = None, prog: Progress | None = None) -> dict[str, str]:
+    """Every file of ``names`` downloaded into a fresh cache and re-hashed (rel -> sha256). ``work`` (a watched
+    child's transfer directory): the downloads land in ``<work>/data`` -- the only place its parent measures -- and
+    ``prog`` reports each file and the hash's progress; otherwise a temporary directory under ``scratch``."""
     from huggingface_hub import hf_hub_download
     got = {}
-    with tempfile.TemporaryDirectory(dir=str(scratch) if scratch else None) as tmp:
+    if work is not None:
+        (Path(work) / "data").mkdir(parents=True, exist_ok=True)
+        where = contextlib.nullcontext(str(Path(work) / "data"))
+    else:
+        where = tempfile.TemporaryDirectory(dir=str(scratch) if scratch else None)
+    with where as tmp:
         for k in sorted(names):
-            got[k] = sha256_file(Path(hf_hub_download(repo, f"{prefix}/{k}", repo_type="model", token=token,
-                                                      cache_dir=f"{tmp}/hf", force_download=True)))
+            if prog is not None:
+                prog.set(file=k, hashed_bytes=0)
+            p = Path(hf_hub_download(repo, f"{prefix}/{k}", repo_type="model", token=token, cache_dir=f"{tmp}/hf",
+                                     force_download=True))
+            got[k] = sha256_file(p) if prog is None else sha256_file(p, beat=lambda n, k=k: prog.hashing(k, n))
+            if prog is not None:
+                prog.hashed(k, got[k])
             shutil.rmtree(f"{tmp}/hf", ignore_errors=True)
     return got
 
 
 def put(files: dict[str, Path], prefix: str, *, message: str, relay: str | None = None,
         token_file: Path | None = None, scratch: Path | None = None, expected: dict[str, str] | None = None,
-        no_overwrite: bool = False) -> dict:
+        no_overwrite: bool = False, work: Path | None = None) -> dict:
     """Upload ``files`` (relative name -> local path) under ``prefix``, then download each again into a fresh cache and
     re-hash it. Refused (never raised) when the relay's quota does not admit the bytes: ``verified`` is False.
 
@@ -129,9 +201,12 @@ def put(files: dict[str, Path], prefix: str, *, message: str, relay: str | None 
     path of this prefix are refused (``foreign``), never written over -- an overwritten LFS object stays in the
     relay's history and holds quota no record counts -- and so is a prefix whose published record (`POINTER`) names
     other files (``published`` says whose). A pointer is never written over a pointer that names other files, with or
-    without the flag: one prefix publishes one object."""
+    without the flag: one prefix publishes one object. ``work``: a watched child's transfer directory (`Progress`;
+    the verifying download lands there)."""
     from huggingface_hub import HfApi
     from aadistill.runtime.hub_capacity import would_accept
+    prog = Progress(work)                          #: writes nothing without a work directory (an unwatched call)
+    prog.set(phase="start")
     if not files:
         #: an empty list re-downloads nothing and so would compare equal: it never shows anything was saved
         return {"relay": _repo(relay), "prefix": prefix, "files_sha256": {}, "bytes": {}, "verified": False,
@@ -173,12 +248,18 @@ def put(files: dict[str, Path], prefix: str, *, message: str, relay: str | None 
         if not verdict.accepted:
             return {**out, "verified": False, "refused": "the relay's storage quota does not admit the bytes"}
     t0 = time.time()
+    if todo:
+        prog.set(phase="upload")
     for k in todo:
         api.upload_file(path_or_fileobj=str(files[k]), path_in_repo=f"{prefix}/{k}", repo_id=repo,
                         repo_type="model", commit_message=f"{message}: {k}")
+        prog.set(uploaded=[*prog.doc["uploaded"], k])
     out["uploaded"], out["upload_seconds"] = todo, round(time.time() - t0, 1)
     t1 = time.time()
-    got = _download_hashes(repo, prefix, files, token, scratch)
+    #: every file the record names is on the relay now (sent here, or there already with its bytes): what follows is
+    #: read-only -- a retry of it never uploads (`train_driver.secure_copy`)
+    prog.set(phase="verify", upload_complete=True)
+    got = _download_hashes(repo, prefix, files, token, scratch, work=work, prog=prog if work is not None else None)
     return {**out, "downloaded_sha256": got, "verified": got == want, "verify_seconds": round(time.time() - t1, 1),
             "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "rule": "uploaded, downloaded again into a fresh cache and re-hashed"}
@@ -248,17 +329,29 @@ def probe(prefix: str, expected: dict[str, str] | None, sizes: dict[str, int] | 
             "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 
 
-def verify(record: dict, *, scratch: Path | None = None, token_file: Path | None = None) -> dict:
+def verify(record: dict, *, scratch: Path | None = None, token_file: Path | None = None, work: Path | None = None,
+           only=None) -> dict:
     """Every file of ``record`` downloaded again into a fresh cache and re-hashed against ``files_sha256``: an upload
     whose answer was lost becomes the record's verified copy without sending a byte again. ``outcome``: ``match``;
     ``mismatch`` -- every file downloaded and one hashes otherwise (the relay holds other bytes: a fact); ``error`` --
     a download did not finish (a timeout, the network, permissions, the service, the scratch disk): NOTHING is known
-    about the bytes, and nothing may be decided from it."""
+    about the bytes, and nothing may be decided from it. ``only``: these files of the record (the rest were downloaded
+    and re-hashed by an earlier try of the same copy, `train_driver.secure_copy`); the answer is about them alone.
+    ``work``: a watched child's transfer directory (`Progress`)."""
     t0 = time.time()
     want = _weights(record["files_sha256"])
-    base = {"utc": None, "rule": "downloaded again into a fresh cache and re-hashed (no upload)"}
+    if only is not None:
+        unknown = sorted(set(only) - set(want))
+        if unknown:
+            raise RelayError(f"{record['prefix']}: {unknown} are not files of the record")
+        want = {k: want[k] for k in only}
+    base = {"utc": None, "rule": "downloaded again into a fresh cache and re-hashed (no upload)",
+            **({"only": sorted(want)} if only is not None else {})}
+    prog = Progress(work)
+    prog.set(phase="verify", upload_complete=True)
     try:
-        got = _download_hashes(record["relay"], record["prefix"], want, _token(token_file), scratch)
+        got = _download_hashes(record["relay"], record["prefix"], want, _token(token_file), scratch, work=work,
+                               prog=prog if work is not None else None)
     except Exception as exc:  # noqa: BLE001 -- unknown, never a verdict on the bytes
         return {**base, "verified": False, "outcome": "error", "error": f"{type(exc).__name__}: {str(exc)[:800]}",
                 "verify_seconds": round(time.time() - t0, 1), "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
@@ -402,7 +495,10 @@ def _die_with_parent() -> None:
 def run_online(op: str, payload: dict, timeout_s: float = 3600) -> dict:
     """`put` / `get` / `remove` / `probe` / `verify` / `records` in a child process with the hub online; one JSON line
     back. Never raises: a failure is ``{"verified": False, "error": ...}``. The child is killed at ``timeout_s`` and
-    when this process ends (`_die_with_parent`)."""
+    when this process ends (`_die_with_parent`). A `put` or `verify` whose payload carries ``watch`` is watched for a
+    stall (`_run_watched`)."""
+    if payload.get("watch") and op in ("put", "verify"):
+        return _run_watched(op, payload, timeout_s)
     try:
         res = subprocess.run([sys.executable, str(Path(__file__).resolve()), op, json.dumps(payload)],
                              env={**os.environ, "HF_HUB_OFFLINE": "0", PARENT_ENV: str(os.getpid())},
@@ -413,19 +509,188 @@ def run_online(op: str, payload: dict, timeout_s: float = 3600) -> dict:
         return {"verified": False, "error": f"{type(exc).__name__}: {str(exc)[:1000]}"}
 
 
+#: a watched child's transfer directory under the watch's ``root``: ``<op>-<parent pid>-<ns>`` (`_sweep_transfers`)
+TRANSFER_PREFIXES = ("put-", "verify-")
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(int(pid), 0)
+    except ProcessLookupError:
+        return False
+    except (PermissionError, ValueError, OverflowError):
+        return True
+    return True
+
+
+def _sweep_transfers(root: Path) -> list[str]:
+    """Transfer directories under ``root`` whose parent process is gone (a driver killed mid-transfer: its child died
+    with it, `_die_with_parent`, and left its downloads): removed, so no attempt's bytes outlive it on the disk."""
+    gone = []
+    for p in sorted(Path(root).iterdir()) if Path(root).is_dir() else []:
+        parts = p.name.split("-")
+        if p.is_dir() and p.name.startswith(TRANSFER_PREFIXES) and len(parts) == 3 and parts[1].isdigit() \
+                and not _alive(int(parts[1])):
+            shutil.rmtree(p, ignore_errors=True)
+            gone.append(p.name)
+    return gone
+
+
+def _signature(work: Path) -> tuple:
+    """What a watched child has effectively done, as its parent can see it: the files under ``<work>/data`` (their
+    count, apparent and ALLOCATED bytes, and the latest modification -- a xet download sets the file's full size
+    first and fills it chunk by chunk, so only the allocated bytes and the modification time move), and the child's
+    own progress (`Progress`: its phase, the files uploaded and re-hashed, the bytes of the hash in progress). Log
+    lines are not progress: stdout and stderr live beside ``data``, never in it."""
+    n = size = alloc = latest = 0
+    for dirpath, _dirs, names in os.walk(Path(work) / "data"):
+        for name in names:
+            try:
+                st = os.stat(os.path.join(dirpath, name))
+            except OSError:
+                continue
+            n, size, alloc = n + 1, size + st.st_size, alloc + getattr(st, "st_blocks", 0) * 512
+            latest = max(latest, st.st_mtime_ns)
+    prog = _read_progress(work)
+    return (n, size, alloc, latest, prog.get("phase"), len(prog.get("uploaded") or []), len(prog.get("hashed") or {}),
+            prog.get("file"), prog.get("hashed_bytes"))
+
+
+def _read_progress(work: Path) -> dict:
+    try:
+        return json.loads((Path(work) / PROGRESS).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def _kill_group(proc) -> None:
+    """The child and everything it started (its own process group, `start_new_session`), killed and reaped. Only a
+    group the child itself leads is signalled (its pgid is its pid); otherwise the child alone."""
+    try:
+        leads = int(proc.pid) > 1 and os.getpgid(proc.pid) == int(proc.pid)
+    except (ProcessLookupError, PermissionError, OSError, TypeError, ValueError):
+        leads = False
+    for kill in ((lambda: os.killpg(proc.pid, signal.SIGKILL)) if leads else None, proc.kill):
+        if kill is None:
+            continue
+        try:
+            kill()
+        except (ProcessLookupError, PermissionError, OSError):
+            pass
+    try:
+        proc.wait(timeout=60)
+    except Exception:  # noqa: BLE001 -- a child that cannot be reaped is reported by the caller's answer
+        pass
+
+
+def _run_watched(op: str, payload: dict, timeout_s: float, *, popen=subprocess.Popen, clock=time.monotonic,
+                 sleep=time.sleep) -> dict:
+    """`run_online` for a long `put` / `verify` (``payload["watch"]``: ``root``, ``stall_seconds``, ``poll_seconds``,
+    and an optional ``heartbeat`` ``{"path", "token"}`` rewritten every poll while the child lives -- the lease of the
+    record whose copy this is, `train_driver.lease_open`).
+
+    The child runs in a process group of its own, in a transfer directory of its own under ``root`` (``data`` for its
+    downloads, `PROGRESS`, its stdout and stderr). Every ``poll_seconds`` the parent reads what the child effectively
+    did (`_signature`); a change resets the stall clock. While the child UPLOADS the clock does not run: what it sends
+    is not visible here, and the upload keeps the whole-transfer bound only. A child whose signature has not changed
+    for ``stall_seconds`` in any other phase (listing, the verifying download, the re-hash) is STALLED; one still
+    running at ``timeout_s`` has TIMED OUT. Either way it is killed with everything it started (`_kill_group`). The
+    transfer directory is removed whatever happened (a SIGKILLed child's temporary files never stay), and directories
+    left by a parent that died are swept first (`_sweep_transfers`).
+
+    Returns the child's answer, or ``{"verified": False, "outcome": "error", "error": ...}`` for a killed child, with
+    ``watch`` (``stalled``, ``timed_out``, ``phase``, ``seconds``, ``uploaded``, ``hashed`` -- every file the child
+    downloaded and re-hashed, with its sha256) and, when every upload had finished before it ended,
+    ``upload_complete``. Never raises."""
+    w = payload["watch"]
+    stall_s, poll_s = float(w["stall_seconds"]), max(0.01, float(w["poll_seconds"]))
+    root = Path(w["root"])
+    work = None
+    t0 = clock()
+    info = {"stalled": False, "timed_out": False, "stall_seconds": stall_s, "poll_seconds": poll_s}
+    try:
+        root.mkdir(parents=True, exist_ok=True)
+        info["swept"] = _sweep_transfers(root)
+        work = root / f"{op}-{os.getpid()}-{time.time_ns()}"
+        (work / "data").mkdir(parents=True)
+        child = {k: v for k, v in payload.items() if k != "watch"}
+        child["work"] = str(work)
+        hb = w.get("heartbeat") or None
+        with open(work / "stdout", "w") as out, open(work / "stderr", "w") as err:
+            proc = popen([sys.executable, str(Path(__file__).resolve()), op, json.dumps(child)],
+                         env={**os.environ, "HF_HUB_OFFLINE": "0", PARENT_ENV: str(os.getpid())},
+                         stdout=out, stderr=err, start_new_session=True)
+            last, moved = None, clock()
+            while proc.poll() is None:
+                now = clock()
+                sig = _signature(work)
+                if sig != last:
+                    last, moved = sig, now
+                if sig[4] == "upload":
+                    moved = now                          #: the stall clock does not run while bytes go out unseen
+                if hb:
+                    _beat(hb)
+                if now - t0 >= float(timeout_s):
+                    info["timed_out"] = True
+                    break
+                if now - moved >= stall_s:
+                    info["stalled"] = True
+                    break
+                sleep(min(poll_s, max(0.01, float(timeout_s) - (now - t0))))
+            if proc.poll() is None:
+                _kill_group(proc)
+        prog = _read_progress(work)
+        info.update(phase=prog.get("phase"), uploaded=prog.get("uploaded") or [], hashed=prog.get("hashed") or {},
+                    seconds=round(clock() - t0, 1), returncode=proc.returncode)
+        if info["stalled"] or info["timed_out"]:
+            why = (f"stalled: nothing downloaded, re-hashed or listed for {stall_s:.0f} s in its {prog.get('phase')} "
+                   "phase (killed with everything it started)" if info["stalled"] else
+                   f"TimeoutExpired: still running at its {float(timeout_s):.0f} s bound (killed)")
+            res = {"verified": False, "outcome": "error", "error": why}
+        else:
+            lines = [x for x in (work / "stdout").read_text().splitlines() if x.startswith("{")]
+            res = json.loads(lines[-1]) if lines else {"verified": False,
+                                                       "error": (work / "stderr").read_text()[-2000:]}
+        if prog.get("upload_complete"):
+            res["upload_complete"] = True
+        res["watch"] = info
+        return res
+    except Exception as exc:  # noqa: BLE001
+        return {"verified": False, "outcome": "error", "error": f"{type(exc).__name__}: {str(exc)[:1000]}",
+                "watch": info}
+    finally:
+        if work is not None:
+            shutil.rmtree(work, ignore_errors=True)
+
+
+def _beat(hb: dict) -> None:
+    """The holder's heartbeat (``hb``: ``path``, ``token``), rewritten whole."""
+    p = Path(hb["path"])
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_name(f".{p.name}.{os.getpid()}.partial")
+        tmp.write_text(json.dumps({"token": hb.get("token"), "epoch": time.time(), "pid": os.getpid(),
+                                   "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}))
+        os.replace(tmp, p)
+    except OSError:
+        pass                                             #: a missed beat ages the lease; the transfer goes on
+
+
 def dispatch(op: str, payload: dict) -> dict:
     """One operation from its JSON payload, as `run_online`'s child runs it: an exception is ``{"verified": False,
     "error": ...}``, never raised. A test calls it in its own process with the hub's API replaced."""
     try:
+        work = Path(payload["work"]) if payload.get("work") else None
         if op == "put":
             out = put({k: Path(v) for k, v in payload["files"].items()}, payload["prefix"],
                       message=payload["message"], scratch=Path(payload["scratch"]) if payload.get("scratch") else None,
-                      expected=payload.get("expected"), no_overwrite=bool(payload.get("no_overwrite")))
+                      expected=payload.get("expected"), no_overwrite=bool(payload.get("no_overwrite")), work=work)
         elif op == "probe":
             out = probe(payload["prefix"], payload.get("expected"), payload.get("sizes"), relay=payload.get("relay"))
             out["verified"] = True                       #: the reading succeeded (its result is ``state``)
         elif op == "verify":
-            out = verify(payload["record"], scratch=Path(payload["scratch"]) if payload.get("scratch") else None)
+            out = verify(payload["record"], scratch=Path(payload["scratch"]) if payload.get("scratch") else None,
+                         work=work, only=payload.get("only"))
         elif op == "get":
             out = {**get(payload["record"], Path(payload["dest"]), only=tuple(payload["only"]) if payload.get("only")
                          else None), "verified": True}
