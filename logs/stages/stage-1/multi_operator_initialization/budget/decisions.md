@@ -411,3 +411,23 @@
   (relocating the stopped hybrid's step_001104 to the dev box and relocating or retiring Q24 seed 2's non-resumable
   partial step_003312, or retiring Q24 seed 2's save points) are in `ROBUST_RECIPE.md` section 7. The dry-run issue
   refuses on the relay alone; every other check passes.
+
+## 2026-12-29 (UTC, fourth brief) -- dead checkpoints retired; moi_robust_train authorized
+
+- Decision (maintainer, on 9d80b4f3): the robust MOS training plan, the frozen coefficient, the implementation and the
+  single-L40S quote ACCEPTED; the relay made room by RETIRING the stopped runs' intermediate checkpoints (not the A / B
+  / C relocations); then moi_robust_train issued and run through training, both evaluations, the analysis and the
+  closeout. No Q24 second seed, no recalibration, no other candidate, no round 2.
+- Retired (`storage/retirement_round1_savepoints.json`: decision, identity against the uploaders' records, consumer
+  audit, tombstones written first; `relay.remove`, whole prefix; the listing read back): the hybrid's lambda = 0.019
+  step_001104 (21,155,875,675 B), Q24 + MOS seed 2's step_001104 (21,235,126,648 B) and its incomplete step_003312
+  (8,115,497,416 B) -- 50,506,499,739 B (47.04 GiB) of unique LFS objects freed, none shared with a kept path. Also 14
+  session bundles of ended sessions (`retire_relay_bundles.py`, commits on the remote; 1,069,113,399 B;
+  `logs/maintenance/inventories/relay_bundle_tombstones_20261229.json`). Kept: the hybrid's untrained init
+  (761ba4aa..., verified on the relay), every final (the four option-A finals on the dev box), every record, log and
+  run identity. Relay after: 62.20 GiB free (25.31 GiB used, 15:20:40Z); dev box 30.83 GiB free.
+- Grant (`approvals/moi_robust_train_grant.json`, the brief's terms): expected $23.61, per-session and cumulative cap
+  $30.7076, $1.00 teardown reserve, one secure L40S <= $1.11/h, 150 GB container disk, no volume, any datacenter, the
+  project cap $1,635. Live before the grant (15:19:53Z): balance $46.6870, $46.6237 under the cap, no pod, no volume.
+- Correction (maintainer): the full MOS's L40S memory measurement is a REFERENCE for the robust recipe, not a bound on
+  the diagnostic path's peak; the CUDA memory, step pace and sync cost are measured in the formal run itself.

@@ -2,7 +2,7 @@
  "schema": "aadistill.dmr1.proposal/v1",
  "study": "MOI",
  "status": "proposed",
- "recorded_utc": "2026-12-29T14:19:21Z",
+ "recorded_utc": "2026-12-29T15:20:40Z",
  "gpus": {
   "NVIDIA L40S": 1.11
  },
@@ -150,11 +150,11 @@
   "need_usd": 31.7076,
   "rule": "the session's cap (the launcher's all-in at its driver-minute bound) + the $1.00 teardown reserve; its own grant, never a closed kind's remainder",
   "live": {
-   "fetched_utc": "2026-12-29T14:19:01+00:00",
+   "fetched_utc": "2026-12-29T15:19:53+00:00",
    "provider_billed_usd": 1588.3125,
-   "committed_usd": 1588.3804,
+   "committed_usd": 1588.3763,
    "project_cap_usd": 1635.0,
-   "project_remaining_usd": 46.6196,
+   "project_remaining_usd": 46.6237,
    "balance_usd": 46.687010283,
    "account_pods": [],
    "account_volumes": []
@@ -169,17 +169,17 @@
    "need_bytes": 43389907108,
    "basis": "round 1's registered per-arm need for this arm (results/moi_quote.json :: storage.relay.per_arm_need_gib: the two-copy rotation's peak of 2 save points + the margin; the final beside one save point is smaller); the recipe's checkpoint is the same model's",
    "live": {
-    "headroom_gib": 14.172,
-    "used_gib": 73.345,
-    "utc": "2026-12-29T14:19:21Z",
-    "fits": false,
-    "shortfall_gib": 26.24
+    "headroom_gib": 62.203,
+    "used_gib": 25.311,
+    "utc": "2026-12-29T15:20:40Z",
+    "fits": true,
+    "shortfall_gib": 0.0
    }
   },
   "dev_box": {
    "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-   "free_gib": 30.12,
-   "utc": "2026-12-29T14:19:21Z"
+   "free_gib": 30.83,
+   "utc": "2026-12-29T15:20:40Z"
   }
  }
 }

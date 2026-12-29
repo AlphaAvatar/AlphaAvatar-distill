@@ -1,0 +1,221 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.retirement/v1",
+ "decision": "maintainer brief 2026-12-29 (UTC, fourth), on 9d80b4f3: 「明确授权退役以下三个对象：旧混合模型 λ=0.019，step 1104；Q24＋MOS 第二 seed，step 1104；Q24＋MOS 第二 seed，step 3312，不完整 … 两个实验都已登记为维护者主动提前终止，不再接续，因此上述中间 checkpoint 可以直接退役，不需要另行下载备份。」",
+ "procedure": "terminal state, identity (LFS sha256 against the uploader's records) and consumers checked -> this record and its tombstones written -> relay.remove (whole_prefix) deletes the paths and permanently deletes the LFS objects no kept path references -> the listing read back -> the relay's live headroom re-read",
+ "kept": [
+  "the hybrid's untrained init (durable/.../moi_ffn4864_q24_u28/init/3c8b051ded69d10a, 761ba4aa...)",
+  "every training log, config, run identity, record and evidence of both runs (only the weights go)"
+ ],
+ "objects": [
+  {
+   "id": "hybrid_lambda0019_step_001104",
+   "name": "the stopped lambda = 0.019 hybrid training's save point (moi_ffn4864_q24_u28-s20260726, step 1104)",
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/savepoints/step_001104",
+   "files": {
+    "model/config.json": {
+     "bytes": 1947,
+     "lfs_sha256": null
+    },
+    "model/generation_config.json": {
+     "bytes": 143,
+     "lfs_sha256": null
+    },
+    "model/model.safetensors": {
+     "bytes": 8089100896,
+     "lfs_sha256": "9ff8a878c434f6f3ff081d400e587d90b15c6b73170f94be6871fe2ec0fe406b"
+    },
+    "resume_identity.json": {
+     "bytes": 1398,
+     "lfs_sha256": null
+    },
+    "trainer_state.pt": {
+     "bytes": 13066774779,
+     "lfs_sha256": "26a1d8bea4f956c81d509644fd62e49239aae23f6247ab0705e0c66e9595575a"
+    }
+   },
+   "lfs_bytes": 21155875675,
+   "identity_source": "logs/stages/stage-1/multi_operator_initialization/runs/moi_train_20261228_193605/closeout/relay_verify_after_stop.json (all 5 files re-hashed after the stop)",
+   "terminal": "moi_train CLOSED 2026-12-29 (budget/approvals/moi_train_grant.json :: kinds.moi_train.closed): MAINTAINER_EARLY_TERMINATION, never continued",
+   "consumers": "none: no file under src/, configs/ or scripts/ (outside tests and generic rehearsal tags) names the prefix; the moi_train kind is closed and the seed-2 continuation cancelled by the maintainer; no plan, grant or resume record takes it as a source",
+   "shared_lfs_with_kept_paths": []
+  },
+  {
+   "id": "q24_mos_seed2_step_001104",
+   "name": "Q24 + MOS seed 20260801's save point (mos_q24-s20260801, step 1104; published record.json)",
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_multi_operator_initialization/mos_q24/mos_q24-s20260801/savepoints/step_001104",
+   "files": {
+    "model/config.json": {
+     "bytes": 1593,
+     "lfs_sha256": null
+    },
+    "model/generation_config.json": {
+     "bytes": 143,
+     "lfs_sha256": null
+    },
+    "model/model.safetensors": {
+     "bytes": 8115497416,
+     "lfs_sha256": "5f11d3caf7b0ce5c41d70653da042671f068ced4255e663fa03db4224846b0c6"
+    },
+    "record.json": {
+     "bytes": 2049,
+     "lfs_sha256": null
+    },
+    "resume_identity.json": {
+     "bytes": 1107,
+     "lfs_sha256": null
+    },
+    "trainer_state.pt": {
+     "bytes": 13119629232,
+     "lfs_sha256": "2514e507ffdf56f7946d5840fdfb4f553a68bae484967e30920be8069775a7cc"
+    }
+   },
+   "lfs_bytes": 21235126648,
+   "identity_source": "its published record.json on the relay (files_sha256), the uploader's verified record",
+   "terminal": "moi_train CLOSED 2026-12-29 (budget/approvals/moi_train_grant.json :: kinds.moi_train.closed): MAINTAINER_EARLY_TERMINATION, never continued",
+   "consumers": "none: no file under src/, configs/ or scripts/ (outside tests and generic rehearsal tags) names the prefix; the moi_train kind is closed and the seed-2 continuation cancelled by the maintainer; no plan, grant or resume record takes it as a source",
+   "shared_lfs_with_kept_paths": []
+  },
+  {
+   "id": "q24_mos_seed2_step_003312_partial",
+   "name": "Q24 + MOS seed 20260801's INCOMPLETE upload at step 3312 (4 of 5 files, no trainer_state.pt: never resumable)",
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_multi_operator_initialization/mos_q24/mos_q24-s20260801/savepoints/step_003312",
+   "files": {
+    "model/config.json": {
+     "bytes": 1593,
+     "lfs_sha256": null
+    },
+    "model/generation_config.json": {
+     "bytes": 143,
+     "lfs_sha256": null
+    },
+    "model/model.safetensors": {
+     "bytes": 8115497416,
+     "lfs_sha256": "779cc2c6cfdeed1122ef762db0aa6679acaaa4f81664d0ee19939e2453f1d8e0"
+    },
+    "resume_identity.json": {
+     "bytes": 1107,
+     "lfs_sha256": null
+    }
+   },
+   "lfs_bytes": 8115497416,
+   "identity_source": "logs/stages/stage-1/multi_operator_initialization/runs/moi_train_20261228_193605/closeout/relay_verify_after_stop.json (the 4 present files re-hashed)",
+   "terminal": "moi_train CLOSED 2026-12-29 (budget/approvals/moi_train_grant.json :: kinds.moi_train.closed): MAINTAINER_EARLY_TERMINATION, never continued",
+   "consumers": "none: no file under src/, configs/ or scripts/ (outside tests and generic rehearsal tags) names the prefix; the moi_train kind is closed and the seed-2 continuation cancelled by the maintainer; no plan, grant or resume record takes it as a source",
+   "shared_lfs_with_kept_paths": []
+  }
+ ],
+ "tombstones": [
+  {
+   "id": "hybrid_lambda0019_step_001104",
+   "prefix": "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/savepoints/step_001104",
+   "files_sha256": {
+    "model/model.safetensors": "9ff8a878c434f6f3ff081d400e587d90b15c6b73170f94be6871fe2ec0fe406b",
+    "trainer_state.pt": "26a1d8bea4f956c81d509644fd62e49239aae23f6247ab0705e0c66e9595575a"
+   },
+   "bytes": {
+    "model/config.json": 1947,
+    "model/generation_config.json": 143,
+    "model/model.safetensors": 8089100896,
+    "resume_identity.json": 1398,
+    "trainer_state.pt": 13066774779
+   },
+   "written_utc": "2026-12-29T15:16:21Z",
+   "status": "DELETED",
+   "result": {
+    "verified_absent": true,
+    "removed_paths": [
+     "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/savepoints/step_001104/model/config.json",
+     "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/savepoints/step_001104/model/generation_config.json",
+     "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/savepoints/step_001104/model/model.safetensors",
+     "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/savepoints/step_001104/resume_identity.json",
+     "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/savepoints/step_001104/trainer_state.pt"
+    ],
+    "lfs_objects_deleted": 2,
+    "lfs_left": [],
+    "shared_oids_kept": [],
+    "freed_bytes": 21155875675,
+    "paths_left": [],
+    "refused": null,
+    "error": null,
+    "utc": "2026-12-29T15:17:00Z"
+   }
+  },
+  {
+   "id": "q24_mos_seed2_step_001104",
+   "prefix": "durable/stage1_multi_operator_initialization/mos_q24/mos_q24-s20260801/savepoints/step_001104",
+   "files_sha256": {
+    "model/model.safetensors": "5f11d3caf7b0ce5c41d70653da042671f068ced4255e663fa03db4224846b0c6",
+    "trainer_state.pt": "2514e507ffdf56f7946d5840fdfb4f553a68bae484967e30920be8069775a7cc"
+   },
+   "bytes": {
+    "model/config.json": 1593,
+    "model/generation_config.json": 143,
+    "model/model.safetensors": 8115497416,
+    "record.json": 2049,
+    "resume_identity.json": 1107,
+    "trainer_state.pt": 13119629232
+   },
+   "written_utc": "2026-12-29T15:16:21Z",
+   "status": "DELETED",
+   "result": {
+    "verified_absent": true,
+    "removed_paths": [
+     "durable/stage1_multi_operator_initialization/mos_q24/mos_q24-s20260801/savepoints/step_001104/model/config.json",
+     "durable/stage1_multi_operator_initialization/mos_q24/mos_q24-s20260801/savepoints/step_001104/model/generation_config.json",
+     "durable/stage1_multi_operator_initialization/mos_q24/mos_q24-s20260801/savepoints/step_001104/model/model.safetensors",
+     "durable/stage1_multi_operator_initialization/mos_q24/mos_q24-s20260801/savepoints/step_001104/record.json",
+     "durable/stage1_multi_operator_initialization/mos_q24/mos_q24-s20260801/savepoints/step_001104/resume_identity.json",
+     "durable/stage1_multi_operator_initialization/mos_q24/mos_q24-s20260801/savepoints/step_001104/trainer_state.pt"
+    ],
+    "lfs_objects_deleted": 2,
+    "lfs_left": [],
+    "shared_oids_kept": [],
+    "freed_bytes": 21235126648,
+    "paths_left": [],
+    "refused": null,
+    "error": null,
+    "utc": "2026-12-29T15:17:18Z"
+   }
+  },
+  {
+   "id": "q24_mos_seed2_step_003312_partial",
+   "prefix": "durable/stage1_multi_operator_initialization/mos_q24/mos_q24-s20260801/savepoints/step_003312",
+   "files_sha256": {
+    "model/model.safetensors": "779cc2c6cfdeed1122ef762db0aa6679acaaa4f81664d0ee19939e2453f1d8e0"
+   },
+   "bytes": {
+    "model/config.json": 1593,
+    "model/generation_config.json": 143,
+    "model/model.safetensors": 8115497416,
+    "resume_identity.json": 1107
+   },
+   "written_utc": "2026-12-29T15:16:21Z",
+   "status": "DELETED",
+   "result": {
+    "verified_absent": true,
+    "removed_paths": [
+     "durable/stage1_multi_operator_initialization/mos_q24/mos_q24-s20260801/savepoints/step_003312/model/config.json",
+     "durable/stage1_multi_operator_initialization/mos_q24/mos_q24-s20260801/savepoints/step_003312/model/generation_config.json",
+     "durable/stage1_multi_operator_initialization/mos_q24/mos_q24-s20260801/savepoints/step_003312/model/model.safetensors",
+     "durable/stage1_multi_operator_initialization/mos_q24/mos_q24-s20260801/savepoints/step_003312/resume_identity.json"
+    ],
+    "lfs_objects_deleted": 1,
+    "lfs_left": [],
+    "shared_oids_kept": [],
+    "freed_bytes": 8115497416,
+    "paths_left": [],
+    "refused": null,
+    "error": null,
+    "utc": "2026-12-29T15:17:36Z"
+   }
+  }
+ ],
+ "authorizes": "the deletion of exactly these three objects",
+ "results": {
+  "freed_bytes": 50506499739,
+  "utc": "2026-12-29T15:17:36Z"
+ }
+}
