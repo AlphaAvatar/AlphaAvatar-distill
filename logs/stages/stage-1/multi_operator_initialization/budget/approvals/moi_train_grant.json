@@ -69,6 +69,34 @@
      "driver_minutes": 1409.5,
      "unit_deadline_hours": 20.8
     }
+   },
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-29T08:10:00Z",
+    "by": "the maintainer's 2026-12-29 orders (UTC): stop the hybrid arm (received before 07:23Z: the module-output MSE stayed at 1.00-1.14 from about step 100 under the fixed lambda 0.019 recipe), then stop the whole session including Q24 + MOS seed 20260801 ('\u6574\u4e2a\u4efb\u52a1\u5168\u90e8\u505c\u6389\uff0c\u53ccseed\u4e5f\u4e0d\u8bad\u4e86'), and the revised brief cancelling both arms' continuation, retries, resumption and formal evaluation; closed by the existing rule (the unused allowance void, never an authorization of new work); recorded by the agent",
+    "record": "moi_train_20261228_135952 FAILED 5 s into the pair (the driver chose the authorization's loader by the arm; fixed 3c4fbac3), $0.6661; moi_train_20261228_193605 STOPPED BY THE MAINTAINER: hybrid trainer SIGTERM 07:23:03Z (last logged step 3770), Q24 + MOS seed 20260801 trainer SIGTERM 07:33:50Z (last logged step 4040), pod s5299ycmwdy119 deleted by the operator 07:35:02Z on the maintainer's order, POD_GONE read 07:35:58Z, provider account empty; $18.6121 (reconstructed in runtime/session.json :: cost.reconstructed: the emergency path records no cost); neither arm complete, no final, no evaluation, no formal comparison",
+    "arms": {
+     "moi_ffn4864_q24_u28": {
+      "terminal": "MAINTAINER_EARLY_TERMINATION",
+      "why": "the fixed lambda = 0.019 recovery recipe did not show the sustained module-output fit the maintainer expected; not a structural NO_GO, not a finding that lambda is the only cause",
+      "last_logged_step": 3770,
+      "save_points": "relay: step_001104 uploaded, its verifying download on the pod timed out; stream re-hashed on the dev box after the stop, all 5 files match (runs/moi_train_20261228_193605/closeout/relay_verify_after_stop.json); local step_003312 lost with the pod"
+     },
+     "mos_q24": {
+      "terminal": "MAINTAINER_EARLY_TERMINATION",
+      "why": "research priority moved to the robust MOS calibration; no training anomaly; no cross-seed evidence claimed",
+      "last_logged_step": 4040,
+      "save_points": "relay: step_001104 verified and handed off; step_003312 partial (4 of 5 files, no trainer_state.pt; the 4 present match); local step_003312 lost with the pod"
+     }
+    },
+    "spent_usd": 19.2782,
+    "by_run_usd": {
+     "moi_train_20261228_135952": 0.6661,
+     "moi_train_20261228_193605": 18.6121
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $44.2547 the $63.5329 cap left and the $1.00 reserve fund nothing, in this kind or any other (never moved to the robust recalibration)",
+    "provider_settlement": "REST v2 /v2/billing/pods read 2026-12-29T10:01:57Z (account-wide window from 2026-06-01) (budget/provider/runpod_billing_v2_2026-12-29T1001Z.json), fully posted: md563gqfvc02lb $0.6583 (1,075.6 s; recorded $0.6661); s5299ycmwdy119 $1.7184 (12-28, 2,799.5 s) + $16.8634 (12-29, 27,500.0 s) = $18.5818 for 30,299.4 billed s (505.0 min) against the recorded $18.6121 (505.9 min). Both pods $19.2400 posted. The account balance fell from $66.2522 (2026-12-28T13:59Z) to $47.0122 (2026-12-29T07:57Z, unchanged at 09:58Z with no pod, volume or endpoint and $0/h): $19.2400, equal to the posted rows and $0.0382 under the records; the project position counts the larger, per pod, once."
    }
   }
  },

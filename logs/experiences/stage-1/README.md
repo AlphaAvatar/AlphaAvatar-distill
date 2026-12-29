@@ -31,6 +31,8 @@ template: [`../README.md`](../README.md).
 | [A bounded wait is still a blocking waiter](pods/a-bounded-wait-is-still-a-blocking-waiter.md) | 2026-12-15 | repaired at $0 (caught in review; the first fix starved, caught by the rehearsal; the latest start, caught in the next review) |
 | [Run a new driver's entry points as the session runs them](pods/run-the-entry-point-as-the-session-runs-it.md) | 2026-12-18 (twice); 2026-12-26; 2026-12-28 (twice) | repaired ($0.9927, one build attempt; the second at $0; the third $0.1271, MOS's first diagnostic attempt, nothing measured; the fourth and fifth $0.1509 and $0.1513, MOI's first two prep attempts, nothing built) |
 | [Size a pod's host memory from the container's limit, never from MemAvailable](pods/size-host-memory-from-the-container-limit.md) | 2026-12-26 | repaired at $0 (disk staging, cgroup gate, admission before setup); the gate had refused at $0.1469 before any fetch (MOS's numerics check) |
+| [A slow host starves the shared relay lock](pods/a-slow-host-starves-the-shared-relay-lock.md) | 2026-12-29 | not changed in code; recorded for review (no durable save point for about 3 h; the session was stopped for another reason) |
+| [An operator's deletion records no cost](pods/an-operator-deletion-records-no-cost.md) | 2026-12-29 | reconstructed by hand for this run; the runner's POD_GONE path unchanged (fix proposed) |
 
 ## Records: authorization, closeout, bookkeeping
 

@@ -1,0 +1,128 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.mos_compat/v1",
+ "status": "EQUAL",
+ "sealed": {
+  "commit": "ea2728d3",
+  "module_output_sha256": "a09214c46ffb2e34fae6459552f63b37d1bc7b5a04fafa58aabf0113558503a9",
+  "bound_by": "the hybrid's sealed calibration moi_prep_20261228_110428 (results/moi_calibration.json)"
+ },
+ "current": {
+  "module_output_sha256": "d9ac3a8d98367a84e614e29371d5a9286467d1045868573a75fec4757f69c557"
+ },
+ "cases": [
+  {
+   "case": {
+    "mode": "step",
+    "gc": false,
+    "weight": 0.5,
+    "points": [
+     "attention",
+     "ffn"
+    ]
+   },
+   "outputs_equal": true,
+   "gradients_equal": true,
+   "tensors_compared": 24,
+   "layout_equal": true,
+   "objective_identity_equal": true,
+   "implementation_identity_differs_in": [
+    "source_sha256"
+   ]
+  },
+  {
+   "case": {
+    "mode": "step",
+    "gc": true,
+    "weight": 0.5,
+    "points": [
+     "attention",
+     "ffn"
+    ]
+   },
+   "outputs_equal": true,
+   "gradients_equal": true,
+   "tensors_compared": 24,
+   "layout_equal": true,
+   "objective_identity_equal": true,
+   "implementation_identity_differs_in": [
+    "source_sha256"
+   ]
+  },
+  {
+   "case": {
+    "mode": "gradient",
+    "gc": false,
+    "weight": 1.0,
+    "points": [
+     "attention",
+     "ffn"
+    ]
+   },
+   "outputs_equal": true,
+   "gradients_equal": true,
+   "tensors_compared": 23,
+   "layout_equal": true,
+   "objective_identity_equal": true,
+   "implementation_identity_differs_in": [
+    "source_sha256"
+   ]
+  },
+  {
+   "case": {
+    "mode": "gradient",
+    "gc": true,
+    "weight": 1.0,
+    "points": [
+     "attention",
+     "ffn"
+    ]
+   },
+   "outputs_equal": true,
+   "gradients_equal": true,
+   "tensors_compared": 23,
+   "layout_equal": true,
+   "objective_identity_equal": true,
+   "implementation_identity_differs_in": [
+    "source_sha256"
+   ]
+  },
+  {
+   "case": {
+    "mode": "gradient",
+    "gc": false,
+    "weight": 1.0,
+    "points": [
+     "attention"
+    ]
+   },
+   "outputs_equal": true,
+   "gradients_equal": true,
+   "tensors_compared": 19,
+   "layout_equal": true,
+   "objective_identity_equal": true,
+   "implementation_identity_differs_in": [
+    "source_sha256"
+   ]
+  },
+  {
+   "case": {
+    "mode": "gradient",
+    "gc": false,
+    "weight": 1.0,
+    "points": [
+     "ffn"
+    ]
+   },
+   "outputs_equal": true,
+   "gradients_equal": true,
+   "tensors_compared": 23,
+   "layout_equal": true,
+   "objective_identity_equal": true,
+   "implementation_identity_differs_in": [
+    "source_sha256"
+   ]
+  }
+ ],
+ "reading": "on the recurrent path without excluded_terms the current term computes exactly what the hybrid calibration's computed on these inputs",
+ "scope": "CPU, float32, a tiny recurrent-depth student (block 0 at two logical layers) through the real trainer; not a CUDA claim"
+}

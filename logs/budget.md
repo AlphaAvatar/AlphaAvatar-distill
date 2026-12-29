@@ -20,15 +20,15 @@ Rules every issuer applies: the hard cap must fit what the grant's envelope leav
 
 ## Project position (rendered)
 
-From `logs/stages/stage-1/depth_margin_selection/budget/provider/runpod_billing_v2_2026-12-03T0801Z.json` (fetched 2026-12-03T08:01:37+00:00), by `shared.project_position`:
+From `logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2026-12-29T1001Z.json` (fetched 2026-12-29T10:01:57+00:00), by `shared.project_position`:
 
 | | USD |
 | --- | ---: |
-| provider billed | 1193.6043 |
-| committed | 1569.2453 |
-| project cap (logs/stages/stage-1/multi_operator_initialization/budget/approvals/moi_prep_grant.json) | 1585.0 |
-| remaining under the cap | 15.7547 |
-| account balance at the fetch | 166.3951972729 |
+| provider billed | 1587.9874 |
+| committed | 1588.0583 |
+| project cap (logs/stages/stage-1/multi_operator_initialization/budget/approvals/moi_train_grant.json) | 1635.0 |
+| remaining under the cap | 46.9417 |
+| account balance at the fetch | 47.0121560386 |
 
 Re-render after committing a new snapshot. A paid launch reads the provider live, never this table.
 
@@ -41,9 +41,15 @@ Re-render after committing a new snapshot. A paid launch reads the provider live
 | `stages/stage-1/c2_full_search_cuda` | 3 | 0.1356 |
 | `stages/stage-1/c2_full_search_perf` | 3 | 0.215 |
 | `stages/stage-1/c2_state_eval_cert` | 2 | 0.8398 |
+| `stages/stage-1/depth_end_residual_selection` | 2 | 20.9738 |
+| `stages/stage-1/depth_margin_selection` | 16 | 80.503 |
 | `stages/stage-1/depth_merge` | 9 | 46.1491 |
 | `stages/stage-1/depth_reasoning_importance` | 4 | 1.5956 |
-| `stages/stage-1/depth_recurrence` | 6 | 59.5884 |
+| `stages/stage-1/depth_recurrence` | 17 | 251.9724 |
+| `stages/stage-1/depth_residual_selection` | 2 | 16.331 |
+| `stages/stage-1/ffn_attention_allocation` | 2 | 41.5138 |
+| `stages/stage-1/module_output_supervision` | 8 | 22.7518 |
+| `stages/stage-1/multi_operator_initialization` | 5 | 19.9255 |
 | `stages/stage-1/phase_a3` | 30 | 12.4317 |
 | `stages/stage-1/phase_c1` | 6 | 23.1705 |
 | `stages/stage-1/phase_c2` | 3 | 6.4467 |
@@ -93,7 +99,7 @@ Pods no run record created stay listed as such (`provider_billing.py report` sep
 | [`stages/stage-1/ffn_attention_allocation`](stages/stage-1/ffn_attention_allocation/budget/README.md) | 2 | 5 | 0 | 0 |  |
 | [`stages/stage-1/measurement`](stages/stage-1/measurement/budget/README.md) | 4 | 5 | 0 | 0 |  |
 | [`stages/stage-1/module_output_supervision`](stages/stage-1/module_output_supervision/budget/README.md) | 4 | 16 | 0 | 0 |  |
-| [`stages/stage-1/multi_operator_initialization`](stages/stage-1/multi_operator_initialization/budget/README.md) | 3 | 7 | 0 | 0 |  |
+| [`stages/stage-1/multi_operator_initialization`](stages/stage-1/multi_operator_initialization/budget/README.md) | 4 | 10 | 0 | 1 |  |
 | [`stages/stage-1/phase_a`](stages/stage-1/phase_a/budget/README.md) | 6 | 32 | 1 | 0 |  |
 | [`stages/stage-1/phase_a3`](stages/stage-1/phase_a3/budget/README.md) | 1 | 2 | 6 | 0 |  |
 | [`stages/stage-1/phase_b`](stages/stage-1/phase_b/budget/README.md) | 0 | 20 | 12 | 0 |  |

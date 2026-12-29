@@ -192,8 +192,11 @@ def seed2_diff(root: Path = C.REPO) -> dict:
                 "record": C.rel(CO.OUT), "status": comp["status"], "differing_files": comp["differing_files"],
                 "seed_1_session": "4126edee: the sealed module_output.py (a2f93d21...)",
                 "seed_2_session": "this tree's module_output.py (" + comp["current"]["files_sha256"][CO.MODULE][:8] +
-                                  "...): the logical-position layer map added; the ordinary path computes the sealed "
-                                  "implementation's numbers bit for bit on CPU (compat.py)",
+                                  "...): the logical-position layer map and (2026-12-29) the optional excluded_terms "
+                                  "key added; without the key the ordinary path computes the sealed implementation's "
+                                  "numbers bit for bit on CPU (compat.py). The seed-2 session that ran, "
+                                  "moi_train_20261228_193605 (stopped by the maintainer 2026-12-29), ran a09214c4... "
+                                  "at its session commit 31361ab3",
                 "not_claimed": "that the two seeds' sessions ran byte-identical code beside the seed: they did not"}}
 
 

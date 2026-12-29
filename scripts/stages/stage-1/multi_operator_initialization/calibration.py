@@ -64,6 +64,31 @@ def expected_identity(root: Path = C.REPO) -> dict:
     return PD.run_identity(inputs, root)
 
 
+def identity_matches(got: dict | None, want: dict, root: Path = C.REPO) -> bool:
+    """Whether a record's identity ``got`` is this tree's ``want``: equal, or different ONLY in the term's source
+    (``module_output.py``) at exactly the two sha256 an EQUAL recurrent compatibility record compares
+    (`compat.compare_recurrent`, ``results/moi_robust_compat.json``: the current term computes what the measured one
+    computed on the recurrent path without ``excluded_terms``) -- the rule MOS's 3.8 already follows for the second
+    seed (`coefficients.seed2_problems`). Any other difference is another computation."""
+    import copy
+    from stages.multi_operator_initialization import compat as CO
+    if got == want:
+        return True
+    if not isinstance(got, dict):
+        return False
+    g, w = copy.deepcopy(got), copy.deepcopy(want)
+    gf = (g.get("implementation") or {}).get("files_sha256") or {}
+    wf = (w.get("implementation") or {}).get("files_sha256") or {}
+    a, b = gf.pop(CO.MODULE, None), wf.pop(CO.MODULE, None)
+    if a is None or b is None or g != w:
+        return False
+    p = Path(root) / C.rel(CO.RECURRENT_OUT)
+    rec = C.read_json(p) if p.is_file() else {}
+    return (rec.get("status") == "EQUAL" and (rec.get("sealed") or {}).get("module_output_sha256") == a
+            and (rec.get("current") or {}).get("module_output_sha256") == b
+            and C.sha256_file(Path(root) / CO.MODULE) == b)
+
+
 def store_of(run_id: str) -> Path:
     return C.local_store() / run_id / "store" / "out"
 
@@ -80,8 +105,10 @@ def verify(store: Path, root: Path = C.REPO) -> dict:
         want = expected_identity(root)
     except (OSError, KeyError, ValueError) as exc:
         return {"ok": False, "problems": [f"no identity to verify against (the init adopted?): {exc}"], "files": {}}
-    if rep.get("identity") != want:
+    if not identity_matches(rep.get("identity"), want, root):
         bad.append("the report was made under another identity than this tree's")
+    elif rep.get("identity") != want:
+        want = rep["identity"]               #: measured under the compatible term: the records' own identity stands
     allowed = {rep.get("run_id"), *(rep.get("attempt_chain") or [])} - {None}
     diag = PD.mos_diagnostic(root)
     rows = []

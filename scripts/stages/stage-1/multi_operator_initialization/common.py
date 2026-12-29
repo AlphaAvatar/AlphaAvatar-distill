@@ -95,6 +95,16 @@ def kinds(root: Path = REPO) -> dict:
     return dict(round_doc(root)["kinds"])
 
 
+RECAL_SESSION = CONFIGS / "recal_session.json"
+ROBUST_DESIGN = CONFIGS / "robust_calibration.json"
+ROBUST_EXCLUSION = CONFIGS / "robust_exclusion.json"
+
+
+def recal_session(root: Path = REPO) -> dict:
+    """Robust MOS Calibration's session terms (its kind, GPU and disk); its science is `ROBUST_DESIGN`."""
+    return read_json(Path(root) / rel(RECAL_SESSION))
+
+
 def pair_arms(root: Path = REPO) -> tuple[str, str]:
     """The pair session's arms in GPU order: the hybrid on GPU 0, Q24 + MOS seed 2 on GPU 1. The hybrid is first
     because the pair driver passes ONE relay prefix root, the first arm's design's, and both plans carry that root."""

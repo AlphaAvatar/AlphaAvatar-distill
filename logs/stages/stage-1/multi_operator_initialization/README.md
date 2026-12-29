@@ -8,6 +8,7 @@ Everything this experiment produced, in one place.
 | [`inits/`](inits/) | material |
 | [`plans/`](plans/) | protocol, preregistration, pricing — what was registered before running |
 | [`results/`](results/) | aggregate results across runs |
+| [`storage/`](storage/) | material |
 | [`runs/`](runs/) | one directory per execution attempt |
 
 ## Runs
@@ -15,6 +16,8 @@ Everything this experiment produced, in one place.
 * [`moi_prep_20261228_094253`](runs/moi_prep_20261228_094253/)
 * [`moi_prep_20261228_103258`](runs/moi_prep_20261228_103258/)
 * [`moi_prep_20261228_110428`](runs/moi_prep_20261228_110428/)
+* [`moi_train_20261228_135952`](runs/moi_train_20261228_135952/)
+* [`moi_train_20261228_193605`](runs/moi_train_20261228_193605/)
 
 Canonical list, always the index rather than this file.
 Nothing here authorizes anything.

@@ -105,7 +105,8 @@ LAYER_MAP_IDS = {"same_index": "student block l against teacher block l; each st
 
 __all__ = ["OBJECTIVE_ID", "POINTS", "LAYER_MAPS", "LAYER_MAP_IDS", "ROW_SETS", "ERRORS", "COMBINES", "ROW_CHUNK",
            "REDUCTION_ID", "schedule_of",
-           "validate_config", "objective_identity", "implementation_identity", "Layout", "resolve", "HostBuffers",
+           "validate_config", "excluded_terms", "objective_identity", "implementation_identity", "Layout", "resolve",
+           "HostBuffers",
            "TeacherTargets",
            "capture_teacher", "ModuleSupervision", "step_normalizer", "summarize"]
 
@@ -114,10 +115,17 @@ def validate_config(spec) -> dict:
     """``loss.module_output``: ``{weight: finite number >= 0, points: non-empty list of POINTS without repeats,
     layers: one of LAYER_MAPS, rows: "kd", error: "relative_squared_error_v1", combine: "point_mean_of_layer_means"}``.
     A weight of 0 computes and reports the term and adds nothing to the objective. An unset weight (None) is refused:
-    a coefficient that is not frozen trains nothing."""
+    a coefficient that is not frozen trains nothing.
+
+    Optional ``excluded_terms: {point: [logical layer, ...]}`` (2026-12-29): those (layer, point) supervision terms
+    are not built -- no target captured, nothing added, no gradient from them -- and each point is re-averaged over
+    the layers it still supervises, its weight ``1 / (P |S_p|)``. Nothing else changes: the module's parameters stay
+    trainable, every other term's gradient still flows through the excluded position, and a block executed at several
+    logical layers keeps the terms of its other calls. The caller decides the set (a calibration's frozen record);
+    nothing here chooses one. Without the key, or with every list empty, the term is the one before, bit for bit."""
     if not isinstance(spec, dict):
         raise HiddenStateError("loss.module_output must be an object")
-    extra = sorted(set(spec) - {"weight", "points", "layers", "rows", "error", "combine"})
+    extra = sorted(set(spec) - {"weight", "points", "layers", "rows", "error", "combine", "excluded_terms"})
     if extra:
         raise HiddenStateError(f"loss.module_output has unknown keys {extra}")
     w = spec.get("weight")
@@ -131,7 +139,30 @@ def validate_config(spec) -> dict:
     for key, legal in (("layers", LAYER_MAPS), ("rows", ROW_SETS), ("error", ERRORS), ("combine", COMBINES)):
         if spec.get(key) not in legal:
             raise HiddenStateError(f"loss.module_output.{key} must be one of {legal}")
+    excluded_terms(spec)
     return spec
+
+
+def excluded_terms(spec: Mapping) -> dict[str, frozenset]:
+    """The configured ``excluded_terms`` as ``{point: frozenset(logical layers)}`` (empty sets for points without
+    an entry); refused: a point that is not configured, a layer that is not a non-negative int, a repeated layer."""
+    raw = spec.get("excluded_terms")
+    if raw is None:
+        return {p: frozenset() for p in spec["points"]}
+    if not isinstance(raw, dict):
+        raise HiddenStateError("loss.module_output.excluded_terms must be an object {point: [logical layer, ...]}")
+    bad = sorted(set(raw) - set(spec["points"]))
+    if bad:
+        raise HiddenStateError(f"loss.module_output.excluded_terms names points {bad} that are not configured")
+    out = {}
+    for p in spec["points"]:
+        ls = raw.get(p, [])
+        if (not isinstance(ls, list) or len(set(ls)) != len(ls)
+                or not all(isinstance(l, int) and not isinstance(l, bool) and l >= 0 for l in ls)):
+            raise HiddenStateError(f"loss.module_output.excluded_terms.{p} must be a list of distinct logical layers "
+                                   "(ints >= 0)")
+        out[p] = frozenset(ls)
+    return out
 
 
 class Layout:
@@ -153,9 +184,23 @@ class Layout:
         self.teacher = [dict(m) for m in teacher_modules]
         self.width = int(width)
         self.families = families
-        n = {p: sum(1 for l in self.layers if p in self.student[l]) for p in self.points}
+        self.excluded = excluded_terms(self.spec)
+        for p, ls in self.excluded.items():
+            out_of_range = sorted(l for l in ls if l >= len(self.layers))
+            if out_of_range:
+                raise HiddenStateError(f"excluded {p} terms at logical layers {out_of_range}: the student has "
+                                       f"{len(self.layers)} logical layers")
+        n = {p: sum(1 for l in self.layers if p in self.student[l] and l not in self.excluded[p])
+             for p in self.points}
+        empty = sorted(p for p in self.points if n[p] == 0)
+        if empty:
+            raise HiddenStateError(f"excluded_terms leaves no supervised layer for point(s) {empty}")
         self.weights = {p: 1.0 / (len(self.points) * n[p]) for p in self.points}
-        self.terms = [(l, p) for l in self.layers for p in self.points]
+        self.terms = [(l, p) for l in self.layers for p in self.points if l not in self.excluded[p]]
+
+    def supervised(self, layer: int, point: str) -> bool:
+        """Whether the (logical layer, point) term is built (not in ``excluded_terms``)."""
+        return layer not in self.excluded[point]
 
     def built(self, points=None) -> tuple[str, ...]:
         """The configured points a pass builds: all (None), none (``()``), or a subset (refused if not configured)."""
@@ -257,6 +302,12 @@ def objective_identity(spec: Mapping, layout: Layout | None = None) -> dict:
         out["layer_map"] = LAYER_MAP_IDS[spec["layers"]]
         out["student_calls"] = ("one hook per distinct module and point; its k-th call in a forward is the k-th "
                                 "logical layer of the schedule that executes the module")
+    ex = excluded_terms(spec)
+    if any(ex.values()):
+        out["excluded_terms"] = {p: sorted(ls) for p, ls in ex.items() if ls}
+        out["excluded_rule"] = ("the excluded (logical layer, point) terms are not built; each point re-averaged over "
+                                "the layers it still supervises (1 / (P |S_p|)); no parameter frozen, no gradient "
+                                "path cut")
     if layout is not None:
         out.update(blocks=len(layout.layers), terms=len(layout.terms), width=layout.width,
                    point_weights=dict(layout.weights), families=list(layout.families))
@@ -280,6 +331,8 @@ def implementation_identity(spec: Mapping, layout: Layout) -> dict:
            "source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     if spec["layers"] != "same_index":
         out.update(layers=spec["layers"], schedule=list(layout.schedule))
+    if "excluded_terms" in ident:
+        out["excluded_terms"] = ident["excluded_terms"]
     return out
 
 
@@ -344,7 +397,7 @@ class TeacherTargets:
     def __init__(self, layout: Layout, rows: torch.Tensor, points: tuple[str, ...], buffers: HostBuffers,
                  record: bool = False):
         self.layout, self.rows, self.points, self.buffers = layout, rows, points, buffers
-        self.terms = [(l, p) for l in layout.layers for p in points]
+        self.terms = [(l, p) for l in layout.layers for p in points if layout.supervised(l, p)]
         self.index = {k: i for i, k in enumerate(self.terms)}
         self.n = int(rows.shape[0])
         self.targets: dict = {}
@@ -414,6 +467,8 @@ def capture_teacher(layout: Layout, rows: torch.Tensor, buffers: HostBuffers, po
     try:
         for l in layout.layers:
             for p in built:
+                if not layout.supervised(l, p):
+                    continue                    #: an excluded term captures no target
                 def hook(_m, _args, out, key=(l, p)):
                     if not isinstance(out, torch.Tensor):
                         raise HiddenStateError(f"teacher block {key[0]} {key[1]}: the residual write's output is "
@@ -580,6 +635,8 @@ class ModuleSupervision:
                                        f"{k + 1} times in one forward; its schedule executes it {len(layers)} time(s) "
                                        "(twice for one call is refused)")
             seen[0] = k + 1
+            if not self.layout.supervised(layers[k], point):
+                return                          #: the call is counted; its excluded term is not built
             if not isinstance(out, torch.Tensor):
                 raise HiddenStateError(f"student layer {layers[k]} {point}: the residual write's output is a "
                                        f"{type(out).__name__}, not a tensor")

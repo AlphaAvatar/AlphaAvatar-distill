@@ -73,18 +73,20 @@ def load_sealed(src: bytes, where: Path):
     return mod
 
 
-def _run(mo, case: dict, tmp: Path) -> dict:
-    """One case through the real trainer with ``mo`` as the trainer's term module."""
+def _run(mo, case: dict, tmp: Path, recurrent: bool = False) -> dict:
+    """One case through the real trainer with ``mo`` as the trainer's term module (``recurrent``: the recurrent-depth
+    student by logical position, as the hybrid is supervised)."""
     import torch
     import test_module_output as T
     from aadistill.training import train as TR
     keep = TR.MO
     TR.MO = mo
+    make, spec = ((T.recurrent_student, T.logical_cfg) if recurrent else (T.student, T.module_cfg))
     try:
-        tr = TR.Trainer(T.cfg(tmp, module=T.module_cfg(case["weight"], case["points"]),
+        tr = TR.Trainer(T.cfg(tmp, module=spec(case["weight"], case["points"]),
                               gradient_checkpointing=case["gc"]),
-                        T.student(), T.uneven_blocks(), teacher=T.teacher(), device="cpu")
-        lay = mo.resolve(T.module_cfg(case["weight"], case["points"]), T.student(), T.teacher())
+                        make(), T.uneven_blocks(), teacher=T.teacher(), device="cpu")
+        lay = mo.resolve(spec(case["weight"], case["points"]), make(), T.teacher())
         if case["mode"] == "step":
             out = tr.step_once()
         else:
@@ -92,8 +94,8 @@ def _run(mo, case: dict, tmp: Path) -> dict:
             out = {k: acc[k] for k in ("module", "module_total", "kd_total")}
             out["module_by_term"] = {f"{l}:{p}": v for (l, p), v in sorted(acc["module_by_term"].items())}
         grads = {n: p.grad.detach().clone() for n, p in tr.student.named_parameters() if p.grad is not None}
-        ident = mo.implementation_identity(T.module_cfg(case["weight"], case["points"]), lay)
-        objective = mo.objective_identity(T.module_cfg(case["weight"], case["points"]), lay)
+        ident = mo.implementation_identity(spec(case["weight"], case["points"]), lay)
+        objective = mo.objective_identity(spec(case["weight"], case["points"]), lay)
         return {"out": out, "grads": grads, "identity": ident, "objective": objective,
                 "layout": {"layers": list(lay.layers), "terms": [list(t) for t in lay.terms],
                            "weights": dict(lay.weights)}}
@@ -150,8 +152,9 @@ def compare(root: Path = REPO, tmp: Path | None = None) -> dict:
             "what_changed": ("module_output.py only: the new layer map 'logical_position' (a recurrent student "
                              "supervised per logical call), the student's adapter resolved through the family of its "
                              "blocks, one forward hook per distinct module whose k-th call is the k-th logical layer "
-                             "executing it; under 'same_index' with a stock student the same modules, terms, weights, "
-                             "arithmetic and order"),
+                             "executing it; and (2026-12-29) the optional key 'excluded_terms' (absent: every term "
+                             "built, the same weights); under 'same_index' with a stock student and no key the same "
+                             "modules, terms, weights, arithmetic and order"),
             "cases": rows,
             "reading": ("the ordinary path computes exactly what the sealed implementation computes on these inputs; "
                         "the seed-2 unit binds the CURRENT implementation (its resume identity's source sha256 is the "
@@ -160,14 +163,64 @@ def compare(root: Path = REPO, tmp: Path | None = None) -> dict:
             "scope": "CPU, float32, tiny Qwen3 models through the real trainer; not a CUDA claim"}
 
 
+#: the commit whose module_output.py the hybrid's sealed calibration (moi_prep_20261228_110428) ran: a09214c4...
+RECURRENT_BASE_COMMIT = "ea2728d3"
+RECURRENT_OUT = C.RESULTS / "moi_robust_compat.json"
+
+
+def compare_recurrent(root: Path = REPO) -> dict:
+    """The current term against the one the hybrid's sealed calibration ran, on the RECURRENT path (a shared block
+    supervised per logical call) without ``excluded_terms``: what Robust MOS Calibration reuses from that calibration
+    (the full-MOS readings) is the current code's computation on the same inputs."""
+    import hashlib
+    import tempfile
+    import torch
+    from aadistill.training import module_output as NEW
+    want = C.read_json(Path(root) / C.rel(C.RESULTS / "moi_calibration.json"))["identity"]["implementation"][
+        "files_sha256"][MODULE]
+    blob = git_blob(RECURRENT_BASE_COMMIT, MODULE)
+    if hashlib.sha256(blob).hexdigest() != want:
+        raise C.MOIError(f"{MODULE} at {RECURRENT_BASE_COMMIT} is not the hybrid calibration's {want[:12]}")
+    rows = []
+    with tempfile.TemporaryDirectory() as td:
+        base = Path(td)
+        OLD = load_sealed(blob, base / "module_output_hybrid_sealed.py")
+        for i, case in enumerate(CASES):
+            a = _run(OLD, case, base / f"old{i}", recurrent=True)
+            b = _run(NEW, case, base / f"new{i}", recurrent=True)
+            grads_equal = set(a["grads"]) == set(b["grads"]) and all(torch.equal(a["grads"][n], b["grads"][n])
+                                                                    for n in a["grads"])
+            id_diff = sorted(k for k in set(a["identity"]) | set(b["identity"])
+                             if a["identity"].get(k) != b["identity"].get(k))
+            rows.append({"case": {k: (list(v) if isinstance(v, tuple) else v) for k, v in case.items()},
+                         "outputs_equal": a["out"] == b["out"], "gradients_equal": grads_equal,
+                         "tensors_compared": len(a["grads"]), "layout_equal": a["layout"] == b["layout"],
+                         "objective_identity_equal": a["objective"] == b["objective"],
+                         "implementation_identity_differs_in": id_diff})
+    ok = all(r["outputs_equal"] and r["gradients_equal"] and r["layout_equal"] and r["objective_identity_equal"]
+             and r["implementation_identity_differs_in"] == ["source_sha256"] for r in rows)
+    return {"schema": SCHEMA, "status": "EQUAL" if ok else "DIFFERENT",
+            "sealed": {"commit": RECURRENT_BASE_COMMIT, "module_output_sha256": want,
+                       "bound_by": "the hybrid's sealed calibration moi_prep_20261228_110428 (results/moi_calibration.json)"},
+            "current": {"module_output_sha256": C.sha256_file(Path(root) / MODULE)},
+            "cases": rows,
+            "reading": ("on the recurrent path without excluded_terms the current term computes exactly what the hybrid "
+                        "calibration's computed on these inputs" if ok else
+                        "the implementations differ on the recurrent path: the sealed full-MOS readings are not reused"),
+            "scope": "CPU, float32, a tiny recurrent-depth student (block 0 at two logical layers) through the real "
+                     "trainer; not a CUDA claim"}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--recurrent", action="store_true",
+                    help="the recurrent path against the hybrid calibration's term (results/moi_robust_compat.json)")
     a = ap.parse_args(argv)
-    doc = compare()
+    doc, out = (compare_recurrent(), RECURRENT_OUT) if a.recurrent else (compare(), OUT)
     if a.write:
-        C.write_json(OUT, doc)
-        print(f"wrote {C.rel(OUT)}: {doc['status']}, differing {doc['differing_files']}")
+        C.write_json(out, doc)
+        print(f"wrote {C.rel(out)}: {doc['status']}")
     else:
         print(C.dumps(doc))
     return 0 if doc["status"] == "EQUAL" else 1

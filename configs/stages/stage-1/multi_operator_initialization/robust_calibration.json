@@ -1,0 +1,49 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.robust_calibration_design/v1",
+ "name": "Robust MOS Calibration (MOI)",
+ "status": "DESIGNED: the rule frozen and applied to the sealed records at $0 (robust_calibration.py analyze); the hybrid's gradient re-measurement PREPARED, not granted",
+ "decided_by": "maintainer brief 2026-12-29 (UTC): stop the round-1 pair training, prioritise the MOS coefficient's calibration against module-level outliers; the rule's parameters below are the brief's, fixed before any reading of them",
+ "question": "Keeping the MOS definition and the gradient-ratio target unchanged, does excluding persistent module-level outliers give a lambda that better reflects the supervision scale of the remaining modules?",
+ "identity": "its own design, beside round 1's design.json (never an edit of it): the round-1 training recipe (lambda 0.019, moi_train) and this calibration recipe are separate experiments; round 1's records, init, plans and measurements are unchanged",
+ "outlier_rule": {
+  "id": "persistent_upper_outliers/log1p_modified_z_v1",
+  "implementation": "src/aadistill/training/module_outliers.py",
+  "transform": "log1p of each term's unweighted mean relative squared error over the batch's KD rows",
+  "statistic": "modified z-score z_l = 0.6744897501960817 (x_l - median) / MAD (Iglewicz & Hoaglin 1993)",
+  "side": "upper only (z_l > threshold); a term is never excluded for being small",
+  "granularity": "logical position x module type (attention, ffn), each point read independently; a logical CALL of a shared block is its own term",
+  "batches": "MOS's eight registered calibration batches (the same blocks, KD mask, row rule and logical-position map as the original calibration)",
+  "parameters": {"threshold": 3.5, "min_batches": 5, "min_samples": 5},
+  "parameters_role": "threshold 3.5 and 5 of 8 are the brief's pre-set robust-statistics rule, not searched or tuned; min_samples 5 is this design's boundary rule (below it no upper outlier is identifiable; at 5 one extreme term among equal ones is still flagged under the MAD = 0 fallback, 5 / 1.2533 > 3.5)",
+  "boundaries": {
+   "non_finite_or_negative": "a numerical fault: refused, never filtered",
+   "insufficient_samples": "fewer than min_samples terms for a point: that batch flags nothing for the point, recorded as not testable",
+   "mad_zero": "the scale falls back to the mean absolute deviation from the median: z_l = (x_l - median) / (1.2533141373155003 MeanAD); no epsilon",
+   "all_equal": "MAD = MeanAD = 0: no outlier",
+   "empty_retained_set": "refused: the rule may never remove every term of a point",
+   "threshold_equality": "z_l equal to the threshold is not an outlier (strictly greater)"
+  }
+ },
+ "robust_objective": {
+  "definition": "L_MOS^robust = 1/2 (1/|S_A| sum_{l in S_A} L_A,l + 1/|S_F| sum_{l in S_F} L_F,l): attention and FFN each 1/2, each re-averaged over its retained terms",
+  "implementation": "loss.module_output.excluded_terms in src/aadistill/training/module_output.py: the excluded (logical position, point) terms are not built; nothing frozen, no gradient path cut; token reduction, KD mask, whole-batch reduction, teacher/student logical-position map, shared-parameter registration and checkpointing unchanged",
+  "frozen_set": "configs/stages/stage-1/multi_operator_initialization/robust_exclusion.json, written once by `robust_calibration.py freeze` from the analysis before any gradient is re-measured; the same set for all eight batches"
+ },
+ "lambda_rule": {
+  "base": "L_base = 0.25 L_CE + L_KD",
+  "rho": "rho_b^robust = ||grad L_MOS,b^robust||_2 / ||grad L_base,b||_2 on batch b at the BUILT UNTRAINED init (the trainer's own accumulation, pre-clip, over the unique trainable parameters: MOS's gradient passes)",
+  "value": "lambda_robust = round_2sf(0.25 / median_b rho_b^robust) (half up, MOS's round_sig)",
+  "forbidden": "never from the scalar losses' ratio before and after the exclusion, never by subtracting an excluded term's gradient norm: a real backward of the robust objective"
+ },
+ "training_objective_later": "L_train = 0.25 L_CE + L_KD + lambda_robust L_MOS with the FULL MOS (every logical position, both points); the exclusion serves the calibration only. Whether to warm lambda up, or to filter, clip or re-weight terms during training, is NOT decided here.",
+ "readouts_to_report": ["the full MOS gradient ratio per batch (reused from the sealed calibration when its identity conditions hold)", "the robust MOS gradient ratio per batch", "lambda_robust x the full MOS ratio", "lambda_robust x the robust MOS ratio", "attention and FFN gradient norms of each objective", "every batch's reading, its median and range"],
+ "readouts_role": "descriptive; none becomes an admission gate and no earlier hard check is restored",
+ "re_measurement": {
+  "model": "the hybrid moi_ffn4864_q24_u28 at its adopted untrained init 761ba4aa (never a checkpoint trained at lambda 0.019)",
+  "teacher": "the round's frozen teacher (Qwen/Qwen3-4B at its pinned revision)",
+  "data": "the original tokenizer, pack and eight registered batches",
+  "gpu": "one L40S",
+  "q24": "Q24 + MOS gets no GPU work when the rule finds no persistent outlier for it: its robust objective is the original one and its sealed gradients give lambda again"
+ },
+ "out_of_scope": ["any training of the hybrid or of Q24 (no round-1 continuation, no second seed)", "a coefficient search, or choosing 0.5, 2.5 or 3.8 by hand", "excluding a position by its index", "round 2 (registered, not prepared)"]
+}

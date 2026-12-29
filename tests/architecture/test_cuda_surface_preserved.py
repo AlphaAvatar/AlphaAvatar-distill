@@ -3136,6 +3136,27 @@ ROUNDS: tuple[tuple[str, str, dict[str, str]], ...] = (
         "src/aadistill/initialization/adapters/families.py":
             "NEW `BLOCK_FAMILIES` / `block_family`: the shipped family whose adapter describes one block of a custom "
             "family (aad_recurrent_depth -> qwen3); nothing registered, every existing function unchanged.",
+     }),    ("31361ab34fb1cabae50420a3821b5ef3dac9d015",
+     "Robust MOS Calibration prepared at $0 (maintainer brief 2026-12-29 UTC)",
+     {
+        "src/aadistill/training/module_output.py":
+            "SEMANTIC CHANGE: NEW optional `loss.module_output.excluded_terms` {point: [logical layer]} "
+            "(`excluded_terms`, `Layout.supervised`): the excluded (logical layer, point) terms are not built -- no "
+            "target captured, no student term added, no gradient from them -- and each point is re-averaged over its "
+            "retained layers (weight 1 / (P |S_p|)); a shared block's calls excluded independently (the call is still "
+            "counted); nothing frozen, no gradient path cut; refused: an unconfigured point, a layer out of range or "
+            "not an int, a repeat, a point left with no layer. Without the key (or with empty lists) every term, "
+            "weight, identity and number is the one before: tests/training/test_module_output_excluded.py (12: bit for "
+            "bit without the key, the retained-terms reference and its autograd, independent shared-block calls, "
+            "checkpointing, refusals) and scripts/stages/stage-1/multi_operator_initialization/compat.py (the ordinary "
+            "path against the sealed a2f93d21, the recurrent path against the hybrid calibration's a09214c4: EQUAL on "
+            "CPU). Unvalidated on CUDA until moi_recal.",
+        "src/aadistill/training/module_outliers.py":
+            "NEW: persistent upper outliers among per-term errors (log1p, modified z-score by MAD, upper side only; "
+            "MAD = 0 falls back to 1.2533 MeanAD; too few terms flag nothing; non-finite or negative refused; "
+            "persistent when flagged in at least min_batches; a point left with no retained term refused); the "
+            "thresholds are the caller's, no model or experiment named. CPU: tests/training/test_module_outliers.py "
+            "(18). Read by scripts/stages/stage-1/multi_operator_initialization/robust_calibration.py only.",
      }),
 )
 

@@ -1,0 +1,41 @@
+# A slow host starves the shared relay lock
+
+- **Date:** 2026-12-29 (UTC)
+- **Status:** not changed in code; recorded for review. The session was stopped by the maintainer for another reason
+  before a final was due.
+- **Where:** `moi_train_20261228_193605` (MOI pair session, pod `s5299ycmwdy119`); decisions in
+  `logs/stages/stage-1/multi_operator_initialization/budget/decisions.md` (2026-12-29).
+- **Applies to:** every pair session whose arms rotate save points through one relay lock
+  (`shared.pod.parallel_units.relay_lock`), and every final put whose verifying download runs on the pod.
+- **Cost:** none directly (training ran at full speed); about 3 h with no durable save point for either arm.
+
+## What happened
+
+The drawn host's inbound path fell from about 10 MB/s at setup to 0.27-2.4 MB/s during training. Each 21 GB save point
+is uploaded (12 MB/s) and then downloaded again in full to verify it, under the pair's one lock: Q24's first save
+point took 1.9 h. The hybrid's verifying download then stopped reading (05:38:58Z: no socket, no xet log line) and was
+waited out to its 3.06 h bound (killed 07:03:17Z, RELAY_UPLOAD_UNCERTAIN), leaving 5.2 GiB of scratch on the disk. The
+whole time the other arm's rotation waited, and so did BOTH drivers' evidence copies: the dev box secured nothing from
+02:09Z to 04:01Z.
+
+## Cause
+
+Three things share one wait: a save point's upload and verify, the other arm's rotation, and each driver's copy of its
+small evidence (the mirror's round blocks on the lock). The verify's timeout is sized from the plan's download floor
+(2.6 MB/s), so a stalled client is detected only at the bound. A fresh process on the same pod read the same relay at
+8.64 MB/s (xet) and 3.86 MB/s (plain HTTP): the stall was the one client's, not the network's.
+
+## Lesson
+
+- A stall is not slowness: watch the verifying download's byte count and restart it when it stops for minutes, rather
+  than waiting out a bound sized for the slowest healthy rate.
+- Keep the small evidence copy off the relay lock; it is what the dev box needs if the pod is lost.
+- Read the drawn host's relay rate at setup (the wheelhouse fetch measures it at $0) and state it, because the final's
+  verify has a fixed bound (76 min for an 8.1 GB final at 2.6 MB/s): at 0.27 MB/s a final would fail before
+  evaluation.
+
+## How to apply
+
+Before trusting a pair session's durability, check the rotation's first save point end to end (upload, verify,
+handoff, removal) and the evidence timestamps on the dev box; a gap of an hour in `secured` lines means a driver is
+waiting on the lock.

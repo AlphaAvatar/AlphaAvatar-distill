@@ -1,0 +1,102 @@
+{
+ "utc": "2026-12-29T08:24:37Z",
+ "rule": "streamed from the relay on the dev box and re-hashed against the uploader's recorded files_sha256; nothing written to disk",
+ "objects": [
+  {
+   "unit": "moi_ffn4864_q24_u28-s20260726",
+   "tag": "step_001104",
+   "prefix": "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/savepoints/step_001104",
+   "record_state": "uncertain",
+   "files": {
+    "model/config.json": {
+     "on_relay": true,
+     "bytes": 1947,
+     "recorded_bytes": 1947,
+     "sha256": "390b3d47b29e111b9d4c2558ca09bd3290b2a27f272f5e62adf4358bfe31d567",
+     "match": true,
+     "seconds": 0.3
+    },
+    "model/generation_config.json": {
+     "on_relay": true,
+     "bytes": 143,
+     "recorded_bytes": 143,
+     "sha256": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+     "match": true,
+     "seconds": 0.3
+    },
+    "model/model.safetensors": {
+     "on_relay": true,
+     "bytes": 8089100896,
+     "recorded_bytes": 8089100896,
+     "sha256": "9ff8a878c434f6f3ff081d400e587d90b15c6b73170f94be6871fe2ec0fe406b",
+     "match": true,
+     "seconds": 757.4
+    },
+    "resume_identity.json": {
+     "on_relay": true,
+     "bytes": 1398,
+     "recorded_bytes": 1398,
+     "sha256": "5607eac80f3410f276f736219406d46c981eb3e302a645d4df8c4475477e3624",
+     "match": true,
+     "seconds": 0.3
+    },
+    "trainer_state.pt": {
+     "on_relay": true,
+     "bytes": 13066774779,
+     "recorded_bytes": 13066774779,
+     "sha256": "26a1d8bea4f956c81d509644fd62e49239aae23f6247ab0705e0c66e9595575a",
+     "match": true,
+     "seconds": 1211.1
+    }
+   },
+   "complete": true,
+   "all_present_match": true
+  },
+  {
+   "unit": "mos_q24-s20260801",
+   "tag": "step_003312",
+   "prefix": "durable/stage1_multi_operator_initialization/mos_q24/mos_q24-s20260801/savepoints/step_003312",
+   "record_state": "uploading",
+   "files": {
+    "model/config.json": {
+     "on_relay": true,
+     "bytes": 1593,
+     "recorded_bytes": 1593,
+     "sha256": "972a2a55ddda216bd8ba50aace5a81723dcc1ee265580cb9fc1125aa368314a2",
+     "match": true,
+     "seconds": 0.3
+    },
+    "model/generation_config.json": {
+     "on_relay": true,
+     "bytes": 143,
+     "recorded_bytes": 143,
+     "sha256": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+     "match": true,
+     "seconds": 0.3
+    },
+    "model/model.safetensors": {
+     "on_relay": true,
+     "bytes": 8115497416,
+     "recorded_bytes": 8115497416,
+     "sha256": "779cc2c6cfdeed1122ef762db0aa6679acaaa4f81664d0ee19939e2453f1d8e0",
+     "match": true,
+     "seconds": 676.1
+    },
+    "resume_identity.json": {
+     "on_relay": true,
+     "bytes": 1107,
+     "recorded_bytes": 1107,
+     "sha256": "8ea992b43a252bc3c5b109a2d7c3a41cfe072c84e78aad4d073d2a73eda69bcf",
+     "match": true,
+     "seconds": 0.3
+    },
+    "trainer_state.pt": {
+     "on_relay": false,
+     "want": "06c512dce596a48de0fe2617015969b738dd44335dd01822d436766f8f9b2bbe"
+    }
+   },
+   "complete": false,
+   "all_present_match": true
+  }
+ ]
+}

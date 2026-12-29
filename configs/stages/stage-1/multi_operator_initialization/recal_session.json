@@ -1,0 +1,9 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.recal_session/v1",
+ "kind": "moi_recal",
+ "role": "the session terms of Robust MOS Calibration's one GPU measurement (robust_calibration.json :: re_measurement); its science is that design and the frozen robust_exclusion.json, never this file",
+ "driver": "scripts/stages/stage-1/multi_operator_initialization/recal_driver.py",
+ "gpu": {"type": "NVIDIA L40S", "count": 1, "cloud": "secure", "datacenter": "any with stock", "network_volume": "none"},
+ "container_disk_gb": 100,
+ "funding": "its own grant (budget/approvals/moi_recal_grant.json); never moi_train's or moi_prep's remainder"
+}

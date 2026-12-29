@@ -48,13 +48,15 @@ ROUND = C.rel(C.ROUND)
 DESIGN = C.rel(C.DESIGN)
 SEED2_DESIGN = C.rel(C.SEED2_DESIGN)
 PREP, TRAIN = C.kinds()["prep"], C.kinds()["train"]
+RECAL = C.recal_session()["kind"]
 ARMS = C.pair_arms()
 HYBRID = C.hybrid_arm()
 GIB = 2 ** 30
 DEV_BOX_RESERVE_BYTES = 2 * GIB
 SCRIPTS = tuple(f"scripts/stages/stage-1/multi_operator_initialization/{n}" for n in (
     "__init__.py", "common.py", "structure.py", "design.py", "compat.py", "coefficients.py", "plans.py", "inits.py",
-    "calibration.py", "prep_driver.py", "quote.py", "analysis.py", "launch.py")) + tuple(
+    "calibration.py", "prep_driver.py", "quote.py", "analysis.py", "launch.py", "robust_calibration.py",
+    "recal_driver.py", "recal_analysis.py")) + tuple(
     f"scripts/stages/stage-1/module_output_supervision/{n}" for n in (
         "__init__.py", "common.py", "design.py", "plans.py", "driver.py", "diagnostic.py", "numerics_resources.py",
         "analysis.py", "launch.py")) + (
@@ -154,8 +156,10 @@ def _dev_box(kind: str, dev: dict | None) -> list[str]:
         f"the dev box has {dev['free_gib']} GiB free, less than the session's evidence bound and the 2 GiB reserve"]
 
 
-def _derivations(root: Path) -> list[str]:
-    """The structure, selection, recurrent config, designs and plans are this tree's derivations."""
+def _derivations(root: Path, formal: bool = True) -> list[str]:
+    """The structure, selection, recurrent config, designs and plans are this tree's derivations (``formal=False``:
+    the expected plans only -- the recalibration reads the hybrid's expected unit config, never round 1's formal
+    plan or its coefficient)."""
     from stages.multi_operator_initialization import design as D
     from stages.multi_operator_initialization import plans as P
     from stages.multi_operator_initialization import structure as ST
@@ -168,9 +172,11 @@ def _derivations(root: Path) -> list[str]:
         if (Path(root) / C.rel(p)).read_text() != C.dumps(fn(root)):
             bad.append(f"{C.rel(p)} is not the derivation")
     try:
-        files = P.outputs(root, formal_hybrid=P.hybrid_formal_path().is_file())
+        files = P.outputs(root, formal_hybrid=formal and P.hybrid_formal_path().is_file())
     except Exception as exc:                                    # noqa: BLE001
         return bad + [f"the plans do not derive: {exc}"]
+    if not formal:                                              #: the plans themselves, not round 1's diff records
+        files = {p: t for p, t in files.items() if C.rel(p).startswith(C.rel(C.PLANS) + "/")}
     bad += [f"{C.rel(p)} is not the derivation" for p, t in files.items() if not p.is_file() or p.read_text() != t]
     return bad
 
@@ -230,6 +236,67 @@ def train_ready(arm: str | None, request: dict | None = None, root: Path = REPO,
             "checked_utc": C.utc(), "ok": not problems, "problems": problems, "checks": checks}
 
 
+def recal_conditions(root: Path) -> dict:
+    """The records the recalibration artifact binds by sha256: the hybrid's expected plan (its unit config), MOS's
+    design (the registered batches), the adopted init record, Robust MOS Calibration's design and its frozen
+    exclusion."""
+    from stages.multi_operator_initialization import inits as I
+    from stages.multi_operator_initialization import plans as P
+    root = Path(root)
+    return {"expected_plan_sha256": SE.sha256_file(root / C.rel(P.hybrid_expected_path())),
+            "mos_design_sha256": SE.sha256_file(C.source_path("design", root)),
+            "init_record_sha256": SE.sha256_file(root / I.adopted_path(HYBRID)),
+            "robust_design_sha256": SE.sha256_file(root / C.rel(C.ROBUST_DESIGN)),
+            "robust_exclusion_sha256": SE.sha256_file(root / C.rel(C.ROBUST_EXCLUSION))}
+
+
+def recal_completion(out: Path) -> dict:
+    """Why the recalibration session is not complete on its secured files (empty when it is): the report COMPLETE and
+    every registered batch's record present, of the recalibration's schema, made under the report's identity by a run
+    of its chain."""
+    from stages.multi_operator_initialization import prep_driver as PD
+    from stages.multi_operator_initialization import recal_driver as RD
+    out = Path(out)
+    bad = {}
+    rep = C.read_json(out / "report.json") if (out / "report.json").is_file() else {}
+    if rep.get("status") != "COMPLETE":
+        bad["report"] = f"the driver's report is {rep.get('status')!r}, not COMPLETE"
+    allowed = {rep.get("run_id"), *(rep.get("attempt_chain") or [])} - {None}
+    for b in PD.mos_diagnostic()["batches"]["block_indices"]:
+        p = RD.step_path(out, int(b["step"]))
+        r = C.read_json(p) if p.is_file() else {}
+        if r.get("schema") != RD.STEP_SCHEMA or r.get("identity") != rep.get("identity") or \
+                r.get("run_id") not in allowed:
+            bad[f"batch:{b['step']}"] = "missing, or made under another schema, identity or run"
+    return bad
+
+
+def recal_ready(arm: str | None, request: dict | None = None, root: Path = REPO, *, dev: dict | None = None) -> dict:
+    """``moi_recal``'s pre-issue checks: the frozen exclusion is this tree's analysis and excludes something for the
+    hybrid; the hybrid's init is adopted and legal; the measurement is still owed (no committed robust lambda); no
+    pod or volume; the dev box keeps its reserve."""
+    from stages.multi_operator_initialization import inits as I
+    from stages.multi_operator_initialization import recal_analysis as RA
+    from stages.multi_operator_initialization import robust_calibration as RC
+    request = request or {}
+    root = Path(root)
+    exclusion = RC.check(root)
+    if not exclusion:
+        sets = C.read_json(root / C.rel(C.ROBUST_EXCLUSION))["sets"]["hybrid"]["excluded_terms"]
+        if not any(sets.values()):
+            exclusion = ["the frozen exclusion excludes nothing for the hybrid: its sealed gradients are the robust "
+                         "ones; no GPU session is owed"]
+    ip = root / I.adopted_path(HYBRID)
+    init = (["the hybrid's init is not adopted"] if not ip.is_file() else I.record_problems(HYBRID, C.read_json(ip), root))
+    done = root / C.rel(RA.LAMBDA_RESULT)
+    checks = {"derivations": _derivations(root, formal=False), "exclusion": exclusion, "hybrid_init": init,
+              "owed": ([f"{C.rel(RA.LAMBDA_RESULT)} exists: the robust lambda is measured"] if done.is_file() else []),
+              "account": _account(request.get("position") or {}), "dev_box": _dev_box(RECAL, dev)}
+    problems = [f"{k}: {x}" for k, v in checks.items() for x in v]
+    return {"schema": "aadistill.stage1.multi_operator_initialization.readiness/v1", "kind": RECAL,
+            "checked_utc": C.utc(), "ok": not problems, "problems": problems, "checks": checks}
+
+
 def init_relay_bytes() -> int:
     """What the prep session adds to the relay: the hybrid's bf16 init, its config and mapping, and the margin."""
     st = C.read_json(C.STRUCTURE)["hybrid"]["final"]
@@ -253,16 +320,16 @@ def _teacher() -> tuple[str, str]:
 VARIANT = S.Variant(
     key="MOI", plan_id="stage1.multi_operator_initialization", logs=Path(C.rel(C.LOGS)),
     session_kind="stage1_multi_operator_initialization",
-    build_kinds={PREP: HYBRID},
+    build_kinds={PREP: HYBRID, RECAL: HYBRID},
     train_kinds={TRAIN: ARMS},
     pair_kinds={TRAIN: ARMS},
     pair_disk_gb={TRAIN: int(C.round_doc()["gpu"]["container_disk_gb"]["train_pair"])},
     kind_designs={TRAIN: {"mos_q24": SEED2_DESIGN}},
     identity_files=(ROUND, DESIGN, SEED2_DESIGN, C.rel(C.SELECTION), C.rel(C.RECURRENT_CONFIG), C.rel(C.STRUCTURE),
-                    C.rel(C.EXECUTION)),
+                    C.rel(C.EXECUTION), C.rel(C.ROBUST_DESIGN), C.rel(C.RECAL_SESSION)),
     artifact_spec=C.rel(C.ARTIFACTS),
     label="MOI", grant_prefix="", scripts=SCRIPTS,
-    issue_checks={PREP: prep_ready, TRAIN: train_ready},
+    issue_checks={PREP: prep_ready, TRAIN: train_ready, RECAL: recal_ready},
     custom={
         PREP: S.CustomKind(
             arm=HYBRID,
@@ -271,7 +338,16 @@ VARIANT = S.Variant(
             teacher=_teacher(), conditions=prep_conditions, completion=prep_completion,
             relay_need_bytes=init_relay_bytes(), evidence_bound_gib=0.5, local_assets=(),
             disk_gb=int(C.round_doc()["gpu"]["container_disk_gb"]["prep"]), takes_deadline=True,
-            driver_args="--vllm-python /opt/vllm/bin/python", host_admission=prep_admission)})
+            driver_args="--vllm-python /opt/vllm/bin/python", host_admission=prep_admission),
+        RECAL: S.CustomKind(
+            arm=HYBRID,
+            driver=C.recal_session()["driver"],
+            description=("MOI robust MOS recalibration: the hybrid's gradient passes on MOS's 8 registered batches at its "
+                         "adopted untrained init, the frozen persistent-outlier set excluded from the MOS term; "
+                         "nothing built, trained or saved"),
+            teacher=_teacher(), conditions=recal_conditions, completion=recal_completion,
+            relay_need_bytes=0, evidence_bound_gib=0.2, local_assets=(),
+            disk_gb=int(C.recal_session()["container_disk_gb"]), takes_deadline=True, host_admission=prep_admission)})
 STUDY = VARIANT.study()
 
 

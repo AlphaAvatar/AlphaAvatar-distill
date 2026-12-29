@@ -1,0 +1,409 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "moi_train_20261228_193605",
+ "kind": "moi_train",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_train_20261228_193605",
+ "arms": {
+  "moi_ffn4864_q24_u28": {
+   "session": {
+    "schema": "aadistill.stage1.single_operator_budget.phase2_session_completion/v1",
+    "arm": "moi_ffn4864_q24_u28",
+    "complete": false,
+    "finals": {
+     "moi_ffn4864_q24_u28-s20260726": {
+      "problems": [
+       "moi_ffn4864_q24_u28-s20260726: no final.json (no final weights secured)"
+      ],
+      "model_safetensors_sha256": null
+     }
+    },
+    "sets": {
+     "moi_ffn4864_q24_u28_s20260726/H-T": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ],
+       "model_identity": [
+        "moi_ffn4864_q24_u28_s20260726 has no verified final weights in /home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_train_20261228_193605/store/out/moi_ffn4864_q24_u28"
+       ]
+      },
+      "binding": {
+       "target": "moi_ffn4864_q24_u28_s20260726",
+       "arm": "moi_ffn4864_q24_u28",
+       "seed": 20260726,
+       "unit": "moi_ffn4864_q24_u28-s20260726",
+       "mode": "H-T",
+       "protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+       "weights_sha256": null
+      },
+      "protocol_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+     },
+     "moi_ffn4864_q24_u28_s20260726/H-N": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ],
+       "model_identity": [
+        "moi_ffn4864_q24_u28_s20260726 has no verified final weights in /home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_train_20261228_193605/store/out/moi_ffn4864_q24_u28"
+       ]
+      },
+      "binding": {
+       "target": "moi_ffn4864_q24_u28_s20260726",
+       "arm": "moi_ffn4864_q24_u28",
+       "seed": 20260726,
+       "unit": "moi_ffn4864_q24_u28-s20260726",
+       "mode": "H-N",
+       "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+       "weights_sha256": null
+      },
+      "protocol_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+     }
+    },
+    "modes": [],
+    "n_sets": 2,
+    "n_complete": 0
+   },
+   "final_placement": "relay",
+   "final_retention": {
+    "status": "INCOMPLETE",
+    "missing": {
+     "moi_ffn4864_q24_u28-s20260726/final": "no verified final record with its files in the secured evidence"
+    }
+   },
+   "status": "INCOMPLETE",
+   "unfinished": {
+    "finals": {
+     "moi_ffn4864_q24_u28-s20260726": [
+      "moi_ffn4864_q24_u28-s20260726: no final.json (no final weights secured)"
+     ]
+    },
+    "sets": {
+     "moi_ffn4864_q24_u28_s20260726/H-T": {
+      "coverage": [
+       "fluid_reasoning_720__dev_v1: no generations",
+       "stage3_capability_846__math_verified: no generations",
+       "stage3_capability_846__gsm8k: no generations",
+       "stage3_capability_846__multihop: no generations",
+       "stage3_capability_846__rag: no generations",
+       "stage3_capability_846__answerability_paired: no generations",
+       "stage3_capability_846__safety_paired: no generations",
+       "stage3_capability_846__knowledge: no generations",
+       "stage3_capability_846__eval_behavior_v0: no generations",
+       "stage3_legacy_150__items: no generations"
+      ],
+      "formal_report": [
+       "not scorable: units without generations"
+      ],
+      "model_identity": [
+       "moi_ffn4864_q24_u28_s20260726 has no verified final weights in /home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_train_20261228_193605/store/out/moi_ffn4864_q24_u28"
+      ]
+     },
+     "moi_ffn4864_q24_u28_s20260726/H-N": {
+      "coverage": [
+       "fluid_reasoning_720__dev_v1: no generations",
+       "stage3_capability_846__math_verified: no generations",
+       "stage3_capability_846__gsm8k: no generations",
+       "stage3_capability_846__multihop: no generations",
+       "stage3_capability_846__rag: no generations",
+       "stage3_capability_846__answerability_paired: no generations",
+       "stage3_capability_846__safety_paired: no generations",
+       "stage3_capability_846__knowledge: no generations",
+       "stage3_capability_846__eval_behavior_v0: no generations",
+       "stage3_legacy_150__items: no generations"
+      ],
+      "formal_report": [
+       "not scorable: units without generations"
+      ],
+      "model_identity": [
+       "moi_ffn4864_q24_u28_s20260726 has no verified final weights in /home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_train_20261228_193605/store/out/moi_ffn4864_q24_u28"
+      ]
+     }
+    },
+    "final_retention": {
+     "moi_ffn4864_q24_u28-s20260726/final": "no verified final record with its files in the secured evidence"
+    }
+   }
+  },
+  "mos_q24": {
+   "session": {
+    "schema": "aadistill.stage1.single_operator_budget.phase2_session_completion/v1",
+    "arm": "mos_q24",
+    "complete": false,
+    "finals": {
+     "mos_q24-s20260801": {
+      "problems": [
+       "mos_q24-s20260801: no final.json (no final weights secured)"
+      ],
+      "model_safetensors_sha256": null
+     }
+    },
+    "sets": {
+     "mos_q24_s20260801/H-T": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ],
+       "model_identity": [
+        "mos_q24_s20260801 has no verified final weights in /home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_train_20261228_193605/store/out/mos_q24"
+       ]
+      },
+      "binding": {
+       "target": "mos_q24_s20260801",
+       "arm": "mos_q24",
+       "seed": 20260801,
+       "unit": "mos_q24-s20260801",
+       "mode": "H-T",
+       "protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+       "weights_sha256": null
+      },
+      "protocol_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+     },
+     "mos_q24_s20260801/H-N": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ],
+       "model_identity": [
+        "mos_q24_s20260801 has no verified final weights in /home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_train_20261228_193605/store/out/mos_q24"
+       ]
+      },
+      "binding": {
+       "target": "mos_q24_s20260801",
+       "arm": "mos_q24",
+       "seed": 20260801,
+       "unit": "mos_q24-s20260801",
+       "mode": "H-N",
+       "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+       "weights_sha256": null
+      },
+      "protocol_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+     }
+    },
+    "modes": [],
+    "n_sets": 2,
+    "n_complete": 0
+   },
+   "final_placement": "relay",
+   "final_retention": {
+    "status": "INCOMPLETE",
+    "missing": {
+     "mos_q24-s20260801/final": "no verified final record with its files in the secured evidence"
+    }
+   },
+   "status": "INCOMPLETE",
+   "unfinished": {
+    "finals": {
+     "mos_q24-s20260801": [
+      "mos_q24-s20260801: no final.json (no final weights secured)"
+     ]
+    },
+    "sets": {
+     "mos_q24_s20260801/H-T": {
+      "coverage": [
+       "fluid_reasoning_720__dev_v1: no generations",
+       "stage3_capability_846__math_verified: no generations",
+       "stage3_capability_846__gsm8k: no generations",
+       "stage3_capability_846__multihop: no generations",
+       "stage3_capability_846__rag: no generations",
+       "stage3_capability_846__answerability_paired: no generations",
+       "stage3_capability_846__safety_paired: no generations",
+       "stage3_capability_846__knowledge: no generations",
+       "stage3_capability_846__eval_behavior_v0: no generations",
+       "stage3_legacy_150__items: no generations"
+      ],
+      "formal_report": [
+       "not scorable: units without generations"
+      ],
+      "model_identity": [
+       "mos_q24_s20260801 has no verified final weights in /home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_train_20261228_193605/store/out/mos_q24"
+      ]
+     },
+     "mos_q24_s20260801/H-N": {
+      "coverage": [
+       "fluid_reasoning_720__dev_v1: no generations",
+       "stage3_capability_846__math_verified: no generations",
+       "stage3_capability_846__gsm8k: no generations",
+       "stage3_capability_846__multihop: no generations",
+       "stage3_capability_846__rag: no generations",
+       "stage3_capability_846__answerability_paired: no generations",
+       "stage3_capability_846__safety_paired: no generations",
+       "stage3_capability_846__knowledge: no generations",
+       "stage3_capability_846__eval_behavior_v0: no generations",
+       "stage3_legacy_150__items: no generations"
+      ],
+      "formal_report": [
+       "not scorable: units without generations"
+      ],
+      "model_identity": [
+       "mos_q24_s20260801 has no verified final weights in /home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_train_20261228_193605/store/out/mos_q24"
+      ]
+     }
+    },
+    "final_retention": {
+     "mos_q24-s20260801/final": "no verified final record with its files in the secured evidence"
+    }
+   }
+  }
+ },
+ "status": "INCOMPLETE",
+ "unfinished": {
+  "moi_ffn4864_q24_u28": {
+   "finals": {
+    "moi_ffn4864_q24_u28-s20260726": [
+     "moi_ffn4864_q24_u28-s20260726: no final.json (no final weights secured)"
+    ]
+   },
+   "sets": {
+    "moi_ffn4864_q24_u28_s20260726/H-T": {
+     "coverage": [
+      "fluid_reasoning_720__dev_v1: no generations",
+      "stage3_capability_846__math_verified: no generations",
+      "stage3_capability_846__gsm8k: no generations",
+      "stage3_capability_846__multihop: no generations",
+      "stage3_capability_846__rag: no generations",
+      "stage3_capability_846__answerability_paired: no generations",
+      "stage3_capability_846__safety_paired: no generations",
+      "stage3_capability_846__knowledge: no generations",
+      "stage3_capability_846__eval_behavior_v0: no generations",
+      "stage3_legacy_150__items: no generations"
+     ],
+     "formal_report": [
+      "not scorable: units without generations"
+     ],
+     "model_identity": [
+      "moi_ffn4864_q24_u28_s20260726 has no verified final weights in /home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_train_20261228_193605/store/out/moi_ffn4864_q24_u28"
+     ]
+    },
+    "moi_ffn4864_q24_u28_s20260726/H-N": {
+     "coverage": [
+      "fluid_reasoning_720__dev_v1: no generations",
+      "stage3_capability_846__math_verified: no generations",
+      "stage3_capability_846__gsm8k: no generations",
+      "stage3_capability_846__multihop: no generations",
+      "stage3_capability_846__rag: no generations",
+      "stage3_capability_846__answerability_paired: no generations",
+      "stage3_capability_846__safety_paired: no generations",
+      "stage3_capability_846__knowledge: no generations",
+      "stage3_capability_846__eval_behavior_v0: no generations",
+      "stage3_legacy_150__items: no generations"
+     ],
+     "formal_report": [
+      "not scorable: units without generations"
+     ],
+     "model_identity": [
+      "moi_ffn4864_q24_u28_s20260726 has no verified final weights in /home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_train_20261228_193605/store/out/moi_ffn4864_q24_u28"
+     ]
+    }
+   },
+   "final_retention": {
+    "moi_ffn4864_q24_u28-s20260726/final": "no verified final record with its files in the secured evidence"
+   }
+  },
+  "mos_q24": {
+   "finals": {
+    "mos_q24-s20260801": [
+     "mos_q24-s20260801: no final.json (no final weights secured)"
+    ]
+   },
+   "sets": {
+    "mos_q24_s20260801/H-T": {
+     "coverage": [
+      "fluid_reasoning_720__dev_v1: no generations",
+      "stage3_capability_846__math_verified: no generations",
+      "stage3_capability_846__gsm8k: no generations",
+      "stage3_capability_846__multihop: no generations",
+      "stage3_capability_846__rag: no generations",
+      "stage3_capability_846__answerability_paired: no generations",
+      "stage3_capability_846__safety_paired: no generations",
+      "stage3_capability_846__knowledge: no generations",
+      "stage3_capability_846__eval_behavior_v0: no generations",
+      "stage3_legacy_150__items: no generations"
+     ],
+     "formal_report": [
+      "not scorable: units without generations"
+     ],
+     "model_identity": [
+      "mos_q24_s20260801 has no verified final weights in /home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_train_20261228_193605/store/out/mos_q24"
+     ]
+    },
+    "mos_q24_s20260801/H-N": {
+     "coverage": [
+      "fluid_reasoning_720__dev_v1: no generations",
+      "stage3_capability_846__math_verified: no generations",
+      "stage3_capability_846__gsm8k: no generations",
+      "stage3_capability_846__multihop: no generations",
+      "stage3_capability_846__rag: no generations",
+      "stage3_capability_846__answerability_paired: no generations",
+      "stage3_capability_846__safety_paired: no generations",
+      "stage3_capability_846__knowledge: no generations",
+      "stage3_capability_846__eval_behavior_v0: no generations",
+      "stage3_legacy_150__items: no generations"
+     ],
+     "formal_report": [
+      "not scorable: units without generations"
+     ],
+     "model_identity": [
+      "mos_q24_s20260801 has no verified final weights in /home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_train_20261228_193605/store/out/mos_q24"
+     ]
+    }
+   },
+   "final_retention": {
+    "mos_q24-s20260801/final": "no verified final record with its files in the secured evidence"
+   }
+  }
+ },
+ "checked_utc": "2026-12-29T07:38:21Z"
+}

@@ -274,3 +274,63 @@
   before the launch the real driver's `main` is run on the dev box for BOTH arms with attempt 2's real artifact and
   the committed plans, up to the training call (only the teacher lookup, the GPU engine check and the trainer stood
   in).
+
+## 2026-12-29 (UTC) — moi_train attempt 2 stopped by the maintainer; kind closed; Robust MOS Calibration prepared at $0
+
+- `moi_train_20261228_193605` (session commit 31361ab3): 42 capacity refusals ($0) from 19:39Z; pod `s5299ycmwdy119`
+  created 23:10:03Z at $2.18/h; a slow host (SSH after 12.0 min; relay downloads about 10 MB/s; setup 24.4 min,
+  attempt 1's host took 3.5); the hybrid's engine check 16.7 min (PASSED 00:03:50Z); barrier release and TRAIN_START of
+  both arms 00:04:05Z. Measured 6.93 s/step (hybrid) and 6.62 s/step (Q24 + MOS seed 20260801); 43.7 / 44.1 GiB of
+  the L40S's 46 GB. Save points at step 1104: the pair's one relay lock serialized them; Q24's upload + verifying
+  download took 1.9 h; the hybrid's verifying download stalled (the xet client stopped reading at 05:38:58Z) and was
+  killed at its 3.06 h bound (07:03:17Z, RELAY_UPLOAD_UNCERTAIN, the registered behaviour); its 5.2 GiB leftover
+  scratch directory removed with no handle open (07:03:39Z).
+- Maintainer orders: (1) stop the hybrid arm -- its module-output MSE stayed at 1.00-1.14 from about step 100 under
+  the fixed lambda 0.019 recipe; keep Q24 + MOS seed 2; (2) stop the whole task, seed 2 included; (3) the revised
+  brief: cancel both arms' continuation, retries, resumption and formal evaluation; prioritise the robust MOS
+  calibration. Executed: SIGTERM to the hybrid trainer's PID only (07:23:03Z; last logged step 3770; every process
+  of the pod shared one process group, so nothing group-wide was signalled), SIGTERM to the Q24 trainer's PID only
+  (07:33:50Z; last logged step 4040); both trainers' own logs, configs and run manifests copied to the dev box
+  (`runs/<run>/evidence/<unit>/train_at_stop/`); pod deleted by the operator (07:35:02Z), the launcher read
+  POD_GONE (07:35:58Z), EXIT=11, its watchdog gone; the account holds no pod and no volume.
+- What survived: the relay holds the hybrid's step_001104 (5 files; its verifying download on the pod never finished;
+  stream re-hashed on the dev box after the stop, all 5 match the uploader's sha256 at 08:24:37Z,
+  `closeout/relay_verify_after_stop.json`), Q24's step_001104 (verified and
+  handed off), Q24's step_003312 PARTIAL (4 of 5 files, no trainer_state.pt: not a resumable save point), and the
+  hybrid's untrained init. Lost with the pod: both arms' local step_003312 (the only complete copies; the
+  maintainer's stop order came before an off-pod copy could finish -- pod to dev box measured 0.75 MB/s, about 8 h).
+- Money: the emergency path (POD_GONE) records no cost, so `runtime/session.json :: cost` was written from the
+  runner's own start (createdAt 23:10:03.725Z) to the POD_GONE read (07:35:58Z), 505.9 min, marked `reconstructed`,
+  and the closeout re-run: $18.6121 all-in ($18.3812 GPU + $0.2308 disk). Kind total $19.2782 of $63.5329; the
+  $44.2547 left is VOID. Provider REST v2 (`budget/provider/runpod_billing_v2_2026-12-29T1001Z.json`), fully posted:
+  $19.2400 for both pods (attempt 1 $0.6583; attempt 2 $18.5818 for 505.0 billed minutes against the recorded
+  $18.6121), equal to the balance's fall over both attempts; at 09:58Z the account held no pod, volume or endpoint,
+  spent $0/h and its balance ($47.0122) had not moved since 07:57Z. moi_train CLOSED
+  (`approvals/moi_train_grant.json :: kinds.moi_train.closed`), both arms MAINTAINER_EARLY_TERMINATION: no formal
+  comparison, not a structural NO_GO of the hybrid, not a finding that lambda is the only cause, no cross-seed
+  evidence for Q24. Q24 + MOS seed 20260726 stays the comparator.
+- Robust MOS Calibration (maintainer brief 2026-12-29, $0): design `configs/.../robust_calibration.json` (its own
+  identity beside round 1's); rule `persistent_upper_outliers/log1p_modified_z_v1` (`src/aadistill/training/
+  module_outliers.py`: log1p, modified z by MAD > 3.5, upper side only, at least 5 of the 8 registered batches,
+  attention and FFN independently, logical position x module type; boundary rules: non-finite refused, fewer than 5
+  terms not testable, MAD = 0 -> 1.2533 MeanAD, every value equal -> none, an empty retained set refused). Applied to
+  the sealed records (`robust_calibration.py analyze`, `results/moi_robust_outliers.json`): Q24 + MOS none (FFN
+  position 3 in 4 of 8, attention 31 in 1 of 8), its sealed gradients give lambda 3.8 again (raw 3.7685); the hybrid's
+  FFN at logical positions 3, 4, 7, 13 (0-based; 7, 8, 8, 8 of 8 batches), attention none (31 in 2 of 8, FFN 15 and
+  16 in 4 of 8); the four carry 98.2% of the FFN term and 95.75% of the joint MOS (batch medians), the joint MOS
+  29.2 -> 1.30. Frozen once before any gradient re-measurement (`configs/.../robust_exclusion.json`).
+- Core: `loss.module_output.excluded_terms` (excluded terms not built, each point re-averaged over its retained
+  terms, no parameter frozen, no path cut; absent = the term before, bit for bit) with its tests; the compatibility
+  records `results/moi_mos_compat.json` (ordinary path vs the sealed a2f93d21) and `results/moi_robust_compat.json`
+  (recurrent path vs the hybrid calibration's a09214c4) EQUAL on CPU -- so MOS's 3.8 and the hybrid's sealed
+  0.019 calibration still stand for the computation they measured (`calibration.identity_matches`).
+- GPU chain prepared, NOT granted, NOT issued: kind `moi_recal` (`recal_session.json`, `recal_driver.py`: the
+  hybrid's four MOS gradient passes per registered batch at the adopted untrained init 761ba4aa with the frozen set
+  excluded; the base and attention passes re-measured beside the sealed ones as the reuse check; nothing built,
+  smoke-tested, engineered or trained); readout `recal_analysis.py lambda` (lambda_robust = round_2sf(0.25 / median
+  rho_robust), the full and robust ratios, lambda_robust times each, attention / FFN norms; COMPUTED, not frozen).
+  Quote (live 07:57Z, `results/moi_recal_quote.json`, `plans/proposal_moi_recal.json`): one secure L40S at <= $1.11/h,
+  100 GB container disk, no volume; expected 21.7 billed minutes, $0.41; cap $1.7151 all-in (driver bound 36.5 min =
+  1.5 x the measured 7.1 + the init's relay fetch at the plan's 2.6 MB/s floor 25.9 min; hard stop 90.3 min); need
+  $2.7151 with the $1.00 reserve; balance $47.0122, $46.9417 under the $1,635 project cap. Q24 needs no GPU work.
+  READY_FOR_REVIEW.
