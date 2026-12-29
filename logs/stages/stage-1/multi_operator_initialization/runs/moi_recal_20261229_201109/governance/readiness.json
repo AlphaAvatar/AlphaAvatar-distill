@@ -1,0 +1,16 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.readiness/v1",
+ "kind": "moi_recal",
+ "checked_utc": "2026-12-29T12:11:19Z",
+ "ok": true,
+ "problems": [],
+ "checks": {
+  "derivations": [],
+  "exclusion": [],
+  "pod_contract": [],
+  "hybrid_init": [],
+  "owed": [],
+  "account": [],
+  "dev_box": []
+ }
+}
