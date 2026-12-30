@@ -81,6 +81,9 @@ def problems(d: dict, arm: str, root: Path = C.REPO) -> list[str]:
     """The standing of the coefficient an MOI design gives ``arm`` (empty when it stands): the design's OWN record
     decides -- the robust recipe's frozen 7.2 (`robust_recipe.coefficient_problems`), the hybrid's round-1 0.019, or
     MOS's 3.8 for the second seed."""
+    from stages.multi_operator_initialization import round2 as R2
+    if R2.is_arm(arm, root):
+        return R2.coefficient_problems(d, arm, root)
     rec = ((d.get("training") or {}).get("coefficient") or {}).get("record")
     if rec == C.rel(C.ROBUST_COEFFICIENT):
         from stages.multi_operator_initialization import robust_recipe as RR

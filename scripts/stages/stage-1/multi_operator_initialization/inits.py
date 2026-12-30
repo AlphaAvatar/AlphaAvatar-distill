@@ -41,7 +41,10 @@ def adopted_path(arm: str) -> str:
 
 def design_execution(d: dict, arm: str, root: Path = C.REPO) -> tuple[dict, dict]:
     """The recurrent config (path, sha256) and execution the design fixes for ``arm``, each checked against the files:
-    the config's bytes, and the structure's schedule (`structure.py`)."""
+    the config's bytes, and the structure's schedule (`structure.py`; a round-2 arm's: `round2.design_execution`)."""
+    from stages.multi_operator_initialization import round2 as R2
+    if R2.is_arm(arm, root):
+        return R2.design_execution(d, arm, root)
     ex = (d["arms"].get(arm) or {}).get("execution") or {}
     ref = ex.get("recurrent_config") or {}
     p = Path(root) / str(ref.get("path"))
@@ -54,7 +57,11 @@ def design_execution(d: dict, arm: str, root: Path = C.REPO) -> tuple[dict, dict
 
 
 def record_problems(arm: str, rec: dict, root: Path = C.REPO, *, smoke: dict | None = None) -> list[str]:
-    """Why ``rec`` is not a legal adopted init of ``arm`` (module docstring); empty when it is."""
+    """Why ``rec`` is not a legal adopted init of ``arm`` (module docstring; a round-2 arm's:
+    `round2.record_problems`); empty when it is."""
+    from stages.multi_operator_initialization import round2 as R2
+    if R2.is_arm(arm, root):
+        return R2.record_problems(arm, rec, root, smoke=smoke)
     bad = []
     if rec.get("schema") != SCHEMA or rec.get("status") != "COMPLETE" or rec.get("arm") != arm:
         return [f"not a COMPLETE {SCHEMA} record of {arm}"]

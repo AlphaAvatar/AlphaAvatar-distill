@@ -30,6 +30,7 @@
   "reconstruction_recipe",
   "references_at_deletion",
   "relay_hash_verified",
+  "relay_history_only",
   "relay_path",
   "resumable_after_deletion",
   "retention_tier",
@@ -48,10 +49,10 @@
  "note": "A tombstone is the precondition for deletion. Every entry carries the hash, the reason, whether reconstruction is possible, the recipe and its cost, and where the frozen results live. A scientific conclusion must never depend on a file still happening to exist at some path.",
  "totals": {
   "_owner": "the active-tombstone accounting. Derive counts and bytes from here, not by summing the list and hoping the caller remembered to skip withdrawals.",
-  "tombstones_total": 215,
-  "active": 212,
-  "active_retired_bytes": 1046881734830,
-  "active_retired_human": "974.985 GiB",
+  "tombstones_total": 216,
+  "active": 213,
+  "active_retired_bytes": 1046886078520,
+  "active_retired_human": "974.989 GiB",
   "withdrawn": 3,
   "withdrawn_ids": [
    "devbox_20261201_sob1_depth_only_init_copy",
@@ -15406,6 +15407,88 @@
      "shared_oids_kept": [],
      "freed_bytes": 8115497416,
      "error": null
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_20261230_e5_arm_r_corpora_attempt7_f646ca9e8b1a2225",
+   "historical_paths": [
+    "e5_start/e5_arm_r_corpora.tar.gz"
+   ],
+   "store": "relay",
+   "relay_path": "e5_start/e5_arm_r_corpora.tar.gz",
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "E5",
+   "seed": null,
+   "scientific_role": "E5 attempt 7's retained arm-R corpora tarball (2026-08-07): a history-only LFS object at e5_start/e5_arm_r_corpora.tar.gz, replaced in HEAD by attempt 8's 867029be... (the same uncompressed tar 9c0adb21...)",
+   "weights_sha256": "f646ca9e8b1a2225a8dd4c0f9be4c12005754a3ebb41c148d8d184a3e7d7a4bf",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 4343690,
+   "size_human": "4.14 MiB",
+   "n_files": 1,
+   "members": [
+    {
+     "path": "e5_start/e5_arm_r_corpora.tar.gz",
+     "size_bytes": 4343690,
+     "sha256": "f646ca9e8b1a2225a8dd4c0f9be4c12005754a3ebb41c148d8d184a3e7d7a4bf"
+    }
+   ],
+   "references_at_deletion": [
+    "docs/stages/stage-1/multi_operator_initialization/ROBUST_RESULT.md",
+    "logs/maintenance/decisions.md",
+    "logs/maintenance/inventories/checkpoint_registry.json",
+    "logs/stages/stage-1/depth_end_residual_selection/storage/inventory_2026-12-06T1048Z.json",
+    "logs/stages/stage-1/depth_margin_selection/storage/inventory_2026-12-03T1020Z.json",
+    "logs/stages/stage-1/depth_recurrence/plans/storage_plan.json",
+    "logs/stages/stage-1/multi_operator_initialization/budget/decisions.md",
+    "logs/state/artifact_manifests.md",
+    "scripts/stages/stage-3/e5/e5_driver.py",
+    "tests/integration/test_pod_script_paths.py"
+   ],
+   "deletion_criterion": "byte_identical_duplicate",
+   "deletion_criterion_meaning": "byte-identical to a copy that survives",
+   "reason_physical_weights_deleted": "no consumer; byte-identical to the dev-box copy; the same content is the HEAD object 867029be... and the six members are inside e5_arm_r.tar.gz (e2cbbd45...), their sha256 pinned in verify_staged_r.py and e5_registration.json (logs/maintenance/decisions.md, 2026-12-30)",
+   "canonical_surviving_evidence": "/home/ecs-user/aad-artifacts/e5/side7/artifacts/audit/e5_arm_r_corpora.tar.gz; relay HEAD e5_start/e5_arm_r_corpora.tar.gz (867029be...); logs/stages/stage-3/e5/analyses/e5_registration.json",
+   "relay_hash_verified": true,
+   "reconstruction_recipe": "copy the dev-box file",
+   "reconstruction_kind": "copy",
+   "byte_identical_reconstruction": "not_verified",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [
+    {
+     "location": "/home/ecs-user/aad-artifacts/e5/side7/artifacts/audit/e5_arm_r_corpora.tar.gz",
+     "kind": "local",
+     "verified": "every member's size and sha256 match",
+     "members": 1
+    }
+   ],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": null,
+   "frozen_results_location": null,
+   "maintainer_decision": "logs/maintenance/decisions.md 2026-12-30 (UTC): the maintainer's fifth MOI brief, section 三.2, retires the leftover LFS object once the audit finds no consumer and no unique-copy risk (it found neither)",
+   "relay_history_only": {
+    "object_sha256": "f646ca9e8b1a2225a8dd4c0f9be4c12005754a3ebb41c148d8d184a3e7d7a4bf",
+    "head_at_its_path": {
+     "path": "e5_start/e5_arm_r_corpora.tar.gz",
+     "sha256": "867029bece693a6c7bb4f8d120f838db5cb8356fc08172444f2e4e1fa5c32db9",
+     "head_revision": "36c0a6b80ebb28a61253d58f9856be33561fc9f2"
+    },
+    "rule": "no HEAD path carried this object; its path (if present) serves another object, left unchanged"
+   },
+   "deleted_utc": "2026-12-30T16:14:06+00:00",
+   "tombstone_written_utc": "2026-12-30T16:13:47+00:00",
+   "deletion": {
+    "status": "DELETED",
+    "relay_commit": null,
+    "method": "permanently_delete_lfs_files(rewrite_history=True) on the one history-only LFS object",
+    "lfs_bytes_before": 35267073986,
+    "lfs_bytes_after": 35262730296,
+    "freed_bytes": 4343690,
+    "verified": {
+     "oid_left": [],
+     "head_at_its_path_after": "867029bece693a6c7bb4f8d120f838db5cb8356fc08172444f2e4e1fa5c32db9",
+     "head_unchanged": true
     }
    }
   }

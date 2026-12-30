@@ -28,6 +28,11 @@ Per unit, as SOB1's (`single_operator_budget.train_driver` module docstring): a 
 restored, never retrained; training happens only when no final exists; a set is complete only on its files, and only
 the items no proven part holds are generated. The session ends ``SESSION_COMPLETE`` only when the arm's two finals
 are durable and its four sets complete (`completion.session`).
+
+From the contract to the terminal path, the container's memory (its cgroup's limit, usage, peak, ``memory.stat``
+categories and OOM events; the host's ``/proc/meminfo`` beside them, labelled as the host's) is sampled and kept per
+phase in ``container_memory.json`` (`start_memory_record`, `MEMORY_PHASES`), with its summary in units.json. A record
+only: nothing in the session reads it, and it changes no training, ordering, gate or exit.
 """
 from __future__ import annotations
 
@@ -48,10 +53,49 @@ from shared.pod.parallel_units import LEDGER_ENV as PU_LEDGER_ENV  # noqa: E402
 from stages.depth_merge import common as DC  # noqa: E402
 
 SCHEMA = "aadistill.dmr1.train_units/v1"
+#: the container's memory through the session (`shared.pod.container_memory`), beside units.json in the evidence
+MEMORY_FILE = "container_memory.json"
+#: the markers that open a phase of that record (`memory_phase`): the phase is named with the marker's own fields
+#: (``train:<unit>``, ``persist_final:<unit>``, ``eval:<unit>:<mode>``) and runs to the next marker that opens one;
+#: every other marker is recorded inside the phase it falls in. ``persist_final`` is the final's securing after its
+#: training (upload, verifying download, handoff); a final already on the pod at the start is secured inside the
+#: phase before it, which no marker separates
+MEMORY_PHASES = {"CONTRACT_OK": "prepare", "ENGINE_CHECK_START": "engine_check", "ENGINE_CHECK_PASSED": "prepare",
+                 "TRAIN_START": "train", "TRAINED": "persist_final", "FINAL_DURABLE": "final_durable",
+                 "EVAL_START": "eval", "EVAL_DONE": "after_eval", "UNIT_DONE": "after_unit",
+                 "SESSION_COMPLETE": "closeout"}
 
 
 class DriverError(RuntimeError):
     pass
+
+
+def memory_phase(marker: str) -> str | None:
+    """The phase ``marker`` opens in the container's memory record (`MEMORY_PHASES`), or None."""
+    head, _, rest = str(marker).partition(":")
+    name = MEMORY_PHASES.get(head)
+    return None if name is None else f"{name}:{rest}" if rest else name
+
+
+def start_memory_record(out: Path, attempt: str) -> tuple[object | None, dict]:
+    """The container's memory sampled from here to the terminal path (`shared.pod.container_memory.Sampler`, into
+    ``out/container_memory.json``), and what units.json says of it. A record, never a gate: nothing in the session
+    reads it, and a monitor that does not start is recorded and the session goes on without it."""
+    try:
+        from shared.pod.container_memory import Sampler
+        return (Sampler(Path(out) / MEMORY_FILE, phase="prepare", attempt=attempt).start(),
+                {"file": MEMORY_FILE, "started": True})
+    except Exception as exc:  # noqa: BLE001
+        return None, {"file": None, "started": False, "error": f"{type(exc).__name__}: {str(exc)[:300]}"}
+
+
+def stop_memory_record(sampler, marker: str) -> dict:
+    """The terminal path's last reading (labelled with the terminal ``marker``, before it is written), the sampler's
+    thread stopped and its summary for units.json. Never raises."""
+    try:
+        return sampler.stop(marker=marker)
+    except Exception as exc:  # noqa: BLE001
+        return {"file": MEMORY_FILE, "error": f"stopping the monitor: {type(exc).__name__}: {str(exc)[:300]}"}
 
 
 def _moi_kinds() -> tuple[str, ...]:
@@ -266,11 +310,14 @@ def main(argv=None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     attempt = a.attempt or time.strftime("a%Y%m%d_%H%M%S", time.gmtime())
     record = {"schema": SCHEMA, "started_utc": TD.utc(), "attempt": attempt, "units": {}}
+    mem = None                                   #: the container's memory monitor, once the contract is read
 
     def mark(m: str) -> None:
         with status.open("a") as fh:
             fh.write(f"{TD.utc()} MARKER:{m}\n")
         print(f"MARKER:{m}", flush=True)
+        if mem is not None:                      #: a reading at every marker; never raises
+            mem.observe(marker=m, phase=memory_phase(m))
 
     def save() -> None:
         TD.write_json(out / "units.json", record)
@@ -326,6 +373,7 @@ def main(argv=None) -> int:
         t = us[0]["config"]["teacher"]
         snap = Path(local_snapshot(t["model_id"], t["revision"]))
         record["tokenizer"] = TP.stage_tokenizers(snap)
+        mem, record["container_memory"] = start_memory_record(out, attempt)
         save()
         mark("CONTRACT_OK")
         record["plan_engine_validation"] = {"required": bool((plan.get("engine_validation") or {}).get("required"))}
@@ -376,6 +424,8 @@ def main(argv=None) -> int:
         ok = False
         record["error"] = {"error": repr(exc)[:2000], "traceback": traceback.format_exc()[-6000:]}
     record.update(finished_utc=TD.utc(), terminal="ALL_DONE" if ok else "RUN_FAILED")
+    if mem is not None:                          #: the observer closed in the terminal path, before its marker (P12.3)
+        record["container_memory"] = stop_memory_record(mem, record["terminal"])
     save()
     mark("ALL_DONE" if ok else "RUN_FAILED")
     return 0 if ok else 3

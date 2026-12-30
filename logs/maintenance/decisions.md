@@ -1254,3 +1254,43 @@ these. `$0`, no pod, no GPU.
     separate quantities and are not added.
   - Kept and not touched: R's untrained init (`f7bff85a...`) and both R finals (`e8b05426...`, `c3e85848...`), the
     U-FL init and both U-FL finals; on the dev box no other finished depth model's weights remain.
+
+## 2026-12-30 (UTC) -- E5 arm-R corpora: the history-only relay object `f646ca9e...` retired after a consumer and copy audit
+
+- Decision (maintainer, fifth MOI brief, 2026-12-30 UTC, section 三.2): 「对以下对象进行 $0 消费者与唯一副本审计：
+  `e5_start/e5_arm_r_corpora.tar.gz` … 若确认已经退役、没有消费者且不存在唯一必要数据丢失风险，则按现有治理流程登记
+  tombstone、删除遗留 LFS 对象并更新 registry。若仍有消费者、属于必要的唯一副本或无法完成充分核验，则保留，并准确修正其
+  当前状态。」
+- What the audit found (read-only, 2026-12-30): the brief's description (path deleted, registry stale) was the earlier
+  write-up's misreading (MOI `ROBUST_RESULT.md` §7 and the 2026-12-30 entry of MOI's `budget/decisions.md`). The path is
+  still in the relay's HEAD tree and serves E5 attempt 8's object `867029bece693a6c...` (pushed 2026-08-07T21:24:37Z,
+  relay commit `af911c82`), which the registry (`checkpoint_registry.json`) and `logs/state/artifact_manifests.md` pin
+  correctly. The leftover is a DIFFERENT object pushed to the same path an hour earlier by attempt 7
+  (`_retain_corpora`, `scripts/stages/stage-3/e5/e5_driver.py:191-224`): `f646ca9e8b1a2225a8dd4c0f9be4c12005754a3ebb41c148d8d184a3e7d7a4bf`,
+  4,343,690 B, in relay history only (the only one of the relay's 265 LFS objects no HEAD path carries).
+  - Identity: downloaded at relay revision `4458ee82...`, it hashes to `f646ca9e...` and is byte-identical (`cmp`) to
+    the dev-box file `~/aad-artifacts/e5/side7/artifacts/audit/e5_arm_r_corpora.tar.gz`. Its uncompressed tar
+    (`9c0adb2149df4f6e...`, 63,406,080 B) equals the HEAD object's: the two gzip files differ only in the header's
+    timestamp. Its six members (`e5_arm_r_{sa,sb}/{examples.jsonl,manifest.json,system_ids.json}`) match the full
+    sha256 pinned in `scripts/stages/stage-3/e1/verify_staged_r.py:44-52` and
+    `logs/stages/stage-3/e5/analyses/e5_registration.json:755-761`; the same six files are inside `e5_arm_r.tar.gz`
+    (`e2cbbd45...`, E5's declared input) and extracted on the dev box under `~/aad-artifacts/e5/*/`.
+  - Consumers: none. No code downloads `e5_arm_r_corpora.tar.gz` (E5 re-runs read `e5_arm_r.tar.gz` and
+    `e5_arm_c.tar.gz`); a fetch of the path gets the HEAD object; no record pins `f646ca9e` or the relay revisions
+    that still reference it (`git log --all -S` finds nothing). E5 ended 2026-08-07.
+  - Why it looked out of sync: the attempt-8 push replaced the path's pointer, the attempt-7 object stayed in
+    history; the registry lists HEAD only (`build_checkpoint_registry.py :: relay_listing`), `list_lfs_files` reports
+    the orphan under its push-time filename.
+- Disposition: RETIRE the history-only object, criterion `byte_identical_duplicate` (the dev-box copy, re-hashed at
+  deletion), by object id: `retire_artifact.py --relay-history-object f646ca9e...` (new mode, 2026-12-30: matched by
+  `file_oid` alone, refused if any HEAD path carries it, no path deleted, the HEAD object at the same path checked
+  unchanged afterwards). The existing path-based tools would have removed the LIVE object (`--relay-object` resolves
+  HEAD; `retire_relay_copies.py` selects by filename) and were not used.
+- Kept: the HEAD object `867029be...` at `e5_start/e5_arm_r_corpora.tar.gz`, `e5_start/e5_arm_r.tar.gz`
+  (`e2cbbd45...`), both dev-box tarballs and the extracted corpora. Registry: no change (its row is the HEAD object and
+  stays correct).
+- Outcome (2026-12-30T16:14Z, UTC; no pod and no volume on the account, read 16:13Z): tombstone
+  `relay_20261230_e5_arm_r_corpora_attempt7_f646ca9e8b1a2225` written first
+  (`logs/maintenance/inventories/checkpoint_tombstones.json`), then the object permanently deleted; read back: no LFS
+  object with `f646ca9e` remains, the relay's LFS sum fell 35,267,073,986 -> 35,262,730,296 B (4,343,690 B), and
+  `e5_start/e5_arm_r_corpora.tar.gz` still serves `867029be...` (unchanged). Registry unchanged.

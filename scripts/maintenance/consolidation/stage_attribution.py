@@ -2172,8 +2172,9 @@ STAGE_1 = [
                 "moi_recal COMPLETE ($0.329, closed); robust MOS recovery moi_robust_train_20261229_232138 COMPLETE "
                 "2026-12-30 (kind closed): the hybrid with lambda 7.2 x the 68-term robust MOS vs Q24 + MOS on the "
                 "570-item static fluid core, thinking 270 vs 294 (-4.21 pp, p 0.0485: mos_q24_BETTER), non-thinking "
-                "223 vs 243 (-3.51 pp, p 0.089: NOT_DISTINGUISHED); one seed; at the maintainer's result review; "
-                "round 2 registered (three candidates)"),
+                "223 vs 243 (-3.51 pp, p 0.089: NOT_DISTINGUISHED); one seed; round 1 (~2B) CLOSED by the maintainer "
+                "2026-12-30 (Q24 + MOS the ~2B baseline); round 2 (~1B, three arms) PREPARED at $0, "
+                "READY_FOR_REVIEW (nothing granted or run)"),
         title="Multi-operator initialization: how width and depth share the parameter deletion at a fixed budget",
         question=("With the final parameter budget fixed, how should width (the existing attention + FFN initialization) "
                   "and depth (U-FL's uniform selection, previous-kept fill and recurrent sharing) share the deletion?"),
@@ -2199,6 +2200,9 @@ STAGE_1 = [
         ],
         external_material=[
             "docs/stages/stage-1/multi_operator_initialization/PREPARATION.md -- the preparation report for review",
+            "docs/stages/stage-1/multi_operator_initialization/ROBUST_RESULT.md -- round 1's robust MOS result and its "
+            "2026-12-30 corrections",
+            "docs/stages/stage-1/multi_operator_initialization/ROUND2_PREPARATION.md -- round 2's $0 preparation",
         ],
         decisions=["the maintainer's brief of 2026-12-27 (round 1: one hybrid at ~2B and Q24 + MOS seed 20260801 in "
                    "parallel; round 2 registered; $0 preparation only; deletions approximate, query heads >= 24)",

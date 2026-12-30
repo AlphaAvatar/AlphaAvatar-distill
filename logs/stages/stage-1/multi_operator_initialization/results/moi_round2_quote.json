@@ -1,0 +1,273 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.round2_quote/v1",
+ "computed_utc": "2026-12-30T16:27:01Z",
+ "price_bound_usd_per_hour": 1.11,
+ "prep": {
+  "kind": "moi_r2_prep",
+  "gpus": 1,
+  "container_disk_gb": 100,
+  "price_per_hour": 1.11,
+  "parts_minutes": {
+   "once": {
+    "setup": 4.61,
+    "contract_host_inputs": 0.62,
+    "teacher_load": 0.13,
+    "session_end": 0.0
+   },
+   "per_arm": {
+    "moi_r2_ffn4480_q8_u14": {
+     "build_and_gates": 1.2,
+     "vllm_smoke": 2.1,
+     "full_term_passes": 6.5,
+     "robust_passes": 8.78,
+     "engineering": 1.35,
+     "init_durable": 0.51
+    },
+    "moi_r2_ffn3712_q8_u16": {
+     "build_and_gates": 1.2,
+     "vllm_smoke": 2.1,
+     "full_term_passes": 6.5,
+     "robust_passes": 8.78,
+     "engineering": 1.35,
+     "init_durable": 0.51
+    },
+    "moi_r2_ffn896_q8": {
+     "build_and_gates": 1.2,
+     "vllm_smoke": 2.1,
+     "full_term_passes": 6.5,
+     "robust_passes": 8.78,
+     "engineering": 1.35,
+     "init_durable": 0.51
+    }
+   }
+  },
+  "closeout_minutes": 10.0,
+  "expected_minutes": 76.7,
+  "bound_minutes": 110.0,
+  "expected_usd": 1.4361,
+  "cap_usd": 2.0605,
+  "teardown_reserve_usd": 1.0,
+  "labels": {
+   "measured": "every part (round 1's 2B prep and recalibration sessions)",
+   "derived": "the init's durable copy scaled by its bf16 bytes",
+   "assumed": [
+    "robust passes counted for every arm (an arm without persistent outliers skips them)",
+    "a 1B arm's passes no slower than the 2B hybrid's (the same 4B teacher forward)",
+    "10 min closeout"
+   ]
+  },
+  "source": {
+   "prep": "logs/stages/stage-1/multi_operator_initialization/runs/moi_prep_20261228_110428/evidence/driver.status + runtime/session.json :: start",
+   "robust": "logs/stages/stage-1/multi_operator_initialization/runs/moi_recal_20261229_201109/evidence/driver.status (INPUTS_FETCHED -> RECALIBRATION_DONE: the student's load and the eight robust batches)"
+  }
+ },
+ "train": {
+  "moi_r2_ffn4480_q8_u14": {
+   "kind": "moi_r2_train",
+   "arm": "moi_r2_ffn4480_q8_u14",
+   "gpus": 1,
+   "container_disk_gb": 150,
+   "price_per_hour": 1.11,
+   "parts_minutes": {
+    "setup": 6.1,
+    "setup_to_train_start": 6.12,
+    "final_durable": 0.7,
+    "evaluation_thinking": 74.47,
+    "evaluation_non_thinking": 9.82,
+    "session_end": 0.13
+   },
+   "training_minutes": {
+    "expected": 916.8,
+    "bound": 1054.3,
+    "expected_seconds_per_step": 5.6703,
+    "bound_seconds_per_step": 6.5208
+   },
+   "expected_minutes": 1024.1,
+   "bound_minutes": 1210.3,
+   "expected_hours": 17.07,
+   "bound_hours": 20.17,
+   "expected_usd": 19.297,
+   "cap_usd": 22.805,
+   "teardown_reserve_usd": 1.0,
+   "labels": {
+    "measured": "setup, setup-to-train-start with the engine check, both evaluations, the session end (the robust 2B hybrid's session)",
+    "derived": "the training (structure estimates: FLOPs-scaled from measured sessions) and the final's copy (by bytes)",
+    "assumed": [
+     "a 1B arm's evaluations take no longer than the 2B hybrid's (the protocol caps each generation at 8,192 tokens; degeneration stops may differ)",
+     "10 min closeout"
+    ]
+   },
+   "source": "logs/stages/stage-1/multi_operator_initialization/runs/moi_robust_train_20261229_232138/evidence/driver.status + runtime/session.json :: start"
+  },
+  "moi_r2_ffn3712_q8_u16": {
+   "kind": "moi_r2_train",
+   "arm": "moi_r2_ffn3712_q8_u16",
+   "gpus": 1,
+   "container_disk_gb": 150,
+   "price_per_hour": 1.11,
+   "parts_minutes": {
+    "setup": 6.1,
+    "setup_to_train_start": 6.12,
+    "final_durable": 0.7,
+    "evaluation_thinking": 74.47,
+    "evaluation_non_thinking": 9.82,
+    "session_end": 0.13
+   },
+   "training_minutes": {
+    "expected": 859.9,
+    "bound": 988.9,
+    "expected_seconds_per_step": 5.3183,
+    "bound_seconds_per_step": 6.116
+   },
+   "expected_minutes": 967.2,
+   "bound_minutes": 1144.9,
+   "expected_hours": 16.12,
+   "bound_hours": 19.08,
+   "expected_usd": 18.2246,
+   "cap_usd": 21.5718,
+   "teardown_reserve_usd": 1.0,
+   "labels": {
+    "measured": "setup, setup-to-train-start with the engine check, both evaluations, the session end (the robust 2B hybrid's session)",
+    "derived": "the training (structure estimates: FLOPs-scaled from measured sessions) and the final's copy (by bytes)",
+    "assumed": [
+     "a 1B arm's evaluations take no longer than the 2B hybrid's (the protocol caps each generation at 8,192 tokens; degeneration stops may differ)",
+     "10 min closeout"
+    ]
+   },
+   "source": "logs/stages/stage-1/multi_operator_initialization/runs/moi_robust_train_20261229_232138/evidence/driver.status + runtime/session.json :: start"
+  },
+  "moi_r2_ffn896_q8": {
+   "kind": "moi_r2_train",
+   "arm": "moi_r2_ffn896_q8",
+   "gpus": 1,
+   "container_disk_gb": 150,
+   "price_per_hour": 1.11,
+   "parts_minutes": {
+    "setup": 6.1,
+    "setup_to_train_start": 0.39,
+    "final_durable": 0.7,
+    "evaluation_thinking": 74.47,
+    "evaluation_non_thinking": 9.82,
+    "session_end": 0.13
+   },
+   "training_minutes": {
+    "expected": 651.2,
+    "bound": 748.9,
+    "expected_seconds_per_step": 4.0275,
+    "bound_seconds_per_step": 4.6316
+   },
+   "expected_minutes": 752.8,
+   "bound_minutes": 896.3,
+   "expected_hours": 12.55,
+   "bound_hours": 14.94,
+   "expected_usd": 14.1842,
+   "cap_usd": 16.8877,
+   "teardown_reserve_usd": 1.0,
+   "labels": {
+    "measured": "setup, setup-to-train-start (the engine check's minutes taken out: a stock arm runs none), both evaluations, the session end (the robust 2B hybrid's session)",
+    "derived": "the training (structure estimates: FLOPs-scaled from measured sessions) and the final's copy (by bytes)",
+    "assumed": [
+     "a 1B arm's evaluations take no longer than the 2B hybrid's (the protocol caps each generation at 8,192 tokens; degeneration stops may differ)",
+     "10 min closeout"
+    ]
+   },
+   "source": "logs/stages/stage-1/multi_operator_initialization/runs/moi_robust_train_20261229_232138/evidence/driver.status + runtime/session.json :: start"
+  }
+ },
+ "funding": {
+  "expected_usd": 53.1419,
+  "need_prep_usd": 3.0605,
+  "need_train_usd": 64.2645,
+  "need_total_usd": 67.325,
+  "rule": "per session its cap (the bound minutes at the price bound, disk included) + the $1.00 teardown reserve; each kind its own grant, never a closed kind's remainder",
+  "live": {
+   "fetched_utc": "2026-12-30T16:26:15+00:00",
+   "provider_billed_usd": 1611.5461,
+   "committed_usd": 1611.5961,
+   "project_cap_usd": 1635.0,
+   "project_remaining_usd": 23.4039,
+   "balance_usd": 23.4533952967,
+   "account_pods": [],
+   "account_volumes": []
+  },
+  "prep_fits": true,
+  "total_fits": false,
+  "shortfall_total_usd": 43.9211,
+  "shortfall_after_prep_usd": 43.9211,
+  "project_cap_needed_usd": 1678.9211
+ },
+ "storage": {
+  "bytes": {
+   "inits_bf16": 6089674752,
+   "rotation_peak_per_arm": {
+    "moi_r2_ffn4480_q8_u14": 18197282816,
+    "moi_r2_ffn3712_q8_u16": 18087440384,
+    "moi_r2_ffn896_q8": 18121478144
+   },
+   "finals_fp32": {
+    "moi_r2_ffn4480_q8_u14": 4070096896,
+    "moi_r2_ffn3712_q8_u16": 4051789824,
+    "moi_r2_ffn896_q8": 4057462784
+   },
+   "sequential_peak": 32396210176,
+   "two_parallel_peak": 46460225536,
+   "three_parallel_peak": 60495876096,
+   "kept_after_round": 18269024256
+  },
+  "gib": {
+   "sequential_peak": 30.17,
+   "two_parallel_peak": 43.27,
+   "three_parallel_peak": 56.34,
+   "kept_after_round": 17.01
+  },
+  "rule": "relay bytes at their formula sizes (2P / 4P / 4P + 8T); the dev box receives evidence only (tens of MB per arm); no network volume, no storage purchase",
+  "relay_live": {
+   "headroom_gib": 54.672,
+   "used_gib": 32.841,
+   "utc": "2026-12-30T16:27:01Z"
+  },
+  "fits": {
+   "sequential_peak": true,
+   "two_parallel_peak": true,
+   "three_parallel_peak": false
+  },
+  "fits_rule": "peak + the round's 1.0 GiB relay margin within the live headroom",
+  "dev_box_live": {
+   "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
+   "free_gib": 30.8,
+   "utc": "2026-12-30T16:27:01Z"
+  }
+ },
+ "schedules": {
+  "sequential_one_gpu": {
+   "wall_clock_hours_expected": 47.0,
+   "idle_gpu_hours": 0.0,
+   "extra_usd": 0.0,
+   "relay_peak_gib": 30.17,
+   "reading": "one billing resource at a time; each arm its own session (the robust recipe's single-arm path, unchanged); the lowest cost and storage peak"
+  },
+  "pair_then_one": {
+   "wall_clock_hours_expected": 30.9,
+   "pair": [
+    "moi_r2_ffn3712_q8_u16",
+    "moi_r2_ffn4480_q8_u14"
+   ],
+   "idle_gpu_hours": 0.95,
+   "extra_usd": 1.05,
+   "relay_peak_gib": 43.27,
+   "reading": "the two longest arms on one 2 x L40S pod (the pair driver, two independent single-GPU processes, no DDP), the third alone afterwards: shorter wall clock, the faster arm's GPU idles until the slower finishes"
+  },
+  "three_parallel": {
+   "relay_peak_gib": 56.34,
+   "reading": "three arms at once: the relay peak exceeds the live headroom (three rotations); the pair driver runs two arms; not proposed"
+  },
+  "recommended": "sequential_one_gpu"
+ },
+ "hardware": "NVIDIA L40S, secure cloud, at most the round's price bound per hour, any datacenter with stock, no network volume; an A100 only after a measured L40S out-of-memory (AGENTS.md P8.2)",
+ "not_counted": [
+  "the teacher, the A-MIX pack and the evaluation set (already on the relay / in the image)",
+  "round 1's closed kinds' remainders (void)",
+  "any retry: a failed attempt is a new run inside the same kind's cap"
+ ],
+ "authorizes": "nothing"
+}

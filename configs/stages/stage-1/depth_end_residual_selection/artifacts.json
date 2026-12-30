@@ -59,6 +59,13 @@
    "required": false,
    "lifecycle": "final_required",
    "min_matches": 0
+  },
+  {
+   "artifact_class": "container_memory",
+   "pattern": "audit/stage1_depth_end_residual_selection/*/container_memory.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
   }
  ]
 }

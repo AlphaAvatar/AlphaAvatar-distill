@@ -1,0 +1,39 @@
+{
+ "schema": "aadistill.dmr1.execution/v1",
+ "rule": "execution-only options of MOI round 2's three arms: depth_merge/plan.py carries the entry into each training plan (execution, with this file's sha256); single_operator_budget.train_driver.train_unit sets it for the trainer process only and restores it after; never in the unit's config or its hash",
+ "arms": {
+  "moi_r2_ffn896_q8": {
+   "trainer_env": {
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   },
+   "deviation": "none from round 1's recipe: the CUDA caching allocator's expandable segments, the setting Q24 + MOS (configs/stages/stage-1/module_output_supervision/execution.json :: arms.mos_q24) and the robust hybrid (configs/stages/stage-1/multi_operator_initialization/execution.json :: arms.moi_ffn4864_q24_u28) trained under, the same in all three round-2 arms; an execution setting of the trainer process only, never in the unit's config or its hash; it changes how the allocator maps memory, not the arithmetic",
+   "evidence": {
+    "supported_in_this_environment": "the same pod image and training environment ran 9,701-step trainings with it: FAA's Q24 (faa_train_20261223_170329), Q24 + MOS (mos_train_20261226_185111), U-FL seed 2 (v3_mse_ufl_train_s20260801_20261221_060914, a recurrent model of 36 logical layers), no out-of-memory error in any; the robust hybrid (moi_robust_train_20261229_232138, 9,701 steps, no out-of-memory error)",
+    "why_here": "the same setting in every arm so the arms differ by structure only; the derived peaks (plans/round2/structure.json :: estimates, DERIVED) are far below the device's memory, measured by the round-2 calibration session's engineering steps on each built init",
+    "inference": "the evaluation and smoke engines (vLLM) never inherit it: the trainer process alone gets it"
+   }
+  },
+  "moi_r2_ffn4480_q8_u14": {
+   "trainer_env": {
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   },
+   "deviation": "none from round 1's recipe: the CUDA caching allocator's expandable segments, the setting Q24 + MOS (configs/stages/stage-1/module_output_supervision/execution.json :: arms.mos_q24) and the robust hybrid (configs/stages/stage-1/multi_operator_initialization/execution.json :: arms.moi_ffn4864_q24_u28) trained under, the same in all three round-2 arms; an execution setting of the trainer process only, never in the unit's config or its hash; it changes how the allocator maps memory, not the arithmetic",
+   "evidence": {
+    "supported_in_this_environment": "the same pod image and training environment ran 9,701-step trainings with it: FAA's Q24 (faa_train_20261223_170329), Q24 + MOS (mos_train_20261226_185111), U-FL seed 2 (v3_mse_ufl_train_s20260801_20261221_060914, a recurrent model of 36 logical layers), no out-of-memory error in any; the robust hybrid (moi_robust_train_20261229_232138, 9,701 steps, no out-of-memory error)",
+    "why_here": "the same setting in every arm so the arms differ by structure only; the derived peaks (plans/round2/structure.json :: estimates, DERIVED) are far below the device's memory, measured by the round-2 calibration session's engineering steps on each built init",
+    "inference": "the evaluation and smoke engines (vLLM) never inherit it: the trainer process alone gets it"
+   }
+  },
+  "moi_r2_ffn3712_q8_u16": {
+   "trainer_env": {
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   },
+   "deviation": "none from round 1's recipe: the CUDA caching allocator's expandable segments, the setting Q24 + MOS (configs/stages/stage-1/module_output_supervision/execution.json :: arms.mos_q24) and the robust hybrid (configs/stages/stage-1/multi_operator_initialization/execution.json :: arms.moi_ffn4864_q24_u28) trained under, the same in all three round-2 arms; an execution setting of the trainer process only, never in the unit's config or its hash; it changes how the allocator maps memory, not the arithmetic",
+   "evidence": {
+    "supported_in_this_environment": "the same pod image and training environment ran 9,701-step trainings with it: FAA's Q24 (faa_train_20261223_170329), Q24 + MOS (mos_train_20261226_185111), U-FL seed 2 (v3_mse_ufl_train_s20260801_20261221_060914, a recurrent model of 36 logical layers), no out-of-memory error in any; the robust hybrid (moi_robust_train_20261229_232138, 9,701 steps, no out-of-memory error)",
+    "why_here": "the same setting in every arm so the arms differ by structure only; the derived peaks (plans/round2/structure.json :: estimates, DERIVED) are far below the device's memory, measured by the round-2 calibration session's engineering steps on each built init",
+    "inference": "the evaluation and smoke engines (vLLM) never inherit it: the trainer process alone gets it"
+   }
+  }
+ }
+}

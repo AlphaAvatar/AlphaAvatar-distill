@@ -1,6 +1,6 @@
 {
  "schema": "aadistill.stage1.multi_operator_initialization.robust_analysis/v1",
- "computed_utc": "2026-12-30T13:31:18Z",
+ "computed_utc": "2026-12-30T16:36:07Z",
  "run": "moi_robust_train_20261229_232138",
  "registered": {
   "comparisons": [
@@ -1747,7 +1747,8 @@
     "steps": 9701,
     "seconds": 69176.8
    },
-   "executed_positions": 158924800,
+   "executed_positions_at_last_logged_step": 158924800,
+   "last_logged_step": 9700,
    "step_seconds": {
     "mean": 7.007,
     "median": 6.92,
@@ -1811,7 +1812,8 @@
     "steps": 9701,
     "seconds": 65081.6
    },
-   "executed_positions": 158924800,
+   "executed_positions_at_last_logged_step": 158924800,
+   "last_logged_step": 9700,
    "step_seconds": {
     "mean": 6.594,
     "median": 6.5,

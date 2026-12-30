@@ -237,7 +237,10 @@ def _train_resources(log: Path) -> dict:
     end = next((r for r in rows if r["event"] == "run_end"), None)
     sec = [r["seconds"] for r in steps if r.get("seconds") is not None]
     return {"steps_logged": len(steps), "run_end": end and {"steps": end.get("steps"), "seconds": end.get("seconds")},
-            "executed_positions": steps[-1].get("tokens_seen") if steps else None,
+            #: the trainer logs every 10th step: this is the LAST LOGGED node's cumulative count, never the run's total
+            #: (the final step has no train_step row unless the step count is a multiple of the logging interval)
+            "executed_positions_at_last_logged_step": steps[-1].get("tokens_seen") if steps else None,
+            "last_logged_step": steps[-1].get("step") if steps else None,
             "step_seconds": {"mean": round(statistics.fmean(sec), 3) if sec else None,
                              "median": round(statistics.median(sec), 3) if sec else None,
                              "note": "the logged rows' per-step seconds (every 10th step)"},

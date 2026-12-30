@@ -73,6 +73,13 @@
    "required": false,
    "lifecycle": "final_required",
    "min_matches": 0
+  },
+  {
+   "artifact_class": "container_memory",
+   "pattern": "audit/stage1_ffn_attention_allocation/*/container_memory.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
   }
  ],
  "authorizes": "nothing"

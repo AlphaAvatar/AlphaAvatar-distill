@@ -57,7 +57,10 @@ Two targets: ``--path`` (local; the bytes are removed with ``rmtree``/``unlink``
 file of the private relay, matched by ``file_oid`` == the listing's sha256; the path is deleted from HEAD and the
 object permanently deleted with ``permanently_delete_lfs_files(rewrite_history=True)``, then the listing is read
 again). A relay object whose sha256 another path of the repository shares is refused: the deletion would remove
-both. ``--consumer-audit <json>`` attaches the object's entry of an `audit_relay_weights.py` record (collected
+both. A third target, ``--relay-history-object <sha256>``, is an LFS object NO path of HEAD carries (an earlier push to
+a path a later push replaced): matched by ``file_oid`` alone, refused if any HEAD path carries it; nothing is deleted
+from HEAD (the path, if it is still there, serves another object, which must be unchanged afterwards); the object alone
+is permanently deleted. ``--consumer-audit <json>`` attaches the object's entry of an `audit_relay_weights.py` record (collected
 facts and reviewed disposition) and refuses unless that entry says ``retire`` and was not refused.
 
 Refusals, which are the point of the tool:
@@ -372,12 +375,34 @@ def relay_object(repo: str, path: str):
     return api, objs[0], shared
 
 
+def relay_history_object(repo: str, oid: str):
+    """The one LFS object with ``file_oid == oid`` that NO path of HEAD carries, and what HEAD holds at its push-time
+    path (``{"path", "sha256"}``, sha256 None when the path is gone). Refused when a HEAD path carries it (that is a
+    ``--relay-object``) or when not exactly one object has the oid."""
+    import os
+    from huggingface_hub import HfApi
+    tok_p = Path(os.path.expanduser("~/.cache/huggingface/token"))
+    api = HfApi(token=tok_p.read_text().strip() if tok_p.is_file() else None)
+    info = api.model_info(repo, files_metadata=True)
+    sha = {s.rfilename: (s.lfs.sha256 if getattr(s, "lfs", None) else None) for s in info.siblings}
+    carried = sorted(q for q, h in sha.items() if h == oid)
+    if carried:
+        raise ValueError(f"{oid[:12]} is in HEAD at {carried}: not a history-only object (use --relay-object)")
+    objs = [o for o in api.list_lfs_files(repo) if o.file_oid == oid]
+    if len(objs) != 1:
+        raise ValueError(f"{len(objs)} LFS objects carry {oid[:12]}; exactly one expected")
+    head = {"path": objs[0].filename, "sha256": sha.get(objs[0].filename), "head_revision": getattr(info, "sha", None)}
+    return api, objs[0], head
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     target_g = ap.add_mutually_exclusive_group(required=True)
     target_g.add_argument("--path", help="a local artifact to retire")
     target_g.add_argument("--relay-object", help="one LFS file of the private relay to retire (its path in the repo)")
+    target_g.add_argument("--relay-history-object", help="one LFS object of the private relay that no HEAD path "
+                                                         "carries, by its sha256 (file_oid)")
     ap.add_argument("--id", required=True, help="canonical_id for the tombstone")
     ap.add_argument("--criterion", required=True, choices=sorted(CRITERIA))
     ap.add_argument("--experiment", required=True)
@@ -411,12 +436,18 @@ def main() -> int:
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args()
 
-    relay_mode = bool(args.relay_object)
+    history = bool(args.relay_history_object)
+    relay_mode = bool(args.relay_object) or history
+    head = None
     if relay_mode:
         from shared.deployment import MAIN_RELAY
-        rel = args.relay_object.strip("/")
         try:
-            api, obj, shared = relay_object(MAIN_RELAY, rel)
+            if history:
+                api, obj, head = relay_history_object(MAIN_RELAY, args.relay_history_object.strip())
+                rel, shared = obj.filename, []
+            else:
+                rel = args.relay_object.strip("/")
+                api, obj, shared = relay_object(MAIN_RELAY, rel)
         except ValueError as e:
             print(f"REFUSED: {e}", file=sys.stderr)
             return 2
@@ -513,6 +544,9 @@ def main() -> int:
            if guard else {}),
         **({"maintainer_decision": args.maintainer_decision.strip()}
            if args.maintainer_decision.strip() and not guard else {}),
+        **({"relay_history_only": {"object_sha256": obj.file_oid, "head_at_its_path": head,
+                                   "rule": "no HEAD path carried this object; its path (if present) serves another "
+                                           "object, left unchanged"}} if history else {}),
         "deleted_utc": None,
         "tombstone_written_utc": None,
     }
@@ -550,18 +584,29 @@ def main() -> int:
     if relay_mode:
         from huggingface_hub import CommitOperationDelete
         before = sum(o.size for o in api.list_lfs_files(MAIN_RELAY))
-        commit = api.create_commit(MAIN_RELAY, operations=[CommitOperationDelete(path_in_repo=rel)],
-                                   commit_message=f"retire {rel} (AGENTS.md 2.5; tombstone {args.id})")
+        commit = None
+        if not history:
+            commit = api.create_commit(MAIN_RELAY, operations=[CommitOperationDelete(path_in_repo=rel)],
+                                       commit_message=f"retire {rel} (AGENTS.md 2.5; tombstone {args.id})")
         api.permanently_delete_lfs_files(MAIN_RELAY, [obj], rewrite_history=True)
         left = [o for o in api.list_lfs_files(MAIN_RELAY) if o.file_oid == obj.file_oid]
-        in_head = api.file_exists(MAIN_RELAY, rel)
         after = sum(o.size for o in api.list_lfs_files(MAIN_RELAY))
-        deletion = {"status": "DELETED" if not left and not in_head else "INCOMPLETE",
-                    "relay_commit": getattr(commit, "oid", None),
-                    "method": "CommitOperationDelete of the path, then permanently_delete_lfs_files"
-                              "(rewrite_history=True) on the one LFS object with this oid",
-                    "lfs_bytes_before": before, "lfs_bytes_after": after, "freed_bytes": before - after,
-                    "verified": {"oid_left": [o.filename for o in left], "path_in_head": in_head}}
+        if history:
+            now = {s.rfilename: (s.lfs.sha256 if getattr(s, "lfs", None) else None)
+                   for s in api.model_info(MAIN_RELAY, files_metadata=True).siblings}.get(rel)
+            ok = not left and now == head["sha256"]
+            verified = {"oid_left": [o.filename for o in left], "head_at_its_path_after": now,
+                        "head_unchanged": now == head["sha256"]}
+            method = "permanently_delete_lfs_files(rewrite_history=True) on the one history-only LFS object"
+        else:
+            in_head = api.file_exists(MAIN_RELAY, rel)
+            ok = not left and not in_head
+            verified = {"oid_left": [o.filename for o in left], "path_in_head": in_head}
+            method = ("CommitOperationDelete of the path, then permanently_delete_lfs_files"
+                      "(rewrite_history=True) on the one LFS object with this oid")
+        deletion = {"status": "DELETED" if ok else "INCOMPLETE", "relay_commit": getattr(commit, "oid", None),
+                    "method": method, "lfs_bytes_before": before, "lfs_bytes_after": after,
+                    "freed_bytes": before - after, "verified": verified}
     else:
         if target.is_dir():
             shutil.rmtree(target)

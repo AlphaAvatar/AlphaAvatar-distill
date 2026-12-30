@@ -53,6 +53,7 @@ EXECUTION = REPO / "configs/stages/stage-1/depth_merge/execution.json"
 EXECUTION_RECURRENT = REPO / "configs/stages/stage-1/depth_recurrence/execution.json"
 #: an arm's own execution file, when a later measured out-of-memory error moved it past its variant's entry (the
 #: variant's file stays as the completed plans that bind it by sha256 derived it): V2-M from its attempt 2 on
+MOI_R2_EXECUTION = REPO / "configs/stages/stage-1/multi_operator_initialization/round2/execution.json"
 EXECUTION_BY_ARM = {"depth_loop_split": REPO / "configs/stages/stage-1/depth_recurrence/execution_depth_loop_split.json",
                     "depth_loop_real_mse": REPO / "configs/stages/stage-1/depth_recurrence/execution_v3_mse.json",
                     "depth_loop_rfl_mse": REPO / "configs/stages/stage-1/depth_recurrence/execution_v3_mse_fl.json",
@@ -66,7 +67,10 @@ EXECUTION_BY_ARM = {"depth_loop_split": REPO / "configs/stages/stage-1/depth_rec
                     #: MOS (maintainer brief 2026-12-26): Q24's own setting, unchanged
                     "mos_q24": REPO / "configs/stages/stage-1/module_output_supervision/execution.json",
                     #: MOI (maintainer brief 2026-12-27): the hybrid's own file, Q24's setting
-                    "moi_ffn4864_q24_u28": REPO / "configs/stages/stage-1/multi_operator_initialization/execution.json"}
+                    "moi_ffn4864_q24_u28": REPO / "configs/stages/stage-1/multi_operator_initialization/execution.json",
+                    #: MOI round 2 (maintainer brief 2026-12-30): the three arms alike, the same setting
+                    "moi_r2_ffn896_q8": MOI_R2_EXECUTION, "moi_r2_ffn4480_q8_u14": MOI_R2_EXECUTION,
+                    "moi_r2_ffn3712_q8_u16": MOI_R2_EXECUTION}
 #: the unit-config fields an execution entry may set (`loss`), each a protocol-neutral step of the design's
 #: training.memory.on_oom, recorded as a deviation in the unit's config and its hash
 EXECUTION_LOSS_KEYS = ("kd_chunk",)

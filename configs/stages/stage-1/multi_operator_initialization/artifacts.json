@@ -115,6 +115,13 @@
    "min_matches": 0,
    "artifact_class": "engine_validation_single",
    "pattern": "audit/stage1_multi_operator_initialization/*/engine_check/*"
+  },
+  {
+   "artifact_class": "container_memory",
+   "pattern": "audit/stage1_multi_operator_initialization/*/container_memory.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
   }
  ],
  "authorizes": "nothing"

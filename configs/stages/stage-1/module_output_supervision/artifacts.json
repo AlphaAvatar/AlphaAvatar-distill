@@ -94,6 +94,13 @@
    "required": false,
    "lifecycle": "final_required",
    "min_matches": 0
+  },
+  {
+   "artifact_class": "container_memory",
+   "pattern": "audit/stage1_module_output_supervision/*/container_memory.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
   }
  ],
  "authorizes": "nothing"

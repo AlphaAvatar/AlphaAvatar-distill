@@ -1,0 +1,145 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.round2/v1",
+ "study_id": "MOI",
+ "experiment": "multi_operator_initialization",
+ "stage": "stage-1",
+ "round": 2,
+ "status": "PREPARED at $0, READY_FOR_REVIEW: structures derived and accounted on the real model (meta device), selections derived from recorded tables; nothing granted, issued, built, calibrated, trained or evaluated; no initialization, exclusion set or coefficient exists (each UNDETERMINED)",
+ "decided": {
+  "by": "maintainer brief of 2026-12-30 (UTC), the fifth MOI brief: round 1 (~2B) CLOSED on e0d2249a, Q24 + MOS the current ~2B best experimental baseline; round 2 (~1B, three arms) prepared at $0 and stopped at READY_FOR_REVIEW",
+  "question": "at a ~1B final parameter budget (a quarter of the real teacher), how should width (attention + FFN initialization) and depth (U-FL uniform selection, previous-kept fill, recurrent sharing) share the deletion? Width-only against two width-then-depth hybrids at nominal deleted-count ratios 2:1 and 3:1",
+  "not_carried_over": "round 1's 24-head minimum and its 28 blocks (round.json :: query_heads.applies_to, round_2.open); round 1's coefficients 3.8, 7.2 and 0.019 and its excluded terms (FFN 3, 4, 7, 13) -- every arm is calibrated on its own untrained init",
+  "starting_point": "every arm from the original sealed teacher; never from a round-1 model (Q24, Q24 + MOS, the hybrid or their save points)"
+ },
+ "round_1": {
+  "status": "CLOSED (maintainer, 2026-12-30): decisions.md 2026-12-30 round-1 closure; results/moi_robust_analysis.json",
+  "baseline_2b": "Q24 + MOS seed 20260726 (mos_q24-s20260726, final e4175b18...): the current ~2B best experimental baseline",
+  "kept_method": "the robust MOS outlier rule (robust_calibration.json :: rule) and lambda rule, applied per structure"
+ },
+ "teacher": {
+  "model": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c"
+ },
+ "budget": {
+  "target_rule": "P_target = P_teacher / 4: the nominal four-fold compression of the real teacher's unique parameter count (tied head once), 4,022,468,096 / 4 = 1,005,617,024",
+  "ratio": "r = (P_teacher - P_width) / (P_width - P_final): the deleted parameter counts of the width and the depth step -- not a ratio of layer counts or of compression factors",
+  "nominal_ratios": {
+   "hybrid_2to1": 2,
+   "hybrid_3to1": 3
+  },
+  "width_target_rule": "for a hybrid at nominal ratio r and final P_f: P_width = (P_teacher + r P_f) / (1 + r)"
+ },
+ "candidates": {
+  "width_only_1b": {
+   "nominal_path": "4B -> 1B",
+   "depth": false,
+   "label_zh": "纯 attention＋FFN 宽度压缩（约 1B，36 个独立块）"
+  },
+  "hybrid_2to1": {
+   "nominal_path": "4B -> 2B -> 1B",
+   "depth": true,
+   "nominal_ratio": 2,
+   "label_zh": "混合 2:1：先宽度（约 2B），再 U-FL 深度共享（约 1B）"
+  },
+  "hybrid_3to1": {
+   "nominal_path": "4B -> 1.75B -> 1B",
+   "depth": true,
+   "nominal_ratio": 3,
+   "label_zh": "混合 3:1：先宽度（约 1.75B），再 U-FL 深度共享（约 1B）"
+  }
+ },
+ "configuration_rule": {
+  "id": "moi.round2.common_heads_v1",
+  "status": "PROPOSED (maintainer confirmation at the round-2 review): applied by round2_structure.py, never searched, trained or ranked",
+  "operators": "the width operators build: query heads a multiple of the 8 KV heads (each KV group keeps the same number of query heads), KV heads, head_dim 128 and the residual width 2,560 kept; the FFN a multiple of 128 within 9,728; the depth step U-FL's uniform_endpoint_kept on the width model's 36 blocks, every deleted position executed by the previous kept block, 36 logical positions",
+  "steps": [
+   "1. query heads: proportional width -- at the arm's width target the block keeps the fraction rho of its teacher parameters, the attention rho of the teacher's attention -- gives a continuous head count, rounded to the nearest legal count (a multiple of the 8 KV heads, at least 8; ties to fewer). The three arms must get the SAME count (the derivation refuses otherwise and the maintainer decides), so the head count is not a difference between arms. Reading beside it: at ~1B on 36 blocks the width-only arm is feasible only at 8 heads (FFN 768-896 of 9,728) or 16 heads (FFN 128-256: the FFN nearly removed); 24 and 32 heads do not fit",
+   "2. width-only: all 36 blocks, the FFN the multiple of 128 whose real total is nearest P_target",
+   "3. the common final budget P_ref: the width-only arm's real count (its coarsest step, 36 x 3 x 2,560 x 128 = 35,389,440 parameters per FFN step, fixes the budget; a hybrid's step is B x 983,040)",
+   "4. a hybrid at nominal ratio r: B = the nearest integer to the continuous block count (P_ref - outside) / ((P_width(r, P_ref) - outside) / 36); then the FFN the multiple of 128 whose real final count at B blocks is nearest P_ref; the real r reported, never adjusted toward the nominal"
+  ],
+  "alignment": 128,
+  "query_heads": {
+   "fixed": null,
+   "rule": "null: step 1's proportional reading (the proposal); an int (a legal count, e.g. 16) fixes ONE common head count for all three arms instead -- the maintainer's choice at the round-2 review; every later step is unchanged"
+  }
+ },
+ "selection": {
+  "attention": "FAA's recorded 8-query-head lists on the original teacher (configs/stages/stage-1/ffn_attention_allocation/selection.json :: attention.arms.faa_ffn4480_q8, attention.activation_importance_v1; per KV group one query head, nested with the 16-head selection), sha256 equal to the FAA Q8 init record's query_heads_sha256; the same lists in all three arms",
+  "ffn": "the operator's rule (ffn.activation_importance_v0: per block topk(score, F).indices.sort()) on FAA's full score table of the original teacher (round.json :: source.ffn_scores, sha256 pinned), reused: the same teacher, operator, profile and config hash; nested across arms (the same table)",
+  "reuse_check": "the table's topk at 4,480 reproduces FAA Q8's recorded kept lists (its init's mapping.json, sha256 pinned in its init record) in all 36 blocks: round2_structure.py :: reuse_identity",
+  "depth": "U-FL (aadistill.initialization.planning.depth_selection.uniform_endpoint_kept) on the width model's 36 blocks; fill by the previous kept block (layer_merge.spans_from_kept_blocks -> recurrent_depth.schedule_from_spans)",
+  "order": "every selection on the original teacher; width first (FFN + heads on all 36 blocks), then the kept blocks copied verbatim; no training between the steps"
+ },
+ "objective": {
+  "rule": "L_train = 0.25 L_CE + L_KD + lambda L_MOS^robust for every arm; the calibration objective is the training objective",
+  "robust_mos": "L_MOS^robust = 1/2 (mean over S_A of L_A,l + mean over S_F of L_F,l): MOS as frozen (o_proj output before the first residual add, down_proj output before the second; per-token ||s - t||^2 / ||t||^2 on the KD rows; per logical call: student logical position p against teacher layer p) with the arm's persistent outliers left out of S_A / S_F",
+  "outlier_rule": "round 1's registered rule unchanged (configs/stages/stage-1/multi_operator_initialization/robust_calibration.json :: rule, sha256 bound by round2_design.json): attention and FFN apart, per logical position and module type, log1p, modified Z-score / MAD, upper side strictly above 3.5, persistent at >= 5 of 8 batches, the registered MAD-zero, too-few-samples and non-finite rules; never tuned for ~1B, never round 1's excluded set",
+  "lambda_rule": "lambda = round_2sf(0.25 / median_b rho_b^robust), rho_b^robust = ||grad L_MOS,b^robust|| / ||grad(0.25 L_CE,b + L_KD,b)||, over the unique trainable parameters, on MOS's eight registered training batches, pre-clip, by the trainer's own accumulation; no outlier: the robust term is the full term and its rho is measured once",
+  "frozen_before_training": "each arm's exclusion set and lambda frozen by the rule on the dev box after its calibration session and before any formal plan exists; never changed during training",
+  "diagnostics": "the excluded terms measured without a graph (module_diagnostic): full MOS, robust MOS, retained and excluded errors logged; no warmup, dynamic weight, dynamic detection or extra loss",
+  "per_arm": {
+   "width_only_1b": {
+    "excluded_terms": "UNDETERMINED (no init exists)",
+    "lambda": "UNDETERMINED (no gradient measured)"
+   },
+   "hybrid_2to1": {
+    "excluded_terms": "UNDETERMINED (no init exists)",
+    "lambda": "UNDETERMINED (no gradient measured)"
+   },
+   "hybrid_3to1": {
+    "excluded_terms": "UNDETERMINED (no init exists)",
+    "lambda": "UNDETERMINED (no gradient measured)"
+   }
+  }
+ },
+ "training": {
+  "seed": 20260726,
+  "same_as": "the robust MOS recipe's formal training (robust_recipe_design.json :: training, plan training_plan_moi_ffn4864_q24_u28_rmos.json): the frozen teacher and revision, its tokenizer, the A-MIX training pack, 9,701 optimizer steps, sha256-keyed shuffle, sequential packing with truncation, standard causal attention, the KD mask, CE and KD definitions, optimizer, learning-rate schedule and precision; only the structure, the init, the exclusion set and lambda differ (plan diffs list every leaf)",
+  "matched": "step- and data-matched; NOT compute-matched: the hybrids execute 36 logical positions of a wider width model (training FLOPs reported per arm)"
+ },
+ "evaluation": {
+  "protocol": "both modes (thinking, non-thinking) of eval-set-1 under the robust recipe's protocol and the frozen scorer (robust_recipe_design.json :: evaluation, bound by sha256)",
+  "primary": "the 570-item static fluid-reasoning core; interactive episodes and other capabilities reported as registered supplements"
+ },
+ "comparisons": {
+  "pairs": [
+   [
+    "hybrid_2to1",
+    "width_only_1b"
+   ],
+   [
+    "hybrid_3to1",
+    "width_only_1b"
+   ],
+   [
+    "hybrid_3to1",
+    "hybrid_2to1"
+   ]
+  ],
+  "questions": [
+   "does the 2:1 hybrid differ from width-only at ~1B?",
+   "does the 3:1 hybrid differ from width-only at ~1B?",
+   "between the two hybrids, which allocation is better?"
+  ],
+  "statistics": "SOB1's registered three-pair rule (single_operator_budget/analysis.py :: decide) at one seed: per pair TPI1's group-paired sign-flip test (B = 100,000, default_rng(20261119)) and the 95% group-bootstrap interval (10,000, default_rng(20261120)) over the 558 independence groups; Family 1 (primary) the three thinking-mode pairs, Holm with m = 3 always; Family 2 (key secondary) the three non-thinking pairs, Holm m = 3, tested only if family 1 rejects all three (serial gatekeeping: FWER 0.05 over the six hypotheses), otherwise descriptive; a mode formal only when all three arms cover all 570 items; verdicts X_BETTER / Y_BETTER / NOT_DISTINGUISHED (never equivalence)",
+  "scope": [
+   "one seed (exploratory, AGENTS.md 4.1)",
+   "fixed checkpoints: the intervals do not contain training randomness",
+   "eval-set-1 development-exposed",
+   "parameter budget near-equal, compute not matched",
+   "one rule generates each arm's recipe: not the same coefficient or supervision set"
+  ]
+ },
+ "hardware": {
+  "gpu": "NVIDIA L40S; an A100 only after a measured L40S out-of-memory that survives the registered memory steps (AGENTS.md P8.2)",
+  "processes": "one single-GPU process per arm, never DDP"
+ },
+ "storage": {
+  "relay_prefix_root": "durable/stage1_multi_operator_initialization_r2",
+  "local_store": "~/aad-artifacts/stage1_multi_operator_initialization_r2",
+  "rule": "no network volume, no storage purchase; the dev box first; SOB1's two-copy save-point rotation; finals kept"
+ },
+ "authorizes": "nothing"
+}
