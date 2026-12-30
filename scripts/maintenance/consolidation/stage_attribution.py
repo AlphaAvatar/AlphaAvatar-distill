@@ -2169,9 +2169,11 @@ STAGE_1 = [
         kind="experiment",
         stage_id="1",
         status=("round 1 STOPPED by the maintainer 2026-12-29 (moi_train closed, $19.2782); robust calibration "
-                "moi_recal COMPLETE ($0.329, closed); robust MOS recovery recipe PREPARED at $0 2026-12-29 (lambda 7.2 "
-                "FROZEN for the 68-term robust MOS, plan _rmos, kind moi_robust_train, cap $30.7076): READY_FOR_REVIEW, "
-                "the relay 26.24 GiB short; round 2 registered (three candidates)"),
+                "moi_recal COMPLETE ($0.329, closed); robust MOS recovery moi_robust_train_20261229_232138 COMPLETE "
+                "2026-12-30 (kind closed): the hybrid with lambda 7.2 x the 68-term robust MOS vs Q24 + MOS on the "
+                "570-item static fluid core, thinking 270 vs 294 (-4.21 pp, p 0.0485: mos_q24_BETTER), non-thinking "
+                "223 vs 243 (-3.51 pp, p 0.089: NOT_DISTINGUISHED); one seed; at the maintainer's result review; "
+                "round 2 registered (three candidates)"),
         title="Multi-operator initialization: how width and depth share the parameter deletion at a fixed budget",
         question=("With the final parameter budget fixed, how should width (the existing attention + FFN initialization) "
                   "and depth (U-FL's uniform selection, previous-kept fill and recurrent sharing) share the deletion?"),

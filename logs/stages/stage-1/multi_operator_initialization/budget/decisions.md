@@ -431,3 +431,55 @@
   project cap $1,635. Live before the grant (15:19:53Z): balance $46.6870, $46.6237 under the cap, no pod, no volume.
 - Correction (maintainer): the full MOS's L40S memory measurement is a REFERENCE for the robust recipe, not a bound on
   the diagnostic path's peak; the CUDA memory, step pace and sync cost are measured in the formal run itself.
+
+## 2026-12-30 (UTC) -- moi_robust_train_20261229_232138 COMPLETE: Q24 + MOS better in thinking mode, not distinguished in non-thinking (registered decision); kind closed; at the maintainer's result review
+
+- Run (`runs/moi_robust_train_20261229_232138/`; report `docs/.../ROBUST_RESULT.md`): one session, two create
+  requests -- 15:27:21Z the provider's capacity refusal (no resource), 15:32:22Z pod `1ht4dfl3egbc1b` (US-NC-1, secure
+  L40S $1.09/h, 150 GB container disk, no volume). Engine check PASS 15:44:20Z; 9,701 of 9,701 steps 15:44:36Z to
+  10:58:04Z (run_end 69,176.8 s; logged steps 7.007 s mean, 6.92 median); no OOM, no fault, no retry, no resume, no
+  checkpoint reused (from the relay's untrained init 761ba4aa..., hashes checked). CUDA peak allocated 39.58 GiB,
+  reserved 42.06 GiB, least free 1.80 GiB of 44.39 (measured in the run, as the maintainer's correction asked). Host
+  memory not measured in the records (one `free -g` of the whole machine: 334 of 1,511 GiB used, not the container's).
+  Final `7f241b85...` (fp32, 8,089,100,896 B) uploaded 43.9 s, re-hashed from a fresh download 14.5 s, handed off
+  10:59:13Z; thinking mode 10:59:42Z, non-thinking 12:14:09Z, ALL_DONE 12:23:53Z; teardown gate passed (21 final
+  files, streams quiescent), pod deleted 12:27:29Z, the provider confirms it gone; launcher EXIT=0, its tmux session
+  ended; watchdog `pod_gone` 12:28:08Z. 130 files secured (sha256 equal to the pod's final listing); 27 evidence files
+  copied into the run (sha256 checked); each mode's 10 generation files bound by sha256 in the committed records.
+- Save points 1104-8832 (21,155,879,372 B each, planned): each uploaded once, re-hashed from a fresh download,
+  handed off once, and the previous one removed only after that (8832 after the final's handoff, 10:59:28Z); all
+  eight verified absent (21,155,875,739 B and 2 LFS objects each). Stall detection (900 s) never fired. The upload
+  never paused training: the local write costs ~12-21 s per save (82-91 s for the 10-step window against 70 s), the
+  windows after it 69-73 s. Evidence synced every 93-95 s throughout.
+- Registered decision (`robust_analysis.py`, written and self-tested before any of the arm's sets existed; record
+  `results/moi_robust_analysis.json`): the 570-item static fluid core, 558 groups, sign-flip B = 100,000, Holm m = 1,
+  non-thinking only if thinking rejects. Thinking 270 vs 294, -4.21 pp, 95% group bootstrap [-8.17, -0.18], p 0.0485
+  (4,846 / 100,000): `mos_q24_BETTER`. Non-thinking (tested: the first family rejected) 223 vs 243, -3.51 pp
+  [-7.22, +0.35], p 0.0890: `NOT_DISTINGUISHED` (not equivalence). Same protocol digests (030ba2ac / fa184668),
+  context 8,192 in both arms. Repeatability against seed 20260801: NOT_COMPUTED (that unit cancelled, retired).
+- Losses (descriptive): the optimized robust MOS 0.431 -> 0.294 (window means, steps 971-1940 to 8732-9701); the four
+  excluded FFN terms, diagnosed without gradient, did not recover (mean 0.918 -> 0.890; FFN 7 1.47 -> 1.64, FFN 3 /
+  4 / 13 -9% / -16% / -15%); val CE against Q24 + MOS 1.101x at step 1,212, 1.038-1.046x from 6,060 to 9,701.
+- Scope: a unified rule, not identical weights (7.2 x 68 terms vs 3.8 x 72); parameters close (2,022,266,368 vs
+  2,028,862,976, -0.325%), compute not (training FLOPs per token 1.114x; step- and token-matched, not FLOPs-matched); a
+  method iteration (the rule set after diagnosing the failed lambda = 0.019 training); one seed (item groups on fixed
+  checkpoints); eval-set-1 development-exposed; p 0.0485 read by the registered rule only.
+- Cleanup after the run: this session's code bundle `transfer/aad_autoinit_e1806db8.bundle` (78,060,410 B; its commit
+  on the remote; tombstone `logs/maintenance/inventories/relay_bundle_tombstones_20261230.json`, RETIRED, 0 left); the
+  dev box's scratch copy of that bundle and the analysis rehearsal's copy of Q24's sets (229,683,200 B by df). Kept:
+  the hybrid's init 761ba4aa..., the Q24 init, every final (this one on the relay; MOS e4175b18 and the other
+  option-A finals on the dev box), every record, log, configuration, generation and scoring record; the run's
+  out-of-tree evidence store (153 MB, the generations). Found and left for the maintainer: one LFS object already
+  deleted from the relay's tree (`e5_start/e5_arm_r_corpora.tar.gz`, 4,343,690 B, pushed 2026-08-07, still listed in
+  `checkpoint_registry.json`): not this round's and not audited. Relay 54.67 GiB free (32.85 GiB used, the final
+  7.53 GiB above the 25.31 GiB before the run), 13:18:52Z; dev box 31.02 GiB free.
+- Money (`runs/moi_robust_train_20261229_232138/closeout/billing.json`, RECONCILED): recorded all-in $23.2307 (GPU
+  $22.8011 at $1.09/h over 1,255.11 min + container disk $0.4295), below the $23.61 expected; the provider's final
+  bill $23.2336 (posted in full by 13:30:44Z, 1,254.93 billed min, two daily rows), equal to the balance's fall
+  $46.6870 -> $23.4534 and $0.0029 above the record (the position counts the bill once; the record kept). Account
+  snapshot `provider/runpod_billing_v2_2026-12-30T1330Z.json`. moi_robust_train CLOSED
+  (`approvals/moi_robust_train_grant.json :: kinds.moi_robust_train.closed`): $23.2307 of $30.7076; the $7.4769 left
+  and the $1.00 reserve void. Live 13:31:01Z: billed $1,611.5461, committed $1,611.5961, $23.4039 under the $1,635
+  project cap, balance $23.4534, no pod, no volume.
+- Next: the maintainer's independent result review. Nothing follows automatically: no second seed, no
+  recalibration, no other candidate or coefficient, round 2 registered and not prepared, no main merge.

@@ -249,3 +249,62 @@ def test_the_launch_runs_the_recipes_plan_from_its_own_relay_root():
     assert spec.driver == "scripts/stages/stage-1/depth_merge/train_driver.py" and spec.disk_gb == 150
     plan = C.read_json(P.robust_path())
     assert plan["init_record"]["model_safetensors_sha256"].startswith("761ba4aa")
+
+
+# ---- the robust session's analysis (robust_analysis.py) -------------------------------------------------------------
+
+def _rows(tmp_path, name, steps, robust):
+    import json
+    rows = [{"event": "run_start", "total_steps": 100}]
+    for s in steps:
+        r = {"event": "train_step", "step": s, "ce": 1.0 + s / 1000, "kd": 2.0, "module": 0.5, "seconds": 7.0,
+             "tokens_seen": 16384 * s, "gpu_mem_gb": 39.0, "gpu_mem_reserved_gb": 42.0}
+        if robust:
+            r["module_diagnostic"] = {"diagnosed_terms": {"ffn": [3]}, "mos_full": 0.6,
+                                      "by_point": {"attention": {"retained": 0.4, "excluded": None, "full": 0.4},
+                                                   "ffn": {"retained": 0.6, "excluded": 0.9, "full": 0.62}}}
+            r["module_by_point_layer"] = {"ffn": {"3": 0.9}}
+        else:
+            r["module_by_point"] = {"attention": 0.3, "ffn": 0.4}
+        rows.append(r)
+    p = tmp_path / name
+    p.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    return p
+
+
+def test_the_loss_ratios_compare_only_the_steps_both_runs_logged(tmp_path):
+    from stages.multi_operator_initialization import robust_analysis as RA
+    rob = _rows(tmp_path, "rob.jsonl", range(5, 36, 5), True)            #: every 5 steps, only begun window 4
+    ref = _rows(tmp_path, "ref.jsonl", range(10, 101, 10), False)        #: every 10 steps, complete
+    L = RA.losses(rob, ref)
+    assert [(w["steps"], w["rows"]) for w in L["windows"]["robust"]] == [([1, 10], 2), ([11, 20], 2), ([21, 30], 2),
+                                                                         ([31, 40], 1)]
+    assert len(L["windows"]["comparator"]) == 10
+    q = L["windows"]["robust_over_comparator"]
+    #: step 35 has no comparator row: window 4 is not compared; each other window compares its one common step
+    assert [(w["steps"], w["rows"]) for w in q] == [([1, 10], 1), ([11, 20], 1), ([21, 30], 1)]
+    assert q[0]["ce"] == 1.0 and q[0]["mos_full"] == round(0.6 / 0.5, 4)
+    assert L["first_row"]["robust"]["ffn_3"] == 0.9 and "mos_robust" not in L["first_row"]["comparator"]
+    bad = _rows(tmp_path, "bad.jsonl", [10], False)
+    bad.write_text(bad.read_text().replace('"total_steps": 100', '"total_steps": 99'))
+    with pytest.raises(RA.AnalysisError, match="different step counts"):
+        RA.losses(rob, bad)
+
+
+def test_the_registered_repeatability_is_not_substituted_when_its_unit_never_finished():
+    from stages.multi_operator_initialization import robust_analysis as RA
+    rep = RA.repeatability()
+    assert rep["status"] == "NOT_COMPUTED" and rep["unit"] == C.seed2()["unit"]
+    assert "retired" in rep["why"] and "seed 20260801" in rep["registered"]
+
+
+def test_the_resources_read_the_structure_records_allocation(tmp_path):
+    from stages.multi_operator_initialization import robust_analysis as RA
+    r = RA.resources(_rows(tmp_path, "rob.jsonl", range(10, 101, 10), True), tmp_path / "no_run")
+    st = C.read_json(C.REPO / C.rel(C.STRUCTURE))
+    for side, m in (("robust", st["hybrid"]["final"]), ("comparator", st["comparator"])):
+        a = r[side]
+        assert a["attention"] + a["ffn"] + a["embedding_tied_head"] + a["norms"] == m["num_parameters"]
+    assert r["differences"]["parameters"] == -6596608
+    assert r["differences"]["training_flops_per_token_ratio"] == 1.11366
+    assert r["robust"]["money"]["session_cost"] is None and r["comparator"]["money"]["reconciliation"] == "RECONCILED"

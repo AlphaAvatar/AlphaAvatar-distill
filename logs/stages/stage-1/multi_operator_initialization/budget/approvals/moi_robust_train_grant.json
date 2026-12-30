@@ -50,6 +50,20 @@
       "setup_to_train_start_minutes_measured": 5.18
      }
     }
+   },
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-30T13:31:02Z",
+    "by": "the maintainer's 2026-12-29 fourth brief (on 9d80b4f3: moi_robust_train $30.7076 per session and cumulative, $1.00 reserve): its scope, the one unit moi_ffn4864_q24_u28-s20260726 from the adopted untrained init 761ba4aa..., 9,701 steps of the robust MOS recipe, both evaluation modes, the registered analysis and the closeout, reached its terminal state; closed by the existing rule (the unused allowance void, never an authorization of new work); recorded by the agent",
+    "record": "moi_robust_train_20261229_232138 COMPLETE in one attempt (two create requests: the first a capacity refusal, no resource): 9,701 steps, final 7f241b85... on the relay and handed off, both eval-set-1 modes complete and bound to it, save points 1104-7728 removed by the rotation during training and 8832 after the final's handoff, all eight verified absent; pod deleted, the provider confirms it gone",
+    "spent_usd": 23.2307,
+    "by_run_usd": {
+     "moi_robust_train_20261229_232138": 23.2307
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $7.4769 the $30.7076 cap left and the $1.00 reserve fund nothing, in this kind or any other",
+    "provider_settlement": "final bill $23.2336 read 2026-12-30T13:30:44+00:00 (REST v2 /v2/billing/pods, 2 daily rows, 1,254.93 billed min), against the recorded $23.2307 and the balance's fall $23.2336; the project position counts the larger of bill and record, once. Live 2026-12-30T13:31:01+00:00: billed $1611.5461, committed $1611.5961, $23.4039 under the $1635.0 cap, balance $23.4534, no pod and no volume (runs/moi_robust_train_20261229_232138/closeout/billing.json)",
+    "enforced_by": "shared.study_engineering.require_kind_open: issue and launch refuse the kind before any artifact, bundle or provider read"
    }
   }
  },

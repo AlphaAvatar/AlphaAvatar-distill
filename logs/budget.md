@@ -20,15 +20,15 @@ Rules every issuer applies: the hard cap must fit what the grant's envelope leav
 
 ## Project position (rendered)
 
-From `logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2026-12-29T1001Z.json` (fetched 2026-12-29T10:01:57+00:00), by `shared.project_position`:
+From `logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2026-12-30T1330Z.json` (fetched 2026-12-30T13:30:44+00:00), by `shared.project_position`:
 
 | | USD |
 | --- | ---: |
-| provider billed | 1587.9874 |
-| committed | 1588.3873 |
+| provider billed | 1611.5461 |
+| committed | 1611.5961 |
 | project cap (logs/stages/stage-1/multi_operator_initialization/budget/approvals/moi_recal_grant.json) | 1635.0 |
-| remaining under the cap | 46.6127 |
-| account balance at the fetch | 47.0121560386 |
+| remaining under the cap | 23.4039 |
+| account balance at the fetch | 23.4533952967 |
 
 Re-render after committing a new snapshot. A paid launch reads the provider live, never this table.
 
@@ -49,7 +49,7 @@ Re-render after committing a new snapshot. A paid launch reads the provider live
 | `stages/stage-1/depth_residual_selection` | 2 | 16.331 |
 | `stages/stage-1/ffn_attention_allocation` | 2 | 41.5138 |
 | `stages/stage-1/module_output_supervision` | 8 | 22.7518 |
-| `stages/stage-1/multi_operator_initialization` | 5 | 19.9255 |
+| `stages/stage-1/multi_operator_initialization` | 7 | 43.4842 |
 | `stages/stage-1/phase_a3` | 30 | 12.4317 |
 | `stages/stage-1/phase_c1` | 6 | 23.1705 |
 | `stages/stage-1/phase_c2` | 3 | 6.4467 |
@@ -99,7 +99,7 @@ Pods no run record created stay listed as such (`provider_billing.py report` sep
 | [`stages/stage-1/ffn_attention_allocation`](stages/stage-1/ffn_attention_allocation/budget/README.md) | 2 | 5 | 0 | 0 |  |
 | [`stages/stage-1/measurement`](stages/stage-1/measurement/budget/README.md) | 4 | 5 | 0 | 0 |  |
 | [`stages/stage-1/module_output_supervision`](stages/stage-1/module_output_supervision/budget/README.md) | 4 | 16 | 0 | 0 |  |
-| [`stages/stage-1/multi_operator_initialization`](stages/stage-1/multi_operator_initialization/budget/README.md) | 5 | 12 | 0 | 1 |  |
+| [`stages/stage-1/multi_operator_initialization`](stages/stage-1/multi_operator_initialization/budget/README.md) | 6 | 14 | 0 | 2 |  |
 | [`stages/stage-1/phase_a`](stages/stage-1/phase_a/budget/README.md) | 6 | 32 | 1 | 0 |  |
 | [`stages/stage-1/phase_a3`](stages/stage-1/phase_a3/budget/README.md) | 1 | 2 | 6 | 0 |  |
 | [`stages/stage-1/phase_b`](stages/stage-1/phase_b/budget/README.md) | 0 | 20 | 12 | 0 |  |

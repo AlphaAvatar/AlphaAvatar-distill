@@ -1,0 +1,87 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.billing_reconciliation/v1",
+ "run_id": "moi_robust_train_20261229_232138",
+ "pods": [
+  "1ht4dfl3egbc1b"
+ ],
+ "recorded_all_in_usd": 23.2307,
+ "recorded_basis": "closeout/outcome.json :: money (GPU $22.8011 at $1.09/h over 1,255.11 min plus Container Disk $0.4295 at 150 GB)",
+ "provider_balance": {
+  "before_usd": 46.687010283,
+  "before_utc": "2026-12-29T15:27:12+00:00",
+  "before_source": "runtime/session.json :: live_position (read at the launch, before the create)",
+  "after_usd": 23.4533952967,
+  "after_utc": "2026-12-30T13:31:01+00:00",
+  "after_source": "study_engineering.live_position after the teardown and the bill's full posting",
+  "debit_usd": 23.2336,
+  "other_resources_in_window": "none: the account held no pod and no volume before the create or after the teardown; the balance is charged as the pod runs (earlier runs' late billing rows do not move it)"
+ },
+ "provider_billing_row": {
+  "posted": true,
+  "read_utc": "2026-12-30T13:30:44+00:00",
+  "usd": 23.2336,
+  "usd_exact": 23.233615003875457,
+  "rows": [
+   {
+    "day": "2026-12-29",
+    "gpu_usd": 9.163065031170845,
+    "disk_usd": 0.17534722352866083,
+    "time_billed_ms": 30263334,
+    "total_usd": 9.338412254699506
+   },
+   {
+    "day": "2026-12-30",
+    "gpu_usd": 13.634786080569029,
+    "disk_usd": 0.26041666860692203,
+    "time_billed_ms": 45032321,
+    "total_usd": 13.89520274917595
+   }
+  ],
+  "gpu_usd": 22.7979,
+  "disk_usd": 0.4358,
+  "time_billed_minutes": 1254.93,
+  "earlier_reads": [
+   {
+    "read_utc": "2026-12-30T12:32:12Z",
+    "usd_so_far": 22.2057,
+    "posted": "partial"
+   },
+   {
+    "read_utc": "2026-12-30T13:08:10Z",
+    "usd_so_far": 22.8526,
+    "posted": "partial"
+   },
+   {
+    "read_utc": "2026-12-30T13:10:25Z",
+    "usd_so_far": 22.9467,
+    "posted": "partial"
+   },
+   {
+    "read_utc": "2026-12-30T13:16:27Z",
+    "usd_so_far": 23.0376,
+    "posted": "partial"
+   }
+  ],
+  "source": "scripts/maintenance/consolidation/provider_billing.py fetch --start 2026-06-01 --end 2026-12-31 (REST v2 /v2/billing/pods; the account-wide snapshot provider/runpod_billing_v2_2026-12-30T1330Z.json)",
+  "complete_because": "the pod's billed time 1,254.93 min equals the session's elapsed 1,255.11 min (runtime/session.json :: cost) within 0.2 min"
+ },
+ "difference": {
+  "bill_minus_record_usd": 0.0029,
+  "balance_fall_minus_bill_usd": 0.0,
+  "handling": "the existing mechanism (mixed_governance.position): the attempt counts once at the larger of its posted bill and its record; the recorded all-in (closeout/outcome.json :: money) is kept, not rewritten",
+  "position_read": {
+   "fetched_utc": "2026-12-30T13:31:01+00:00",
+   "provider_billed_usd": 1611.5461,
+   "committed_usd": 1611.5961,
+   "project_cap_usd": 1635.0,
+   "project_remaining_usd": 23.4039,
+   "balance_usd": 23.4533952967,
+   "account_pods": [],
+   "account_volumes": []
+  },
+  "other_pods_posted_in_the_window": "['s5299ycmwdy119', 'xi6xhg86f5fvo5']: earlier sessions' pods (moi_train attempt 2, moi_recal), theirs, not this run's"
+ },
+ "kind_closure": "approvals/moi_robust_train_grant.json :: kinds.moi_robust_train.closed (remainder $7.4769 and the $1.00 reserve void)",
+ "status": "RECONCILED",
+ "reading": "recorded $23.2307; the provider's balance fell $23.2336; the provider's final bill $23.2336 (posted in full by 13:30Z, 1,254.93 billed min of the session's 1,255.11): the bill is $0.0029 above the record and equals the balance's fall; the position counts the bill once; the kind's cap $30.7076 leaves $7.4769 unspent, void at the kind's closure"
+}

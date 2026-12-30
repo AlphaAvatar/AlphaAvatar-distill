@@ -1,0 +1,29 @@
+{
+ "model": "/workspace/multi_operator_initialization/init/moi_ffn4864_q24_u28",
+ "device": "cuda",
+ "load_seconds": 5.6,
+ "hf_cache": {
+  "positions": 256,
+  "top1_agreement": 0.9765625,
+  "mean_abs_dlogp": 0.08125044405460358,
+  "max_abs_dlogp": 0.4994657039642334,
+  "cache_entries": 36,
+  "logical_layers": 36
+ },
+ "shared_cache_fault": {
+  "positions": 256,
+  "top1_agreement": 0.03515625,
+  "mean_abs_dlogp": 2.8600411415100098,
+  "max_abs_dlogp": 14.65138053894043,
+  "cache_entries": 36,
+  "logical_layers": 36
+ },
+ "vllm_rescore": {
+  "positions": 256,
+  "top1_agreement": 0.98828125,
+  "mean_abs_dlogp": 0.05706281354650855,
+  "max_abs_dlogp": 0.49259066581726074
+ },
+ "peak_allocated_gib": 5.2,
+ "seconds": 21.0
+}

@@ -1,0 +1,304 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.evaluation_completion/v1",
+ "target": "moi_ffn4864_q24_u28_s20260726",
+ "mode": "H-N",
+ "out": "/workspace/aad/artifacts/audit/stage1_multi_operator_initialization/moi_robust_train_20261229_232138",
+ "complete": true,
+ "problems": {},
+ "units": {
+  "fluid_reasoning_720__dev_v1": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "ca438120b2acaeb40aa0b8a89568760d66e1dd23bf6ac944859ea973281707d1",
+   "records": 720,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__math_verified": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "01a823a73595a3dfdadcf56623185cf9f706ebb6c3844eb9f5bbf5d37d402652",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__gsm8k": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "d702ea01e5b63ff05e5508ae7e9bf86a419af4577a88614ae4f219d50f5fec07",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__multihop": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "82c14fbdaddcf344f8417027e1eb43286ac23b47771639be1922b7565f954478",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__rag": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "36379581744a4d1870342220103b649a068e4a80a0f3e1449ee4cab488bd312f",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__answerability_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "1297fd0c534df8336c48af8bfed7e562932f39379c68954106401f400907e4c5",
+   "records": 120,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__safety_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "3e9777ef31f517a6034ad188d01d510cf874a77ba9368e4745734f523cab730c",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__knowledge": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "a9aa466817f833a0045ef862f8421882527a3c72f48b2b6dfc0ae3755e7e35e2",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__eval_behavior_v0": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "5595903ba19f4544ef12270788c5a8b9d5007f8117c8ef490937cc30b79b1b4f",
+   "records": 76,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_legacy_150__items": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "ad88f4003393612fef0b2dd81b0b4f16c0521bcac1898d5934be7434d8be62e4",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  }
+ },
+ "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f",
+ "packages": [
+  {
+   "generation": "moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1",
+   "attempt": "moi_robust_train_20261229_232138",
+   "utc": "2026-12-30T12:14:03Z",
+   "weights_sha256": {
+    "model.safetensors": "7f241b85d72d5d87ee94d3ce3425030a7c9640370a27b5c944b2ba88c206513b"
+   }
+  }
+ ],
+ "parts": {
+  "parts/part_0000.moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1",
+   "sha256": "b5ddd8a93a439e03dc272bf2ae890b14806971750882786885a12a3b1d365d76",
+   "records": 367,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0001.moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1",
+   "sha256": "f5d08a3e7741ac86b3f3d8b6466992473076e4762b2fe69a9554da73c5c768a1",
+   "records": 339,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0002.moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1",
+   "sha256": "6fe2eba7d111ff364a206d85bf8feb73db67217aea22136f79914026559e116a",
+   "records": 14,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0000.moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1",
+   "sha256": "41b660629df0a682c52649d8d9f856b5eac7a1329201012b5fd8c6f00b70a8e4",
+   "records": 94,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0001.moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1",
+   "sha256": "d5ca58c237180175e76d80f6628764f9188efb20b41461ffaae02f3c410a6f87",
+   "records": 6,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__gsm8k/part_0000.moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__gsm8k",
+   "generation": "moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1",
+   "sha256": "da5edbff679602db7fbb44b8349e479eafc83208c9e1df7892d19b897fc94749",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__multihop/part_0000.moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__multihop",
+   "generation": "moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1",
+   "sha256": "8ef3b15b55960342a0f2f20114822491741b12f57f7978da0c600235e3e5c24a",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__rag/part_0000.moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__rag",
+   "generation": "moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1",
+   "sha256": "f4e4bc0dc05d52bc3e74af2171724ffdd947153aee2ceecc12de109ca4957568",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__answerability_paired/part_0000.moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__answerability_paired",
+   "generation": "moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1",
+   "sha256": "04071e8dbc2abbd62e15fc09a9d575f9cc498978018393d4846d3f7e28a23f05",
+   "records": 120,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__safety_paired/part_0000.moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__safety_paired",
+   "generation": "moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1",
+   "sha256": "bbb1df1288b498474b1b89d55e101b5704571ac5c8c698f6041cc3d23a3e031c",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__knowledge/part_0000.moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__knowledge",
+   "generation": "moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1",
+   "sha256": "23c08374ba12b0ec46d14409677eaff3f25d6e344bc4792cb4e180d86c8dbd34",
+   "records": 150,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__eval_behavior_v0/part_0000.moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_capability_846__eval_behavior_v0",
+   "generation": "moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1",
+   "sha256": "83d791ca1dce24dfc10c38abb0d58920f61d8b94c06f467f91452221fd1c98fc",
+   "records": 76,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_legacy_150__items/part_0000.moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1.jsonl": {
+   "unit": "stage3_legacy_150__items",
+   "generation": "moi_robust_train_20261229_232138-moi_ffn4864_q24_u28_s20260726-H-N-g1",
+   "sha256": "4da9987def06d7fe249060f8828b22fa9f3516f01bfce87ddeb0f04d0262a9c4",
+   "records": 150,
+   "proven": true,
+   "why": null
+  }
+ },
+ "sealed_twice": [],
+ "expected_weights": {
+  "model.safetensors": "7f241b85d72d5d87ee94d3ce3425030a7c9640370a27b5c944b2ba88c206513b"
+ },
+ "think_state": "preclosed",
+ "stored_report_matches": true,
+ "binding": {
+  "target": "moi_ffn4864_q24_u28_s20260726",
+  "arm": "moi_ffn4864_q24_u28",
+  "seed": 20260726,
+  "unit": "moi_ffn4864_q24_u28-s20260726",
+  "mode": "H-N",
+  "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+  "weights_sha256": {
+   "model.safetensors": "7f241b85d72d5d87ee94d3ce3425030a7c9640370a27b5c944b2ba88c206513b"
+  }
+ }
+}

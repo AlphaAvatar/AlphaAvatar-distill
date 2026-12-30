@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. MOI robust MOS recipe PREPARED 2026-12-29 (lambda 7.2 frozen, kind moi_robust_train, cap $30.7076): READY_FOR_REVIEW; the relay is 26.24 GiB short. Owner: multi_operator_initialization/budget/decisions.md.",
+ "blocker": "BLOCKED NO. MOI moi_robust_train COMPLETE 2026-12-30 ($23.2307, reconciled; kind closed): Q24 + MOS better in thinking, not distinguished in non-thinking; at the result review. Owner: multi_operator_initialization/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",
@@ -42,20 +42,20 @@
   "planning_floor_usd": 13.4401,
   "remaining_is_not_permission": true,
   "terms": "configs/experiments/phase_c1/authorization.json:execution_package",
-  "records_cumulative_spend_usd": 1536.9741,
-  "records_remaining_under_cap_usd": 98.0259,
+  "records_cumulative_spend_usd": 1560.2048,
+  "records_remaining_under_cap_usd": 74.7952,
   "provider_snapshot": {
-   "file": "logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2026-12-29T1001Z.json",
-   "fetched_utc": "2026-12-29T10:01:57+00:00",
-   "committed_usd": 1588.3873,
-   "remaining_under_cap_usd": 46.6127
+   "file": "logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2026-12-30T1330Z.json",
+   "fetched_utc": "2026-12-30T13:30:44+00:00",
+   "committed_usd": 1611.5961,
+   "remaining_under_cap_usd": 23.4039
   },
   "latest_live_read": {
-   "utc": "2026-12-29T12:13:54+00:00",
-   "record": "logs/stages/stage-1/multi_operator_initialization/runs/moi_recal_20261229_201109/runtime/session.json :: live_position",
-   "committed_usd": 1588.0514,
-   "remaining_under_cap_usd": 46.9486,
-   "balance_usd": 47.0121560386
+   "utc": "2026-12-29T15:27:12+00:00",
+   "record": "logs/stages/stage-1/multi_operator_initialization/runs/moi_robust_train_20261229_232138/runtime/session.json :: live_position",
+   "committed_usd": 1588.3763,
+   "remaining_under_cap_usd": 46.6237,
+   "balance_usd": 46.687010283
   },
   "_three_positions": "records_* = anchor + closeouts, below the bill, NOT headroom; provider_snapshot as of its fetch; latest_live_read newest recorded. A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.",
   "_package_fields": "formal_*, engineering_*, package_*, per_session_*, planning_floor, fundable: C1 package 2026-09, historical"
@@ -120,11 +120,11 @@
   "_derived_by": "scripts/maintenance/consolidation/render_log_navigation.py, from logs/index.json and the run's own closeout",
   "experiment_id": "multi_operator_initialization",
   "index": "logs/index.json",
-  "outcome": "not recorded; COMPLETE, $0.3290",
-  "root": "logs/stages/stage-1/multi_operator_initialization/runs/moi_recal_20261229_201109",
-  "run_id": "moi_recal_20261229_201109",
+  "outcome": "not recorded; COMPLETE, $23.2307",
+  "root": "logs/stages/stage-1/multi_operator_initialization/runs/moi_robust_train_20261229_232138",
+  "run_id": "moi_robust_train_20261229_232138",
   "state": "no run manifest; its closeout states: COMPLETE",
-  "recorded_utc": "2026-12-29T12:32:27+00:00",
+  "recorded_utc": "2026-12-30T12:27:30+00:00",
   "_rule": "newest index entry by its own records' latest time (render_log_navigation.RUN_TIME_FIELDS); 69 older state none"
  },
  "latest_verification": {
@@ -139,12 +139,12 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 OPEN. The maintainer reviews ROBUST_RECIPE.md and decides the relay room (section 7) and the moi_robust_train grant.",
+ "next": "Stage 1 OPEN. The maintainer reviews ROBUST_RESULT.md; nothing is planned, quoted or issued.",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "the maintainer's review of ROBUST_RECIPE.md: the relay storage decision (26.24 GiB short) and a moi_robust_train grant ($30.7076 + $1.00)",
-  "not_next": "no issue without a grant and relay room; no retirement or relocation without the maintainer; no Q24 seed 2, no round 2, no cap change, no coefficient search. Owner: multi_operator_initialization/budget/decisions.md.",
-  "status": "Stage 1 OPEN; MOS above Q24 in both modes (one seed); MOI round 1 stopped ($19.2782); moi_recal done ($0.329); robust recipe prepared: lambda 7.2 FROZEN for the 68-term robust MOS; depth: U-FL reference.",
+  "next_work": "the maintainer's independent review of ROBUST_RESULT.md (moi_robust_train_20261229_232138)",
+  "not_next": "no second seed, no recalibration, no other candidate or coefficient, no round 2 preparation (registered only), no cap change, no main merge. Owner: multi_operator_initialization/budget/decisions.md.",
+  "status": "Stage 1 OPEN; MOS above Q24 in both modes (one seed); MOI round 1 stopped; moi_recal done; robust MOS recovery done ($23.2307): the hybrid below Q24 + MOS in thinking (-4.21 pp, p 0.0485), not distinguished in non-thinking; depth: U-FL reference.",
   "then": "nothing follows automatically: every further grant is the maintainer's"
  },
  "phase_b_result": {
@@ -210,13 +210,13 @@
  },
  "read_order": [
   "logs/README.md -- START HERE, the index",
-  "docs/stages/stage-1/multi_operator_initialization/PREPARATION.md"
+  "docs/stages/stage-1/multi_operator_initialization/ROBUST_RESULT.md"
  ],
  "running": {
   "paid_compute": false,
   "pods": 0,
   "network_volumes": 0,
-  "run": "as recorded, not read live: newest run moi_recal_20261229_201109 closed out 2026-12-29T12:32:27+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
+  "run": "as recorded, not read live: newest run moi_robust_train_20261229_232138 closed out 2026-12-30T12:27:30+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",

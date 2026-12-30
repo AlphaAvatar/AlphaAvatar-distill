@@ -1,0 +1,33 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.local/v1",
+ "store": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization",
+ "products": {
+  "moi_ffn4864_q24_u28-s20260726/final": {
+   "kept_on": "relay",
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87",
+   "files_sha256": {
+    "model.safetensors": "7f241b85d72d5d87ee94d3ce3425030a7c9640370a27b5c944b2ba88c206513b",
+    "config.json": "390b3d47b29e111b9d4c2558ca09bd3290b2a27f272f5e62adf4358bfe31d567",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "d1d456cbbdbbb4b30525fcfb95aaa29262daba78ead00b5460b675c5c372a1d1"
+   },
+   "relay_lfs_sha256": {
+    "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/model.safetensors": "7f241b85d72d5d87ee94d3ce3425030a7c9640370a27b5c944b2ba88c206513b",
+    "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/config.json": null,
+    "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/generation_config.json": null,
+    "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/run_completion.json": null
+   },
+   "verified": true,
+   "producer_run": "moi_robust_train_20261229_232138",
+   "checked": "every file listed at its relay prefix and each weight object's LFS sha256 the record's (placement: relay)"
+  }
+ },
+ "status": "COMPLETE",
+ "missing": {},
+ "expected_products": [
+  "moi_ffn4864_q24_u28-s20260726/final"
+ ],
+ "last_run": "moi_robust_train_20261229_232138",
+ "checked_utc": "2026-12-30T12:27:36Z"
+}
