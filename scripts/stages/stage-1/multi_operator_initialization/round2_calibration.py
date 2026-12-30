@@ -5,7 +5,8 @@ launch reads them.
 
     PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python \\
         scripts/stages/stage-1/multi_operator_initialization/round2_calibration.py \\
-        {analyze --arm <arm> --evidence <dir> | freeze --arm <arm> --evidence <dir> --run-id <run> | check --arm <arm>}
+        {adopt --run-id <moi_r2_prep run> | analyze --arm <arm> --evidence <dir>
+         | freeze --arm <arm> --evidence <dir> --run-id <run> | check --arm <arm>}
 
 The rules are round 1's, unchanged (``robust_calibration.json``: ``outlier_rule`` and ``lambda_rule``, read through
 `robust_calibration.rule` and `aadistill.training.module_outliers`), applied to each arm's OWN untrained init:
@@ -17,6 +18,10 @@ The rules are round 1's, unchanged (``robust_calibration.json``: ``outlier_rule`
    gradients (``sqrt(xx) / sqrt(bb)``), measured once. Otherwise from the ROBUST records
    (``calibration/robust/step_<n>.json``: the same passes with the excluded terms not built), which must declare
    exactly the set step 1 derives. ``lambda = round_2sf(0.25 / median_b rho_b)``.
+0. **Adopt** (``adopt``, $0 after the prep session's closeout): the session's secured evidence (its closeout's
+   ``scr``/store/out) complete (`r2_prep_driver.completion_problems`); each candidate's init record, with its smoke
+   record embedded, copied to ``logs/.../inits/<arm>/init_record.json`` (never replaced) and the session's reading per
+   candidate (its outliers, lambda and engineering completeness) to ``results/moi_round2_calibration.json``.
 3. **Freeze** (``configs/.../round2/coefficient_<arm>.json``, refused if it exists): the set and the weight, bound to
    the rule's identity, the records' sha256, the arm's design and structure; ``check`` re-derives it from the bound
    records. No value is ever written before the records exist: until then the arm's exclusion and coefficient are
@@ -40,6 +45,8 @@ from aadistill.training import module_outliers as MOUT  # noqa: E402
 from stages.multi_operator_initialization import common as C  # noqa: E402
 from stages.multi_operator_initialization import robust_calibration as RCAL  # noqa: E402
 
+RESULT = C.RESULTS / "moi_round2_calibration.json"
+RESULT_SCHEMA = "aadistill.stage1.multi_operator_initialization.round2_calibration/v1"
 POINTS = RCAL.POINTS
 TARGET_RATIO = RCAL.TARGET_RATIO
 N_BATCHES = 8
@@ -155,6 +162,60 @@ def freeze(arm: str, evidence: Path, run_id: str, root: Path = C.REPO) -> dict:
     return doc
 
 
+def evidence_of(run_id: str, root: Path = C.REPO) -> Path:
+    """A COMPLETE moi_r2_prep session's secured evidence on the dev box (its closeout's ``scr``/store/out)."""
+    p = Path(root) / C.rel(C.LOGS / "runs" / run_id / "closeout" / "session_completion.json")
+    if not p.is_file():
+        raise C.MOIError(f"{run_id} has no closeout session_completion.json")
+    doc = C.read_json(p)
+    if doc.get("kind") != "moi_r2_prep" or doc.get("status") != "COMPLETE":
+        raise C.MOIError(f"{run_id} is a {doc.get('kind')!r} session closed {doc.get('status')!r}, not a COMPLETE "
+                         "moi_r2_prep")
+    return Path(doc["scr"]) / "store" / "out"
+
+
+def adopt(run_id: str, root: Path = C.REPO, evidence: Path | None = None) -> dict:
+    """Step 0 (module docstring): never replaces an adopted record; refused unless the session is complete."""
+    from stages.multi_operator_initialization import r2_prep_driver as D
+    from stages.multi_operator_initialization import round2 as R2
+    out = Path(evidence) if evidence is not None else evidence_of(run_id, root)
+    bad = D.completion_problems(out, root)
+    if bad:
+        raise C.MOIError(f"{run_id}: the session's evidence is not complete: {dict(list(bad.items())[:4])}")
+    rep = C.read_json(out / "report.json")
+    arms = {}
+    for arm in R2.arm_names(root):
+        rec = C.read_json(out / arm / "init_record.json")
+        rec["vllm_smoke"] = C.read_json(out / arm / "checks" / "vllm_smoke.json")
+        dest = Path(root) / C.rel(R2.adopted_path(arm))
+        if dest.exists():
+            if C.read_json(dest) != rec:
+                raise C.MOIError(f"{C.rel(dest)} exists with other content: an adopted record is never replaced")
+        else:
+            bad = R2.record_problems(arm, rec, root)
+            if bad:
+                raise C.MOIError(f"{arm}: the record is not legal: {bad}")
+            C.write_json(dest, rec)
+        a = analyze_arm(arm, out, root)
+        eng = C.read_json(out / arm / "calibration" / "engineering.json")
+        arms[arm] = {"init_record": {"path": C.rel(dest), "sha256": C.sha256_file(dest)},
+                     "persistent": a.get("persistent"), "lambda": (a.get("lambda") or {}).get("value"),
+                     "rho": a.get("rho"), "problems": a["problems"],
+                     "engineering": {k: {"status": v["status"], "steps": len(v["steps"]),
+                                         "median_step_seconds": (sorted(float(x["seconds"]) for x in v["steps"])[
+                                             len(v["steps"]) // 2] if v["steps"] else None),
+                                         "peak_allocated_gib": v.get("peak_allocated_gib"),
+                                         "peak_reserved_gib": v.get("peak_reserved_gib")}
+                                     for k, v in eng["cases"].items()},
+                     "engineering_problems": list(eng.get("problems") or [])}
+    doc = {"schema": RESULT_SCHEMA, "run_id": run_id, "attempt_chain": rep.get("attempt_chain") or [],
+           "evidence": str(out), "computed_utc": C.utc(), "arms": arms,
+           "next": "round2_calibration.py freeze --arm <arm> --evidence <evidence> --run-id <run> per candidate, then "
+                   "round2.py formal --arm <arm>", "authorizes": "nothing"}
+    C.write_json(Path(root) / C.rel(RESULT), doc)
+    return doc
+
+
 def standing_problems(rec: dict, root: Path = C.REPO) -> list[str]:
     """A frozen record stands when its bound records still hash to what it froze and re-derive its set and weight."""
     ev = Path(rec.get("evidence") or "")
@@ -177,11 +238,20 @@ def standing_problems(rec: dict, root: Path = C.REPO) -> list[str]:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=("analyze", "freeze", "check"))
-    ap.add_argument("--arm", required=True)
+    ap.add_argument("cmd", choices=("adopt", "analyze", "freeze", "check"))
+    ap.add_argument("--arm", default=None)
     ap.add_argument("--evidence", default=None)
     ap.add_argument("--run-id", default=None)
     a = ap.parse_args(argv)
+    if a.cmd == "adopt":
+        if not a.run_id:
+            ap.error("adopt needs --run-id")
+        d = adopt(a.run_id, evidence=Path(a.evidence) if a.evidence else None)
+        print(json.dumps({k: {x: v[x] for x in ("persistent", "lambda", "engineering_problems")}
+                          for k, v in d["arms"].items()}, indent=1, default=str))
+        return 0
+    if not a.arm:
+        ap.error(f"{a.cmd} needs --arm")
     if a.cmd == "analyze":
         print(json.dumps(analyze_arm(a.arm, Path(a.evidence)), indent=1, default=str)[:20000])
         return 0

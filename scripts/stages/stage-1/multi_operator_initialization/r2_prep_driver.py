@@ -1,49 +1,55 @@
 #!/usr/bin/env python3
-"""On-pod driver of MOI round 2's calibration session (kind ``moi_r2_prep``, one L40S): for each arm in the round's
-order, its untrained initialization built once from the ORIGINAL teacher (width -> depth, no recovery between them),
-made durable with its record and smoke-loaded in vLLM; then, on MOS's eight registered batches, the full-term gradient
-passes, the arm's persistent outliers by the registered rule and -- when it has any -- the robust passes; then the
-engineering steps (step time and memory). Nothing is trained, saved as a trained model or selected by outcome.
+"""On-pod driver of MOI round 2's calibration session (kind ``moi_r2_prep``, one L40S): the registered START (FAA's
+untrained Q24 init) fetched from the relay and re-hashed; for each candidate in the round's order (W24, W16, D24) its
+untrained initialization built by ONE slicing step from the start, gated bit for bit, made durable with its record and
+smoke-loaded in vLLM; then, on MOS's eight registered batches, the full-term gradient passes, the candidate's
+persistent outliers by the registered rule and -- when it has any -- the robust passes; then the engineering steps
+(step time and memory). Nothing is trained, saved as a trained model or selected by outcome.
 
     cd /workspace/aad && HF_HUB_OFFLINE=1 PYTHONPATH=src:scripts:scripts/stages/stage-1:scripts/stages/stage-0/calibration_volume \\
         /opt/train/bin/python scripts/stages/stage-1/multi_operator_initialization/r2_prep_driver.py --run-id <run> \\
         --out <evidence> --work <scratch> --status <file> --device cuda --vllm-python /opt/vllm/bin/python \\
-        [--arms <a,b>] [--session-deadline-utc <UTC>] [--check-only]
+        [--arms <a,b>] [--session-deadline-utc <UTC>] [--resume <archive>] [--check-only]
 
-1. **Contract** ($0, also ``--check-only`` on the dev box): round 2's structure, selection, configs, designs and
-   expected plans are this tree's derivation (`round2_structure`, `round2`), every arm's FFN bitmasks decode to their
-   recorded lists. The container's memory is recorded at every stage (`numerics_resources.snapshot`: its cgroup,
-   never the host's MemAvailable).
-2. **Inputs**: the A-MIX pack from the relay, re-hashed (`recal_driver.fetch_pack`).
-3. **Build** per arm (the teacher on the GPU in bf16, `full_search.load_root`): one `FrozenMapping` on the teacher --
-   every root block, the arm's FFN neurons and the 8 query heads -- materialized (the width model, counted, never
-   saved for a hybrid); a hybrid's kept blocks copied verbatim (`frozen_mapping.keep_blocks`); saved as one safetensors
-   shard. **Gates**, independent of the materializer, against the teacher's own tensors (`slice_gates`): every kept
-   block's q_proj rows / o_proj columns of its heads, its K/V projections, q/k norms and block norms, its FFN rows
-   (gate, up) and columns (down) at its neurons, the embedding and the final norm -- each bit for bit. (FAA's Q8 init,
-   the byte reference of the 2:1 width step, is on the dev box only since the option-A relocation; the dev box compares
-   the built inits against it at $0 after the session, `round2` ``dev_box_q8_check``.) Reload under the arm's config
-   (recurrent or stock): every tensor its file's, each parameter once, a finite forward, the module-output layout
-   resolved against the teacher (one term per logical position and point).
-4. **Durable**: the weights, config and mapping to the relay, re-downloaded and re-hashed, then
+1. **Contract** ($0, also ``--check-only`` on any machine): round 2's structure, selection, configs, designs and expected
+   plans are this tree's derivation -- the PORTABLE derivation (`round2_structure.outputs(portable=True)`: the FFN
+   selection read back from the committed document against its sha256s, never FAA's score table on the dev box); every
+   candidate's selections decode to their recorded lists. The container's memory is recorded at every stage
+   (`numerics_resources.snapshot`: its cgroup, never the host's MemAvailable).
+2. **Inputs**: the A-MIX pack and the start (``init/model.safetensors``, ``init/config.json``) from the relay, each
+   re-hashed against its record (`fetch_start`): another start refuses everything after it.
+3. **Build** per candidate (`build`): the start's tensors sliced by the candidate's START-coordinate selection (each
+   block's 16 of 24 query heads, its 1,920 / 2,560 of 3,200 neurons, or U-FL's 28 kept blocks, renumbered) and saved
+   as one safetensors shard with the structure's child config. **Gates** (`gates`), against the ORIGINAL teacher's own
+   tensors (loaded by `full_search.load_root`, its shards verified), each bit for bit: (a) the saved tensors equal a
+   direct slice of the teacher at the candidate's TEACHER-coordinate selection (q_proj rows / o_proj columns of its
+   heads, K/V projections, q/k norms and block norms, FFN rows and columns of its neurons, the embedding and final norm);
+   (b) the start's tensors at the candidate's source blocks equal the teacher sliced at the START's selection (the
+   start is what its record says); (c) the saved file equals the start sliced at the start-coordinate selection (the
+   bytes are the slicing). Reload under the candidate's config (recurrent or stock): every parameter once, a finite
+   forward, the module-output layout resolved against the teacher.
+4. **Durable**: the weights, config and slicing record to the relay, re-downloaded and re-hashed, then
    ``<arm>/init_record.json`` COMPLETE (`round2.record_problems` finds nothing but the smoke check).
-5. **vLLM smoke** at the formal context (the recurrent plugin for a hybrid), bound to the weights.
-6. **Full-term passes** (``<arm>/calibration/full/step_<n>.json``): the student in fp32 under the arm's config, the
-   teacher in bf16, the trainer with the arm's EXPECTED unit config (the term at MOS's engineering weight in the config
+5. **vLLM smoke** at the formal context (the recurrent plugin for D24), bound to the weights.
+6. **Full-term passes** (``<arm>/calibration/full/step_<n>.json``): the student in fp32 under the candidate's config,
+   the teacher in bf16, the trainer with the candidate's EXPECTED unit config (MOS's engineering weight in the config
    only; every term built); per registered batch (its blocks re-derived and refused unless MOS's) MOS's
-   `driver.gradient_passes` -- ``bb`` (0.25 CE + KD) and ``xx`` (the whole term) over the unique trainable parameters,
-   pre-clip, every optimizer step refused; the parameters' fingerprint unchanged.
+   `driver.gradient_passes` -- ``bb`` (0.25 CE + KD) and ``xx`` (the whole term), pre-clip, every optimizer step
+   refused; the parameters' fingerprint unchanged.
 7. **Outliers** (``<arm>/calibration/outliers.json``): the registered rule on the full records' term errors
    (`round2_calibration.analyze_arm`, the same function the dev box freezes with).
 8. **Robust passes** (``<arm>/calibration/robust/step_<n>.json``, only when step 7 finds persistent outliers): the same
-   passes with the set's terms not built (``loss.module_output.excluded_terms``), each record carrying the layout it
-   was built on.
-9. **Engineering**: real AdamW steps on throwaway copies, MOS's typical and worst-case cases, the arm's objective
-   (its set excluded) at the engineering weight: step seconds, peaks, least free device memory; an out-of-memory error
-   is that case's recorded status.
+   passes with the set's terms not built, each record carrying the layout it was built on.
+9. **Engineering**: real AdamW steps on throwaway copies, MOS's typical and worst-case cases, the candidate's objective
+   at the engineering weight: step seconds, peaks, least free device memory; an out-of-memory error is that case's
+   recorded status.
 
-``report.json`` is written on every path; COMPLETE only when every arm's every step is. A record already in ``--out``
-from an earlier run of this chain is reused only when its identity is this tree's (resume by the launcher's archive).
+``--resume`` takes over an earlier attempt's secured evidence first (`takeover.take_over`, the experiment's one
+implementation: the launcher's ``.tgz`` with its manifest, its directory, or the session directory holding it). A
+taken-over record is reused only when it was made by a run of the verified chain under THIS tree's identity: a legal
+init record (its init fetched back from its verified relay copy, `prep_driver.local_init`), a batch record of the same
+identity, layout and starting fingerprint. ``report.json`` is written on every path; COMPLETE only when every
+candidate's every step is.
 """
 from __future__ import annotations
 
@@ -68,17 +74,26 @@ from stages.multi_operator_initialization import common as C  # noqa: E402
 from stages.multi_operator_initialization import round2 as R2  # noqa: E402
 from stages.multi_operator_initialization import round2_structure as R2S  # noqa: E402
 
-REPORT_SCHEMA = "aadistill.stage1.multi_operator_initialization.r2_prep_report/v1"
+KIND = R2.KINDS["prep"]
+#: the custom kind's arm label (`depth_merge.session.CustomKind.arm`): the session serves all three candidates
+LABEL = "moi_r2"
+REPORT_SCHEMA = "aadistill.stage1.multi_operator_initialization.r2_prep_report/v2"
+RESTORED_SCHEMA = "aadistill.stage1.multi_operator_initialization.r2_prep_restored/v1"
 STEP_SCHEMA = "aadistill.stage1.multi_operator_initialization.r2_calibration_step/v1"
 ENGINEERING_SCHEMA = "aadistill.stage1.multi_operator_initialization.r2_engineering/v1"
+SLICING_SCHEMA = "aadistill.stage1.multi_operator_initialization.r2_slicing/v1"
 GIB = 2 ** 30
 IMPLEMENTATION_FILES = ("src/aadistill/training/module_output.py", "src/aadistill/training/module_outliers.py",
                         "src/aadistill/training/train.py", "src/aadistill/initialization/adapters/recurrent_depth.py",
                         "scripts/stages/stage-1/module_output_supervision/driver.py",
                         "scripts/stages/stage-1/multi_operator_initialization/r2_prep_driver.py",
                         "scripts/stages/stage-1/multi_operator_initialization/round2_calibration.py")
+#: tensors a block carries over unchanged (the KV heads, head_dim and residual width are kept)
 BLOCK_TENSORS = ("self_attn.k_proj.weight", "self_attn.v_proj.weight", "self_attn.q_norm.weight",
                  "self_attn.k_norm.weight", "input_layernorm.weight", "post_attention_layernorm.weight")
+HEAD_TENSORS = (("self_attn.q_proj.weight", 0), ("self_attn.o_proj.weight", 1))
+FFN_TENSORS = (("mlp.gate_proj.weight", 0), ("mlp.up_proj.weight", 0), ("mlp.down_proj.weight", 1))
+OUTSIDE_TENSORS = ("model.embed_tokens.weight", "model.norm.weight")
 _SMOKE_PLACEHOLDER = {"returncode": None}
 
 
@@ -89,9 +104,9 @@ class DriverError(RuntimeError):
 # ---- 1. contract ---------------------------------------------------------------------------------------------------
 
 def contract(root: Path = C.REPO) -> dict:
-    """The derivations this run builds from, re-derived in-process; refused when any differs."""
+    """The derivations this run builds from, re-derived in-process (portable); refused when any differs."""
     bad = []
-    files = R2S.outputs(root, None)
+    files = R2S.outputs(root, None, portable=True)
     bad += [f"{C.rel(p)} is not the derivation" for p, t in files.items()
             if not (Path(root) / C.rel(p)).is_file() or (Path(root) / C.rel(p)).read_text() != t]
     files = {**R2.outputs(root), **R2.plan_outputs(root)}
@@ -100,137 +115,331 @@ def contract(root: Path = C.REPO) -> dict:
     sel = C.read_json(Path(root) / C.rel(R2S.selection_path()))
     for arm in R2.arm_names(root):
         try:
-            R2S.kept_lists(sel, arm)
+            slice_plan(arm, root, sel)
         except C.MOIError as exc:
             bad.append(str(exc))
     if bad:
         raise DriverError(f"the contract does not hold: {bad[:6]}")
     return {"arms": R2.arm_names(root), "structure_sha256": C.sha256_file(Path(root) / C.rel(R2S.structure_path())),
             "selection_sha256": C.sha256_file(Path(root) / C.rel(R2S.selection_path())),
+            "start": R2.start_ref(root),
             "implementation_sha256": {f: C.sha256_file(Path(root) / f) for f in IMPLEMENTATION_FILES}}
+
+
+# ---- host and disk ------------------------------------------------------------------------------------------------
+
+def resource_plan(root: Path = C.REPO) -> dict:
+    """Round 1's prep accounting (`prep_driver.resource_inputs`: setup's measured footprint, the teacher's shard bytes,
+    the fetched start and pack, MOS's registered host terms) with round 2's sizes: the largest candidate's init, fp32
+    student and trainable parameters, and EVERY saved init's page cache counted as held from its save to the session's
+    end (three candidates). Host objects alive at once per stage, the peak plus the margin; the container admission is
+    setup's footprint plus that need -- one derivation for both. Bytes throughout."""
+    from stages.module_output_supervision import numerics_resources as NR
+    from stages.multi_operator_initialization import prep_driver as PD
+    x = PD.resource_inputs(root)
+    v = {k: int(i["value"]) for k, i in x.items()}
+    fins = [a["final"] for a in R2.arms(root).values()]
+    init = max(int(f["checkpoint_bytes"]["init_bf16"]) for f in fins)
+    inits = sum(int(f["checkpoint_bytes"]["init_bf16"]) for f in fins)
+    student = max(int(f["checkpoint_bytes"]["final_fp32"]) for f in fins)
+    trainable = 4 * max(int(f["trainable_parameters"]) for f in fins)
+    w, rows = v["width"], v["max_rows"]
+    attention_pass = [NR._pow2(v["point_terms"] * rows * w * 2)] * 2
+    joint = [NR._pow2(v["terms"] * rows * w * 2)] * 2
+    pinned = NR._pinned_worst(list(attention_pass), joint)
+    fetch, pack = v["fetch_bytes"], v["pack_train_bytes"]
+    stages = {
+        "fetch": {"fetched_files_page_cache": fetch},
+        "build_teacher_load": {"fetched_files_page_cache": fetch, "teacher_bfloat16_on_host": v["teacher_bf16_bytes"]},
+        "build_save_and_gates": {"fetched_files_page_cache": fetch, "built_state_dict_on_host": init,
+                                 "saved_inits_page_cache": inits},
+        "vllm_smoke": {"fetched_files_page_cache": fetch, "saved_inits_page_cache": inits,
+                       "vllm_processes": v["vllm_smoke_host_bytes"]},
+        "calibration_load": {"fetched_files_page_cache": fetch, "saved_inits_page_cache": inits,
+                             "student_float32_on_host": student, "teacher_bfloat16_on_host": v["teacher_bf16_bytes"],
+                             "pack_train_arrays": pack},
+        "calibration_passes": {"fetched_files_page_cache": fetch, "saved_inits_page_cache": inits,
+                               "pack_train_arrays": pack, "pinned_host_buffers": pinned,
+                               "gradient_staging_two_sets": 2 * trainable},
+        "engineering_case_load": {"fetched_files_page_cache": fetch, "saved_inits_page_cache": inits,
+                                  "pack_train_arrays": pack, "pinned_host_buffers_cached": pinned,
+                                  "student_float32_on_host": student}}
+    totals = {k: sum(s.values()) for k, s in stages.items()}
+    peak = max(totals, key=totals.get)
+    need = totals[peak] + v["margin_bytes"]
+    disk_peak = fetch + inits + init                 #: the fetched start and pack, every saved init, one verify copy
+    disk_need = disk_peak + v["disk_margin_bytes"]
+    return {"inputs": x, "round2_sizes": {"init_bf16_max": init, "inits_bf16_sum": inits, "student_fp32_max": student,
+                                          "trainable_fp32_max": trainable},
+            "host_stages_bytes": stages, "host_stage_totals_bytes": totals, "host_peak_stage": peak,
+            "host_need_bytes": need, "container_min_bytes": v["setup_gate_usage_bytes"] + need,
+            "disk": {"peak_bytes": disk_peak, "need_free_bytes": disk_need,
+                     "quota_need_bytes": v["setup_disk_bytes"] + disk_need},
+            "rule": "the driver's gate demands host_need_bytes of the container's headroom and disk.need_free_bytes "
+                    "free; the runner's admission demands container_min_bytes of the drawn container before setup; the "
+                    "kind's Container Disk is at least disk.quota_need_bytes"}
+
+
+def host(work: Path, root: Path = C.REPO) -> dict:
+    """The container's memory (its cgroup) and the work disk against `resource_plan`, before anything is fetched."""
+    from stages.module_output_supervision import numerics_resources as NR
+    plan = resource_plan(root)
+    mem = NR.container_memory()
+    disk = NR.disk_state(work)
+    bad = NR.memory_problems(mem, plan["host_need_bytes"]) + NR.disk_problems(disk, plan["disk"]["need_free_bytes"])
+    if bad:
+        raise DriverError("; ".join(bad))
+    return {"memory": {k: mem[k] for k in ("cgroup", "limit_bytes", "current_bytes", "headroom_bytes")},
+            "disk": {k: disk[k] for k in ("total_bytes", "free_bytes")},
+            "need": {"host_bytes": plan["host_need_bytes"], "disk_free_bytes": plan["disk"]["need_free_bytes"]}}
+
+
+# ---- 2. the start --------------------------------------------------------------------------------------------------
+
+def fetch_start(work: Path, root: Path = C.REPO, get=None, timeout_s: float = 3600) -> dict:
+    """The registered start from its verified relay copy (the start record's ``relay.init``), each file re-hashed
+    against the record; ``get`` for a test. Returns its directory and its identity."""
+    from stages.teacher_parent_initialization import relay as R
+    get = get or (lambda payload, t: R.run_online("get", payload, timeout_s=t))
+    s = R2S.round2(root)["start"]
+    rec = C.read_json(Path(root) / s["init_record"])
+    r = rec["relay"]["init"]
+    want = {"init/model.safetensors": s["model_safetensors_sha256"], "init/config.json": s["config_sha256"]}
+    if r["files_sha256"] != want or r.get("verified") is not True:
+        raise DriverError(f"the start record's relay copy is not the registered start: {r['files_sha256']}")
+    dest = Path(work) / "start"
+    t0 = time.time()
+    if not all((dest / k).is_file() and C.sha256_file(dest / k) == v for k, v in want.items()):
+        g = get({"record": {"relay": r["relay"], "prefix": r["prefix"], "files_sha256": want, "verified": True},
+                 "dest": str(dest)}, timeout_s)
+        if g.get("error") or not g.get("verified", True):
+            raise DriverError(f"the start did not arrive: {str(g)[:400]}")
+    got = {k: C.sha256_file(dest / k) for k in want}
+    if got != want:
+        raise DriverError(f"the fetched start hashes to {got}, not {want}")
+    return {"dir": dest / "init", "seconds": round(time.time() - t0, 1),
+            "identity": {**R2.start_ref(root), "verified": True, "relay_prefix": r["prefix"],
+                         "files_sha256": got}}
 
 
 # ---- 3. build ------------------------------------------------------------------------------------------------------
 
-def mapping_of(arm: str, root_rec: dict, root: Path = C.REPO):
-    """The arm's width step on the teacher: every root block, its FFN neurons and the 8 heads."""
-    from aadistill.initialization.planning import frozen_mapping as FM
-    sel = C.read_json(Path(root) / C.rel(R2S.selection_path()))
-    d = C.read_json(Path(root) / C.rel(R2.design_path(arm)))
+def slice_plan(arm: str, root: Path = C.REPO, sel: dict | None = None) -> dict:
+    """``arm``'s slicing: (new block, source block) pairs, and each source block's selection in the START's coordinates
+    (what is sliced) and in the TEACHER's (what it is gated against), with the start's own teacher-coordinate selection;
+    every list read from the committed selection against its sha256 (`round2_structure`)."""
+    sel = sel or C.read_json(Path(root) / C.rel(R2S.selection_path()))
+    a = R2.arms(root)[arm]
     n = int(sel["n_root_blocks"])
-    kept = R2S.kept_lists(sel, arm)
-    heads = {int(b): tuple(int(h) for h in v) for b, v in sel["attention"]["query_heads"].items()}
-    return FM.FrozenMapping(
-        root={"model": d["teacher"]["model"], "revision": d["teacher"]["revision"],
-              "root_teacher_sha256": root_rec["root_teacher_sha256"]},
-        n_root_blocks=n, kept_blocks=tuple(range(n)), ffn_neurons={b: tuple(kept[b]) for b in range(n)},
-        query_heads=heads, width=None,
-        provenance={"arm": arm, "selection_sha256": C.sha256_file(Path(root) / C.rel(R2S.selection_path())),
-                    "rule": "MOI round 2's width step (FFN + attention, each selected on the original teacher); a "
-                            "hybrid keeps round2_selection.json :: depth of the width model's blocks, copied verbatim"}), kept
+    src = list(a["depth"]["kept"]) if "depth" in a else list(range(n))
+    plan = {"schema": SLICING_SCHEMA, "arm": arm, "blocks": [[j, r] for j, r in enumerate(src)],
+            "head_dim": int(a["geometry"]["head_dim"]),
+            "start_heads": {str(b): v for b, v in R2S.start_head_positions(sel, arm).items()},
+            "start_ffn": {str(b): v for b, v in enumerate(R2S.start_ffn_positions(sel, arm))},
+            "teacher_heads": {str(b): v for b, v in R2S.teacher_heads(sel, arm).items()},
+            "teacher_ffn": {str(b): v for b, v in enumerate(R2S.kept_lists(sel, arm))},
+            "start_teacher_heads": {str(b): v for b, v in R2S.start_teacher_heads(sel).items()},
+            "start_teacher_ffn": {str(b): v for b, v in enumerate(R2S.start_kept_lists(sel))},
+            "selection_sha256": C.sha256_file(Path(root) / C.rel(R2S.selection_path())),
+            "start": R2.start_ref(root)}
+    q, f = int(a["geometry"]["num_attention_heads"]), int(a["geometry"]["intermediate_size"])
+    for b in map(str, src):
+        if len(plan["start_heads"][b]) != q or len(plan["start_ffn"][b]) != f or \
+                [plan["start_teacher_heads"][b][i] for i in plan["start_heads"][b]] != plan["teacher_heads"][b] or \
+                [plan["start_teacher_ffn"][b][i] for i in plan["start_ffn"][b]] != plan["teacher_ffn"][b]:
+            raise C.MOIError(f"{arm} block {b}: the start-coordinate selection does not map onto the teacher-coordinate "
+                             "one")
+    return plan
 
 
-def slice_gates(child_sd: dict, teacher_sd, kept_layers: list[int], ffn_kept: list[list[int]],
-                heads: dict, head_dim: int) -> dict:
-    """The built tensors against direct slices of the teacher's (module docstring, 3), bit for bit. ``teacher_sd``:
-    name -> tensor (the teacher's own parameters, never the materializer's output)."""
+def _rows(positions: list[int], hd: int):
     import torch
-    att, ffn, outside = [], [], []
+    return torch.cat([torch.arange(p * hd, (p + 1) * hd) for p in positions]) if positions else torch.empty(0)
 
-    def t(name):
-        return teacher_sd[name]
-    for j, r in enumerate(kept_layers):
-        rows = torch.cat([torch.arange(h * head_dim, (h + 1) * head_dim) for h in sorted(heads[r])])
-        for name, dim in (("self_attn.q_proj.weight", 0), ("self_attn.o_proj.weight", 1)):
-            if not torch.equal(child_sd[f"model.layers.{j}.{name}"], t(f"model.layers.{r}.{name}").index_select(dim, rows)):
-                att.append(f"{j}<-{r}:{name}")
-        for name in BLOCK_TENSORS:
-            if not torch.equal(child_sd[f"model.layers.{j}.{name}"], t(f"model.layers.{r}.{name}")):
-                att.append(f"{j}<-{r}:{name}")
-        idx = torch.tensor(ffn_kept[r], dtype=torch.long)
-        for name, dim in (("mlp.gate_proj.weight", 0), ("mlp.up_proj.weight", 0), ("mlp.down_proj.weight", 1)):
-            if not torch.equal(child_sd[f"model.layers.{j}.{name}"], t(f"model.layers.{r}.{name}").index_select(dim, idx)):
-                ffn.append(f"{j}<-{r}:{name}")
-    for name in ("model.embed_tokens.weight", "model.norm.weight"):
-        if not torch.equal(child_sd[name], t(name)):
-            outside.append(name)
-    return {"attention_equals_teacher_slices": {"equal": not att, "blocks": len(kept_layers), "differing": att[:8]},
-            "ffn_neurons_equal_teacher_slices": {"equal": not ffn, "neurons_per_block": len(ffn_kept[0]),
-                                                 "differing": ffn[:8]},
-            "outside_blocks_equal_teacher": {"equal": not outside, "differing": outside}}
+
+def iter_slices(get, plan: dict, coords: str):
+    """``(name, tensor)`` of the candidate's tensors, one at a time, from a source ``get(name) -> tensor``: the START
+    (``coords="start"``: its compressed coordinates) or the TEACHER (``coords="teacher"``); the new block j from source
+    block r, renumbered. CPU tensors, contiguous, in the source's dtype."""
+    import torch
+    hd = int(plan["head_dim"])
+
+    def take(name, dim, idx):
+        t = get(name)
+        return t.index_select(dim, idx.to(t.device)).to("cpu").contiguous()
+    for j, r in plan["blocks"]:
+        src, dst = f"model.layers.{r}.", f"model.layers.{j}."
+        rows = _rows(plan[f"{coords}_heads"][str(r)], hd)
+        neurons = torch.tensor(plan[f"{coords}_ffn"][str(r)], dtype=torch.long)
+        for t, dim in HEAD_TENSORS:
+            yield dst + t, take(src + t, dim, rows)
+        for t in BLOCK_TENSORS:
+            yield dst + t, get(src + t).to("cpu", copy=True).contiguous()    #: a copy: never the source's own object
+        for t, dim in FFN_TENSORS:
+            yield dst + t, take(src + t, dim, neurons)
+    for t in OUTSIDE_TENSORS:
+        yield t, get(t).to("cpu", copy=True).contiguous()
+
+
+def slice_tensors(get, plan: dict, coords: str) -> dict:
+    """`iter_slices` as one dict (what the save writes)."""
+    return dict(iter_slices(get, plan, coords))
+
+
+def start_blocks_vs_teacher(get_start, get_teacher, plan: dict) -> dict:
+    """Gate (b): the start's tensors at the candidate's source blocks equal the teacher sliced at the START's own
+    selection (its 24 heads, its 3,200 neurons), and the outside tensors equal."""
+    import torch
+    sp = {**plan, "blocks": [[r, r] for _j, r in plan["blocks"]], "teacher_heads": plan["start_teacher_heads"],
+          "teacher_ffn": plan["start_teacher_ffn"]}
+    bad, n = [], 0
+    for k, v in iter_slices(get_teacher, sp, "teacher"):
+        n += 1
+        if not torch.equal(get_start(k).to("cpu"), v):
+            bad.append(k)
+    return {"equal": not bad, "tensors": n, "blocks": len(plan["blocks"]), "differing": bad[:8]}
+
+
+def compare(got: dict, want: dict, keys_rule) -> dict:
+    import torch
+    names = sorted(want)
+    if sorted(got) != names:
+        return {"equal": False, "why": f"names differ: {sorted(set(got) ^ set(names))[:6]}"}
+    bad = [k for k in names if keys_rule(k) and not torch.equal(got[k], want[k])]
+    return {"equal": not bad, "tensors": sum(1 for k in names if keys_rule(k)), "differing": bad[:8]}
+
+
+def gates(saved_names: set, get_saved, get_start, get_teacher, plan: dict) -> dict:
+    """The three gates (module docstring, 3), one tensor at a time: ``get_saved`` reads the saved file back."""
+    import torch
+    cats = {"attention_equals_teacher_slices": lambda k: ".self_attn." in k or "layernorm" in k,
+            "ffn_neurons_equal_teacher_slices": lambda k: ".mlp." in k,
+            "outside_blocks_equal_teacher": lambda k: k in OUTSIDE_TENSORS}
+    out = {c: {"tensors": 0, "differing": []} for c in cats}
+    vs_start = {"tensors": 0, "differing": []}
+    seen = []
+    for (n_t, t_t), (n_s, t_s) in zip(iter_slices(get_teacher, plan, "teacher"), iter_slices(get_start, plan, "start")):
+        if n_t != n_s:
+            raise DriverError(f"the teacher and start slicings disagree on the tensor order ({n_t} / {n_s})")
+        seen.append(n_t)
+        got = get_saved(n_t) if n_t in saved_names else None
+        for c, rule in cats.items():
+            if rule(n_t):
+                out[c]["tensors"] += 1
+                if got is None or not torch.equal(got, t_t):
+                    out[c]["differing"].append(n_t)
+        vs_start["tensors"] += 1
+        if got is None or not torch.equal(got, t_s):
+            vs_start["differing"].append(n_t)
+        del got, t_t, t_s
+    extra = sorted(set(saved_names) - set(seen))
+    for c in out:
+        out[c] = {"equal": not out[c]["differing"] and not extra, "tensors": out[c]["tensors"],
+                  "differing": out[c]["differing"][:8], **({"unexpected": extra[:6]} if extra else {})}
+    return {**out, "start_equals_teacher_slices": start_blocks_vs_teacher(get_start, get_teacher, plan),
+            "built_equals_start_slices": {"equal": not vs_start["differing"] and not extra,
+                                          "tensors": vs_start["tensors"], "differing": vs_start["differing"][:8]}}
+
+
+def _numel(shape) -> int:
+    n = 1
+    for x in shape:
+        n *= int(x)
+    return n
+
+
+def save_child(tensors: dict, ckpt: Path, config_text: str) -> None:
+    """One safetensors shard (HF's ``{"format": "pt"}`` metadata) and the structure's child config.json."""
+    from safetensors.torch import save_file
+    if ckpt.exists():
+        shutil.rmtree(ckpt)
+    ckpt.mkdir(parents=True)
+    tmp = ckpt / ".model.safetensors.partial"
+    save_file(tensors, str(tmp), metadata={"format": "pt"})
+    os.replace(tmp, ckpt / "model.safetensors")
+    (ckpt / "config.json").write_text(config_text)
+
+
 
 
 def model_dir(arm: str, ckpt: Path, dest: Path, root: Path = C.REPO) -> Path:
-    """The saved weights (linked, never copied) under the arm's config: the recurrent config of a hybrid, the stock
-    config of the width-only arm (the saved one, checked equal to the round's)."""
+    """The saved weights (linked, never copied) under the candidate's config: D24's recurrent config, a width
+    candidate's stock config (its saved child config)."""
     a = R2.arms(root)[arm]
     cfg = Path(root) / a["config"]["path"]
     dest = Path(dest)
     if dest.exists():
         shutil.rmtree(dest)
     dest.mkdir(parents=True)
-    for f in Path(ckpt).iterdir():
-        if f.name != "config.json":
-            os.symlink(f.resolve(), dest / f.name)
+    os.link(ckpt / "model.safetensors", dest / "model.safetensors")
     (dest / "config.json").write_text(cfg.read_text())
     return dest
 
 
-def build(arm: str, teacher, root_rec: dict, work: Path, out: Path, device: str, run_id: str, status,
+def build(arm: str, start: dict, teacher, root_rec: dict, work: Path, out: Path, device: str, run_id: str, status,
           root: Path = C.REPO) -> dict:
-    """Step 3 for one arm (module docstring): returns the build record; the init record follows in `persist`."""
+    """Step 3 for one candidate (module docstring): returns the build record; the init record follows in `persist`."""
     import torch
+    from safetensors import safe_open
     from aadistill.initialization.adapters import QWEN3_ADAPTER as adapter
     from aadistill.initialization.adapters.families import register_custom_model_families
-    from aadistill.initialization.planning import frozen_mapping as FM
     from aadistill.training import module_output as MO
-    from stages.reasoning_inheritance.driver import _gpu_peak, _ident_record
+    from stages.reasoning_inheritance.driver import _gpu_peak, _identify, _ident_record
     from stages.single_operator_budget import phase1_driver as P1
-    from stages.teacher_parent_initialization import init_driver as TI
     a = R2.arms(root)[arm]
-    hybrid = "depth" in a
-    rec = {"arm": arm, "run_id": run_id, "started_utc": C.utc(), "root_teacher": root_rec}
-    mapping, ffn_kept = mapping_of(arm, root_rec, root)
-    bad = FM.problems(mapping, root_spec=adapter.spec_of(teacher))
-    if bad:
-        raise DriverError(f"{arm}: the width mapping is malformed: {bad}")
+    rec = {"arm": arm, "run_id": run_id, "started_utc": C.utc(), "root_teacher": root_rec, "start": start["identity"]}
+    plan = slice_plan(arm, root)
     prod = work / arm / "products"
-    mapping, rec["mapping"] = _save_mapping(mapping, prod / "mapping")
-    width, _roots = FM.materialize(adapter, teacher, mapping, blocks="all", non_depth=True, seed=0)
-    n_mid = int(sum(q.numel() for q in width.parameters()))
-    rec["intermediate"] = {"num_parameters": n_mid, "persisted": not hybrid,
-                           "matches_structure": n_mid == a["width_model"]["num_parameters"]}
-    if not rec["intermediate"]["matches_structure"]:
-        raise DriverError(f"{arm}: the width step has {n_mid:,} parameters, the structure's "
-                          f"{a['width_model']['num_parameters']:,}")
-    kept_layers = list(a["depth"]["kept"]) if hybrid else list(range(int(a["geometry"]["num_hidden_layers"])))
-    child = FM.keep_blocks(adapter, width, kept_layers, seed=0) if hybrid else width
-    ckpt = prod / "init"
-    ident = TI._save(adapter, child, ckpt)
-    cspec = adapter.spec_of(child)
-    geo = {k: (bool(cspec[k]) if k == "tie_word_embeddings" else int(cspec[k]))
+    (prod / "mapping").mkdir(parents=True, exist_ok=True)
+    C.write_json(prod / "mapping" / "slicing.json", plan)
+    sha = C.sha256_file(prod / "mapping" / "slicing.json")
+    rec["mapping"] = {"sha256": sha, "content_digest": sha, "files_sha256": {"slicing.json": sha},
+                      "rule": "the candidate's slicing of the start (round2_selection.json's start- and "
+                              "teacher-coordinate lists, sha256-checked)"}
+    child_text = (Path(root) / a["child_config"]["path"]).read_text()
+    if C.sha256_text(child_text) != a["child_config"]["sha256"]:
+        raise DriverError(f"{arm}: {a['child_config']['path']} is not the structure's child config")
+    sd_t = dict(teacher.state_dict())
+
+    def get_teacher(name):
+        return sd_t[name]
+    with safe_open(str(start["dir"] / "model.safetensors"), framework="pt") as fs, torch.no_grad():
+        names = set(fs.keys())
+
+        def get_start(name):
+            if name not in names:
+                raise DriverError(f"the start holds no tensor {name}")
+            return fs.get_tensor(name)
+        built = slice_tensors(get_start, plan, "start")
+        extra = sorted(names - {f"model.layers.{r}.{t}" for r in range(int(R2S.round2(root)["start"]["geometry"][
+            "num_hidden_layers"])) for t in (*BLOCK_TENSORS, *(x for x, _ in HEAD_TENSORS), *(x for x, _ in FFN_TENSORS))}
+            - set(OUTSIDE_TENSORS))
+        if extra:
+            raise DriverError(f"the start holds tensors the slicing does not know: {extra[:6]}")
+        ckpt = prod / "init"
+        save_child(built, ckpt, child_text)
+        del built
+        gc.collect()
+        with safe_open(str(ckpt / "model.safetensors"), framework="pt") as fv:
+            saved_names = set(fv.keys())
+            n = int(sum(_numel(fv.get_slice(k).get_shape()) for k in saved_names))
+            rec["gates"] = gates(saved_names, fv.get_tensor, get_start, get_teacher, plan)
+    del sd_t
+    gc.collect()
+    if not all(x["equal"] for x in rec["gates"].values()):
+        C.write_json(out / arm / "records" / "build.json", rec)
+        raise DriverError(f"{arm}: a gate did not pass: {rec['gates']}")
+    status.mark(f"GATES_PASSED:{arm}")
+    ident = _identify(adapter, ckpt)
+    cfg = json.loads(child_text)
+    geo = {k: (bool(cfg[k]) if k == "tie_word_embeddings" else int(cfg[k]))
            for k in ("head_dim", "hidden_size", "intermediate_size", "num_attention_heads", "num_hidden_layers",
                      "num_key_value_heads", "tie_word_embeddings", "vocab_size")}
-    n = int(sum(q.numel() for q in child.parameters()))
     rec["checkpoint"] = {**_ident_record(ident), "geometry": geo, "num_parameters": n,
-                         "files_sha256": P1.checkpoint_files(ident, ckpt), "root_blocks": kept_layers}
-    g = a["geometry"]
-    want = {k: v for k, v in g.items() if k not in ("num_parameter_blocks", "query_heads_per_kv_group")} | {
-        "num_hidden_layers": g["num_parameter_blocks"]}
-    if geo != want or n != a["final"]["num_parameters"] or len(ident.shards) != 1:
-        raise DriverError(f"{arm}: the saved blocks are {geo}, {n:,} parameters: not the structure's {want}")
-    sel = C.read_json(Path(root) / C.rel(R2S.selection_path()))
-    heads = {int(b): [int(h) for h in v] for b, v in sel["attention"]["query_heads"].items()}
-    with torch.no_grad():
-        rec["gates"] = slice_gates(dict(child.state_dict()), dict(teacher.state_dict()), kept_layers, ffn_kept, heads,
-                                   int(geo["head_dim"]))
-    if not all(x["equal"] for x in rec["gates"].values()):
-        raise DriverError(f"{arm}: the built tensors are not the teacher's slices: {rec['gates']}")
-    del child, width
-    gc.collect()
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
-    status.mark(f"GATES_PASSED:{arm}")
+                         "files_sha256": P1.checkpoint_files(ident, ckpt), "root_blocks": [r for _j, r in plan["blocks"]]}
+    if geo != R2.checkpoint_geometry(a) or n != a["final"]["num_parameters"] or len(ident.shards) != 1:
+        raise DriverError(f"{arm}: the saved blocks are {geo}, {n:,} parameters: not the structure's "
+                          f"{R2.checkpoint_geometry(a)}, {a['final']['num_parameters']:,}")
     mdir = model_dir(arm, ckpt, work / arm / "model", root)
     register_custom_model_families()
     from transformers import AutoModelForCausalLM, Qwen3ForCausalLM
@@ -240,21 +449,22 @@ def build(arm: str, teacher, root_rec: dict, work: Path, out: Path, device: str,
     with torch.no_grad():
         fin = bool(torch.isfinite(m(input_ids=ids).logits).all().item())
     params = list(m.parameters())
-    key = "recurrent_forward_finite" if hybrid else "forward_finite"
+    key = "recurrent_forward_finite" if "depth" in a else "forward_finite"
     rec["reload"] = {key: fin, "parameters_once": len(params) == len({id(q) for q in params}),
                      "num_parameters": int(sum(q.numel() for q in params)),
                      "logical_layers": int(m.config.num_hidden_layers)}
     with torch.device("meta"):                     #: the layout reads the teacher's modules, never its values
         t2 = Qwen3ForCausalLM(teacher.config)
     d = C.read_json(Path(root) / C.rel(R2.design_path(arm)))
-    cfg = {k: v for k, v in d["arms"][arm]["module_output"]["config"].items()
-           if k not in ("excluded_terms", "diagnose_excluded")} | {"weight": 1.0}
-    lay = MO.resolve(cfg, m, t2)
+    mo_cfg = {k: v for k, v in d["arms"][arm]["module_output"]["config"].items()
+              if k not in ("excluded_terms", "diagnose_excluded")} | {"weight": 1.0}
+    lay = MO.resolve(mo_cfg, m, t2)
     rec["reload"]["module_output_layout"] = {"terms": len(lay.terms), "logical_layers": len(lay.layers)}
     del m, t2, lay
     gc.collect()
-    if not fin or not rec["reload"]["parameters_once"]:
-        raise DriverError(f"{arm}: the reloaded model's forward is not finite or a parameter is held twice")
+    if not fin or not rec["reload"]["parameters_once"] or rec["reload"]["num_parameters"] != n:
+        raise DriverError(f"{arm}: the reloaded model's forward is not finite, a parameter is held twice or its count "
+                          f"{rec['reload']['num_parameters']:,} is not the file's {n:,}")
     rec["gpu_peak"] = _gpu_peak(device)
     rec["finished_utc"] = C.utc()
     C.write_json(out / arm / "records" / "build.json", rec)
@@ -262,17 +472,11 @@ def build(arm: str, teacher, root_rec: dict, work: Path, out: Path, device: str,
     return rec
 
 
-def _save_mapping(mapping, directory: Path) -> tuple:
-    """Round 1's `prep_driver.save_mapping` (no residual-width projection; ``mapping.json`` only)."""
-    from stages.multi_operator_initialization import prep_driver as PD
-    return PD.save_mapping(mapping, directory)
-
-
 # ---- 4. durable ----------------------------------------------------------------------------------------------------
 
 def persist(b: dict, out: Path, work: Path, run_id: str, status, root: Path = C.REPO, put=None) -> dict:
-    """Step 4: the arm's products to the relay (``put`` for a test), each group verified by its re-downloaded hashes;
-    then its init record, written only when `round2.record_problems` finds nothing but the smoke check to come."""
+    """Step 4: the candidate's products to the relay (``put`` for a test), each group verified by its re-downloaded
+    hashes; then its init record, written only when `round2.record_problems` finds nothing but the smoke check."""
     from stages.teacher_parent_initialization import relay as R
     put = put or (lambda payload, timeout_s: R.run_online("put", payload, timeout_s=timeout_s))
     arm = b["arm"]
@@ -295,7 +499,7 @@ def persist(b: dict, out: Path, work: Path, run_id: str, status, root: Path = C.
         status.mark(f"RELAY_OK:{arm}:{name}")
     C.write_json(out / arm / "records" / "relay.json", relay)
     rec = {"schema": R2.INIT_SCHEMA, "status": "COMPLETE", "arm": arm, "run_id": run_id,
-           "root_teacher": b["root_teacher"], "checkpoint": b["checkpoint"], "intermediate": b["intermediate"],
+           "root_teacher": b["root_teacher"], "start": b["start"], "checkpoint": b["checkpoint"],
            "mapping": b["mapping"], "gates": b["gates"], "reload": b["reload"], "relay": relay,
            "round2_sha256": C.sha256_file(Path(root) / C.rel(R2S.round2_path())),
            "selection_sha256": C.sha256_file(Path(root) / C.rel(R2S.selection_path())),
@@ -313,14 +517,24 @@ def persist(b: dict, out: Path, work: Path, run_id: str, status, root: Path = C.
     return rec
 
 
+def local_init(rec: dict, work: Path, root: Path = C.REPO) -> Path:
+    """The built init on this pod, re-hashed; fetched from its verified relay copy when an earlier attempt built it
+    (round 1's `prep_driver.local_init`)."""
+    from stages.multi_operator_initialization import prep_driver as PD
+    try:
+        return PD.local_init(rec, work, root)
+    except PD.DriverError as exc:
+        raise DriverError(str(exc)) from exc
+
+
 # ---- 5. smoke ------------------------------------------------------------------------------------------------------
 
 def smoke(rec: dict, out: Path, work: Path, vllm_python: str, root: Path = C.REPO) -> dict:
-    """Step 5: FAA's smoke check at the formal context; a hybrid with the recurrent plugin on the engine's PYTHONPATH."""
+    """Step 5: FAA's smoke check at the formal context; D24 with the recurrent plugin on the engine's PYTHONPATH."""
     from shared.rollout.vllm_plugin_path import vllm_plugin_pythonpath
     from stages.ffn_attention_allocation import build_driver as FB
     arm = rec["arm"]
-    mdir = model_dir(arm, work / arm / "products" / "init", work / arm / "model_smoke", root)
+    mdir = model_dir(arm, local_init(rec, work, root), work / arm / "model_smoke", root)
     ctx = int(C.read_json(Path(root) / C.rel(R2.design_path(arm)))["evaluation"]["protocol"]["context"]["tokens"])
     keep = os.environ.get("PYTHONPATH")
     plugin = "execution" in rec
@@ -342,8 +556,8 @@ def smoke(rec: dict, out: Path, work: Path, vllm_python: str, root: Path = C.REP
 
 def unit_config(arm: str, weight: float, excluded: dict | None, *, student_path: str, out_dir: str,
                 root: Path = C.REPO) -> dict:
-    """The arm's EXPECTED unit config with ``weight`` (the config only), ``excluded`` (None or empty: every term built)
-    and local paths; no save points, no validation."""
+    """The candidate's EXPECTED unit config with ``weight`` (the config only), ``excluded`` (None or empty: every term
+    built) and local paths; no save points, no validation."""
     u = C.read_json(Path(root) / C.rel(R2.expected_plan_path(arm)))["units"][0]
     cfg = copy.deepcopy(u["config"])
     cfg["student_path"], cfg["out_dir"] = student_path, out_dir
@@ -367,7 +581,7 @@ def load_env(arm: str, rec: dict, fetched: dict, work: Path, device: str, teache
     from stages.module_output_supervision import driver as MD
     from transformers import AutoModelForCausalLM
     u = C.read_json(Path(root) / C.rel(R2.expected_plan_path(arm)))["units"][0]
-    mdir = model_dir(arm, work / arm / "products" / "init", work / arm / "student", root)
+    mdir = model_dir(arm, local_init(rec, work, root), work / arm / "student", root)
     register_custom_model_families()
     set_determinism(int(u["config"]["seed"]))
 
@@ -400,13 +614,16 @@ def step_path(out: Path, arm: str, kind: str, step: int) -> Path:
 
 
 def passes(env, kind: str, out: Path, device: str, run_id: str, status, ident: dict, deadline: float | None,
-           root: Path = C.REPO) -> dict:
+           root: Path = C.REPO, allowed_runs: set | None = None) -> dict:
     """Steps 6 / 8: MOS's gradient passes per registered batch on the current trainer, each record written when it
-    completes with the parameters' fingerprint before and after and the layout it was built on."""
+    completes with the parameters' fingerprint before and after and the layout it was built on. A record already in
+    ``out`` is reused only when a run of this attempt's verified chain made it under the same identity, layout and
+    starting fingerprint."""
     import math
     from stages.module_output_supervision import driver as MD
     from stages.multi_operator_initialization import prep_driver as PD
     from stages.multi_operator_initialization import recal_driver as RD
+    allowed = set(allowed_runs or ()) | {run_id}
     diag = PD.mos_diagnostic(root)
     lay = RD.trainer_layout(env.trainer)
     before = MD.fingerprint(env.student)
@@ -416,7 +633,7 @@ def passes(env, kind: str, out: Path, device: str, run_id: str, status, ident: d
         p = step_path(out, env.arm, kind, s)
         if p.is_file():
             old = C.read_json(p)
-            if old.get("identity") == ident and old.get("layout") == lay and \
+            if old.get("identity") == ident and old.get("layout") == lay and old.get("run_id") in allowed and \
                     (old.get("parameters") or {}).get("before") == before:
                 done[s] = {"reused": True, "run_id": old.get("run_id")}
                 continue
@@ -460,7 +677,7 @@ def release(env, device: str) -> None:
 
 def engineering(env, excluded: dict | None, work: Path, out: Path, device: str, ident: dict, run_id: str,
                 root: Path = C.REPO) -> dict:
-    """Step 9: real AdamW steps on throwaway copies (MOS's typical and worst-case cases), the arm's objective."""
+    """Step 9: real AdamW steps on throwaway copies (MOS's typical and worst-case cases), the candidate's objective."""
     import torch
     from aadistill.training import hidden_state as HS
     from aadistill.training.train import MEMORY_PROBE_ENV, NonFiniteTrainingError, Trainer, _unpack_blocks
@@ -530,6 +747,29 @@ def engineering(env, excluded: dict | None, work: Path, out: Path, device: str, 
     return res
 
 
+def engineering_done(out: Path, arm: str, ident: dict, allowed: set) -> bool:
+    p = Path(out) / arm / "calibration" / "engineering.json"
+    if not p.is_file():
+        return False
+    doc = C.read_json(p)
+    return doc.get("identity") == ident and doc.get("run_id") in allowed and doc.get("problems") == []
+
+
+# ---- resume --------------------------------------------------------------------------------------------------------
+
+def takeover_spec(root: Path = C.REPO):
+    """This driver's takeover (`takeover.Spec`): its kind, its label, each candidate's directory as the reusable
+    evidence; the earlier attempt's report and takeover record left behind."""
+    from stages.multi_operator_initialization import takeover as T
+    return T.Spec(kind=KIND, arm=LABEL, restored_schema=RESTORED_SCHEMA, report_schema=REPORT_SCHEMA,
+                  evidence=tuple(f"{a}/" for a in R2.arm_names(root)))
+
+
+def take_over(resume: Path, out: Path, run_id: str | None = None, root: Path = C.REPO) -> dict:
+    from stages.multi_operator_initialization import takeover as T
+    return T.take_over(resume, out, run_id, takeover_spec(root), error=DriverError)
+
+
 # ---- the run -------------------------------------------------------------------------------------------------------
 
 def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float | None, vllm_python: str,
@@ -544,38 +784,44 @@ def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float
     from stages.multi_operator_initialization import round2_calibration as RC
     from stages.teacher_modes import full_search as FS
     trace = report.setdefault("memory_trace", [])
+    allowed = {run_id, *(report.get("attempt_chain") or [])}
 
     def mark(label: str) -> None:
         trace.append(NR.snapshot(label, work))           #: the container's cgroup at each stage: a record, never a gate
         status.mark(label)
+    Path(work).mkdir(parents=True, exist_ok=True)
+    report["host"] = host(work, root)
+    mark("HOST_OK")
     fetched = RD.fetch_pack(work)
     report["inputs"] = {"seconds": round(fetched["seconds"], 1), "pack_files_sha256": fetched["inputs"]}
-    mark("INPUTS_FETCHED")
-    recs = {}
-    todo = []
+    recs, todo = {}, []
     for arm in arms:
         p = out / arm / "init_record.json"
         rec = C.read_json(p) if p.is_file() else None
-        if rec is not None and [x for x in R2.record_problems(arm, rec, root, smoke=_SMOKE_PLACEHOLDER)
-                                if "smoke" not in x]:
+        if rec is not None and (rec.get("run_id") not in allowed or [
+                x for x in R2.record_problems(arm, rec, root, smoke=_SMOKE_PLACEHOLDER) if "smoke" not in x]):
             rec = None
         if rec is None:
             todo.append(arm)
         else:
             recs[arm] = rec
     if todo:
+        start = fetch_start(work, root)
+        report["start"] = {"seconds": start["seconds"], **start["identity"]}
+        mark("INPUTS_FETCHED")
         teacher, root_rec = FS.load_root(device)
-        if root_rec["root_teacher_sha256"] != C.read_json(Path(root) / C.rel(R2.design_path(todo[0])))["teacher"][
-                "root_teacher_sha256"]:
-            raise DriverError("the loaded teacher is not the design's root")
+        if root_rec["root_teacher_sha256"] != R2S.round2(root)["teacher"]["root_teacher_sha256"]:
+            raise DriverError("the loaded teacher is not the registered root")
         mark("TEACHER_LOADED")
-        built = {arm: build(arm, teacher, root_rec, work, out, device, run_id, status, root) for arm in todo}
+        built = {arm: build(arm, start, teacher, root_rec, work, out, device, run_id, status, root) for arm in todo}
         del teacher
         gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
         for arm, b in built.items():
             recs[arm] = persist(b, out, work, run_id, status, root)
+    else:
+        mark("INPUTS_FETCHED")
     report["builds"] = {a: {"run_id": r["run_id"], "reused": a not in todo} for a, r in recs.items()}
     mark("BUILDS_DONE")
     report["gpu_before_smoke"] = FB.release_gpu()
@@ -603,7 +849,7 @@ def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float
         bad = PD.batch_problems(env, root)
         if bad:
             raise DriverError(f"{arm}: {'; '.join(bad)}")
-        a = {"full": passes(env, "full", out, device, run_id, status, ident, deadline, root)}
+        a = {"full": passes(env, "full", out, device, run_id, status, ident, deadline, root, allowed)}
         release(env, device)
         mark(f"FULL_PASSES_DONE:{arm}")
         o = RC.analyze_arm(arm, out, root)
@@ -613,7 +859,7 @@ def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float
         excluded = {p: v for p, v in (o.get("persistent") or {}).items() if v}
         if excluded:
             trainer_for(env, excluded, work / arm / "trainer" / "robust", device, root)
-            a["robust"] = passes(env, "robust", out, device, run_id, status, ident, deadline, root)
+            a["robust"] = passes(env, "robust", out, device, run_id, status, ident, deadline, root, allowed)
             release(env, device)
             mark(f"ROBUST_PASSES_DONE:{arm}")
         o = RC.analyze_arm(arm, out, root)
@@ -622,14 +868,58 @@ def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float
             raise DriverError(f"{arm}: the calibration does not give a value: {o['problems'][:4]}")
         a["outliers"] = {"persistent": o["persistent"], "lambda": o["lambda"]["value"],
                          "lambda_status": "COMPUTED on the pod; frozen on the dev box by round2_calibration.py freeze"}
-        eng = engineering(env, excluded or None, work, out, device, ident, run_id, root)
-        a["engineering"] = {k: v["status"] for k, v in eng["cases"].items()}
+        if engineering_done(out, arm, ident, allowed):
+            a["engineering"] = {"reused": True}
+        else:
+            eng = engineering(env, excluded or None, work, out, device, ident, run_id, root)
+            a["engineering"] = {k: v["status"] for k, v in eng["cases"].items()}
+            if eng["problems"]:
+                report.setdefault("calibration", {})[arm] = a
+                raise DriverError(f"{arm}: the engineering steps are not complete: {eng['problems']}")
         report.setdefault("calibration", {})[arm] = a
         mark(f"ENGINEERING_DONE:{arm}")
-        if eng["problems"]:
-            raise DriverError(f"{arm}: the engineering steps are not complete: {eng['problems']}")
+        release(env, device)
         del env
         gc.collect()
+
+
+def completion_problems(out: Path, root: Path = C.REPO) -> dict:
+    """Why the session is not complete on its secured files (empty when it is): the report COMPLETE; per candidate its
+    init record legal with its smoke record, every registered batch's full record (and, for a non-empty set, robust
+    record) made by a run of the report's chain, the outlier reading valuable (`round2_calibration.analyze_arm`) and the
+    engineering record complete under the report's chain."""
+    from stages.multi_operator_initialization import prep_driver as PD
+    from stages.multi_operator_initialization import round2_calibration as RC
+    out = Path(out)
+    bad = {}
+    rep = C.read_json(out / "report.json") if (out / "report.json").is_file() else {}
+    if rep.get("status") != "COMPLETE":
+        bad["report"] = f"the driver's report is {rep.get('status')!r}, not COMPLETE"
+    allowed = {rep.get("run_id"), *(rep.get("attempt_chain") or [])} - {None}
+    for arm in R2.arm_names(root):
+        rp, sp = out / arm / "init_record.json", out / arm / "checks" / "vllm_smoke.json"
+        if not rp.is_file():
+            bad[f"{arm}:init"] = "no init record"
+            continue
+        rec = C.read_json(rp)
+        probs = R2.record_problems(arm, rec, root, smoke=C.read_json(sp) if sp.is_file() else None)
+        if probs or rec.get("run_id") not in allowed:
+            bad[f"{arm}:init"] = probs or [f"made by {rec.get('run_id')}, outside the report's chain"]
+        o = RC.analyze_arm(arm, out, root)
+        if o["problems"]:
+            bad[f"{arm}:calibration"] = o["problems"][:4]
+        kinds = ("full", "robust") if any((o.get("persistent") or {}).values()) else ("full",)
+        for kind in kinds:
+            for b in PD.mos_diagnostic(root)["batches"]["block_indices"]:
+                p = step_path(out, arm, kind, int(b["step"]))
+                r = C.read_json(p) if p.is_file() else {}
+                if r.get("run_id") not in allowed or r.get("arm") != arm:
+                    bad[f"{arm}:{kind}:{b['step']}"] = "missing, or made by a run outside the report's chain"
+        e = out / arm / "calibration" / "engineering.json"
+        doc = C.read_json(e) if e.is_file() else None
+        if doc is None or doc.get("run_id") not in allowed or doc.get("problems") != []:
+            bad[f"{arm}:engineering"] = "missing, incomplete or made outside the report's chain"
+    return bad
 
 
 def _deadline(s: str | None) -> float | None:
@@ -639,7 +929,9 @@ def _deadline(s: str | None) -> float | None:
     return float(calendar.timegm(time.strptime(s, "%Y-%m-%dT%H:%M:%SZ")))
 
 
-def main(argv=None) -> int:
+def parser() -> argparse.ArgumentParser:
+    """The driver's command line: exactly the arguments `depth_merge.session.command` passes a custom kind (``--run-id
+    --out --work --status --device``, the kind's ``driver_args``, ``--session-deadline-utc``, ``--resume``)."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--out", required=True)
@@ -647,13 +939,24 @@ def main(argv=None) -> int:
     ap.add_argument("--status", default=None)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--vllm-python", default="/opt/vllm/bin/python")
-    ap.add_argument("--arms", default=None, help="a subset of the round's arms, comma-separated (default: all)")
+    ap.add_argument("--arms", default=None, help="a subset of the round's candidates, comma-separated (default: all)")
     ap.add_argument("--session-deadline-utc", default=None)
+    ap.add_argument("--resume", default=None, help="an earlier attempt's secured evidence (the launcher's .tgz)")
     ap.add_argument("--check-only", action="store_true", help="the contract alone ($0, any machine)")
-    a = ap.parse_args(argv)
+    return ap
+
+
+def main(argv=None) -> int:
+    a = parser().parse_args(argv)
+    from aadistill.initialization.adapters import register_builtin_adapters
+    #: a fresh process's adapter registry is empty (registration is explicit): the teacher's load (`full_search.
+    #: load_root` -> `get_adapter("qwen3")`) and the checkpoint identity resolve through it (round 1's
+    #: moi_prep_20261228_094253 died there)
+    register_builtin_adapters()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    report = {"schema": REPORT_SCHEMA, "run_id": a.run_id, "started_utc": C.utc(), "status": "STARTED"}
+    report = {"schema": REPORT_SCHEMA, "run_id": a.run_id, "started_utc": C.utc(), "status": "STARTED",
+              "attempt_chain": []}
 
     class _Status:
         def mark(self, m: str) -> None:
@@ -672,9 +975,15 @@ def main(argv=None) -> int:
             return 0
         if not a.work:
             raise DriverError("--work is required for a run")
+        if a.resume:
+            got = take_over(Path(a.resume), out, a.run_id)
+            report.update(resumed_from={k: got[k] for k in ("from", "archive_sha256", "source_run", "taken",
+                                                            "reusable")},
+                          attempt_chain=got["source_runs"])
+            status.mark("RESUME_TAKEN_OVER")
         arms = [x for x in (a.arms or "").split(",") if x] or report["contract"]["arms"]
         if any(x not in report["contract"]["arms"] for x in arms):
-            raise DriverError(f"--arms {arms} names an arm outside the round {report['contract']['arms']}")
+            raise DriverError(f"--arms {arms} names a candidate outside the round {report['contract']['arms']}")
         report["arms"] = arms
         run(out, Path(a.work), a.device, status, a.run_id, _deadline(a.session_deadline_utc), a.vllm_python, report,
             arms)

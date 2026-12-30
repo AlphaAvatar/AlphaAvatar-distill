@@ -528,3 +528,45 @@
   PENDING. Nothing granted, issued, built, calibrated, trained or evaluated.
 - Next: the maintainer's round-2 review (structure, ratio, multiplicity, funding, schedule); nothing follows
   automatically.
+
+## 2026-12-30 (UTC, sixth brief and its supplement) -- round 2 redirected: three ~1.66B candidates from the untrained Q24 init; the ~1B proposal superseded; prepared at $0, READY_FOR_REVIEW
+
+- Decided by the maintainer (sixth MOI brief and its supplement, both 2026-12-30 UTC): the ~1B three-arm proposal of
+  `d679bcef` is not accepted and not revised -- compressing straight to ~1B by width or by depth sharing is too
+  aggressive to see when the two methods' relative advantage changes. Round 2 instead deletes a near-equal number of
+  parameters from the verified ~2B width-only structure (FAA's untrained Q24 init `1d37d5f9...`, 2,028,862,976) along
+  three paths: W24 (Q24, FFN 3,200 -> 1,920, 36 blocks; 353,894,400 deleted; 1,674,968,576), W16 (Q24 -> Q16, FFN 3,200
+  -> 2,560, 36 blocks; 365,690,880 = attention 188,743,680 + FFN 176,947,200; 1,663,172,096) and D24 (Q24 + FFN 3,200,
+  U-FL 36 -> 28 blocks on 36 logical positions, round 1's 28-block map; 364,423,168; 1,664,439,808). The structures are
+  fixed (never adjusted toward a common count); the head and block counts are the paths' own differences; the compute is
+  not matched. W24 was added so that a loss of attention capacity is not read as width compression itself (FAA ~2B:
+  Q24 225, Q16 196, Q8 109 in thinking mode; round 1: 36 independent blocks better than 28) -- a candidate's
+  rationale, not a predicted winner.
+- The ~1B proposal: SUPERSEDED (`plans/round2/superseded_1b_three_arms.json`: every file it held at `d679bcef` with its
+  sha256; never granted, issued, built, calibrated or trained; its quote and its two PENDING proposals void). Its derived
+  files left the tree; its arms left `depth_merge.common.ARMS`; the reusable implementation was adapted in place.
+- Common: every candidate from the untrained Q24 init by ONE slicing step (no recovery between); one full recovery
+  each; KD and MOS against the original sealed 4B teacher; the robust MOS rule per candidate on its own init (round 1's
+  registered outlier rule; lambda = round_2sf(0.25 / median rho_b); never 3.8, 7.2 or 0.019); seed 20260726; 9,701
+  steps; the robust recipe's training and evaluation verbatim. Each candidate's exclusion set and lambda UNDETERMINED.
+- Three registered pairs (`round2.json :: comparisons`): W24 - W16, D24 - W24, D24 - W16, read together; SOB1's
+  three-pair rule (Holm m = 3 in thinking mode; Holm m = 3 in non-thinking mode only if all three thinking pairs reject);
+  every pair's accuracies, difference and interval reported in both modes; the ~2B models descriptive only.
+- Prepared at $0 (`docs/.../ROUND2_PREPARATION.md`): the structure on the real model classes (every figure equal to the
+  maintainer's; spread 11,796,480 = 0.709%); the selections in teacher and start coordinates (Q16 inside Q24 in every
+  block, 2 per KV group; FFN 1,920 / 2,560 inside 3,200; the score table's 3,200 reproduces the start's mapping); a $0
+  real-bytes slicing check on blocks 0, 17, 35 (`results/moi_round2_slice_check.json`: every candidate equal bit for bit
+  to a direct slice of the teacher, D24's renumbering included); the driver (`r2_prep_driver.py`: the start fetched and
+  re-hashed, three bit-for-bit gates, `--resume` takeover, its own host plan: container >= 90.0 GB, disk 78.55 GB of
+  100); the launcher's kinds `moi_r2_prep` and `moi_r2_train` (one candidate per session) with readiness, bindings,
+  closeout and resume. Interface faults fixed before review: the formal plan path (now where the launcher reads it),
+  the pod contract's dev-box score-table read (now portable), the driver's missing `--resume`, the artifact spec's
+  missing round-2 calibration patterns, the init-record schema the provenance reader accepts, the driver's missing
+  adapter registration (round 1's first prep failure).
+- Quote (live 2026-12-30 19:19Z; `results/moi_round2_quote.json`; proposals `plans/proposal_moi_r2_{prep,train}.json`
+  PENDING): prep cap $2.8576 (need $3.8576, fits the remainder); trainings W24 $26.8793, W16 $24.9662, D24 $29.2020
+  (kind ceiling $81.0475); expected total $63.85; need $87.9051 against $23.4039 remaining (cap $1,635) and $23.4534
+  balance: short $64.5012 (project cap >= $1,699.5012). Relay 54.672 GiB free: sequential peak 54.36 GiB (fits, 0.31
+  GiB to spare), two in parallel 80.57 GiB (short 25.9 GiB). Recommended: one L40S, four sessions in turn (~56.5 h).
+- Authorizes nothing: no grant, no issue, no pod; no cap change, no top-up, no network volume, no main merge. Next: the
+  maintainer's review of round 2.

@@ -1,36 +1,40 @@
 #!/usr/bin/env python3
-"""MOI round 2 (~1B, three arms): the legal structures near the budget, the configuration rule's three arms and every
-count, selection and derived resource figure, from the real model implementation ($0, CPU, meta device).
+"""MOI round 2 (~1.66B, three candidates from the sealed untrained Q24 init): every count, deletion, selection and
+derived resource figure, from the real model implementation ($0, CPU, meta device).
 
     PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python \\
         scripts/stages/stage-1/multi_operator_initialization/round2_structure.py \\
-        --write [--q8-mapping <FAA Q8 init mapping.json>] | --check
+        --write [--start-mapping <the start's mapping.json>] | --check [--portable]
+
+**The candidates** (``round2.json :: candidates``, the maintainer's fixed structures of 2026-12-30): W24 (Q24, FFN 1,920,
+36 blocks), W16 (Q16, FFN 2,560, 36 blocks) and D24 (Q24, FFN 3,200, U-FL's 28 blocks on 36 logical positions), each
+ONE slicing step from the start (FAA's untrained Q24 + FFN 3,200 init). Never searched or adjusted: the record reports
+the real counts beside the maintainer's figures and refuses a structure the operators do not build.
 
 **Counts.** Every count is `transformers.Qwen3ForCausalLM` on the meta device from the teacher's pinned config.json
-(SOB1's `structures.instantiate`, as round 1's `structure.py`); a hybrid's final is
-`aadistill...recurrent_depth.RecurrentDepthForCausalLM` from the recurrent config written here, unique parameters (the
-tied head once, a shared block once). The enumeration counts every row it lists on the real model too.
+(SOB1's `structures.instantiate`); D24's final is `aadistill...recurrent_depth.RecurrentDepthForCausalLM` from the
+recurrent config written here, unique parameters (the tied head once, a shared block once). Deletions are counted
+module by module against the start (attention, FFN, block norms).
 
-**The rule** (``round2.json :: configuration_rule``): one query-head count for all arms, by proportional width rounded to
-the nearest legal count (the record refuses if the arms' readings differ); width-only on 36 blocks at the FFN nearest
-P_teacher / 4; the common final budget P_ref is the width-only arm's real count; each hybrid's block count the nearest
-integer to the continuous count at its nominal ratio, its FFN the one whose real final is nearest P_ref. The real
-ratio is reported, never adjusted.
+**Selections** (``configs/.../round2_selection.json``), each in the ORIGINAL teacher's coordinates and in the START's
+compressed coordinates (position i of a start block = its i-th kept teacher index, ascending): the 24 heads are FAA's
+recorded Q24 lists (sha256 = the start record's), the 16 heads the same operator's 16-head selection (SOB1's recorded
+lists), nested in the 24 in every block with 2 per KV group; the FFN the operator's rule on FAA's full score table at
+1,920 / 2,560 / 3,200, each nested in the start's 3,200 (the table's 3,200 reproduces the start's mapping.json:
+`reuse_identity`); D24's depth U-FL's uniform selection, checked equal to round 1's 28-block hybrid.
 
-**Selections** (``configs/.../round2_selection.json``): FAA's recorded 8-head lists (sha256 = the FAA Q8 init record's);
-the FFN by the operator's rule on FAA's full score table, one bitmask per block per arm; the depth U-FL's uniform
-selection on the width model's 36 blocks. ``reuse_identity`` checks the table against FAA Q8's recorded kept lists (its
-init's mapping.json): the 2:1 width step IS FAA's Q8 width model, so its build can be gated on those bytes.
+**Portable** (``--check --portable``, what the pod's contract runs): the FFN selection is read from the committed
+document (each block's bitmask against its recorded sha256), never from FAA's score table on the dev box; every
+other figure is re-derived. The output must still be byte-identical.
 
-**Derived, never measured here** (labelled): FLOPs per token as EXECUTED (a recurrent model runs all 36 logical
-positions), KV cache, checkpoint bytes (2P / 4P / 4P + 8T), and one L40S's step seconds and peak memory scaled from the
-measured single-arm sessions of the same recipe family.
+**Derived, never measured here** (labelled): FLOPs per token as EXECUTED (D24 runs all 36 logical positions), KV
+cache, checkpoint bytes (2P / 4P / 4P + 8T), and one L40S's step seconds and peak memory scaled from the measured
+single-arm sessions of the same recipe family.
 """
 from __future__ import annotations
 
 import argparse
 import json
-import math
 import sys
 from pathlib import Path
 
@@ -42,9 +46,8 @@ for _p in ("src", "scripts", "scripts/stages/stage-1"):
 from stages.multi_operator_initialization import common as C  # noqa: E402
 from stages.multi_operator_initialization import structure as S  # noqa: E402
 
-SCHEMA = "aadistill.stage1.multi_operator_initialization.round2_structure/v1"
-SELECTION_SCHEMA = "aadistill.stage1.multi_operator_initialization.round2_selection/v1"
-KEYS = ("width_only_1b", "hybrid_2to1", "hybrid_3to1")
+SCHEMA = "aadistill.stage1.multi_operator_initialization.round2_structure/v2"
+SELECTION_SCHEMA = "aadistill.stage1.multi_operator_initialization.round2_selection/v2"
 GIB = 2 ** 30
 #: the measured single-GPU L40S training sessions the derived step time and memory read (their figures only)
 MEASURED = {
@@ -62,8 +65,9 @@ MEASURED = {
 }
 STEPS = 9701
 BOUND_FACTOR = 1.15
-FAA_Q8_INIT_RECORD = "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn4480_q8/init_record.json"
 FAA_SELECTION = "configs/stages/stage-1/ffn_attention_allocation/selection.json"
+#: the 16-head selection of the same operator on the original teacher (FAA recorded it equal to the journal's)
+SOB1_SELECTION = "configs/stages/stage-1/single_operator_budget/selection.json"
 
 
 def round2_path() -> Path:
@@ -79,115 +83,83 @@ def selection_path() -> Path:
 
 
 def config_path(arm: str) -> Path:
-    """The arm's model config: the recurrent config of a hybrid, the stock config of the width-only arm."""
+    """The candidate's model config as it trains and is evaluated: D24's recurrent config, a width candidate's stock
+    config."""
     return C.CONFIGS / "round2" / f"config_{arm}.json"
+
+
+def child_config_path(arm: str, recurrent: bool) -> Path:
+    """The config.json saved beside the built weights (a stock Qwen3 of the candidate's parameter blocks): a width
+    candidate's own config; D24's 28-block stock child (its recurrent config replaces it at load, as in round 1)."""
+    return C.CONFIGS / "round2" / f"child_config_{arm}.json" if recurrent else config_path(arm)
 
 
 def round2(root: Path = C.REPO) -> dict:
     return C.read_json(Path(root) / C.rel(round2_path()))
 
 
+def keys(root: Path = C.REPO) -> list[str]:
+    return list(round2(root)["order"])
+
+
 # ---- counts --------------------------------------------------------------------------------------------------------
-
-def legal_heads(base: dict) -> list[int]:
-    kv, q = int(base["num_key_value_heads"]), int(base["num_attention_heads"])
-    return list(range(kv, q + 1, kv))
-
-
-def block_parts(base: dict) -> dict:
-    """One block's parameters split from the real model: ``attention(q) = a0 + a1 q`` (a0: K / V projections, the
-    q/k norms and both block norms; a1: one query head's q_proj rows and o_proj columns) and ``ffn(F) = f1 F``; checked
-    affine at every legal head count."""
-    d = int(base["hidden_size"])
-    f1 = 3 * d
-    att = {q: S.per_block(base, q, S.ALIGN) - f1 * S.ALIGN for q in legal_heads(base)}
-    qs = sorted(att)
-    a1 = (att[qs[1]] - att[qs[0]]) // (qs[1] - qs[0])
-    a0 = att[qs[0]] - a1 * qs[0]
-    if any(att[q] != a0 + a1 * q for q in qs) or S.per_block(base, qs[0], 2 * S.ALIGN) - att[qs[0]] != 2 * f1 * S.ALIGN:
-        raise C.MOIError("a block's parameters are not affine in the query heads and the FFN width")
-    return {"attention_intercept": a0, "per_query_head": a1, "per_ffn_neuron": f1,
-            "attention": {str(q): att[q] for q in qs},
-            "teacher_block": S.per_block(base, int(base["num_attention_heads"]), int(base["intermediate_size"]))}
-
 
 def stock_count(base: dict, q: int, f: int, layers: int) -> int:
     return S.stock(base, {"num_attention_heads": q, "intermediate_size": f, "num_hidden_layers": layers})["num_parameters"]
 
 
-def ffn_near(target_block: float, att: int, f1: int, teacher_f: int) -> list[int]:
-    """The multiples of the alignment next to the continuous FFN width that fills ``target_block``, within 1..F_teacher."""
-    f = (target_block - att) / f1
-    lo = int(math.floor(f / S.ALIGN)) * S.ALIGN
-    return [x for x in (lo, lo + S.ALIGN) if S.ALIGN <= x <= teacher_f]
+def _by_kind(mods: dict) -> dict:
+    att = sum(v for k, v in mods.items() if k.startswith("attention."))
+    ffn = sum(v for k, v in mods.items() if k.startswith("ffn."))
+    emb = int(mods.get("embedding (tied head)", 0))
+    return {"attention": att, "ffn": ffn, "embedding_tied": emb,
+            "norms": sum(v for k, v in mods.items() if "RMSNorm" in k or k.endswith("_norm")),
+            "other": sum(mods.values()) - att - ffn - emb}
 
 
-def width_rows(base: dict, parts: dict, outside: int, target: int) -> list[dict]:
-    n, tf = int(base["num_hidden_layers"]), int(base["intermediate_size"])
-    rows = []
-    for q in legal_heads(base):
-        att = parts["attention"][str(q)]
-        f_star = ((target - outside) / n - att) / parts["per_ffn_neuron"]
-        cands = ffn_near((target - outside) / n, att, parts["per_ffn_neuron"], tf)
-        for f in cands:
-            p = stock_count(base, q, f, n)
-            rows.append({"num_attention_heads": q, "intermediate_size": f, "ffn_continuous": round(f_star, 1),
-                         "num_parameters": p, "relative_to_target": round((p - target) / target, 5),
-                         "ffn_retained_fraction": round(f / tf, 4),
-                         "attention_retained_fraction": round(att / int(parts["attention"][str(base["num_attention_heads"])]), 4),
-                         "attention_share_of_block": round(att / (att + parts["per_ffn_neuron"] * f), 4)})
-        if not cands:
-            rows.append({"num_attention_heads": q, "intermediate_size": None, "ffn_continuous": round(f_star, 1),
-                         "feasible": False, "why": f"a block's attention alone ({att:,}) exceeds what the target "
-                                                    f"leaves per block ({(target - outside) / n:,.0f})"})
-    return rows
+# ---- the start -----------------------------------------------------------------------------------------------------
+
+def start(base: dict, root: Path = C.REPO) -> dict:
+    """The registered start (``round2.json :: start``) against its sealed init record and the real model: COMPLETE,
+    the same arm, weights, config and mapping, the same root teacher and geometry, and the stock count of that geometry
+    equal to the record's and the registration's parameter count."""
+    r2 = round2(root)
+    s = r2["start"]
+    p = Path(root) / s["init_record"]
+    rec = C.read_json(p)
+    ck = rec["checkpoint"]
+    bad = []
+    if rec.get("status") != "COMPLETE" or rec.get("arm") != s["arm"]:
+        bad.append(f"{s['init_record']} is not a COMPLETE record of {s['arm']}")
+    if ck["files_sha256"].get("model.safetensors") != s["model_safetensors_sha256"] or \
+            ck["files_sha256"].get("config.json") != s["config_sha256"]:
+        bad.append("the record's weights or config are not the registered start's")
+    if rec["mapping"]["files_sha256"].get("mapping.json") != s["mapping_sha256"]:
+        bad.append("the record's mapping is not the registered start's")
+    if (rec.get("root_teacher") or {}).get("root_teacher_sha256") != r2["teacher"]["root_teacher_sha256"]:
+        bad.append("the start was built from another root teacher")
+    g, want = ck["geometry"], s["geometry"]
+    if any(int(g[k]) != int(want[k]) for k in ("hidden_size", "num_attention_heads", "num_key_value_heads", "head_dim",
+                                               "intermediate_size", "num_hidden_layers")):
+        bad.append(f"the record's geometry {g} is not the registered {want}")
+    mid = S.stock(base, {"num_attention_heads": int(want["num_attention_heads"]),
+                         "intermediate_size": int(want["intermediate_size"]),
+                         "num_hidden_layers": int(want["num_hidden_layers"])})
+    n = int(mid["num_parameters"])
+    if n != int(ck["num_parameters"]) or n != int(s["num_parameters"]):
+        bad.append(f"the real model counts {n:,}, the record {ck['num_parameters']:,}, the registration "
+                   f"{s['num_parameters']:,}")
+    if bad:
+        raise C.MOIError(f"the round-2 start does not stand: {bad}")
+    return {"arm": s["arm"], "init_record": s["init_record"], "init_record_sha256": C.sha256_file(p),
+            "model_safetensors_sha256": s["model_safetensors_sha256"], "config_sha256": s["config_sha256"],
+            "mapping_sha256": s["mapping_sha256"], "query_heads_sha256": rec["attention"]["query_heads_sha256"],
+            "relay": {k: rec["relay"][k]["prefix"] for k in ("init", "mapping")},
+            "num_parameters": n, "geometry": mid["geometry"], "modules": mid["modules"],
+            "trainable_parameters": mid["trainable_parameters"]}
 
 
-def hybrid_rows(base: dict, parts: dict, outside: int, teacher_n: int, p_ref: int, r: float) -> list[dict]:
-    """Per legal head count: the continuous block count at the nominal ratio and, at its two neighbouring integers, the
-    FFN whose real final is nearest ``p_ref``, with the real ratio."""
-    n, tf = int(base["num_hidden_layers"]), int(base["intermediate_size"])
-    p_w = (teacher_n + r * p_ref) / (1 + r)
-    rows = []
-    for q in legal_heads(base):
-        att = parts["attention"][str(q)]
-        b_star = (p_ref - outside) / ((p_w - outside) / n)
-        for b in sorted({math.floor(b_star), math.ceil(b_star)}):
-            if not 1 <= b < n:
-                continue
-            best = None
-            for f in ffn_near((p_ref - outside) / b, att, parts["per_ffn_neuron"], tf):
-                pf = stock_count(base, q, f, b)
-                if best is None or abs(pf - p_ref) < abs(best[1] - p_ref):
-                    best = (f, pf)
-            if best is None:
-                rows.append({"num_attention_heads": q, "blocks": b, "feasible": False})
-                continue
-            f, pf = best
-            pw = stock_count(base, q, f, n)
-            rows.append({"num_attention_heads": q, "blocks": b, "blocks_continuous": round(b_star, 3),
-                         "intermediate_size": f, "after_width": pw, "after_depth": pf,
-                         "final_relative_to_reference": round((pf - p_ref) / p_ref, 5),
-                         "ratio": round((teacher_n - pw) / (pw - pf), 4),
-                         "attention_share_of_block": round(att / (att + parts["per_ffn_neuron"] * f), 4)})
-    return rows
-
-
-def proportional_heads(base: dict, parts: dict, outside: int, p_width: float) -> dict:
-    """Proportional width: the block keeps the fraction rho of its teacher parameters in attention and in FFN alike;
-    the continuous head count giving rho of the teacher's attention, then the nearest legal count (ties to fewer)."""
-    n = int(base["num_hidden_layers"])
-    rho = ((p_width - outside) / n) / parts["teacher_block"]
-    att_t = parts["attention"][str(base["num_attention_heads"])]
-    q_cont = (rho * att_t - parts["attention_intercept"]) / parts["per_query_head"]
-    legal = legal_heads(base)
-    q = min(legal, key=lambda x: (abs(x - q_cont), x))
-    return {"block_retained_fraction": round(rho, 4), "attention_target": round(rho * att_t),
-            "query_heads_continuous": round(q_cont, 3), "query_heads_nearest_legal": q,
-            "below_minimum_legal": q_cont < legal[0]}
-
-
-# ---- one arm -------------------------------------------------------------------------------------------------------
+# ---- one candidate -------------------------------------------------------------------------------------------------
 
 def depth_schedule(n: int, blocks: int) -> dict:
     from aadistill.initialization.adapters.recurrent_depth import block_calls, schedule_from_spans
@@ -208,11 +180,11 @@ def depth_schedule(n: int, blocks: int) -> dict:
                            "weights came from)"}
 
 
-def config_text(base: dict, q: int, f: int, layer_to_block: list[int] | None, blocks: int, root: Path) -> str:
-    geo = {"num_attention_heads": q, "intermediate_size": f, "blocks": blocks}
-    if layer_to_block is None:
-        return json.dumps(S.base_config(base, geo, root), indent=2, sort_keys=True) + "\n"
-    return S.recurrent_config_text(base, geo, layer_to_block, root)
+def round1_depth(root: Path = C.REPO) -> dict:
+    """Round 1's 28-block hybrid's kept blocks and schedule (``plans/structure.json :: hybrid.depth``)."""
+    d = C.read_json(Path(root) / C.rel(C.STRUCTURE))["hybrid"]["depth"]
+    return {"kept": list(d["kept"]), "layer_to_block": list(d["layer_to_block"]),
+            "source": C.rel(C.STRUCTURE) + " :: hybrid.depth"}
 
 
 def kv_cache(base: dict, logical: int) -> dict:
@@ -220,7 +192,7 @@ def kv_cache(base: dict, logical: int) -> dict:
     return {"bytes_per_token_bf16": per, "at_8192_tokens_gib": round(per * 8192 / GIB, 3),
             "at_40960_tokens_gib": round(per * 40960 / GIB, 3),
             "rule": "2 (K and V) x KV heads x head_dim x 2 bytes (bf16) x logical positions: a recurrent model caches "
-                    "every logical call (U-FL's engine check), so the cache is the 36-position one"}
+                    "every logical call (U-FL's engine check), so D24's cache is the 36-position one"}
 
 
 def checkpoint_bytes(p: int, t: int) -> dict:
@@ -228,18 +200,35 @@ def checkpoint_bytes(p: int, t: int) -> dict:
             "rule": "derived: 2P / 4P / 4P + 8T (SOB1's structures.py)"}
 
 
-def arm(base: dict, key: str, q: int, f: int, blocks: int, teacher: dict, p_ref: int, target: int, t_fl: dict,
-        ctx: float, root: Path) -> tuple[dict, str]:
+def config_texts(base: dict, q: int, f: int, blocks: int, layer_to_block: list[int] | None,
+                 root: Path) -> tuple[str, str]:
+    """(the training / evaluation config, the saved child's config) as text (HF's saved form: two-space, sorted)."""
+    geo = {"num_attention_heads": q, "intermediate_size": f, "blocks": blocks}
+    child = json.dumps(S.base_config(base, geo, root), indent=2, sort_keys=True) + "\n"
+    if layer_to_block is None:
+        return child, child
+    return S.recurrent_config_text(base, geo, layer_to_block, root), child
+
+
+def arm(base: dict, key: str, cand: dict, st: dict, teacher: dict, t_fl: dict, ctx: float,
+        root: Path) -> tuple[dict, str, str]:
+    """One candidate's record, its config text and its saved child's config text."""
     ST = S._st()
     n = int(base["num_hidden_layers"])
+    q, f, blocks = int(cand["num_attention_heads"]), int(cand["intermediate_size"]), int(cand["parameter_blocks"])
+    sg = st["geometry"]
+    if q % int(base["num_key_value_heads"]) or not 0 < q <= int(sg["num_attention_heads"]) or f % S.ALIGN or \
+            not 0 < f <= int(sg["intermediate_size"]) or not 0 < blocks <= n or int(cand["logical_positions"]) != n:
+        raise C.MOIError(f"{key}: ({q} heads, FFN {f}, {blocks} blocks) is not a sub-structure of the start the "
+                         "operators build")
     mid = S.stock(base, {"num_attention_heads": q, "intermediate_size": f})
     bad = ST.legality(mid["geometry"], teacher["geometry"], ["FFN", "ATTENTION"])
     if bad:
-        raise C.MOIError(f"{key}: the width step is not a structure the operators build: {bad}")
-    hybrid = blocks < n
-    sch = depth_schedule(n, blocks) if hybrid else None
-    text = config_text(base, q, f, sch["layer_to_block"] if hybrid else None, blocks, root)
-    if hybrid:
+        raise C.MOIError(f"{key}: the width model is not a structure the operators build: {bad}")
+    recurrent = blocks < n
+    sch = depth_schedule(n, blocks) if recurrent else None
+    text, child = config_texts(base, q, f, blocks, sch["layer_to_block"] if recurrent else None, root)
+    if recurrent:
         fm = S.instantiate_recurrent(json.loads(text))
         mods = ST.modules(fm)
         fn = int(sum(mods.values()))
@@ -248,42 +237,47 @@ def arm(base: dict, key: str, q: int, f: int, blocks: int, teacher: dict, p_ref:
     else:
         mods, fn = mid["modules"], mid["num_parameters"]
     t = int(ST.trainable(mods))
-    name = f"moi_r2_ffn{f}_q{q}" + (f"_u{blocks}" if hybrid else "")
+    name = f"moi_r2_ffn{f}_q{q}" + (f"_u{blocks}" if recurrent else "")
     fl = S.flops(mid["geometry"], mid["modules"], t_fl, ctx)
-    width_del = teacher["num_parameters"] - mid["num_parameters"]
-    depth_del = mid["num_parameters"] - fn
-    att = sum(v for k, v in mods.items() if k.startswith("attention."))
-    ffn = sum(v for k, v in mods.items() if k.startswith("ffn."))
-    doc = {"key": key, "arm": name,
+    s_kind, f_kind = _by_kind(st["modules"]), _by_kind(mods)
+    deleted = {k: s_kind[k] - f_kind[k] for k in s_kind}
+    total = st["num_parameters"] - fn
+    mf = cand.get("maintainer_figures") or {}
+    agree = {"final": int(mf["final"]) == fn if "final" in mf else None,
+             "deleted": int(mf["deleted"]) == total if "deleted" in mf else None,
+             "deleted_attention": int(mf["deleted_attention"]) == deleted["attention"] if "deleted_attention" in mf
+             else None,
+             "deleted_ffn": int(mf["deleted_ffn"]) == deleted["ffn"] if "deleted_ffn" in mf else None}
+    doc = {"key": key, "arm": name, "label_zh": cand["label_zh"], "operation": cand["operation"],
            "geometry": {**mid["geometry"], "num_hidden_layers": n, "num_parameter_blocks": blocks,
                         "query_heads_per_kv_group": q // int(base["num_key_value_heads"])},
            "gqa": (f"{q} query heads on {base['num_key_value_heads']} KV heads: {q // int(base['num_key_value_heads'])} "
-                   f"per group (legal: a multiple of the KV heads; KV heads and head_dim kept)"),
-           "stages": {"teacher": teacher["num_parameters"], "after_width": mid["num_parameters"], "after_depth": fn},
-           "deletions": {"width": width_del, "depth": depth_del, "total": width_del + depth_del,
-                         "deleted_fraction": round((width_del + depth_del) / teacher["num_parameters"], 5),
-                         "width_share": round(width_del / (width_del + depth_del), 4),
-                         "ratio_width_to_depth": round(width_del / depth_del, 4) if depth_del else None},
-           "final": {"num_parameters": fn, "trainable_parameters": t, "modules": mods,
-                     "allocation": {"attention": att, "ffn": ffn, "embedding_tied": mods.get("embedding (tied head)", 0),
-                                    "norms": sum(v for k, v in mods.items() if "RMSNorm" in k or k.endswith("_norm")),
-                                    "attention_share_of_blocks": round(att / (att + ffn), 4)},
-                     "relative_to_reference": round((fn - p_ref) / p_ref, 5),
-                     "relative_to_target": round((fn - target) / target, 5),
+                   "per group (legal: a multiple of the KV heads; KV heads, head_dim and the residual width kept)"),
+           "stages": {"teacher": teacher["num_parameters"], "start": st["num_parameters"], "final": fn},
+           "deletions": {"from_start": total, "from_start_by_module": deleted,
+                         "from_start_fraction": round(total / st["num_parameters"], 5),
+                         "attention_share": round(deleted["attention"] / total, 4),
+                         "ffn_share": round(deleted["ffn"] / total, 4),
+                         "from_teacher": teacher["num_parameters"] - fn,
+                         "compression_vs_teacher": round(teacher["num_parameters"] / fn, 4),
+                         "maintainer_figures": mf,
+                         "equal_to_maintainer_figures": {k: v for k, v in agree.items() if v is not None}},
+           "final": {"num_parameters": fn, "trainable_parameters": t, "modules": mods, "allocation": f_kind,
+                     "attention_share_of_blocks": round(f_kind["attention"] / (f_kind["attention"] + f_kind["ffn"]), 4),
                      "checkpoint_bytes": checkpoint_bytes(fn, t)},
-           "width_model": {"num_parameters": mid["num_parameters"], "modules": mid["modules"],
-                           "persisted": not hybrid,
-                           "role": ("the arm itself" if not hybrid else
-                                    "the untrained width initialization in the build's memory only, never saved")},
-           "flops_per_token": {**fl, "executed": f"{n} logical positions of the width model (q {q}, FFN {f})",
-                               "inference_forward_per_token": fl["forward_flops_per_token"],
-                               "mean_attention_context": ctx},
+           "flops_per_token": {**fl, "executed": f"{n} logical positions of the {q}-head, FFN {f} block"},
            "kv_cache": kv_cache(base, n),
            "config": {"path": C.rel(config_path(name)), "sha256": C.sha256_text(text),
-                      "kind": "recurrent (RecurrentDepthForCausalLM)" if hybrid else "stock Qwen3"}}
-    if hybrid:
-        doc["depth"] = sch
-    return doc, text
+                      "kind": "recurrent (RecurrentDepthForCausalLM)" if recurrent else "stock Qwen3"},
+           "child_config": {"path": C.rel(child_config_path(name, recurrent)), "sha256": C.sha256_text(child),
+                            "rule": "the config.json saved beside the built weights"}}
+    if recurrent:
+        r1 = round1_depth(root)
+        eq = {"kept": sch["kept"] == r1["kept"], "layer_to_block": sch["layer_to_block"] == r1["layer_to_block"]}
+        if not all(eq.values()):
+            raise C.MOIError(f"{key}: U-FL's 36 -> {blocks} selection is not round 1's 28-block hybrid's: {eq}")
+        doc["depth"] = {**sch, "equals_round1_hybrid": {**eq, "source": r1["source"]}}
+    return doc, text, child
 
 
 # ---- derived step time and memory -----------------------------------------------------------------------------------
@@ -305,10 +299,10 @@ def measured(root: Path = C.REPO) -> dict:
 
 
 def estimates(arms: dict, base: dict, teacher: dict, t_fl: dict, ctx: float, seq: int, root: Path) -> dict:
-    """Per arm: step seconds = each measured session's all-in step x the arm / that session training-FLOPs ratio (a
-    session without MOS also x Q24's measured MOS factor); expected from Q24 + MOS, bound = the largest of them x 1.15.
-    Peak memory = 4P + 12T + the bf16 teacher + the fp32 inputs checkpointed at the 36 logical calls + the measured
-    rest of a session (its peak less those terms): expected Q24 + MOS's rest, conservative the largest rest."""
+    """Per candidate: step seconds = each measured session's all-in step x the candidate / that session training-FLOPs
+    ratio (a session without MOS also x Q24's measured MOS factor); expected from Q24 + MOS, bound = the largest of
+    them x 1.15. Peak memory = 4P + 12T + the bf16 teacher + the fp32 inputs checkpointed at the 36 logical calls + the
+    measured rest of a session (its peak less those terms): expected Q24 + MOS's rest, conservative the largest."""
     meas = measured(root)
     n, d = int(base["num_hidden_layers"]), int(base["hidden_size"])
     ref_fl, ref_static = {}, {}
@@ -353,85 +347,157 @@ def estimates(arms: dict, base: dict, teacher: dict, t_fl: dict, ctx: float, seq
 
 # ---- the selection -------------------------------------------------------------------------------------------------
 
-def heads(root: Path = C.REPO) -> tuple[dict, str]:
-    sel = C.read_json(Path(root) / FAA_SELECTION)
-    q8 = sel["attention"]["arms"]["faa_ffn4480_q8"]
-    h = q8["query_heads"]
-    got = C.sha256_text(json.dumps(h, sort_keys=True))
-    want = C.read_json(Path(root) / FAA_Q8_INIT_RECORD)["attention"]["query_heads_sha256"]
+def head_lists(root: Path = C.REPO) -> dict[int, dict]:
+    """The recorded head lists on the original teacher: 24 (FAA's Q24, sha256 = the start record's) and 16 (the same
+    operator's 16-head selection, SOB1's record), each block's list ascending and unique."""
+    faa = C.read_json(Path(root) / FAA_SELECTION)["attention"]["arms"]["faa_ffn3200_q24"]
+    sob = C.read_json(Path(root) / SOB1_SELECTION)["ffn_attention"]["attention"]
+    want = C.read_json(Path(root) / round2(root)["start"]["init_record"])["attention"]["query_heads_sha256"]
+    got = C.sha256_text(json.dumps(faa["query_heads"], sort_keys=True))
     if got != want:
-        raise C.MOIError(f"FAA's 8-head lists hash to {got[:12]}, the FAA Q8 init record's {want[:12]}")
-    return q8, got
+        raise C.MOIError(f"FAA's 24-head lists hash to {got[:12]}, the start record's {want[:12]}")
+    if int(sob["num_attention_heads"]) != 16:
+        raise C.MOIError(f"{SOB1_SELECTION}'s selection is {sob['num_attention_heads']} heads, not 16")
+    out = {}
+    for q, lists, src, sha in ((24, faa["query_heads"], FAA_SELECTION + " :: attention.arms.faa_ffn3200_q24.query_heads",
+                                got),
+                               (16, sob["query_heads"], SOB1_SELECTION + " :: ffn_attention.attention.query_heads",
+                                C.sha256_text(json.dumps(sob["query_heads"], sort_keys=True)))):
+        ls = {str(b): [int(h) for h in v] for b, v in lists.items()}
+        if any(v != sorted(set(v)) for v in ls.values()):
+            raise C.MOIError(f"a recorded {q}-head list is not ascending and unique")
+        out[q] = {"lists": ls, "source": src, "source_sha256": C.sha256_file(Path(root) / src.split(" :: ")[0]),
+                  "sha256": sha}
+    return out
 
 
-def reuse_identity(mapping: Path | None, scores, root: Path = C.REPO, recorded: dict | None = None) -> dict:
-    """The score table against FAA Q8's recorded kept lists: topk(4,480) per block equals the mapping's FFN neurons and
-    its heads equal the selection's. Without a mapping file the recorded result stands only if it named the init
-    record's mapping sha256."""
-    rec = C.read_json(Path(root) / FAA_Q8_INIT_RECORD)
-    want = rec["mapping"]["files_sha256"]["mapping.json"]
+def positions(child: list[int], parent: list[int]) -> list[int]:
+    """``child``'s positions in ``parent`` (both ascending teacher indices); refused unless ``child`` is a subset."""
+    at = {x: i for i, x in enumerate(parent)}
+    miss = [x for x in child if x not in at]
+    if miss:
+        raise C.MOIError(f"{miss[:4]} are not in the start's kept set: not a subset")
+    return [at[x] for x in child]
+
+
+def heads_doc(q: int, lists: dict, start24: dict, kv: int, teacher_heads_n: int) -> dict:
+    """A candidate's heads: ``q // kv`` in every KV group (the teacher's group of head h is h // (teacher heads / kv)),
+    their teacher indices and their positions among the start's 24."""
+    per, group = q // kv, teacher_heads_n // kv
+    pos = {}
+    for b, v in lists.items():
+        if len(v) != q or any(sum(1 for h in v if h // group == g) != per for g in range(kv)):
+            raise C.MOIError(f"block {b}: {v} is not {per} query heads in every one of the {kv} KV groups")
+        pos[b] = positions(v, start24[b])
+    return {"num_attention_heads": q, "per_kv_group": per, "query_heads": lists,
+            "query_heads_sha256": C.sha256_text(json.dumps(lists, sort_keys=True)),
+            "start_positions": pos, "start_positions_sha256": C.sha256_text(json.dumps(pos, sort_keys=True)),
+            "nested_in_start": True}
+
+
+def reuse_identity(mapping: Path | None, kept3200: list[list[int]], root: Path = C.REPO,
+                   recorded: dict | None = None) -> dict:
+    """The score table against the start's recorded kept lists: topk(3,200) per block equals its mapping.json's FFN
+    neurons and FAA's 24-head lists equal its heads (in order). Without a mapping file the recorded result stands only
+    if it named the start's mapping sha256."""
+    s = round2(root)["start"]
+    want = s["mapping_sha256"]
     if mapping is None:
         if not recorded or recorded.get("mapping_sha256") != want:
-            raise C.MOIError("no FAA Q8 mapping given and no recorded reuse check of it: pass --q8-mapping")
+            raise C.MOIError("no start mapping given and no recorded reuse check of it: pass --start-mapping")
         return recorded
     if C.sha256_file(Path(mapping)) != want:
-        raise C.MOIError(f"{mapping} is not FAA Q8's mapping.json {want[:12]}")
+        raise C.MOIError(f"{mapping} is not the start's mapping.json {want[:12]}")
     m = C.read_json(Path(mapping))
-    f = int(rec["ffn"]["intermediate_size"])
-    kept = S.kept_neurons(scores, f)
-    q8, _ = heads(root)
-    ffn_ok = [b for b in range(len(kept)) if kept[b] != list(m["ffn_neurons"][str(b)])]
-    head_ok = [b for b in range(len(kept)) if sorted(q8["query_heads"][str(b)]) != sorted(m["query_heads"][str(b)])]
-    if ffn_ok or head_ok:
-        raise C.MOIError(f"the score table does not reproduce FAA Q8's kept lists (FFN blocks {ffn_ok}, heads {head_ok})")
-    return {"mapping_sha256": want, "mapping_source": rec["relay"]["mapping"]["prefix"] + "/mapping/mapping.json",
-            "intermediate_size": f, "blocks_equal": len(kept), "ffn_equal": True, "heads_equal": True,
-            "rule": "topk(score, 4,480).indices.sort() on the pinned table equals FAA Q8's recorded FFN neurons in every "
-                    "block, and the 8-head lists equal its recorded heads: the table is the one that built FAA Q8, so its "
-                    "reuse at 896, 3,712 and 4,480 is the operator's own selection on the same teacher"}
+    q24 = head_lists(root)[24]["lists"]
+    ffn_bad = [b for b in range(len(kept3200)) if kept3200[b] != [int(x) for x in m["ffn_neurons"][str(b)]]]
+    head_bad = [b for b in range(len(kept3200)) if q24[str(b)] != [int(x) for x in m["query_heads"][str(b)]]]
+    if ffn_bad or head_bad:
+        raise C.MOIError(f"the score table does not reproduce the start's kept lists (FFN blocks {ffn_bad}, heads "
+                         f"{head_bad})")
+    prefix = C.read_json(Path(root) / s["init_record"])["relay"]["mapping"]["prefix"]
+    return {"mapping_sha256": want, "mapping_source": prefix + "/mapping/mapping.json",
+            "intermediate_size": 3200, "blocks_equal": len(kept3200), "ffn_equal": True, "heads_equal": True,
+            "rule": "topk(score, 3,200).indices.sort() on the pinned table equals the start's recorded FFN neurons in "
+                    "every block, and FAA's 24-head lists equal its recorded heads (in order): the start's position i "
+                    "is its i-th kept teacher index, ascending"}
 
 
-def selection_doc(arms: dict, root: Path, mapping: Path | None, recorded: dict | None) -> dict:
-    q8, hsha = heads(root)
-    scores = S.ffn_scores(root)
-    n = int(scores.shape[1])
-    ffn, kept_by = {}, {}
-    for key, a in arms.items():
-        f = int(a["geometry"]["intermediate_size"])
-        kept = S.kept_neurons(scores, f)
-        kept_by[key] = kept
-        ffn[a["arm"]] = {"intermediate_size": f,
-                         "kept_bitmask_hex": {str(b): S.bitmask_hex(k, n) for b, k in enumerate(kept)},
-                         "kept_sha256": {str(b): C.sha256_text(json.dumps(k)) for b, k in enumerate(kept)},
-                         "kept_sha256_all": C.sha256_text(json.dumps(kept)), "boundary": S.boundary(scores, f)}
-    order = sorted(arms, key=lambda k: arms[k]["geometry"]["intermediate_size"])
-    nested = all(set(x) <= set(y) for i in range(len(order) - 1)
-                 for x, y in zip(kept_by[order[i]], kept_by[order[i + 1]]))
+def _ffn_arm(kept: list[list[int]], kept_start: list[list[int]], n: int, scores) -> dict:
+    pos = [positions(k, s) for k, s in zip(kept, kept_start)]
+    m = len(kept_start[0])
+    return {"intermediate_size": len(kept[0]),
+            "kept_bitmask_hex": {str(b): S.bitmask_hex(k, n) for b, k in enumerate(kept)},
+            "kept_sha256": {str(b): C.sha256_text(json.dumps(k)) for b, k in enumerate(kept)},
+            "kept_sha256_all": C.sha256_text(json.dumps(kept)),
+            "start_positions_bitmask_hex": {str(b): S.bitmask_hex(p, m) for b, p in enumerate(pos)},
+            "start_positions_sha256_all": C.sha256_text(json.dumps(pos)),
+            "nested_in_start": True, "boundary": S.boundary(scores, len(kept[0]))}
+
+
+def selection_doc(arms: dict, root: Path, mapping: Path | None, recorded: dict | None, *,
+                  portable_from: dict | None = None) -> dict:
+    """The selection (module docstring). ``portable_from``: the committed document, whose FFN entries are read back
+    (each block against its recorded sha256) instead of the dev box's score table."""
+    r2 = round2(root)
+    kv = int(r2["start"]["geometry"]["num_key_value_heads"])
+    t_heads = int(C.read_json(Path(root) / FAA_SELECTION)["attention"]["source"]["teacher_query_heads"])
+    hl = head_lists(root)
+    start24 = hl[24]["lists"]
+    att = {}
+    for a in arms.values():
+        q = int(a["geometry"]["num_attention_heads"])
+        att[a["arm"]] = {**heads_doc(q, hl[q]["lists"], start24, kv, t_heads), "source": hl[q]["source"],
+                         "source_sha256": hl[q]["source_sha256"]}
     src = C.source(root)
+    if portable_from is None:
+        scores = S.ffn_scores(root)
+        n = int(scores.shape[1])
+        k3200 = S.kept_neurons(scores, 3200)
+        ffn = {a["arm"]: _ffn_arm(S.kept_neurons(scores, int(a["geometry"]["intermediate_size"])), k3200, n, scores)
+               for a in arms.values()}
+        ffn_start = {"intermediate_size": 3200,
+                     "kept_bitmask_hex": {str(b): S.bitmask_hex(k, n) for b, k in enumerate(k3200)},
+                     "kept_sha256_all": C.sha256_text(json.dumps(k3200)),
+                     "reuse_identity": reuse_identity(mapping, k3200, root, recorded)}
+        shape = list(scores.shape)
+    else:
+        old = portable_from["ffn"]
+        n = int(old["teacher_intermediate_size"])
+        for a in arms.values():
+            kept_lists(portable_from, a["arm"])
+            start_ffn_positions(portable_from, a["arm"])
+        start_kept_lists(portable_from)
+        ffn, ffn_start, shape = old["arms"], old["start"], old["scores"]["shape"]
     return {"schema": SELECTION_SCHEMA, "round2_sha256": C.sha256_file(Path(root) / C.rel(round2_path())),
-            "n_root_blocks": int(scores.shape[0]),
-            "rule": "every selection on the original teacher; attention FAA's recorded 8-head lists, the FFN the "
-                    "operator's rule on FAA's recorded full table, the depth U-FL's uniform selection on the width "
-                    "model's 36 blocks; width first, then the kept blocks copied verbatim",
-            "attention": {"source": FAA_SELECTION, "source_sha256": C.sha256_file(Path(root) / FAA_SELECTION),
-                          "arm": "faa_ffn4480_q8", "num_attention_heads": int(q8["num_attention_heads"]),
-                          "per_kv_group": int(q8["per_kv_group"]), "query_heads": q8["query_heads"],
-                          "query_heads_sha256": hsha, "equals_faa_q8_init_record": True,
-                          "nested_with_the_16_head_selection": bool(q8.get("nested_with_the_16_head_selection")),
-                          "same_in_every_arm": True},
+            "n_root_blocks": len(start24),
+            "rule": "every selection on the original teacher, in the teacher's coordinates and the start's: the start "
+                    "is FAA's untrained Q24 init (24 heads, FFN 3,200, 36 blocks); each candidate keeps a subset of "
+                    "its heads and neurons (or U-FL's kept blocks, copied verbatim); one slicing step, no training",
+            "start": {"init_record": r2["start"]["init_record"],
+                      "init_record_sha256": C.sha256_file(Path(root) / r2["start"]["init_record"]),
+                      "model_safetensors_sha256": r2["start"]["model_safetensors_sha256"],
+                      "query_heads_sha256": hl[24]["sha256"]},
+            "attention": {"impl_id": "attention.activation_importance_v1", "teacher_query_heads": t_heads,
+                          "start": {"num_attention_heads": 24, "query_heads": start24,
+                                    "query_heads_sha256": C.sha256_text(json.dumps(start24, sort_keys=True)),
+                                    "source": hl[24]["source"]},
+                          "rule": "the recorded selections of the same operator on the original teacher (24: FAA's "
+                                  "Q24, 16: SOB1's / FAA's recorded 16-head), each block ascending; a candidate's "
+                                  "heads a subset of the start's, an equal number per KV group",
+                          "arms": att},
             "ffn": {"impl_id": "ffn.activation_importance_v0",
                     "scores": {"path": src["ffn_scores"]["path"], "sha256": src["ffn_scores"]["sha256"],
-                               "shape": list(scores.shape), "dtype": "float64"},
+                               "shape": shape, "dtype": "float64"},
                     "rule": "per block topk(score, intermediate_size).indices.sort() (the operator's own)",
-                    "teacher_intermediate_size": n, "arms": ffn, "nested_across_arms": nested,
-                    "reuse_identity": reuse_identity(mapping, scores, root, recorded)},
+                    "teacher_intermediate_size": n, "start": ffn_start, "arms": ffn},
             "depth": {a["arm"]: {k: a["depth"][k] for k in ("kept", "kept_1based", "layer_to_block")}
                       for a in arms.values() if "depth" in a},
             "authorizes": "nothing"}
 
 
 def kept_lists(doc: dict, arm: str) -> list[list[int]]:
-    """An arm's FFN kept lists from a selection document, checked against their recorded sha256 (readable on a pod)."""
+    """A candidate's FFN kept lists in the TEACHER's coordinates, checked against their recorded sha256."""
     f = doc["ffn"]["arms"][arm]
     n = int(doc["ffn"]["teacher_intermediate_size"])
     out = []
@@ -445,41 +511,55 @@ def kept_lists(doc: dict, arm: str) -> list[list[int]]:
     return out
 
 
+def start_ffn_positions(doc: dict, arm: str) -> list[list[int]]:
+    """A candidate's FFN neurons in the START's coordinates (positions among its 3,200), checked against their sha256."""
+    f = doc["ffn"]["arms"][arm]
+    m = int(doc["ffn"]["start"]["intermediate_size"])
+    out = [S.from_bitmask(f["start_positions_bitmask_hex"][str(b)], m) for b in range(int(doc["n_root_blocks"]))]
+    if any(len(p) != int(f["intermediate_size"]) for p in out) or \
+            C.sha256_text(json.dumps(out)) != f["start_positions_sha256_all"]:
+        raise C.MOIError(f"{arm}: the FFN start positions are not the recorded ones")
+    return out
+
+
+def start_kept_lists(doc: dict) -> list[list[int]]:
+    """The START's FFN neurons in the teacher's coordinates (its 3,200 per block), checked against their sha256."""
+    f = doc["ffn"]["start"]
+    n = int(doc["ffn"]["teacher_intermediate_size"])
+    out = [S.from_bitmask(f["kept_bitmask_hex"][str(b)], n) for b in range(int(doc["n_root_blocks"]))]
+    if any(len(k) != int(f["intermediate_size"]) for k in out) or C.sha256_text(json.dumps(out)) != f["kept_sha256_all"]:
+        raise C.MOIError("the start's FFN lists are not the recorded ones")
+    return out
+
+
+def start_teacher_heads(doc: dict) -> dict[int, list[int]]:
+    """The START's 24 heads in the teacher's coordinates, checked against their sha256 (the start record's)."""
+    a = doc["attention"]["start"]
+    if C.sha256_text(json.dumps(a["query_heads"], sort_keys=True)) != a["query_heads_sha256"] or \
+            a["query_heads_sha256"] != doc["start"]["query_heads_sha256"]:
+        raise C.MOIError("the start's head lists are not the recorded ones")
+    return {int(b): list(v) for b, v in a["query_heads"].items()}
+
+
+def start_head_positions(doc: dict, arm: str) -> dict[int, list[int]]:
+    """A candidate's heads in the START's coordinates (positions among its 24), checked against their sha256."""
+    a = doc["attention"]["arms"][arm]
+    if C.sha256_text(json.dumps(a["start_positions"], sort_keys=True)) != a["start_positions_sha256"]:
+        raise C.MOIError(f"{arm}: the head start positions are not the recorded ones")
+    return {int(b): list(v) for b, v in a["start_positions"].items()}
+
+
+def teacher_heads(doc: dict, arm: str) -> dict[int, list[int]]:
+    """A candidate's heads in the TEACHER's coordinates, checked against their sha256."""
+    a = doc["attention"]["arms"][arm]
+    if C.sha256_text(json.dumps(a["query_heads"], sort_keys=True)) != a["query_heads_sha256"]:
+        raise C.MOIError(f"{arm}: the head lists are not the recorded ones")
+    return {int(b): list(v) for b, v in a["query_heads"].items()}
+
+
 # ---- the document --------------------------------------------------------------------------------------------------
 
-def choose(base: dict, parts: dict, outside: int, teacher_n: int, target: int, r2: dict) -> dict:
-    """The configuration rule (module docstring; ``round2.json :: configuration_rule``)."""
-    n, tf = int(base["num_hidden_layers"]), int(base["intermediate_size"])
-    ratios = r2["budget"]["nominal_ratios"]
-    # 1. the common head count: proportional width (each arm's reading, checked equal below) unless the rule fixes one
-    fixed = (r2["configuration_rule"].get("query_heads") or {}).get("fixed")
-    if fixed is not None and int(fixed) not in legal_heads(base):
-        raise C.MOIError(f"configuration_rule.query_heads.fixed {fixed} is not a legal head count {legal_heads(base)}")
-    readings = {"width_only_1b": proportional_heads(base, parts, outside, target)}
-    q = int(fixed) if fixed is not None else readings["width_only_1b"]["query_heads_nearest_legal"]
-    att = parts["attention"][str(q)]
-    cands = ffn_near((target - outside) / n, att, parts["per_ffn_neuron"], tf)
-    f_w = min(cands, key=lambda f: (abs(stock_count(base, q, f, n) - target), f))
-    p_ref = stock_count(base, q, f_w, n)
-    out = {"width_only_1b": {"num_attention_heads": q, "intermediate_size": f_w, "blocks": n}}
-    for key in ("hybrid_2to1", "hybrid_3to1"):
-        r = float(ratios[key])
-        p_w = (teacher_n + r * p_ref) / (1 + r)
-        readings[key] = proportional_heads(base, parts, outside, p_w)
-        qh = q
-        b = int(round((p_ref - outside) / ((p_w - outside) / n)))
-        fs = ffn_near((p_ref - outside) / b, parts["attention"][str(qh)], parts["per_ffn_neuron"], tf)
-        f = min(fs, key=lambda x: (abs(stock_count(base, qh, x, b) - p_ref), x))
-        out[key] = {"num_attention_heads": qh, "intermediate_size": f, "blocks": b,
-                    "nominal_width_target": round(p_w), "blocks_continuous": round((p_ref - outside) / ((p_w - outside) / n), 3)}
-    if fixed is None and len({v["query_heads_nearest_legal"] for v in readings.values()}) != 1:
-        raise C.MOIError(f"proportional width gives different head counts per arm ({readings}): the rule's step 1 "
-                         "refuses; the maintainer decides")
-    return {"p_ref": p_ref, "arms": out, "proportional_heads": readings,
-            "query_heads": {"mode": "fixed" if fixed is not None else "proportional", "value": q}}
-
-
-def build(root: Path = C.REPO, mapping: Path | None = None) -> tuple[dict, dict, dict]:
+def build(root: Path = C.REPO, mapping: Path | None = None, *, portable: bool = False) -> tuple[dict, dict, dict]:
     ST = S._st()
     r2 = round2(root)
     md = S.mos_design(root)
@@ -487,66 +567,53 @@ def build(root: Path = C.REPO, mapping: Path | None = None) -> tuple[dict, dict,
     teacher = S.stock(base, {})
     if teacher["num_parameters"] != int(md["teacher"]["num_parameters"]):
         raise C.MOIError("the teacher does not instantiate to the design's pinned count")
-    tn = teacher["num_parameters"]
-    target = tn // 4
-    if target * 4 != tn:
-        raise C.MOIError("the teacher's count is not divisible by 4: the rule's target needs a rounding rule")
-    outside = S.outside_blocks(base)
-    parts = block_parts(base)
-    ch = choose(base, parts, outside, tn, target, r2)
-    p_ref = ch["p_ref"]
+    st = start(base, root)
     seq = int(md["evaluation"]["protocol"]["context"]["tokens"])
     ctx = (seq + 1) / 2
     t_fl = ST.flops_per_token(teacher["geometry"], teacher["modules"], ctx)
     arms, texts = {}, {}
-    for key in KEYS:
-        c = ch["arms"][key]
-        a, text = arm(base, key, c["num_attention_heads"], c["intermediate_size"], c["blocks"], teacher, p_ref, target,
-                      t_fl, ctx, root)
-        arms[key], texts[a["arm"]] = a, text
-    base_fl = arms["width_only_1b"]["flops_per_token"]["training_flops_per_token"]["with_attention"]
+    for key in r2["order"]:
+        a, text, child = arm(base, key, r2["candidates"][key], st, teacher, t_fl, ctx, root)
+        arms[key] = a
+        texts[C.rel(config_path(a["arm"]))] = text
+        texts[a["child_config"]["path"]] = child
+    s_fl = S.flops(st["geometry"], st["modules"], t_fl, ctx)
+    st_tf = s_fl["training_flops_per_token"]["with_attention"]
+    st_ff = sum(s_fl["forward_flops_per_token"].values())
     for a in arms.values():
-        tf = a["flops_per_token"]["training_flops_per_token"]["with_attention"]
-        a["flops_per_token"]["training_ratio_to_width_only"] = round(tf / base_fl, 5)
-        a["flops_per_token"]["forward_ratio_to_teacher"] = round(
-            sum(a["flops_per_token"]["forward_flops_per_token"].values()) / sum(t_fl.values()), 5)
+        fl = a["flops_per_token"]
+        fl["training_ratio_to_start"] = round(fl["training_flops_per_token"]["with_attention"] / st_tf, 5)
+        fl["forward_ratio_to_start"] = round(sum(fl["forward_flops_per_token"].values()) / st_ff, 5)
+        fl["forward_ratio_to_teacher"] = round(sum(fl["forward_flops_per_token"].values()) / sum(t_fl.values()), 5)
     est = estimates(arms, base, teacher, t_fl, ctx, seq, root)
-    old = C.read_json(Path(root) / C.rel(structure_path())) if (Path(root) / C.rel(structure_path())).is_file() else {}
-    sel = selection_doc(arms, root, mapping, (((C.read_json(Path(root) / C.rel(selection_path())) if (
-        Path(root) / C.rel(selection_path())).is_file() else {}).get("ffn") or {}).get("reuse_identity")))
-    del old
+    sp = Path(root) / C.rel(selection_path())
+    old = C.read_json(sp) if sp.is_file() else None
+    sel = selection_doc(arms, root, mapping, (((old or {}).get("ffn") or {}).get("start") or {}).get("reuse_identity"),
+                        portable_from=old if portable else None)
     finals = [a["final"]["num_parameters"] for a in arms.values()]
     doc = {"schema": SCHEMA, "round2_sha256": C.sha256_file(Path(root) / C.rel(round2_path())),
-           "implementation": "transformers.Qwen3ForCausalLM (teacher, width models, every enumerated row) and aadistill "
-                             "RecurrentDepthForCausalLM (hybrid finals) on the meta device from the teacher's pinned "
+           "implementation": "transformers.Qwen3ForCausalLM (teacher, start, width models) and aadistill "
+                             "RecurrentDepthForCausalLM (D24's final) on the meta device from the teacher's pinned "
                              "config.json; unique parameters (the tied head once, a shared block once)",
-           "teacher": {"num_parameters": tn, "geometry": teacher["geometry"], "modules": teacher["modules"],
-                       "config_sha256": md["teacher"]["config_sha256"]},
-           "budget": {"target": target, "target_rule": r2["budget"]["target_rule"], "reference": p_ref,
-                      "reference_rule": "the width-only arm's real count (configuration_rule step 3)",
-                      "reference_relative_to_target": round((p_ref - target) / target, 5),
-                      "outside_blocks": outside, "block_parts": parts,
+           "teacher": {"num_parameters": teacher["num_parameters"], "geometry": teacher["geometry"],
+                       "modules": teacher["modules"], "config_sha256": md["teacher"]["config_sha256"]},
+           "start": {**st, "allocation": _by_kind(st["modules"]), "flops_per_token": s_fl,
+                     "checkpoint_bytes": checkpoint_bytes(st["num_parameters"], st["trainable_parameters"])},
+           "budget": {"controlled": r2["configuration_rule"]["controlled"],
+                      "finals": {a["arm"]: a["final"]["num_parameters"] for a in arms.values()},
                       "finals_spread": max(finals) - min(finals),
-                      "finals_spread_relative": round((max(finals) - min(finals)) / p_ref, 5)},
-           "rule": {"id": r2["configuration_rule"]["id"], "chosen": ch["arms"], "query_heads": ch["query_heads"],
-                    "proportional_heads": ch["proportional_heads"]},
-           "enumeration": {"width_only": width_rows(base, parts, outside, target),
-                           "hybrid_2to1": hybrid_rows(base, parts, outside, tn, p_ref, 2.0),
-                           "hybrid_3to1": hybrid_rows(base, parts, outside, tn, p_ref, 3.0),
-                           "reading": "every legal head count near the budget, counted on the real model: width-only "
-                                      "reaches ~1B only at 8 or 16 query heads (16 heads leave an FFN of 128-256 of "
-                                      "9,728 neurons); a hybrid's row is its nearest-integer block counts at that head "
-                                      "count with the FFN whose final is nearest P_ref"},
+                      "finals_spread_relative_to_smallest": round((max(finals) - min(finals)) / min(finals), 5),
+                      "deleted_from_start": {a["arm"]: a["deletions"]["from_start"] for a in arms.values()}},
            "arms": arms, "estimates": est, "mean_attention_context": ctx, "sequence_length": seq,
            "authorizes": "nothing"}
     return doc, sel, texts
 
 
-def outputs(root: Path = C.REPO, mapping: Path | None = None) -> dict[Path, str]:
-    doc, sel, texts = build(root, mapping)
+def outputs(root: Path = C.REPO, mapping: Path | None = None, *, portable: bool = False) -> dict[Path, str]:
+    doc, sel, texts = build(root, mapping, portable=portable)
     out = {structure_path(): S.render(doc), selection_path(): S.render(sel)}
-    for name, t in texts.items():
-        out[config_path(name)] = t
+    for rel, t in texts.items():
+        out[C.REPO / rel] = t
     return out
 
 
@@ -555,9 +622,10 @@ def main(argv=None) -> int:
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--write", action="store_true")
     g.add_argument("--check", action="store_true")
-    ap.add_argument("--q8-mapping", default=None, help="FAA Q8 init's mapping.json (sha256 pinned in its init record)")
+    ap.add_argument("--start-mapping", default=None, help="the start's mapping.json (sha256 pinned in round2.json)")
+    ap.add_argument("--portable", action="store_true", help="--check without FAA's score table (the pod's contract)")
     a = ap.parse_args(argv)
-    files = outputs(C.REPO, Path(a.q8_mapping) if a.q8_mapping else None)
+    files = outputs(C.REPO, Path(a.start_mapping) if a.start_mapping else None, portable=a.portable)
     if a.check:
         bad = [C.rel(p) for p, t in files.items() if not p.is_file() or p.read_text() != t]
         print("REFUSED: not the derivation: " + ", ".join(bad) if bad else "round 2's structure, selection and configs "

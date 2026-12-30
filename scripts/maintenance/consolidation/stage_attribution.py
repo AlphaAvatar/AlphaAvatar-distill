@@ -2173,7 +2173,8 @@ STAGE_1 = [
                 "2026-12-30 (kind closed): the hybrid with lambda 7.2 x the 68-term robust MOS vs Q24 + MOS on the "
                 "570-item static fluid core, thinking 270 vs 294 (-4.21 pp, p 0.0485: mos_q24_BETTER), non-thinking "
                 "223 vs 243 (-3.51 pp, p 0.089: NOT_DISTINGUISHED); one seed; round 1 (~2B) CLOSED by the maintainer "
-                "2026-12-30 (Q24 + MOS the ~2B baseline); round 2 (~1B, three arms) PREPARED at $0, "
+                "2026-12-30 (Q24 + MOS the ~2B baseline); round 2 redirected 2026-12-30 (the ~1B proposal "
+                "superseded): three ~1.66B candidates W24 / W16 / D24 from the untrained Q24 init PREPARED at $0, "
                 "READY_FOR_REVIEW (nothing granted or run)"),
         title="Multi-operator initialization: how width and depth share the parameter deletion at a fixed budget",
         question=("With the final parameter budget fixed, how should width (the existing attention + FFN initialization) "
@@ -2197,12 +2198,19 @@ STAGE_1 = [
             E("logs/stages/stage-1/multi_operator_initialization/results/moi_quote.json",
               "the prep and pair requests' terms, caps, storage and funding (live read 2026-12-28T11:48Z)",
               field="authorizes", equals="nothing"),
+            E("logs/stages/stage-1/multi_operator_initialization/results/moi_round2_slice_check.json",
+              "round 2's slicing of the untrained Q24 init checked bit for bit against the teacher on real bytes ($0)",
+              field="all_equal", equals=True),
+            E("logs/stages/stage-1/multi_operator_initialization/results/moi_round2_quote.json",
+              "round 2's three candidates' sessions priced by the launcher, with funding and storage (live read "
+              "2026-12-30T19:19Z)", field="authorizes", equals="nothing"),
         ],
         external_material=[
             "docs/stages/stage-1/multi_operator_initialization/PREPARATION.md -- the preparation report for review",
             "docs/stages/stage-1/multi_operator_initialization/ROBUST_RESULT.md -- round 1's robust MOS result and its "
             "2026-12-30 corrections",
-            "docs/stages/stage-1/multi_operator_initialization/ROUND2_PREPARATION.md -- round 2's $0 preparation",
+            "docs/stages/stage-1/multi_operator_initialization/ROUND2_PREPARATION.md -- round 2's $0 preparation "
+            "(W24 / W16 / D24 from the untrained Q24 init)",
         ],
         decisions=["the maintainer's brief of 2026-12-27 (round 1: one hybrid at ~2B and Q24 + MOS seed 20260801 in "
                    "parallel; round 2 registered; $0 preparation only; deletions approximate, query heads >= 24)",
@@ -2212,7 +2220,9 @@ STAGE_1 = [
                    "accounting first; moi_prep authorized at $1.5243 cumulative; attempt 1 failed, the next one over "
                    "the ceiling by $0.1155: stopped)",
                    "the maintainer's decisions of 2026-12-28 raising moi_prep to $1.6398, then $5.00 (「直接给你5美元，继续"
-                   "直到成功」): attempt 3 COMPLETE"],
+                   "直到成功」): attempt 3 COMPLETE",
+                   "the maintainer's sixth brief of 2026-12-30 and its supplement (round 2 redirected: the ~1B proposal "
+                   "superseded; W24, W16 and D24 from the untrained Q24 init, three pairs; $0 preparation only)"],
         canonical_log_destination="logs/stages/stage-1/multi_operator_initialization",
         classification_reason=(
             "Stage 1 by subject: a structural initialization composed of the width and depth operators (AGENTS.md "

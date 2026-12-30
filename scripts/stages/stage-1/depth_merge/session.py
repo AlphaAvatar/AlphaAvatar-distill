@@ -86,7 +86,7 @@ COMMON_SCRIPTS = (
     "scripts/shared/study_engineering.py",
     #: several arms on one pod (2026-12-14): the pair session's driver, its barrier and the relay lock
     "scripts/stages/stage-1/depth_merge/pair_driver.py", "scripts/shared/pod/parallel_units.py",
-    #: the training driver's record of the container's memory (2026-12-31)
+    #: the training driver's record of the container's memory (2026-12-30)
     "scripts/shared/pod/container_memory.py")
 
 

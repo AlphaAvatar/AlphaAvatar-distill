@@ -122,6 +122,27 @@
    "required": false,
    "lifecycle": "final_required",
    "min_matches": 0
+  },
+  {
+   "artifact_class": "r2_arm_calibration",
+   "pattern": "audit/stage1_multi_operator_initialization/*/*/calibration/*.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "artifact_class": "r2_arm_calibration_steps",
+   "pattern": "audit/stage1_multi_operator_initialization/*/*/calibration/*/*.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
+  },
+  {
+   "artifact_class": "driver_takeover_record",
+   "pattern": "audit/stage1_multi_operator_initialization/*/restored.json",
+   "required": false,
+   "lifecycle": "final_required",
+   "min_matches": 0
   }
  ],
  "authorizes": "nothing"

@@ -1,0 +1,81 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.superseded_proposal/v1",
+ "status": "SUPERSEDED",
+ "superseded_utc": "2026-12-30",
+ "by": "maintainer brief of 2026-12-30 (UTC), the sixth MOI brief and its supplement: round 2 redirected to three ~1.66B candidates from the sealed untrained Q24 init (configs/stages/stage-1/multi_operator_initialization/round2.json)",
+ "why": "the maintainer: compressing straight to ~1B, by width or by depth sharing, is too aggressive to see when the two methods' relative advantage changes; the round now studies an incremental deletion from the verified ~2B width-only structure",
+ "proposal": {
+  "commit": "d679bcefc01bb40f9b9bfcc10151e9692d8208b6",
+  "title": "MOI round 2 (~1B, three arms) prepared at $0, READY_FOR_REVIEW",
+  "arms": {
+   "moi_r2_ffn4480_q8_u14": {
+    "key": "hybrid_2to1",
+    "final": 1017524224,
+    "geometry": {
+     "num_attention_heads": 8,
+     "intermediate_size": 4480,
+     "num_parameter_blocks": 14
+    }
+   },
+   "moi_r2_ffn3712_q8_u16": {
+    "key": "hybrid_3to1",
+    "final": 1012947456,
+    "geometry": {
+     "num_attention_heads": 8,
+     "intermediate_size": 3712,
+     "num_parameter_blocks": 16
+    }
+   },
+   "moi_r2_ffn896_q8": {
+    "key": "width_only_1b",
+    "final": 1014365696,
+    "geometry": {
+     "num_attention_heads": 8,
+     "intermediate_size": 896,
+     "num_parameter_blocks": 36
+    }
+   }
+  },
+  "report": "docs/stages/stage-1/multi_operator_initialization/ROUND2_PREPARATION.md (at that commit)"
+ },
+ "never": "granted, issued, built, calibrated, trained or evaluated: no pod, no spend, no relay object of its own",
+ "void": {
+  "quote": {
+   "path": "logs/stages/stage-1/multi_operator_initialization/results/moi_round2_quote.json",
+   "expected_total_usd": 53.1419,
+   "need_total_usd": 67.325
+  },
+  "proposals": [
+   "logs/stages/stage-1/multi_operator_initialization/plans/round2/proposal_moi_r2_prep.json",
+   "logs/stages/stage-1/multi_operator_initialization/plans/round2/proposal_moi_r2_train.json"
+  ],
+  "rule": "both proposals were PENDING and are void: no grant may be written from them; the round's kinds moi_r2_prep and moi_r2_train are re-registered for the new candidates with new proposals"
+ },
+ "files_at_commit_sha256": {
+  "configs/stages/stage-1/multi_operator_initialization/round2.json": "4448194b5a4fdadf8d5e8c3704e1dd374c83946dbfc164a17b587e9476b7d747",
+  "configs/stages/stage-1/multi_operator_initialization/round2/config_moi_r2_ffn3712_q8_u16.json": "33894f4a525d179a6f1a9cabf6b7e147799735249b5286b7c7602475accd1cd7",
+  "configs/stages/stage-1/multi_operator_initialization/round2/config_moi_r2_ffn4480_q8_u14.json": "c8ca26cc4104ca69a611cd5cbb9f18963020604f14529118eeac23484010223b",
+  "configs/stages/stage-1/multi_operator_initialization/round2/config_moi_r2_ffn896_q8.json": "124d4607624aaca5aca389b9d17cb7829c9d48cc6d1ca09da9d101e129f6f6ac",
+  "configs/stages/stage-1/multi_operator_initialization/round2/design_moi_r2_ffn3712_q8_u16.json": "feb18faa92b4be86a8b8ea3ae6febefd654b726e87dd22b12494de0da00051be",
+  "configs/stages/stage-1/multi_operator_initialization/round2/design_moi_r2_ffn4480_q8_u14.json": "604cc884c13ba13a98e32a07173937a3c6d24f0c614e04d709caf1bde8be01e9",
+  "configs/stages/stage-1/multi_operator_initialization/round2/design_moi_r2_ffn896_q8.json": "9e28c707066a49fecdff7258599f4d03790afb03e39a5a0b4f0e87e9d92718e2",
+  "configs/stages/stage-1/multi_operator_initialization/round2/execution.json": "8a1bb6e835a5efb17e07adacdd36910bd1fd4a77e1ef3b3f62d4afb6617ff437",
+  "configs/stages/stage-1/multi_operator_initialization/round2_selection.json": "d080a5949b3eb16fd84e42b7bed1e9127532677545026ab55ec7e3bac08ebf2d",
+  "docs/stages/stage-1/multi_operator_initialization/ROUND2_PREPARATION.md": "cab051fd9792aac6e608be978075e1647f8d8f179ae855eca9d55380c7880668",
+  "logs/stages/stage-1/multi_operator_initialization/plans/round2/expected/training_plan_moi_r2_ffn3712_q8_u16.json": "e9d2cd4c476935e332d191078c56c2ddf5ee1361a7f96c8b53f498781d873c9c",
+  "logs/stages/stage-1/multi_operator_initialization/plans/round2/expected/training_plan_moi_r2_ffn4480_q8_u14.json": "c0c28a453668470ad30b9f34f0a812c94e7e9677f8fb81829f6acc7a683cf65b",
+  "logs/stages/stage-1/multi_operator_initialization/plans/round2/expected/training_plan_moi_r2_ffn896_q8.json": "548297c3aa29e0cb321c24a0d362cd96669313a9fc56a81a1dc2010f9042b911",
+  "logs/stages/stage-1/multi_operator_initialization/plans/round2/proposal_moi_r2_prep.json": "55dfedf1228f77438a76d0d26618e3e43544439a014d3e0dbcb647717696daa2",
+  "logs/stages/stage-1/multi_operator_initialization/plans/round2/proposal_moi_r2_train.json": "b197468c865c218127c85f3ef256cfa7150cc9c13df439f067e3fe106f03c54f",
+  "logs/stages/stage-1/multi_operator_initialization/plans/round2/structure.json": "e4d529811d81cdaade3f6a40a88a5d289288a080005b82e67fcc4a4525507bdb",
+  "logs/stages/stage-1/multi_operator_initialization/results/moi_round2_quote.json": "2dc34f078be7df06a915241d443aba4d6d62becc6d3f0f2879e567a7bb751450",
+  "scripts/stages/stage-1/multi_operator_initialization/round2.py": "8747ec392c5cee522c2d787bd31eeebe1d564e4c7725277e48ed154d3386cf6c",
+  "scripts/stages/stage-1/multi_operator_initialization/round2_analysis.py": "f0f79c94efcfa972e32659c01c7d5469714b164d26ef961118745a4c270520c2",
+  "scripts/stages/stage-1/multi_operator_initialization/round2_calibration.py": "a295c60e2859f149181f19a3aa365deaa6939ee6d3dfd70a26c0b55227ef3b9d",
+  "scripts/stages/stage-1/multi_operator_initialization/round2_quote.py": "c361a769f3199f4b5f30730c66383faafce007ca7ef0039ffda1926eba4b5b00",
+  "scripts/stages/stage-1/multi_operator_initialization/round2_structure.py": "e3748bd073e3c0569416e65e303786abd45dfb70cd18cd4704356a4d2146e2b1",
+  "scripts/stages/stage-1/multi_operator_initialization/tests/test_round2.py": "8809fea5068466910da6a335d91c893816d46814bab672cbaf7c0c6482a603df"
+ },
+ "kept": "the reusable implementation (round2_structure / round2 / round2_calibration / r2_prep_driver / round2_analysis / round2_quote) adapted in place for the new candidates; every file above is readable with `git show d679bcef:<path>`",
+ "authorizes": "nothing"
+}

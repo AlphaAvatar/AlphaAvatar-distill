@@ -71,8 +71,10 @@ MOS_LOGS = REPO / "logs/stages/stage-1/module_output_supervision"
 #: (`multi_operator_initialization.design`)
 MOI_DESIGN = REPO / "configs/stages/stage-1/multi_operator_initialization/design.json"
 MOI_LOGS = REPO / "logs/stages/stage-1/multi_operator_initialization"
-#: MOI round 2 (~1B, maintainer brief 2026-12-30): each arm's own design (`multi_operator_initialization.round2`);
-#: the two hybrids recurrent (MOI-R), the width-only arm a stock Qwen3 of 36 blocks (MOI-W)
+#: MOI round 2 (~1.66B, maintainer briefs of 2026-12-30, the sixth and its supplement; the ~1B proposal of d679bcef
+#: superseded): each candidate's own design (`multi_operator_initialization.round2`) from the sealed untrained Q24 init;
+#: D24 recurrent (MOI-R), W24 and W16
+#: stock Qwen3 models of 36 blocks (MOI-W)
 MOI_R2_DESIGNS = REPO / "configs/stages/stage-1/multi_operator_initialization/round2"
 
 #: arm -> (variant, its design, its logs)
@@ -98,9 +100,9 @@ ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
         "faa_ffn4480_q8": ("FAA", FAA_DESIGN, FAA_LOGS),
         "mos_q24": ("MOS", MOS_DESIGN, MOS_LOGS),
         "moi_ffn4864_q24_u28": ("MOI-R", MOI_DESIGN, MOI_LOGS),
-        "moi_r2_ffn896_q8": ("MOI-W", MOI_R2_DESIGNS / "design_moi_r2_ffn896_q8.json", MOI_LOGS),
-        "moi_r2_ffn4480_q8_u14": ("MOI-R", MOI_R2_DESIGNS / "design_moi_r2_ffn4480_q8_u14.json", MOI_LOGS),
-        "moi_r2_ffn3712_q8_u16": ("MOI-R", MOI_R2_DESIGNS / "design_moi_r2_ffn3712_q8_u16.json", MOI_LOGS)}
+        "moi_r2_ffn1920_q24": ("MOI-W", MOI_R2_DESIGNS / "design_moi_r2_ffn1920_q24.json", MOI_LOGS),
+        "moi_r2_ffn2560_q16": ("MOI-W", MOI_R2_DESIGNS / "design_moi_r2_ffn2560_q16.json", MOI_LOGS),
+        "moi_r2_ffn3200_q24_u28": ("MOI-R", MOI_R2_DESIGNS / "design_moi_r2_ffn3200_q24_u28.json", MOI_LOGS)}
 #: training designs registered for an arm BESIDE its own (``ARMS``): a later decision's session of that arm on the same
 #: chain under a design of its own (its seeds, its plan path, its storage); the arm's own design and committed plans
 #: stay exactly as they were. design path -> the arms it may bind. depth_margin_selection's second training seed of the

@@ -1,0 +1,112 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "MOI",
+ "round": 2,
+ "status": "proposed",
+ "recorded_utc": "2026-12-30T19:20:28Z",
+ "decision": "PENDING",
+ "granted_by": "nobody",
+ "teardown_reserve_usd": 1.0,
+ "authorizes": "nothing: a proposal; the maintainer's grant decides",
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "project_cumulative_cap_usd": 1635.0,
+ "hardware": "NVIDIA L40S, secure cloud, at most the round's price bound per hour, any datacenter with stock, no network volume; an A100 only after a measured L40S out-of-memory (AGENTS.md P8.2)",
+ "quote": {
+  "path": "logs/stages/stage-1/multi_operator_initialization/results/moi_round2_quote.json"
+ },
+ "kind": "moi_r2_prep",
+ "scope": "ONE session on one L40S: the sealed untrained Q24 init fetched and re-hashed; each round-2 candidate (W24, W16, D24) built by one slicing step, gated bit for bit, durable and smoke-checked; on its eight registered batches the full-term passes, its persistent outliers by the registered rule and (when it has any) the robust passes; the engineering steps (step time, memory); nothing trained. The exclusion sets and coefficients are frozen afterwards on the dev box by the rule ($0)",
+ "ceiling_usd": 2.8576,
+ "per_session_hard_cap_usd": 2.8576,
+ "ceiling_rule": "every attempt inside the one ceiling; a durable init and a recorded batch are never rebuilt or re-measured (the driver's takeover)",
+ "kinds": {
+  "moi_r2_prep": {
+   "driver_minutes": 94.6,
+   "expected_usd": 1.45,
+   "per_session_hard_cap_usd": 2.8576,
+   "max_price_per_pod_hour": 1.11
+  }
+ },
+ "need_usd": 3.8576,
+ "terms": {
+  "kind": "moi_r2_prep",
+  "gpus": 1,
+  "container_disk_gb": 100,
+  "price_per_hour": 1.11,
+  "parts_minutes": {
+   "once": {
+    "setup": 4.61,
+    "contract_host_inputs": 0.62,
+    "teacher_load": 0.13,
+    "session_end": 0.0
+   },
+   "per_arm": {
+    "moi_r2_ffn1920_q24": {
+     "build_and_gates": 1.2,
+     "vllm_smoke": 2.1,
+     "full_term_passes": 6.5,
+     "robust_passes": 8.78,
+     "engineering": 1.35,
+     "init_durable": 0.84
+    },
+    "moi_r2_ffn2560_q16": {
+     "build_and_gates": 1.2,
+     "vllm_smoke": 2.1,
+     "full_term_passes": 6.5,
+     "robust_passes": 8.78,
+     "engineering": 1.35,
+     "init_durable": 0.84
+    },
+    "moi_r2_ffn3200_q24_u28": {
+     "build_and_gates": 1.2,
+     "vllm_smoke": 2.1,
+     "full_term_passes": 6.5,
+     "robust_passes": 8.78,
+     "engineering": 1.35,
+     "init_durable": 0.84
+    }
+   }
+  },
+  "closeout_minutes": 10.0,
+  "driver_minutes_expected": 63.1,
+  "driver_minutes": 94.6,
+  "expected_minutes_billed": 77.7,
+  "expected_usd": 1.45,
+  "cap": {
+   "hard_terminate_minutes": 151.3,
+   "disk_gb": 100,
+   "billable_minutes": 152.58,
+   "price_per_hour": 1.11,
+   "container_disk_gb": 100,
+   "gpu_usd": 2.8227,
+   "disk_usd": 0.0348,
+   "all_in_usd": 2.8576
+  },
+  "labels": {
+   "measured": "every part (round 1's ~2B prep and recalibration sessions)",
+   "derived": [
+    "the init's durable copy scaled by its bf16 bytes",
+    "driver minutes 1.5 x the measured driver parts; the cap the launcher's all-in at those minutes (its setup allowance and contingency included)"
+   ],
+   "assumed": [
+    "robust passes counted for every candidate (one without persistent outliers skips them)",
+    "the slicing build with its three streamed gates no slower than round 1's materialized build with its gates (the same teacher load; no materialization)",
+    "10 min closeout"
+   ]
+  },
+  "resources": {
+   "container_min_gb": 90.0,
+   "host_need_gb": 42.4,
+   "host_peak_stage": "calibration_passes",
+   "disk_quota_need_gb": 78.55,
+   "source": "r2_prep_driver.resource_plan (DERIVED from round 1's measured setup footprint and MOS's registered host terms, with round 2's sizes)"
+  },
+  "source": {
+   "prep": "logs/stages/stage-1/multi_operator_initialization/runs/moi_prep_20261228_110428/evidence/driver.status + runtime/session.json :: start",
+   "robust": "logs/stages/stage-1/multi_operator_initialization/runs/moi_recal_20261229_201109/evidence/driver.status (INPUTS_FETCHED -> RECALIBRATION_DONE: the student's load and the eight robust batches)"
+  }
+ }
+}

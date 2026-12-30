@@ -1,714 +1,329 @@
 {
  "arms": {
-  "hybrid_2to1": {
-   "arm": "moi_r2_ffn4480_q8_u14",
+  "d24": {
+   "arm": "moi_r2_ffn3200_q24_u28",
+   "child_config": {
+    "path": "configs/stages/stage-1/multi_operator_initialization/round2/child_config_moi_r2_ffn3200_q24_u28.json",
+    "rule": "the config.json saved beside the built weights",
+    "sha256": "ea67d02d246677db01074b7f62797d4d664ae7d8793811ad087d239c38739126"
+   },
    "config": {
     "kind": "recurrent (RecurrentDepthForCausalLM)",
-    "path": "configs/stages/stage-1/multi_operator_initialization/round2/config_moi_r2_ffn4480_q8_u14.json",
-    "sha256": "c8ca26cc4104ca69a611cd5cbb9f18963020604f14529118eeac23484010223b"
+    "path": "configs/stages/stage-1/multi_operator_initialization/round2/config_moi_r2_ffn3200_q24_u28.json",
+    "sha256": "5a589f8ffc98dad1a7185f52d61f992aae84e9cc11a9c845fd1ce664d475eb79"
    },
    "deletions": {
-    "deleted_fraction": 0.74704,
-    "depth": 987745792,
-    "ratio_width_to_depth": 2.0422,
-    "total": 3004943872,
-    "width": 2017198080,
-    "width_share": 0.6713
+    "attention_share": 0.4604,
+    "compression_vs_teacher": 2.4167,
+    "equal_to_maintainer_figures": {
+     "deleted": true,
+     "final": true
+    },
+    "ffn_share": 0.5395,
+    "from_start": 364423168,
+    "from_start_by_module": {
+     "attention": 167774208,
+     "embedding_tied": 0,
+     "ffn": 196608000,
+     "norms": 43008,
+     "other": 40960
+    },
+    "from_start_fraction": 0.17962,
+    "from_teacher": 2358028288,
+    "maintainer_figures": {
+     "deleted": 364423168,
+     "final": 1664439808
+    }
    },
    "depth": {
     "block_source_teacher_layer": [
      0,
      1,
-     4,
-     7,
-     10,
-     12,
-     15,
-     18,
-     21,
-     24,
-     27,
-     29,
-     32,
-     35
-    ],
-    "deleted": [
      2,
-     3,
+     4,
      5,
      6,
      8,
      9,
+     10,
      11,
      13,
-     14,
-     16,
-     17,
-     19,
-     20,
-     22,
-     23,
-     25,
-     26,
-     28,
-     30,
-     31,
-     33,
-     34
-    ],
-    "deleted_1based": [
-     3,
-     4,
-     6,
-     7,
-     9,
-     10,
-     12,
      14,
      15,
      17,
      18,
-     20,
+     19,
      21,
+     22,
      23,
-     24,
+     25,
      26,
      27,
-     29,
+     28,
+     30,
      31,
      32,
      34,
      35
     ],
+    "deleted": [
+     3,
+     7,
+     12,
+     16,
+     20,
+     24,
+     29,
+     33
+    ],
+    "deleted_1based": [
+     4,
+     8,
+     13,
+     17,
+     21,
+     25,
+     30,
+     34
+    ],
+    "equals_round1_hybrid": {
+     "kept": true,
+     "layer_to_block": true,
+     "source": "logs/stages/stage-1/multi_operator_initialization/plans/structure.json :: hybrid.depth"
+    },
     "executions_per_block": [
      1,
-     3,
-     3,
-     3,
+     1,
      2,
-     3,
-     3,
-     3,
-     3,
-     3,
+     1,
+     1,
      2,
-     3,
-     3,
+     1,
+     1,
+     1,
+     2,
+     1,
+     1,
+     2,
+     1,
+     1,
+     2,
+     1,
+     1,
+     2,
+     1,
+     1,
+     1,
+     2,
+     1,
+     1,
+     2,
+     1,
      1
     ],
     "kept": [
      0,
      1,
+     2,
      4,
-     7,
+     5,
+     6,
+     8,
+     9,
      10,
-     12,
+     11,
+     13,
+     14,
      15,
+     17,
      18,
+     19,
      21,
-     24,
+     22,
+     23,
+     25,
+     26,
      27,
-     29,
+     28,
+     30,
+     31,
      32,
+     34,
      35
     ],
     "kept_1based": [
      1,
      2,
+     3,
      5,
-     8,
+     6,
+     7,
+     9,
+     10,
      11,
-     13,
+     12,
+     14,
+     15,
      16,
+     18,
      19,
+     20,
      22,
-     25,
+     23,
+     24,
+     26,
+     27,
      28,
-     30,
+     29,
+     31,
+     32,
      33,
+     35,
      36
     ],
     "layer_to_block": [
      0,
      1,
-     1,
-     1,
-     2,
      2,
      2,
      3,
-     3,
-     3,
-     4,
      4,
      5,
      5,
-     5,
-     6,
-     6,
      6,
      7,
-     7,
-     7,
      8,
-     8,
-     8,
-     9,
      9,
      9,
      10,
-     10,
-     11,
-     11,
      11,
      12,
      12,
-     12,
-     13
+     13,
+     14,
+     15,
+     15,
+     16,
+     17,
+     18,
+     18,
+     19,
+     20,
+     21,
+     22,
+     22,
+     23,
+     24,
+     25,
+     25,
+     26,
+     27
     ],
     "logical_positions_of_block": {
      "0": [
       0
      ],
      "1": [
-      1,
-      2,
-      3
+      1
      ],
      "10": [
-      27,
-      28
+      13
      ],
      "11": [
-      29,
-      30,
-      31
-     ],
-     "12": [
-      32,
-      33,
-      34
-     ],
-     "13": [
-      35
-     ],
-     "2": [
-      4,
-      5,
-      6
-     ],
-     "3": [
-      7,
-      8,
-      9
-     ],
-     "4": [
-      10,
-      11
-     ],
-     "5": [
-      12,
-      13,
       14
      ],
-     "6": [
-      15,
-      16,
-      17
-     ],
-     "7": [
-      18,
-      19,
-      20
-     ],
-     "8": [
-      21,
-      22,
-      23
-     ],
-     "9": [
-      24,
-      25,
-      26
-     ]
-    },
-    "n_logical_layers": 36,
-    "n_parameter_blocks": 14,
-    "repeated_blocks": [
-     1,
-     2,
-     3,
-     4,
-     5,
-     6,
-     7,
-     8,
-     9,
-     10,
-     11,
-     12
-    ],
-    "root_layer_of_layer": [
-     0,
-     1,
-     2,
-     3,
-     4,
-     5,
-     6,
-     7,
-     8,
-     9,
-     10,
-     11,
-     12,
-     13,
-     14,
-     15,
-     16,
-     17,
-     18,
-     19,
-     20,
-     21,
-     22,
-     23,
-     24,
-     25,
-     26,
-     27,
-     28,
-     29,
-     30,
-     31,
-     32,
-     33,
-     34,
-     35
-    ],
-    "spans": [
-     [
-      0
-     ],
-     [
-      1,
-      2,
-      3
-     ],
-     [
-      4,
-      5,
-      6
-     ],
-     [
-      7,
-      8,
-      9
-     ],
-     [
-      10,
-      11
-     ],
-     [
-      12,
-      13,
-      14
-     ],
-     [
-      15,
-      16,
-      17
-     ],
-     [
-      18,
-      19,
-      20
-     ],
-     [
-      21,
-      22,
-      23
-     ],
-     [
-      24,
-      25,
-      26
-     ],
-     [
-      27,
-      28
-     ],
-     [
-      29,
-      30,
-      31
-     ],
-     [
-      32,
-      33,
-      34
-     ],
-     [
-      35
-     ]
-    ],
-    "supervision": "per logical call: logical position p against teacher layer p (never the layer a block's weights came from)"
-   },
-   "final": {
-    "allocation": {
-     "attention": 146804224,
-     "attention_share_of_blocks": 0.2336,
-     "embedding_tied": 388956160,
-     "ffn": 481689600,
-     "norms": 77824
-    },
-    "checkpoint_bytes": {
-     "final_fp32": 4070096896,
-     "init_bf16": 2035048448,
-     "rule": "derived: 2P / 4P / 4P + 8T (SOB1's structures.py)",
-     "save_point": 9098641408
-    },
-    "modules": {
-     "attention.k_norm": 1792,
-     "attention.k_proj": 36700160,
-     "attention.o_proj": 36700160,
-     "attention.q_norm": 1792,
-     "attention.q_proj": 36700160,
-     "attention.v_proj": 36700160,
-     "block RMSNorms": 71680,
-     "embedding (tied head)": 388956160,
-     "ffn.down_proj": 160563200,
-     "ffn.gate_proj": 160563200,
-     "ffn.up_proj": 160563200,
-     "final RMSNorm": 2560
-    },
-    "num_parameters": 1017524224,
-    "relative_to_reference": 0.00311,
-    "relative_to_target": 0.01184,
-    "trainable_parameters": 628568064
-   },
-   "flops_per_token": {
-    "executed": "36 logical positions of the width model (q 8, FFN 4480)",
-    "forward_flops_per_token": {
-     "attention": 604053504.0,
-     "head": 777912320,
-     "linear": 3232235520
-    },
-    "forward_ratio_to_teacher": 0.4411,
-    "inference_forward_per_token": {
-     "attention": 604053504.0,
-     "head": 777912320,
-     "linear": 3232235520
-    },
-    "mean_attention_context": 4096.5,
-    "training_flops_per_token": {
-     "with_attention": 27361738752.0,
-     "without_attention": 22529310720
-    },
-    "training_ratio_to_width_only": 1.40789
-   },
-   "geometry": {
-    "head_dim": 128,
-    "hidden_size": 2560,
-    "intermediate_size": 4480,
-    "num_attention_heads": 8,
-    "num_hidden_layers": 36,
-    "num_key_value_heads": 8,
-    "num_parameter_blocks": 14,
-    "query_heads_per_kv_group": 1,
-    "tie_word_embeddings": true,
-    "vocab_size": 151936
-   },
-   "gqa": "8 query heads on 8 KV heads: 1 per group (legal: a multiple of the KV heads; KV heads and head_dim kept)",
-   "key": "hybrid_2to1",
-   "kv_cache": {
-    "at_40960_tokens_gib": 5.625,
-    "at_8192_tokens_gib": 1.125,
-    "bytes_per_token_bf16": 147456,
-    "rule": "2 (K and V) x KV heads x head_dim x 2 bytes (bf16) x logical positions: a recurrent model caches every logical call (U-FL's engine check), so the cache is the 36-position one"
-   },
-   "stages": {
-    "after_depth": 1017524224,
-    "after_width": 2005270016,
-    "teacher": 4022468096
-   },
-   "width_model": {
-    "modules": {
-     "attention.k_norm": 4608,
-     "attention.k_proj": 94371840,
-     "attention.o_proj": 94371840,
-     "attention.q_norm": 4608,
-     "attention.q_proj": 94371840,
-     "attention.v_proj": 94371840,
-     "block RMSNorms": 184320,
-     "embedding (tied head)": 388956160,
-     "ffn.down_proj": 412876800,
-     "ffn.gate_proj": 412876800,
-     "ffn.up_proj": 412876800,
-     "final RMSNorm": 2560
-    },
-    "num_parameters": 2005270016,
-    "persisted": false,
-    "role": "the untrained width initialization in the build's memory only, never saved"
-   }
-  },
-  "hybrid_3to1": {
-   "arm": "moi_r2_ffn3712_q8_u16",
-   "config": {
-    "kind": "recurrent (RecurrentDepthForCausalLM)",
-    "path": "configs/stages/stage-1/multi_operator_initialization/round2/config_moi_r2_ffn3712_q8_u16.json",
-    "sha256": "33894f4a525d179a6f1a9cabf6b7e147799735249b5286b7c7602475accd1cd7"
-   },
-   "deletions": {
-    "deleted_fraction": 0.74818,
-    "depth": 779985920,
-    "ratio_width_to_depth": 2.8584,
-    "total": 3009520640,
-    "width": 2229534720,
-    "width_share": 0.7408
-   },
-   "depth": {
-    "block_source_teacher_layer": [
-     0,
-     1,
-     3,
-     6,
-     8,
-     11,
-     13,
-     16,
-     18,
-     20,
-     23,
-     25,
-     28,
-     30,
-     33,
-     35
-    ],
-    "deleted": [
-     2,
-     4,
-     5,
-     7,
-     9,
-     10,
-     12,
-     14,
-     15,
-     17,
-     19,
-     21,
-     22,
-     24,
-     26,
-     27,
-     29,
-     31,
-     32,
-     34
-    ],
-    "deleted_1based": [
-     3,
-     5,
-     6,
-     8,
-     10,
-     11,
-     13,
-     15,
-     16,
-     18,
-     20,
-     22,
-     23,
-     25,
-     27,
-     28,
-     30,
-     32,
-     33,
-     35
-    ],
-    "executions_per_block": [
-     1,
-     2,
-     3,
-     2,
-     3,
-     2,
-     3,
-     2,
-     2,
-     3,
-     2,
-     3,
-     2,
-     3,
-     2,
-     1
-    ],
-    "kept": [
-     0,
-     1,
-     3,
-     6,
-     8,
-     11,
-     13,
-     16,
-     18,
-     20,
-     23,
-     25,
-     28,
-     30,
-     33,
-     35
-    ],
-    "kept_1based": [
-     1,
-     2,
-     4,
-     7,
-     9,
-     12,
-     14,
-     17,
-     19,
-     21,
-     24,
-     26,
-     29,
-     31,
-     34,
-     36
-    ],
-    "layer_to_block": [
-     0,
-     1,
-     1,
-     2,
-     2,
-     2,
-     3,
-     3,
-     4,
-     4,
-     4,
-     5,
-     5,
-     6,
-     6,
-     6,
-     7,
-     7,
-     8,
-     8,
-     9,
-     9,
-     9,
-     10,
-     10,
-     11,
-     11,
-     11,
-     12,
-     12,
-     13,
-     13,
-     13,
-     14,
-     14,
-     15
-    ],
-    "logical_positions_of_block": {
-     "0": [
-      0
-     ],
-     "1": [
-      1,
-      2
-     ],
-     "10": [
-      23,
-      24
-     ],
-     "11": [
-      25,
-      26,
-      27
-     ],
      "12": [
-      28,
-      29
+      15,
+      16
      ],
      "13": [
-      30,
-      31,
-      32
+      17
      ],
      "14": [
-      33,
-      34
+      18
      ],
      "15": [
-      35
+      19,
+      20
+     ],
+     "16": [
+      21
+     ],
+     "17": [
+      22
+     ],
+     "18": [
+      23,
+      24
+     ],
+     "19": [
+      25
      ],
      "2": [
-      3,
-      4,
-      5
+      2,
+      3
+     ],
+     "20": [
+      26
+     ],
+     "21": [
+      27
+     ],
+     "22": [
+      28,
+      29
+     ],
+     "23": [
+      30
+     ],
+     "24": [
+      31
+     ],
+     "25": [
+      32,
+      33
+     ],
+     "26": [
+      34
+     ],
+     "27": [
+      35
      ],
      "3": [
+      4
+     ],
+     "4": [
+      5
+     ],
+     "5": [
       6,
       7
      ],
-     "4": [
-      8,
-      9,
-      10
-     ],
-     "5": [
-      11,
-      12
-     ],
      "6": [
-      13,
-      14,
-      15
+      8
      ],
      "7": [
-      16,
-      17
+      9
      ],
      "8": [
-      18,
-      19
+      10
      ],
      "9": [
-      20,
-      21,
-      22
+      11,
+      12
      ]
     },
     "n_logical_layers": 36,
-    "n_parameter_blocks": 16,
+    "n_parameter_blocks": 28,
     "repeated_blocks": [
-     1,
      2,
-     3,
-     4,
      5,
-     6,
-     7,
-     8,
      9,
-     10,
-     11,
      12,
-     13,
-     14
+     15,
+     18,
+     22,
+     25
     ],
     "root_layer_of_layer": [
      0,
@@ -753,12 +368,16 @@
       0
      ],
      [
-      1,
-      2
+      1
      ],
      [
-      3,
-      4,
+      2,
+      3
+     ],
+     [
+      4
+     ],
+     [
       5
      ],
      [
@@ -766,8 +385,12 @@
       7
      ],
      [
-      8,
-      9,
+      8
+     ],
+     [
+      9
+     ],
+     [
       10
      ],
      [
@@ -775,21 +398,29 @@
       12
      ],
      [
-      13,
-      14,
-      15
+      13
      ],
      [
-      16,
+      14
+     ],
+     [
+      15,
+      16
+     ],
+     [
       17
      ],
      [
-      18,
-      19
+      18
      ],
      [
-      20,
-      21,
+      19,
+      20
+     ],
+     [
+      21
+     ],
+     [
       22
      ],
      [
@@ -797,8 +428,12 @@
       24
      ],
      [
-      25,
-      26,
+      25
+     ],
+     [
+      26
+     ],
+     [
       27
      ],
      [
@@ -806,12 +441,16 @@
       29
      ],
      [
-      30,
-      31,
-      32
+      30
      ],
      [
-      33,
+      31
+     ],
+     [
+      32,
+      33
+     ],
+     [
       34
      ],
      [
@@ -822,547 +461,389 @@
    },
    "final": {
     "allocation": {
-     "attention": 167776256,
-     "attention_share_of_blocks": 0.2689,
+     "attention": 587209728,
      "embedding_tied": 388956160,
-     "ffn": 456130560,
-     "norms": 88576
+     "ffn": 688128000,
+     "norms": 153088,
+     "other": 145920
     },
+    "attention_share_of_blocks": 0.4604,
     "checkpoint_bytes": {
-     "final_fp32": 4051789824,
-     "init_bf16": 2025894912,
+     "final_fp32": 6657759232,
+     "init_bf16": 3328879616,
      "rule": "derived: 2P / 4P / 4P + 8T (SOB1's structures.py)",
-     "save_point": 9043720192
+     "save_point": 16861628416
     },
     "modules": {
-     "attention.k_norm": 2048,
-     "attention.k_proj": 41943040,
-     "attention.o_proj": 41943040,
-     "attention.q_norm": 2048,
-     "attention.q_proj": 41943040,
-     "attention.v_proj": 41943040,
-     "block RMSNorms": 81920,
+     "attention.k_norm": 3584,
+     "attention.k_proj": 73400320,
+     "attention.o_proj": 220200960,
+     "attention.q_norm": 3584,
+     "attention.q_proj": 220200960,
+     "attention.v_proj": 73400320,
+     "block RMSNorms": 143360,
      "embedding (tied head)": 388956160,
-     "ffn.down_proj": 152043520,
-     "ffn.gate_proj": 152043520,
-     "ffn.up_proj": 152043520,
+     "ffn.down_proj": 229376000,
+     "ffn.gate_proj": 229376000,
+     "ffn.up_proj": 229376000,
      "final RMSNorm": 2560
     },
-    "num_parameters": 1012947456,
-    "relative_to_reference": -0.0014,
-    "relative_to_target": 0.00729,
-    "trainable_parameters": 623991296
+    "num_parameters": 1664439808,
+    "trainable_parameters": 1275483648
    },
    "flops_per_token": {
-    "executed": "36 logical positions of the width model (q 8, FFN 3712)",
+    "executed": "36 logical positions of the 24-head, FFN 3200 block",
     "forward_flops_per_token": {
-     "attention": 604053504.0,
+     "attention": 1812160512.0,
      "head": 777912320,
-     "linear": 2807562240
+     "linear": 3279421440
     },
-    "forward_ratio_to_teacher": 0.4005,
-    "inference_forward_per_token": {
-     "attention": 604053504.0,
-     "head": 777912320,
-     "linear": 2807562240
-    },
-    "mean_attention_context": 4096.5,
+    "forward_ratio_to_start": 1.0,
+    "forward_ratio_to_teacher": 0.5611,
     "training_flops_per_token": {
-     "with_attention": 25663045632.0,
-     "without_attention": 20830617600
+     "with_attention": 32382910464.0,
+     "without_attention": 22718054400
     },
-    "training_ratio_to_width_only": 1.32049
+    "training_ratio_to_start": 1.0
    },
    "geometry": {
     "head_dim": 128,
     "hidden_size": 2560,
-    "intermediate_size": 3712,
-    "num_attention_heads": 8,
+    "intermediate_size": 3200,
+    "num_attention_heads": 24,
     "num_hidden_layers": 36,
     "num_key_value_heads": 8,
-    "num_parameter_blocks": 16,
-    "query_heads_per_kv_group": 1,
+    "num_parameter_blocks": 28,
+    "query_heads_per_kv_group": 3,
     "tie_word_embeddings": true,
     "vocab_size": 151936
    },
-   "gqa": "8 query heads on 8 KV heads: 1 per group (legal: a multiple of the KV heads; KV heads and head_dim kept)",
-   "key": "hybrid_3to1",
+   "gqa": "24 query heads on 8 KV heads: 3 per group (legal: a multiple of the KV heads; KV heads, head_dim and the residual width kept)",
+   "key": "d24",
    "kv_cache": {
     "at_40960_tokens_gib": 5.625,
     "at_8192_tokens_gib": 1.125,
     "bytes_per_token_bf16": 147456,
-    "rule": "2 (K and V) x KV heads x head_dim x 2 bytes (bf16) x logical positions: a recurrent model caches every logical call (U-FL's engine check), so the cache is the 36-position one"
+    "rule": "2 (K and V) x KV heads x head_dim x 2 bytes (bf16) x logical positions: a recurrent model caches every logical call (U-FL's engine check), so D24's cache is the 36-position one"
    },
+   "label_zh": "D24\uff1a\u6df1\u5ea6\u538b\u7f29\uff08Q24\uff0bFFN3200 \u4e0d\u53d8\uff0cU-FL 36 -> 28 \u4e2a\u72ec\u7acb\u5757\uff0c36 \u4e2a\u903b\u8f91\u6267\u884c\u4f4d\u7f6e\uff09",
+   "operation": "depth only: U-FL's uniform selection of 28 of the start's 36 blocks, each deleted logical position executed by the previous kept block (recurrent sharing); the kept blocks copied verbatim; no layer search, no merge, the start's attention and FFN untouched",
    "stages": {
-    "after_depth": 1012947456,
-    "after_width": 1792933376,
+    "final": 1664439808,
+    "start": 2028862976,
     "teacher": 4022468096
-   },
-   "width_model": {
-    "modules": {
-     "attention.k_norm": 4608,
-     "attention.k_proj": 94371840,
-     "attention.o_proj": 94371840,
-     "attention.q_norm": 4608,
-     "attention.q_proj": 94371840,
-     "attention.v_proj": 94371840,
-     "block RMSNorms": 184320,
-     "embedding (tied head)": 388956160,
-     "ffn.down_proj": 342097920,
-     "ffn.gate_proj": 342097920,
-     "ffn.up_proj": 342097920,
-     "final RMSNorm": 2560
-    },
-    "num_parameters": 1792933376,
-    "persisted": false,
-    "role": "the untrained width initialization in the build's memory only, never saved"
    }
   },
-  "width_only_1b": {
-   "arm": "moi_r2_ffn896_q8",
+  "w16": {
+   "arm": "moi_r2_ffn2560_q16",
+   "child_config": {
+    "path": "configs/stages/stage-1/multi_operator_initialization/round2/config_moi_r2_ffn2560_q16.json",
+    "rule": "the config.json saved beside the built weights",
+    "sha256": "cc867fc870e9fe2fb7668550c107b9eb4da217fdfe58af64a1aa6ef4d1051fc0"
+   },
    "config": {
     "kind": "stock Qwen3",
-    "path": "configs/stages/stage-1/multi_operator_initialization/round2/config_moi_r2_ffn896_q8.json",
-    "sha256": "124d4607624aaca5aca389b9d17cb7829c9d48cc6d1ca09da9d101e129f6f6ac"
+    "path": "configs/stages/stage-1/multi_operator_initialization/round2/config_moi_r2_ffn2560_q16.json",
+    "sha256": "cc867fc870e9fe2fb7668550c107b9eb4da217fdfe58af64a1aa6ef4d1051fc0"
    },
    "deletions": {
-    "deleted_fraction": 0.74783,
-    "depth": 0,
-    "ratio_width_to_depth": null,
-    "total": 3008102400,
-    "width": 3008102400,
-    "width_share": 1.0
+    "attention_share": 0.5161,
+    "compression_vs_teacher": 2.4186,
+    "equal_to_maintainer_figures": {
+     "deleted": true,
+     "deleted_attention": true,
+     "deleted_ffn": true,
+     "final": true
+    },
+    "ffn_share": 0.4839,
+    "from_start": 365690880,
+    "from_start_by_module": {
+     "attention": 188743680,
+     "embedding_tied": 0,
+     "ffn": 176947200,
+     "norms": 0,
+     "other": 0
+    },
+    "from_start_fraction": 0.18024,
+    "from_teacher": 2359296000,
+    "maintainer_figures": {
+     "deleted": 365690880,
+     "deleted_attention": 188743680,
+     "deleted_ffn": 176947200,
+     "final": 1663172096
+    }
    },
    "final": {
     "allocation": {
-     "attention": 377496576,
-     "attention_share_of_blocks": 0.6038,
+     "attention": 566240256,
      "embedding_tied": 388956160,
-     "ffn": 247726080,
-     "norms": 196096
+     "ffn": 707788800,
+     "norms": 196096,
+     "other": 186880
     },
+    "attention_share_of_blocks": 0.4444,
     "checkpoint_bytes": {
-     "final_fp32": 4057462784,
-     "init_bf16": 2028731392,
+     "final_fp32": 6652688384,
+     "init_bf16": 3326344192,
      "rule": "derived: 2P / 4P / 4P + 8T (SOB1's structures.py)",
-     "save_point": 9060739072
+     "save_point": 16846415872
     },
     "modules": {
      "attention.k_norm": 4608,
      "attention.k_proj": 94371840,
-     "attention.o_proj": 94371840,
+     "attention.o_proj": 188743680,
      "attention.q_norm": 4608,
-     "attention.q_proj": 94371840,
+     "attention.q_proj": 188743680,
      "attention.v_proj": 94371840,
      "block RMSNorms": 184320,
      "embedding (tied head)": 388956160,
-     "ffn.down_proj": 82575360,
-     "ffn.gate_proj": 82575360,
-     "ffn.up_proj": 82575360,
+     "ffn.down_proj": 235929600,
+     "ffn.gate_proj": 235929600,
+     "ffn.up_proj": 235929600,
      "final RMSNorm": 2560
     },
-    "num_parameters": 1014365696,
-    "relative_to_reference": 0.0,
-    "relative_to_target": 0.0087,
-    "trainable_parameters": 625409536
+    "num_parameters": 1663172096,
+    "trainable_parameters": 1274215936
    },
    "flops_per_token": {
-    "executed": "36 logical positions of the width model (q 8, FFN 896)",
+    "executed": "36 logical positions of the 16-head, FFN 2560 block",
     "forward_flops_per_token": {
-     "attention": 604053504.0,
+     "attention": 1208107008.0,
      "head": 777912320,
-     "linear": 1250426880
+     "linear": 2548039680
     },
-    "forward_ratio_to_teacher": 0.25164,
-    "inference_forward_per_token": {
-     "attention": 604053504.0,
-     "head": 777912320,
-     "linear": 1250426880
-    },
-    "mean_attention_context": 4096.5,
+    "forward_ratio_to_start": 0.77248,
+    "forward_ratio_to_teacher": 0.43344,
     "training_flops_per_token": {
-     "with_attention": 19434504192.0,
-     "without_attention": 14602076160
+     "with_attention": 27041169408.0,
+     "without_attention": 19792527360
     },
-    "training_ratio_to_width_only": 1.0
+    "training_ratio_to_start": 0.83504
    },
    "geometry": {
     "head_dim": 128,
     "hidden_size": 2560,
-    "intermediate_size": 896,
-    "num_attention_heads": 8,
+    "intermediate_size": 2560,
+    "num_attention_heads": 16,
     "num_hidden_layers": 36,
     "num_key_value_heads": 8,
     "num_parameter_blocks": 36,
-    "query_heads_per_kv_group": 1,
+    "query_heads_per_kv_group": 2,
     "tie_word_embeddings": true,
     "vocab_size": 151936
    },
-   "gqa": "8 query heads on 8 KV heads: 1 per group (legal: a multiple of the KV heads; KV heads and head_dim kept)",
-   "key": "width_only_1b",
+   "gqa": "16 query heads on 8 KV heads: 2 per group (legal: a multiple of the KV heads; KV heads, head_dim and the residual width kept)",
+   "key": "w16",
    "kv_cache": {
     "at_40960_tokens_gib": 5.625,
     "at_8192_tokens_gib": 1.125,
     "bytes_per_token_bf16": 147456,
-    "rule": "2 (K and V) x KV heads x head_dim x 2 bytes (bf16) x logical positions: a recurrent model caches every logical call (U-FL's engine check), so the cache is the 36-position one"
+    "rule": "2 (K and V) x KV heads x head_dim x 2 bytes (bf16) x logical positions: a recurrent model caches every logical call (U-FL's engine check), so D24's cache is the 36-position one"
    },
+   "label_zh": "W16\uff1aAttention\uff0bFFN \u538b\u7f29\uff08Q24 -> Q16\uff0cFFN 3200 -> 2560\uff0c36 \u4e2a\u72ec\u7acb\u5757\uff09",
+   "operation": "attention + FFN: each block keeps 16 of the start's 24 query heads (2 per KV group) and 2,560 of its 3,200 neurons",
    "stages": {
-    "after_depth": 1014365696,
-    "after_width": 1014365696,
+    "final": 1663172096,
+    "start": 2028862976,
     "teacher": 4022468096
+   }
+  },
+  "w24": {
+   "arm": "moi_r2_ffn1920_q24",
+   "child_config": {
+    "path": "configs/stages/stage-1/multi_operator_initialization/round2/config_moi_r2_ffn1920_q24.json",
+    "rule": "the config.json saved beside the built weights",
+    "sha256": "fe2ed2db0f31bf0038be4cb960e055c1e9375e6ad4f1380604b98a2d940d41f7"
    },
-   "width_model": {
+   "config": {
+    "kind": "stock Qwen3",
+    "path": "configs/stages/stage-1/multi_operator_initialization/round2/config_moi_r2_ffn1920_q24.json",
+    "sha256": "fe2ed2db0f31bf0038be4cb960e055c1e9375e6ad4f1380604b98a2d940d41f7"
+   },
+   "deletions": {
+    "attention_share": 0.0,
+    "compression_vs_teacher": 2.4015,
+    "equal_to_maintainer_figures": {
+     "deleted": true,
+     "final": true
+    },
+    "ffn_share": 1.0,
+    "from_start": 353894400,
+    "from_start_by_module": {
+     "attention": 0,
+     "embedding_tied": 0,
+     "ffn": 353894400,
+     "norms": 0,
+     "other": 0
+    },
+    "from_start_fraction": 0.17443,
+    "from_teacher": 2347499520,
+    "maintainer_figures": {
+     "deleted": 353894400,
+     "final": 1674968576
+    }
+   },
+   "final": {
+    "allocation": {
+     "attention": 754983936,
+     "embedding_tied": 388956160,
+     "ffn": 530841600,
+     "norms": 196096,
+     "other": 186880
+    },
+    "attention_share_of_blocks": 0.5872,
+    "checkpoint_bytes": {
+     "final_fp32": 6699874304,
+     "init_bf16": 3349937152,
+     "rule": "derived: 2P / 4P / 4P + 8T (SOB1's structures.py)",
+     "save_point": 16987973632
+    },
     "modules": {
      "attention.k_norm": 4608,
      "attention.k_proj": 94371840,
-     "attention.o_proj": 94371840,
+     "attention.o_proj": 283115520,
      "attention.q_norm": 4608,
-     "attention.q_proj": 94371840,
+     "attention.q_proj": 283115520,
      "attention.v_proj": 94371840,
      "block RMSNorms": 184320,
      "embedding (tied head)": 388956160,
-     "ffn.down_proj": 82575360,
-     "ffn.gate_proj": 82575360,
-     "ffn.up_proj": 82575360,
+     "ffn.down_proj": 176947200,
+     "ffn.gate_proj": 176947200,
+     "ffn.up_proj": 176947200,
      "final RMSNorm": 2560
     },
-    "num_parameters": 1014365696,
-    "persisted": true,
-    "role": "the arm itself"
+    "num_parameters": 1674968576,
+    "trainable_parameters": 1286012416
+   },
+   "flops_per_token": {
+    "executed": "36 logical positions of the 24-head, FFN 1920 block",
+    "forward_flops_per_token": {
+     "attention": 1812160512.0,
+     "head": 777912320,
+     "linear": 2571632640
+    },
+    "forward_ratio_to_start": 0.87941,
+    "forward_ratio_to_teacher": 0.49344,
+    "training_flops_per_token": {
+     "with_attention": 29551755264.0,
+     "without_attention": 19886899200
+    },
+    "training_ratio_to_start": 0.91257
+   },
+   "geometry": {
+    "head_dim": 128,
+    "hidden_size": 2560,
+    "intermediate_size": 1920,
+    "num_attention_heads": 24,
+    "num_hidden_layers": 36,
+    "num_key_value_heads": 8,
+    "num_parameter_blocks": 36,
+    "query_heads_per_kv_group": 3,
+    "tie_word_embeddings": true,
+    "vocab_size": 151936
+   },
+   "gqa": "24 query heads on 8 KV heads: 3 per group (legal: a multiple of the KV heads; KV heads, head_dim and the residual width kept)",
+   "key": "w24",
+   "kv_cache": {
+    "at_40960_tokens_gib": 5.625,
+    "at_8192_tokens_gib": 1.125,
+    "bytes_per_token_bf16": 147456,
+    "rule": "2 (K and V) x KV heads x head_dim x 2 bytes (bf16) x logical positions: a recurrent model caches every logical call (U-FL's engine check), so D24's cache is the 36-position one"
+   },
+   "label_zh": "W24\uff1a\u7eaf FFN \u538b\u7f29\uff08Q24 \u4e0d\u53d8\uff0cFFN 3200 -> 1920\uff0c36 \u4e2a\u72ec\u7acb\u5757\uff09",
+   "operation": "FFN only: each block keeps 1,920 of the start's 3,200 neurons; attention, blocks unchanged",
+   "stages": {
+    "final": 1674968576,
+    "start": 2028862976,
+    "teacher": 4022468096
    }
   }
  },
  "authorizes": "nothing",
  "budget": {
-  "block_parts": {
-   "attention": {
-    "16": 15734016,
-    "24": 20976896,
-    "32": 26219776,
-    "8": 10491136
-   },
-   "attention_intercept": 5248256,
-   "per_ffn_neuron": 7680,
-   "per_query_head": 655360,
-   "teacher_block": 100930816
+  "controlled": "the final parameter budget and the incremental deletion (near-equal); NOT the head count, the block count or the compute -- those are the two compression paths' structural differences",
+  "deleted_from_start": {
+   "moi_r2_ffn1920_q24": 353894400,
+   "moi_r2_ffn2560_q16": 365690880,
+   "moi_r2_ffn3200_q24_u28": 364423168
   },
-  "finals_spread": 4576768,
-  "finals_spread_relative": 0.00451,
-  "outside_blocks": 388958720,
-  "reference": 1014365696,
-  "reference_relative_to_target": 0.0087,
-  "reference_rule": "the width-only arm's real count (configuration_rule step 3)",
-  "target": 1005617024,
-  "target_rule": "P_target = P_teacher / 4: the nominal four-fold compression of the real teacher's unique parameter count (tied head once), 4,022,468,096 / 4 = 1,005,617,024"
- },
- "enumeration": {
-  "hybrid_2to1": [
-   {
-    "after_depth": 1010965248,
-    "after_width": 2111438336,
-    "attention_share_of_block": 0.2193,
-    "blocks": 13,
-    "blocks_continuous": 13.829,
-    "final_relative_to_reference": -0.00335,
-    "intermediate_size": 4864,
-    "num_attention_heads": 8,
-    "ratio": 1.7366
-   },
-   {
-    "after_depth": 1017524224,
-    "after_width": 2005270016,
-    "attention_share_of_block": 0.2337,
-    "blocks": 14,
-    "blocks_continuous": 13.829,
-    "final_relative_to_reference": 0.00311,
-    "intermediate_size": 4480,
-    "num_attention_heads": 8,
-    "ratio": 2.0422
-   },
-   {
-    "after_depth": 1015225088,
-    "after_width": 2123234816,
-    "attention_share_of_block": 0.3266,
-    "blocks": 13,
-    "blocks_continuous": 13.829,
-    "final_relative_to_reference": 0.00085,
-    "intermediate_size": 4224,
-    "num_attention_heads": 16,
-    "ratio": 1.7141
-   },
-   {
-    "after_depth": 1008349184,
-    "after_width": 1981677056,
-    "attention_share_of_block": 0.3556,
-    "blocks": 14,
-    "blocks_continuous": 13.829,
-    "final_relative_to_reference": -0.00593,
-    "intermediate_size": 3712,
-    "num_attention_heads": 16,
-    "ratio": 2.0967
-   },
-   {
-    "after_depth": 1019484928,
-    "after_width": 2135031296,
-    "attention_share_of_block": 0.4325,
-    "blocks": 13,
-    "blocks_continuous": 13.829,
-    "final_relative_to_reference": 0.00505,
-    "intermediate_size": 3584,
-    "num_attention_heads": 24,
-    "ratio": 1.6919
-   },
-   {
-    "after_depth": 1012936704,
-    "after_width": 1993473536,
-    "attention_share_of_block": 0.4707,
-    "blocks": 14,
-    "blocks_continuous": 13.829,
-    "final_relative_to_reference": -0.00141,
-    "intermediate_size": 3072,
-    "num_attention_heads": 24,
-    "ratio": 2.0693
-   },
-   {
-    "after_depth": 1010965248,
-    "after_width": 2111438336,
-    "attention_share_of_block": 0.548,
-    "blocks": 13,
-    "blocks_continuous": 13.829,
-    "final_relative_to_reference": -0.00335,
-    "intermediate_size": 2816,
-    "num_attention_heads": 32,
-    "ratio": 1.7366
-   },
-   {
-    "after_depth": 1017524224,
-    "after_width": 2005270016,
-    "attention_share_of_block": 0.584,
-    "blocks": 14,
-    "blocks_continuous": 13.829,
-    "final_relative_to_reference": 0.00311,
-    "intermediate_size": 2432,
-    "num_attention_heads": 32,
-    "ratio": 2.0422
-   }
-  ],
-  "hybrid_3to1": [
-   {
-    "after_depth": 1012947456,
-    "after_width": 1792933376,
-    "attention_share_of_block": 0.269,
-    "blocks": 16,
-    "blocks_continuous": 16.345,
-    "final_relative_to_reference": -0.0014,
-    "intermediate_size": 3712,
-    "num_attention_heads": 8,
-    "ratio": 2.8584
-   },
-   {
-    "after_depth": 1018523392,
-    "after_width": 1722154496,
-    "attention_share_of_block": 0.2833,
-    "blocks": 17,
-    "blocks_continuous": 16.345,
-    "final_relative_to_reference": 0.0041,
-    "intermediate_size": 3456,
-    "num_attention_heads": 8,
-    "ratio": 3.2692
-   },
-   {
-    "after_depth": 1018190336,
-    "after_width": 1804729856,
-    "attention_share_of_block": 0.4001,
-    "blocks": 16,
-    "blocks_continuous": 16.345,
-    "final_relative_to_reference": 0.00377,
-    "intermediate_size": 3072,
-    "num_attention_heads": 16,
-    "ratio": 2.8196
-   },
-   {
-    "after_depth": 1007382272,
-    "after_width": 1698561536,
-    "attention_share_of_block": 0.4325,
-    "blocks": 17,
-    "blocks_continuous": 16.345,
-    "final_relative_to_reference": -0.00688,
-    "intermediate_size": 2688,
-    "num_attention_heads": 16,
-    "ratio": 3.3622
-   },
-   {
-    "after_depth": 1007704576,
-    "after_width": 1781136896,
-    "attention_share_of_block": 0.5424,
-    "blocks": 16,
-    "blocks_continuous": 16.345,
-    "final_relative_to_reference": -0.00657,
-    "intermediate_size": 2304,
-    "num_attention_heads": 24,
-    "ratio": 2.8979
-   },
-   {
-    "after_depth": 1012952832,
-    "after_width": 1710358016,
-    "attention_share_of_block": 0.5715,
-    "blocks": 17,
-    "blocks_continuous": 16.345,
-    "final_relative_to_reference": -0.00139,
-    "intermediate_size": 2048,
-    "num_attention_heads": 24,
-    "ratio": 3.3153
-   },
-   {
-    "after_depth": 1012947456,
-    "after_width": 1792933376,
-    "attention_share_of_block": 0.6723,
-    "blocks": 16,
-    "blocks_continuous": 16.345,
-    "final_relative_to_reference": -0.0014,
-    "intermediate_size": 1664,
-    "num_attention_heads": 32,
-    "ratio": 2.8584
-   },
-   {
-    "after_depth": 1018523392,
-    "after_width": 1722154496,
-    "attention_share_of_block": 0.708,
-    "blocks": 17,
-    "blocks_continuous": 16.345,
-    "final_relative_to_reference": 0.0041,
-    "intermediate_size": 1408,
-    "num_attention_heads": 32,
-    "ratio": 3.2692
-   }
-  ],
-  "reading": "every legal head count near the budget, counted on the real model: width-only reaches ~1B only at 8 or 16 query heads (16 heads leave an FFN of 128-256 of 9,728 neurons); a hybrid's row is its nearest-integer block counts at that head count with the FFN whose final is nearest P_ref",
-  "width_only": [
-   {
-    "attention_retained_fraction": 0.4001,
-    "attention_share_of_block": 0.6401,
-    "ffn_continuous": 864.4,
-    "ffn_retained_fraction": 0.0789,
-    "intermediate_size": 768,
-    "num_attention_heads": 8,
-    "num_parameters": 978976256,
-    "relative_to_target": -0.02649
-   },
-   {
-    "attention_retained_fraction": 0.4001,
-    "attention_share_of_block": 0.6039,
-    "ffn_continuous": 864.4,
-    "ffn_retained_fraction": 0.0921,
-    "intermediate_size": 896,
-    "num_attention_heads": 8,
-    "num_parameters": 1014365696,
-    "relative_to_target": 0.0087
-   },
-   {
-    "attention_retained_fraction": 0.6001,
-    "attention_share_of_block": 0.9412,
-    "ffn_continuous": 181.7,
-    "ffn_retained_fraction": 0.0132,
-    "intermediate_size": 128,
-    "num_attention_heads": 16,
-    "num_parameters": 990772736,
-    "relative_to_target": -0.01476
-   },
-   {
-    "attention_retained_fraction": 0.6001,
-    "attention_share_of_block": 0.8889,
-    "ffn_continuous": 181.7,
-    "ffn_retained_fraction": 0.0263,
-    "intermediate_size": 256,
-    "num_attention_heads": 16,
-    "num_parameters": 1026162176,
-    "relative_to_target": 0.02043
-   },
-   {
-    "feasible": false,
-    "ffn_continuous": -501.0,
-    "intermediate_size": null,
-    "num_attention_heads": 24,
-    "why": "a block's attention alone (20,976,896) exceeds what the target leaves per block (17,129,397)"
-   },
-   {
-    "feasible": false,
-    "ffn_continuous": -1183.6,
-    "intermediate_size": null,
-    "num_attention_heads": 32,
-    "why": "a block's attention alone (26,219,776) exceeds what the target leaves per block (17,129,397)"
-   }
-  ]
+  "finals": {
+   "moi_r2_ffn1920_q24": 1674968576,
+   "moi_r2_ffn2560_q16": 1663172096,
+   "moi_r2_ffn3200_q24_u28": 1664439808
+  },
+  "finals_spread": 11796480,
+  "finals_spread_relative_to_smallest": 0.00709
  },
  "estimates": {
   "arms": {
-   "hybrid_2to1": {
+   "d24": {
     "memory": {
-     "conservative_margin_reserved_gib": 16.91,
-     "conservative_peak_allocated_gib": 24.66,
+     "conservative_margin_reserved_gib": 7.27,
+     "conservative_peak_allocated_gib": 34.3,
      "device_total_gib": 44.394,
-     "expected_peak_allocated_gib": 24.66,
-     "static_gib": 10.815,
+     "expected_peak_allocated_gib": 34.3,
+     "static_gib": 20.455,
      "teacher_and_checkpointed_inputs_gib": 10.305
     },
     "step": {
-     "bound_all_in_seconds": 6.5208,
-     "bound_train_hours": 17.57,
-     "expected_all_in_seconds": 5.6703,
-     "expected_train_hours": 15.28,
+     "bound_all_in_seconds": 7.7175,
+     "bound_train_hours": 20.8,
+     "expected_all_in_seconds": 6.7109,
+     "expected_train_hours": 18.08,
      "predicted_all_in_seconds_by_reference": {
-      "faa_q24": 5.6703,
-      "faa_q8": 5.2884,
-      "q24_mos": 5.6703,
-      "robust_hybrid": 5.4127
+      "faa_q24": 6.7109,
+      "faa_q8": 6.2589,
+      "q24_mos": 6.7109,
+      "robust_hybrid": 6.406
      },
-     "training_flops_ratio_to_q24_mos": 0.84494
+     "training_flops_ratio_to_q24_mos": 1.0
     }
    },
-   "hybrid_3to1": {
+   "w16": {
     "memory": {
-     "conservative_margin_reserved_gib": 16.98,
-     "conservative_peak_allocated_gib": 24.59,
+     "conservative_margin_reserved_gib": 7.29,
+     "conservative_peak_allocated_gib": 34.28,
      "device_total_gib": 44.394,
-     "expected_peak_allocated_gib": 24.59,
-     "static_gib": 10.747,
+     "expected_peak_allocated_gib": 34.28,
+     "static_gib": 20.436,
      "teacher_and_checkpointed_inputs_gib": 10.305
     },
     "step": {
-     "bound_all_in_seconds": 6.116,
-     "bound_train_hours": 16.48,
-     "expected_all_in_seconds": 5.3183,
-     "expected_train_hours": 14.33,
+     "bound_all_in_seconds": 6.4445,
+     "bound_train_hours": 17.37,
+     "expected_all_in_seconds": 5.6039,
+     "expected_train_hours": 15.1,
      "predicted_all_in_seconds_by_reference": {
-      "faa_q24": 5.3183,
-      "faa_q8": 4.9601,
-      "q24_mos": 5.3183,
-      "robust_hybrid": 5.0767
+      "faa_q24": 5.6039,
+      "faa_q8": 5.2264,
+      "q24_mos": 5.6039,
+      "robust_hybrid": 5.3493
      },
-     "training_flops_ratio_to_q24_mos": 0.79249
+     "training_flops_ratio_to_q24_mos": 0.83504
     }
    },
-   "width_only_1b": {
+   "w24": {
     "memory": {
-     "conservative_margin_reserved_gib": 16.96,
-     "conservative_peak_allocated_gib": 24.61,
+     "conservative_margin_reserved_gib": 7.12,
+     "conservative_peak_allocated_gib": 34.46,
      "device_total_gib": 44.394,
-     "expected_peak_allocated_gib": 24.61,
-     "static_gib": 10.768,
+     "expected_peak_allocated_gib": 34.46,
+     "static_gib": 20.612,
      "teacher_and_checkpointed_inputs_gib": 10.305
     },
     "step": {
-     "bound_all_in_seconds": 4.6316,
-     "bound_train_hours": 12.48,
-     "expected_all_in_seconds": 4.0275,
-     "expected_train_hours": 10.85,
+     "bound_all_in_seconds": 7.0428,
+     "bound_train_hours": 18.98,
+     "expected_all_in_seconds": 6.1242,
+     "expected_train_hours": 16.5,
      "predicted_all_in_seconds_by_reference": {
-      "faa_q24": 4.0275,
-      "faa_q8": 3.7562,
-      "q24_mos": 4.0275,
-      "robust_hybrid": 3.8446
+      "faa_q24": 6.1242,
+      "faa_q8": 5.7117,
+      "q24_mos": 6.1242,
+      "robust_hybrid": 5.846
      },
-     "training_flops_ratio_to_q24_mos": 0.60015
+     "training_flops_ratio_to_q24_mos": 0.91257
     }
    }
   },
@@ -1440,62 +921,74 @@
   "reserved_overhead_gib": 2.82,
   "rule": "DERIVED, not measured at these structures: step = a measured session's all-in seconds x the training-FLOPs ratio (sessions without MOS also x Q24's measured MOS factor 1.0568); expected from Q24 + MOS, bound = the largest prediction x 1.15. Memory: 4P + 12T + 2 P_teacher + 4 x 36 x d x sequence + the measured rest (expected Q24 + MOS's, conservative the largest). The calibration session's engineering steps measure both on each built init"
  },
- "implementation": "transformers.Qwen3ForCausalLM (teacher, width models, every enumerated row) and aadistill RecurrentDepthForCausalLM (hybrid finals) on the meta device from the teacher's pinned config.json; unique parameters (the tied head once, a shared block once)",
+ "implementation": "transformers.Qwen3ForCausalLM (teacher, start, width models) and aadistill RecurrentDepthForCausalLM (D24's final) on the meta device from the teacher's pinned config.json; unique parameters (the tied head once, a shared block once)",
  "mean_attention_context": 4096.5,
- "round2_sha256": "4448194b5a4fdadf8d5e8c3704e1dd374c83946dbfc164a17b587e9476b7d747",
- "rule": {
-  "chosen": {
-   "hybrid_2to1": {
-    "blocks": 14,
-    "blocks_continuous": 13.829,
-    "intermediate_size": 4480,
-    "nominal_width_target": 2017066496,
-    "num_attention_heads": 8
-   },
-   "hybrid_3to1": {
-    "blocks": 16,
-    "blocks_continuous": 16.345,
-    "intermediate_size": 3712,
-    "nominal_width_target": 1766391296,
-    "num_attention_heads": 8
-   },
-   "width_only_1b": {
-    "blocks": 36,
-    "intermediate_size": 896,
-    "num_attention_heads": 8
-   }
-  },
-  "id": "moi.round2.common_heads_v1",
-  "proportional_heads": {
-   "hybrid_2to1": {
-    "attention_target": 11748593,
-    "below_minimum_legal": false,
-    "block_retained_fraction": 0.4481,
-    "query_heads_continuous": 9.919,
-    "query_heads_nearest_legal": 8
-   },
-   "hybrid_3to1": {
-    "attention_target": 9939695,
-    "below_minimum_legal": true,
-    "block_retained_fraction": 0.3791,
-    "query_heads_continuous": 7.159,
-    "query_heads_nearest_legal": 8
-   },
-   "width_only_1b": {
-    "attention_target": 4449870,
-    "below_minimum_legal": true,
-    "block_retained_fraction": 0.1697,
-    "query_heads_continuous": -1.218,
-    "query_heads_nearest_legal": 8
-   }
-  },
-  "query_heads": {
-   "mode": "proportional",
-   "value": 8
-  }
- },
- "schema": "aadistill.stage1.multi_operator_initialization.round2_structure/v1",
+ "round2_sha256": "1249b6752e0bed9bf9568e67d8e6028645279c58de19c5b076e9965d0a4a4d60",
+ "schema": "aadistill.stage1.multi_operator_initialization.round2_structure/v2",
  "sequence_length": 8192,
+ "start": {
+  "allocation": {
+   "attention": 754983936,
+   "embedding_tied": 388956160,
+   "ffn": 884736000,
+   "norms": 196096,
+   "other": 186880
+  },
+  "arm": "faa_ffn3200_q24",
+  "checkpoint_bytes": {
+   "final_fp32": 8115451904,
+   "init_bf16": 4057725952,
+   "rule": "derived: 2P / 4P / 4P + 8T (SOB1's structures.py)",
+   "save_point": 21234706432
+  },
+  "config_sha256": "d9c2db82b99cc38234dc7a3fb33685b68b63bbe8d17c136a30be0fd78edb6e31",
+  "flops_per_token": {
+   "forward_flops_per_token": {
+    "attention": 1812160512.0,
+    "head": 777912320,
+    "linear": 3279421440
+   },
+   "training_flops_per_token": {
+    "with_attention": 32382910464.0,
+    "without_attention": 22718054400
+   }
+  },
+  "geometry": {
+   "head_dim": 128,
+   "hidden_size": 2560,
+   "intermediate_size": 3200,
+   "num_attention_heads": 24,
+   "num_hidden_layers": 36,
+   "num_key_value_heads": 8,
+   "tie_word_embeddings": true,
+   "vocab_size": 151936
+  },
+  "init_record": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json",
+  "init_record_sha256": "b089589b2c82186205b424a2386235b668aa4b9966f7d252ad417fe41b0d88dd",
+  "mapping_sha256": "f1e745144616f38f5bb7670e415d7a64dfb9c0e1f3fbeba38157dab6f6343f7e",
+  "model_safetensors_sha256": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+  "modules": {
+   "attention.k_norm": 4608,
+   "attention.k_proj": 94371840,
+   "attention.o_proj": 283115520,
+   "attention.q_norm": 4608,
+   "attention.q_proj": 283115520,
+   "attention.v_proj": 94371840,
+   "block RMSNorms": 184320,
+   "embedding (tied head)": 388956160,
+   "ffn.down_proj": 294912000,
+   "ffn.gate_proj": 294912000,
+   "ffn.up_proj": 294912000,
+   "final RMSNorm": 2560
+  },
+  "num_parameters": 2028862976,
+  "query_heads_sha256": "0e486d01f670e9cfdb7cfd23a23b9d8f5bb35128b07f09244c162da912a8311f",
+  "relay": {
+   "init": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844",
+   "mapping": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844"
+  },
+  "trainable_parameters": 1639906816
+ },
  "teacher": {
   "config_sha256": "8ba006f74fecfaaeb392872a60f4a480e7ec9860153d2e1b769ec81f9a147f8a",
   "geometry": {

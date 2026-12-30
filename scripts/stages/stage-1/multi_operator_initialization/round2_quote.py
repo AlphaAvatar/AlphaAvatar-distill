@@ -1,23 +1,28 @@
 #!/usr/bin/env python3
-"""MOI round 2's quote ($0, dev box): every session the round needs, priced from MEASURED round-1 sessions and the
-DERIVED round-2 step times, with the funding position, the storage peaks and the schedule options.
+"""MOI round 2's quote ($0, dev box): every session the three ~1.66B candidates need, priced from MEASURED round-1
+sessions and the DERIVED round-2 step times, by the launcher's own pricing, with the funding position, the storage
+peaks and the schedule options; and the two kinds' proposals in the form the launcher reads.
 
     PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python \\
         scripts/stages/stage-1/multi_operator_initialization/round2_quote.py [--live] [--write]
 
-* **Calibration session** (kind ``moi_r2_prep``, one L40S, the three arms in turn): the fixed parts (setup, contract,
-  inputs, teacher load) once; per arm the build, the init's durable copy (scaled by bytes), the vLLM smoke check, the
-  full-term passes on the eight registered batches, the robust passes (counted for every arm in the bound: whether an
-  arm has persistent outliers is unknown until it is measured) and the engineering steps -- each part the measured
-  round-1 one (``moi_prep_20261228_110428`` and ``moi_recal_20261229_201109``, the 2B hybrid: a 1B arm's passes run the
-  same teacher and are no slower).
-* **Training sessions** (kind ``moi_r2_train``, one L40S per arm): setup, setup-to-train-start (with the engine check
-  for a recurrent arm), the final's copy scaled by bytes, both evaluations and the session end measured on the robust
-  hybrid's session (``moi_robust_train_20261229_232138``); the training the derived all-in step x 9,701
-  (``plans/round2/structure.json :: estimates``; expected and bound).
-* **Bound and cap** (round 1's rules, `quote.py`): every measured part x 1.5, the training at its derived bound (the
-  largest reference prediction x 1.15), a 10-minute closeout; the cap the bound minutes at the round's price bound plus
-  the container disk; a $1.00 teardown reserve per session.
+* **Calibration session** (kind ``moi_r2_prep``, one L40S, the three candidates in turn): the fixed parts (contract,
+  host gate, inputs incl. the start, teacher load) once; per candidate the slicing build with its gates, the init's
+  durable copy (scaled by bytes), the vLLM smoke check, the full-term passes on the eight registered batches, the robust
+  passes (counted for EVERY candidate: whether one has persistent outliers is unknown until it is measured) and the
+  engineering steps -- each part the measured round-1 one (``moi_prep_20261228_110428``, ``moi_recal_20261229_201109``:
+  the ~2B hybrid, the same 4B teacher forward). Driver minutes = 1.5 x the measured driver parts; the cap is the
+  launcher's own all-in at those minutes (`depth_merge.session.launcher_pricing`: its setup allowance, contingency and
+  the Container Disk).
+* **Training sessions** (kind ``moi_r2_train``, one L40S per candidate): setup, setup-to-train-start (D24 with the engine
+  check), the copies by bytes, both evaluations and the session end MEASURED on Q24 + MOS's and the robust hybrid's
+  single-arm sessions (the larger of the two per part); the training the DERIVED step x 9,701 (``plans/round2/
+  structure.json :: estimates``; the rule's step is the largest reference prediction, the expected cost Q24 + MOS's
+  reference). FL's one-arm attempt rule and driver-minute bound (`depth_recurrence.fl_quote`, as the robust recipe's);
+  the cap the launcher's all-in at those minutes.
+* **Funding**: per session its cap + the $1.00 teardown reserve; each kind its own grant, never a closed kind's
+  remainder. **Storage**: the relay's live headroom against each schedule's peak (`depth_merge.session.
+  training_relay_need` per candidate; the inits and finished finals held).
 
 Labels: MEASURED (a round-1 session's markers or records), DERIVED (scaled by FLOPs or bytes from measured sessions),
 ASSUMED (no analogue). Nothing here grants, issues or launches anything.
@@ -38,7 +43,7 @@ for _p in ("src", "scripts", "scripts/stages/stage-1"):
 
 from stages.multi_operator_initialization import common as C  # noqa: E402
 
-SCHEMA = "aadistill.stage1.multi_operator_initialization.round2_quote/v1"
+SCHEMA = "aadistill.stage1.multi_operator_initialization.round2_quote/v2"
 OUT = C.RESULTS / "moi_round2_quote.json"
 GIB = 2 ** 30
 BOUND_FACTOR = 1.5
@@ -49,9 +54,7 @@ RUNS = "logs/stages/stage-1/multi_operator_initialization/runs"
 PREP_RUN, RECAL_RUN, TRAIN_RUN = ("moi_prep_20261228_110428", "moi_recal_20261229_201109",
                                   "moi_robust_train_20261229_232138")
 TRAIN_UNIT = "moi_ffn4864_q24_u28-s20260726"
-DISK_GB = {"prep": 100, "train": 150}
-MEASURED_INIT_BYTES = 4044532736       #: the 2B hybrid's bf16 init the prep session copied (structure.json)
-MEASURED_FINAL_BYTES = 8089065472      #: its fp32 final the training session copied
+MEASURED_INIT_BYTES = 4044532736       #: the ~2B hybrid's bf16 init the round-1 prep session copied
 
 
 def _markers(p: Path) -> dict[str, float]:
@@ -91,7 +94,7 @@ def prep_parts(root: Path = C.REPO) -> dict:
 
 
 def train_parts(root: Path = C.REPO) -> dict:
-    """MEASURED minutes of the robust hybrid's training session (one L40S), the training itself apart."""
+    """MEASURED minutes of the robust hybrid's single-arm training session (one L40S)."""
     ms, created = _run(TRAIN_RUN, root)
     u = TRAIN_UNIT
     m = lambda a, b: round((ms[b] - ms[a]) / 60, 2)  # noqa: E731
@@ -108,104 +111,189 @@ def train_parts(root: Path = C.REPO) -> dict:
             "source": f"{RUNS}/{TRAIN_RUN}/evidence/driver.status + runtime/session.json :: start"}
 
 
+def price(root: Path = C.REPO) -> float:
+    from stages.multi_operator_initialization import round2_structure as R2S
+    return float(R2S.round2(root)["gpu"]["price_bound_usd_per_hour"])
+
+
 def rate(p: float, disk_gb: int) -> float:
     from shared.study_engineering import DISK_USD_PER_GB_MONTH
     return p + disk_gb * DISK_USD_PER_GB_MONTH / (24 * 30.4375)
 
 
-def price(root: Path = C.REPO) -> float:
-    return float(C.round_doc(root)["gpu"]["price_bound_usd_per_hour"])
+def structure(root: Path = C.REPO) -> dict:
+    from stages.multi_operator_initialization import round2_structure as R2S
+    return C.read_json(Path(root) / C.rel(R2S.structure_path()))
 
 
-def prep_session(st: dict, p: float, root: Path = C.REPO) -> dict:
+# ---- the calibration session ---------------------------------------------------------------------------------------
+
+def prep_terms(p: float, root: Path = C.REPO) -> dict:
+    from stages.depth_merge import session as S
+    from stages.multi_operator_initialization import launch as L
+    from stages.multi_operator_initialization import round2 as R2
+    from stages.multi_operator_initialization import round2_structure as R2S
     pp = prep_parts(root)
+    arms = R2.arms(root)
     per = {}
-    for key, a in st["arms"].items():
+    for arm in R2.arm_names(root):
         x = dict(pp["per_arm"])
-        b = a["final"]["checkpoint_bytes"]["init_bf16"]
+        b = arms[arm]["final"]["checkpoint_bytes"]["init_bf16"]
         x["init_durable"] = round(x.pop("init_durable_measured_2b") * b / MEASURED_INIT_BYTES, 2)
-        per[a["arm"]] = x
-    once = sum(pp["once"].values())
-    exp_min = once + sum(sum(v.values()) for v in per.values()) + CLOSEOUT_MINUTES
-    bound_min = BOUND_FACTOR * (once + sum(sum(v.values()) for v in per.values())) + CLOSEOUT_MINUTES
-    r = rate(p, DISK_GB["prep"])
-    return {"kind": "moi_r2_prep", "gpus": 1, "container_disk_gb": DISK_GB["prep"], "price_per_hour": p,
+        per[arm] = x
+    once_driver = {k: v for k, v in pp["once"].items() if k != "setup"}
+    drv_exp = sum(once_driver.values()) + sum(sum(v.values()) for v in per.values())
+    driver_minutes = round(BOUND_FACTOR * drv_exp, 1)
+    disk = int(R2S.round2(root)["gpu"]["container_disk_gb"]["prep"])
+    got = S.launcher_pricing(L.VARIANT, L.Authorization, L.R2PREP, None, p)(driver_minutes)
+    exp_min = pp["once"]["setup"] + drv_exp + CLOSEOUT_MINUTES
+    return {"kind": L.R2PREP, "gpus": 1, "container_disk_gb": disk, "price_per_hour": p,
             "parts_minutes": {"once": pp["once"], "per_arm": per}, "closeout_minutes": CLOSEOUT_MINUTES,
-            "expected_minutes": round(exp_min, 1), "bound_minutes": round(bound_min, 1),
-            "expected_usd": round(exp_min / 60 * r, 4), "cap_usd": round(bound_min / 60 * r, 4),
-            "teardown_reserve_usd": TEARDOWN_RESERVE_USD,
-            "labels": {"measured": "every part (round 1's 2B prep and recalibration sessions)",
-                       "derived": "the init's durable copy scaled by its bf16 bytes",
-                       "assumed": ["robust passes counted for every arm (an arm without persistent outliers skips them)",
-                                   "a 1B arm's passes no slower than the 2B hybrid's (the same 4B teacher forward)",
+            "driver_minutes_expected": round(drv_exp, 1), "driver_minutes": driver_minutes,
+            "expected_minutes_billed": round(exp_min, 1), "expected_usd": round(exp_min / 60 * rate(p, disk), 2),
+            "cap": {"hard_terminate_minutes": round(got["plan"].hard_terminate_minutes, 1),
+                    "disk_gb": got["launch"].disk_gb, **got["all_in"]},
+            "labels": {"measured": "every part (round 1's ~2B prep and recalibration sessions)",
+                       "derived": ["the init's durable copy scaled by its bf16 bytes",
+                                   f"driver minutes {BOUND_FACTOR} x the measured driver parts; the cap the launcher's "
+                                   "all-in at those minutes (its setup allowance and contingency included)"],
+                       "assumed": ["robust passes counted for every candidate (one without persistent outliers skips "
+                                   "them)",
+                                   "the slicing build with its three streamed gates no slower than round 1's "
+                                   "materialized build with its gates (the same teacher load; no materialization)",
                                    f"{CLOSEOUT_MINUTES:.0f} min closeout"]},
+            "resources": {"container_min_gb": None, "disk_quota_need_gb": None},
             "source": pp["source"]}
 
 
-def train_session(a: dict, est: dict, p: float, root: Path = C.REPO) -> dict:
-    tp = train_parts(root)
-    hybrid = "depth" in a
-    parts = {"setup": tp["setup"],
-             "setup_to_train_start": tp["setup_to_train_start_with_engine_check" if hybrid else
-                                        "setup_to_train_start_without_engine_check"],
-             "final_durable": round(tp["final_durable_measured_2b"] * a["final"]["checkpoint_bytes"]["final_fp32"]
-                                    / MEASURED_FINAL_BYTES, 2),
-             "evaluation_thinking": tp["evaluation_thinking"], "evaluation_non_thinking": tp["evaluation_non_thinking"],
-             "session_end": tp["session_end"]}
-    s = est["step"]
-    tr_e, tr_b = s["expected_all_in_seconds"] * STEPS / 60, s["bound_all_in_seconds"] * STEPS / 60
-    other = sum(parts.values())
-    exp_min = other + tr_e + CLOSEOUT_MINUTES
-    bound_min = BOUND_FACTOR * other + tr_b + CLOSEOUT_MINUTES
-    r = rate(p, DISK_GB["train"])
-    return {"kind": "moi_r2_train", "arm": a["arm"], "gpus": 1, "container_disk_gb": DISK_GB["train"],
-            "price_per_hour": p, "parts_minutes": parts,
-            "training_minutes": {"expected": round(tr_e, 1), "bound": round(tr_b, 1),
-                                 "expected_seconds_per_step": s["expected_all_in_seconds"],
-                                 "bound_seconds_per_step": s["bound_all_in_seconds"]},
-            "expected_minutes": round(exp_min, 1), "bound_minutes": round(bound_min, 1),
-            "expected_hours": round(exp_min / 60, 2), "bound_hours": round(bound_min / 60, 2),
-            "expected_usd": round(exp_min / 60 * r, 4), "cap_usd": round(bound_min / 60 * r, 4),
-            "teardown_reserve_usd": TEARDOWN_RESERVE_USD,
-            "labels": {"measured": "setup, setup-to-train-start" + (" with the engine check" if hybrid else
-                                                                    " (the engine check's minutes taken out: a stock "
-                                                                    "arm runs none)")
-                                   + ", both evaluations, the session end (the robust 2B hybrid's session)",
-                       "derived": "the training (structure estimates: FLOPs-scaled from measured sessions) and the "
-                                  "final's copy (by bytes)",
-                       "assumed": ["a 1B arm's evaluations take no longer than the 2B hybrid's (the protocol caps each "
-                                   "generation at 8,192 tokens; degeneration stops may differ)",
-                                   f"{CLOSEOUT_MINUTES:.0f} min closeout"]},
-            "source": tp["source"]}
+# ---- the training sessions -----------------------------------------------------------------------------------------
+
+def measured_single(root: Path = C.REPO) -> dict:
+    """Q24 + MOS's single-arm session parts (MEASURED, `quote.session_parts`) and the robust hybrid's."""
+    from stages.multi_operator_initialization import quote as Q1
+    return {"q24_mos": Q1.session_parts("q24_mos", root), "robust_hybrid": train_parts(root)}
 
 
-def storage(st: dict, relay_live: dict | None = None, dev: dict | None = None) -> dict:
-    """Relay peaks of the schedules: every init kept (training reads it; it is the arm's evidence), each training arm's
-    two-copy rotation (two save points while a new one hands off; the final beside one), the finished arms' finals."""
-    arms = list(st["arms"].values())
-    init = sum(a["final"]["checkpoint_bytes"]["init_bf16"] for a in arms)
-    rot = {a["arm"]: max(2 * a["final"]["checkpoint_bytes"]["save_point"],
-                         a["final"]["checkpoint_bytes"]["save_point"] + a["final"]["checkpoint_bytes"]["final_fp32"])
-           for a in arms}
-    fin = {a["arm"]: a["final"]["checkpoint_bytes"]["final_fp32"] for a in arms}
-    seq = init + max(rot[x] + sum(fin[y] for y in fin if y != x) for x in rot)
-    big2 = sorted(rot, key=lambda x: rot[x])[-2:]
-    two = init + sum(rot[x] for x in big2) + sum(fin[y] for y in fin if y not in big2)
-    three = init + sum(rot.values())
+def arm_parts(arm: str, root: Path = C.REPO) -> dict:
+    from stages.multi_operator_initialization import quote as Q1
+    st = structure(root)
+    a = next(x for x in st["arms"].values() if x["arm"] == arm)
+    est = st["estimates"]["arms"][a["key"]]["step"]
+    ms = measured_single(root)
+    q, r = ms["q24_mos"]["minutes"], ms["robust_hybrid"]
+    mos_plan = C.read_json(C.source_path("training_plan", root))["units"][0]["bytes"]
+    fb = a["final"]["checkpoint_bytes"]
+    sp, fn = fb["save_point"] / mos_plan["save_point"], fb["final_fp32"] / mos_plan["final"]
+    recurrent = "depth" in a
+    from stages.multi_operator_initialization import round2_structure as R2S
+    rule_step = est["bound_all_in_seconds"] / R2S.BOUND_FACTOR       #: the largest reference prediction
+    m = {"setup": max(q["setup"], r["setup"]),
+         "setup_to_train_start": (r["setup_to_train_start_with_engine_check"] if recurrent else
+                                  max(q["setup_to_train_start"], r["setup_to_train_start_without_engine_check"])),
+         "training": round(rule_step * STEPS / 60, 2),
+         "final_durable": round(max(q["final_durable"], r["final_durable_measured_2b"]) * fn, 2),
+         "evaluation_thinking": max(q["evaluation_thinking"], r["evaluation_thinking"]),
+         "evaluation_non_thinking": max(q["evaluation_non_thinking"], r["evaluation_non_thinking"]),
+         "session_end": max(q["session_end"], r["session_end"]),
+         "save_point_copy_max": round(q["save_point_copy_max"] * sp, 2), "final_copy": round(q["final_copy"] * fn, 2)}
+    return {"minutes": m, "expected_training_minutes": round(est["expected_all_in_seconds"] * STEPS / 60, 2),
+            "rule_step_seconds": round(rule_step, 4), "expected_step_seconds": est["expected_all_in_seconds"],
+            "bound_step_seconds": est["bound_all_in_seconds"], "recurrent": recurrent,
+            "basis": ("MEASURED: setup, setup-to-train-start" + (" with the engine check (the robust hybrid's)" if
+                                                                  recurrent else " without an engine check")
+                      + ", both evaluations and the session end, the larger of Q24 + MOS's and the robust hybrid's "
+                        "single-arm sessions; DERIVED: the training (the structure's step: the rule's the largest "
+                        "reference prediction, the expected Q24 + MOS's reference) and the copies by bytes")}
+
+
+def train_terms(arm: str, p: float, root: Path = C.REPO) -> dict:
+    from stages.depth_merge import session as S
+    from stages.depth_recurrence import fl_quote as FQ
+    from stages.multi_operator_initialization import launch as L
+    ap = arm_parts(arm, root)
+    m = ap["minutes"]
+    rule = FQ.attempt_rules(m, p)[1]
+    rule["training"]["monitor_steps"] = []
+    rule["training"]["monitor_node_seconds"] = 0.0
+    rule["measured_in"] = {"q24_mos_session": "mos_train_20261226_185111", "robust_hybrid_session": TRAIN_RUN,
+                           "scaled_to": arm}
+    rule["basis"] = ("measured: Q24 + MOS's and the robust hybrid's single-arm L40S sessions (setup-to-train-start, both "
+                     "evaluations, the final's copy, the larger per part); the training the structure's derived step "
+                     "(the largest reference prediction); assumed: 30 min for the init's fetch, 10 min closeout")
+    one = FQ.driver_minutes_for(rule, training_bound=FQ.TRAINING_BOUND)
+    got = S.launcher_pricing(L.VARIANT, L.Authorization, L.R2TRAIN, arm, p)(one["driver_minutes"])
+    disk = int(got["launch"].disk_gb)
+    parts = {"setup": m["setup"], "setup_to_train_start": m["setup_to_train_start"],
+             "init_fetch_assumed": 5.0, "training_expected": ap["expected_training_minutes"],
+             "final_copy_and_durable": round(m["final_copy"] + m["final_durable"], 2),
+             "evaluation_thinking": m["evaluation_thinking"], "evaluation_non_thinking": m["evaluation_non_thinking"],
+             "session_end": m["session_end"], "closeout": CLOSEOUT_MINUTES}
+    exp_min = round(sum(parts.values()), 1)
+    return {"kind": L.R2TRAIN, "arm": arm, "gpus": 1, "price_per_hour": p, "container_disk_gb": disk, "steps": STEPS,
+            "parts": ap, "parts_minutes_expected": parts, "attempt_rule": rule, "driver_terms": one,
+            "driver_minutes": one["driver_minutes"], "expected_minutes_billed": exp_min,
+            "expected_hours": round(exp_min / 60, 2), "expected_usd": round(exp_min / 60 * rate(p, disk), 2),
+            "cap": {"hard_terminate_minutes": round(got["plan"].hard_terminate_minutes, 1), "disk_gb": disk,
+                    **got["all_in"]},
+            "bound_hours": round(got["plan"].hard_terminate_minutes / 60, 2),
+            "labels": {"measured": ap["basis"],
+                       "assumed": ["5 min for the init's fetch in the expected time (30 min inside the rule's bound)",
+                                   "a ~1.66B candidate's evaluations take no longer than the larger measured ~2B one's "
+                                   "(the same protocol; degeneration stops may differ)",
+                                   f"{CLOSEOUT_MINUTES:.0f} min closeout"]}}
+
+
+# ---- storage -------------------------------------------------------------------------------------------------------
+
+def arm_relay_need(arm: str, root: Path = C.REPO) -> dict:
+    """One candidate's training session's relay need (`depth_merge.session.training_relay_need`: the rotation's peak or
+    its end + the closeout archive, + the design's margin; every object at its admission size), from its formal plan
+    when it exists, else its expected plan; a first run (nothing of it on the relay yet)."""
+    from stages.depth_merge import session as S
+    from stages.multi_operator_initialization import round2 as R2
+    fp = Path(root) / C.rel(R2.formal_plan_path(arm))
+    plan = C.read_json(fp if fp.is_file() else Path(root) / C.rel(R2.expected_plan_path(arm)))
+    need = S.training_relay_need(arm, plan, {}, S.checkpoint_bytes(arm=arm))
+    return {k: v for k, v in need.items() if k != "trace"} | {"plan": "formal" if fp.is_file() else "expected"}
+
+
+def storage(root: Path = C.REPO, relay_live: dict | None = None, dev: dict | None = None) -> dict:
+    """Relay peaks per schedule: the three inits held from the prep session on (each training reads its own; they are
+    evidence), each running session's own need (`arm_relay_need`), and every finished candidate's final (placement:
+    the relay)."""
+    from stages.multi_operator_initialization import round2 as R2
+    arms = R2.arms(root)
+    names = R2.arm_names(root)
+    init = sum(int(arms[a]["final"]["checkpoint_bytes"]["init_bf16"]) for a in names)
+    need = {a: int(arm_relay_need(a, root)["need_bytes"]) for a in names}
+    fin = {a: int(arms[a]["final"]["checkpoint_bytes"]["final_fp32"]) for a in names}
+    prep_need = init + 4 * (1 << 20) + GIB
+    seq = init + max(need[a] + sum(fin[b] for b in names[:i]) for i, a in enumerate(names))
+    worst_seq = init + max(need[a] + sum(fin[b] for b in names if b != a) for a in names)
+    pairs = [(a, b) for i, a in enumerate(names) for b in names[i + 1:]]
+    two = {f"{a}+{b}": init + need[a] + need[b] + sum(fin[c] for c in names if c not in (a, b)) for a, b in pairs}
+    three = init + sum(need.values())
     kept = init + sum(fin.values())
-    out = {"bytes": {"inits_bf16": init, "rotation_peak_per_arm": rot, "finals_fp32": fin,
-                     "sequential_peak": seq, "two_parallel_peak": two, "three_parallel_peak": three,
-                     "kept_after_round": kept},
-           "gib": {"sequential_peak": round(seq / GIB, 2), "two_parallel_peak": round(two / GIB, 2),
+    out = {"bytes": {"inits_bf16": init, "prep_need": prep_need, "per_arm_need": need, "finals_fp32": fin,
+                     "sequential_peak_registered_order": seq, "sequential_peak_worst_order": worst_seq,
+                     "two_parallel_peak": two, "three_parallel_peak": three, "kept_after_round": kept},
+           "gib": {"prep_need": round(prep_need / GIB, 2), "per_arm_need": {a: round(v / GIB, 2) for a, v in need.items()},
+                   "sequential_peak_worst_order": round(worst_seq / GIB, 2),
+                   "two_parallel_peak_max": round(max(two.values()) / GIB, 2),
+                   "two_parallel_peak_min": round(min(two.values()) / GIB, 2),
                    "three_parallel_peak": round(three / GIB, 2), "kept_after_round": round(kept / GIB, 2)},
-           "rule": "relay bytes at their formula sizes (2P / 4P / 4P + 8T); the dev box receives evidence only "
-                   "(tens of MB per arm); no network volume, no storage purchase"}
+           "rule": "relay bytes at their admission sizes (formula + the design's object allowance) with each session's "
+                   "margin; the inits and the finished finals held; the dev box receives evidence only (under 1.5 GiB "
+                   "per session); no network volume, no storage purchase"}
     if relay_live is not None:
-        h = float(relay_live["headroom_gib"])
+        h = int(relay_live["headroom_bytes"])
         out["relay_live"] = {k: relay_live[k] for k in ("headroom_gib", "used_gib", "utc")}
-        out["fits"] = {k: out["gib"][k] + 1.0 <= h for k in ("sequential_peak", "two_parallel_peak",
-                                                              "three_parallel_peak")}
-        out["fits_rule"] = "peak + the round's 1.0 GiB relay margin within the live headroom"
+        out["fits"] = {"prep": prep_need <= h, "sequential_worst_order": worst_seq <= h,
+                       "two_parallel_any_pair": min(two.values()) <= h, "two_parallel_every_pair": max(two.values()) <= h,
+                       "three_parallel": three <= h}
+        out["shortfall_gib"] = {"sequential_worst_order": round(max(0, worst_seq - h) / GIB, 2),
+                                "two_parallel_worst_pair": round(max(0, max(two.values()) - h) / GIB, 2),
+                                "three_parallel": round(max(0, three - h) / GIB, 2)}
     if dev is not None:
         out["dev_box_live"] = {k: dev[k] for k in ("path", "free_gib", "utc")}
     return out
@@ -213,45 +301,58 @@ def storage(st: dict, relay_live: dict | None = None, dev: dict | None = None) -
 
 def schedules(prep: dict, train: dict[str, dict], stg: dict) -> dict:
     tr = list(train.values())
+    p = tr[0]["price_per_hour"]
     seq_h = sum(t["expected_hours"] for t in tr)
     by = sorted(tr, key=lambda t: t["expected_hours"])
-    # two GPUs on one pod for the two longest arms (the pair session), the shortest alone afterwards
     pair = by[-2:]
     pair_h = max(t["expected_hours"] for t in pair)
     idle_h = pair_h - min(t["expected_hours"] for t in pair)
-    p = tr[0]["price_per_hour"]
-    return {"sequential_one_gpu": {"wall_clock_hours_expected": round(seq_h + prep["expected_minutes"] / 60, 1),
-                                   "idle_gpu_hours": 0.0, "extra_usd": 0.0,
-                                   "relay_peak_gib": stg["gib"]["sequential_peak"],
-                                   "reading": "one billing resource at a time; each arm its own session (the robust "
-                                              "recipe's single-arm path, unchanged); the lowest cost and storage peak"},
-            "pair_then_one": {"wall_clock_hours_expected": round(pair_h + by[0]["expected_hours"]
-                                                                 + prep["expected_minutes"] / 60, 1),
-                              "pair": [t["arm"] for t in pair], "idle_gpu_hours": round(idle_h, 2),
-                              "extra_usd": round(idle_h * p, 2),
-                              "relay_peak_gib": stg["gib"]["two_parallel_peak"],
-                              "reading": "the two longest arms on one 2 x L40S pod (the pair driver, two independent "
-                                         "single-GPU processes, no DDP), the third alone afterwards: shorter wall "
-                                         "clock, the faster arm's GPU idles until the slower finishes"},
-            "three_parallel": {"relay_peak_gib": stg["gib"]["three_parallel_peak"],
-                               "reading": "three arms at once: the relay peak exceeds the live headroom (three "
-                                          "rotations); the pair driver runs two arms; not proposed"},
+    prep_h = prep["expected_minutes_billed"] / 60
+    return {"sequential_one_gpu": {"wall_clock_hours_expected": round(prep_h + seq_h, 1),
+                                   "sessions": 1 + len(tr), "idle_gpu_hours": 0.0, "extra_usd": 0.0,
+                                   "relay_peak_gib": stg["gib"]["sequential_peak_worst_order"],
+                                   "registered": True,
+                                   "reading": "one billing resource at a time (the registered single-arm path of "
+                                              "moi_r2_train); the lowest cost and storage peak"},
+            "two_parallel_then_one": {"wall_clock_hours_expected": round(prep_h + pair_h + by[0]["expected_hours"], 1),
+                                      "pair": [t["arm"] for t in pair], "idle_gpu_hours": round(idle_h, 2),
+                                      "extra_usd": round(idle_h * p, 2),
+                                      "relay_peak_gib": stg["gib"]["two_parallel_peak_max"],
+                                      "registered": False,
+                                      "reading": "the two longest candidates at once on two L40S (two independent "
+                                                 "single-GPU processes, never DDP), the third after: shorter wall clock; "
+                                                 "NOT registered -- it needs either a pair kind on one 2 x L40S pod "
+                                                 "(`pair_driver`, the maintainer naming the pair) or two pods at once "
+                                                 "(a departure from one billing resource at a time); the relay must "
+                                                 "hold two rotations"},
+            "three_parallel": {"wall_clock_hours_expected": round(prep_h + by[-1]["expected_hours"], 1),
+                               "relay_peak_gib": stg["gib"]["three_parallel_peak"], "registered": False,
+                               "reading": "three rotations at once; not proposed"},
             "recommended": "sequential_one_gpu"}
 
 
 def quote(live: bool = False, root: Path = C.REPO) -> dict:
-    from stages.multi_operator_initialization import round2_structure as R2S
-    st = C.read_json(Path(root) / C.rel(R2S.structure_path()))
+    from stages.multi_operator_initialization import r2_prep_driver as D
+    from stages.multi_operator_initialization import round2 as R2
     p = price(root)
-    prep = prep_session(st, p, root)
-    train = {a["arm"]: train_session(a, st["estimates"]["arms"][k], p, root) for k, a in st["arms"].items()}
-    need_prep = round(prep["cap_usd"] + TEARDOWN_RESERVE_USD, 4)
-    need_train = round(sum(t["cap_usd"] + TEARDOWN_RESERVE_USD for t in train.values()), 4)
-    exp_total = round(prep["expected_usd"] + sum(t["expected_usd"] for t in train.values()), 4)
+    prep = prep_terms(p, root)
+    rp = D.resource_plan(root)
+    prep["resources"] = {"container_min_gb": round(rp["container_min_bytes"] / 1e9, 2),
+                         "host_need_gb": round(rp["host_need_bytes"] / 1e9, 2), "host_peak_stage": rp["host_peak_stage"],
+                         "disk_quota_need_gb": round(rp["disk"]["quota_need_bytes"] / 1e9, 2),
+                         "source": "r2_prep_driver.resource_plan (DERIVED from round 1's measured setup footprint and "
+                                   "MOS's registered host terms, with round 2's sizes)"}
+    train = {a: train_terms(a, p, root) for a in R2.arm_names(root)}
+    need_prep = round(float(prep["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD, 4)
+    need_train = round(sum(float(t["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD for t in train.values()), 4)
+    exp_total = round(prep["expected_usd"] + sum(t["expected_usd"] for t in train.values()), 2)
     funding = {"expected_usd": exp_total, "need_prep_usd": need_prep, "need_train_usd": need_train,
                "need_total_usd": round(need_prep + need_train, 4),
-               "rule": "per session its cap (the bound minutes at the price bound, disk included) + the $1.00 teardown "
-                       "reserve; each kind its own grant, never a closed kind's remainder"}
+               "kind_ceilings_usd": {"moi_r2_prep": prep["cap"]["all_in_usd"],
+                                     "moi_r2_train": round(sum(float(t["cap"]["all_in_usd"]) for t in train.values()), 4)},
+               "rule": "per session its cap (the launcher's all-in at its driver-minute bound) + the $1.00 teardown "
+                       "reserve; each kind its own grant, never a closed kind's remainder; a retry is a new attempt "
+                       "inside the same kind's ceiling"}
     relay_live = dev = None
     if live:
         from shared import study_engineering as SE
@@ -259,23 +360,24 @@ def quote(live: bool = False, root: Path = C.REPO) -> dict:
         pos = SE.live_position()
         relay_live, dev = STO.live(), STO.dev_box_live()
         rem, bal = float(pos["project_remaining_usd"]), float(pos.get("balance_usd") or 0.0)
+        avail = min(rem, bal)
         funding["live"] = {k: pos.get(k) for k in ("fetched_utc", "provider_billed_usd", "committed_usd",
                                                    "project_cap_usd", "project_remaining_usd", "balance_usd",
                                                    "account_pods", "account_volumes")}
-        funding["prep_fits"] = need_prep <= min(rem, bal)
-        funding["total_fits"] = funding["need_total_usd"] <= min(rem, bal)
-        funding["shortfall_total_usd"] = round(max(0.0, funding["need_total_usd"] - min(rem, bal)), 4)
-        funding["shortfall_after_prep_usd"] = round(max(0.0, need_train - (min(rem, bal) - need_prep)), 4)
-        funding["project_cap_needed_usd"] = round(float(pos["committed_usd"]) + funding["need_total_usd"], 4)
-    stg = storage(st, relay_live, dev)
+        funding.update(prep_fits=need_prep <= avail, total_fits=funding["need_total_usd"] <= avail,
+                       shortfall_total_usd=round(max(0.0, funding["need_total_usd"] - avail), 4),
+                       shortfall_after_prep_usd=round(max(0.0, need_train - max(0.0, avail - need_prep)), 4),
+                       project_cap_needed_usd=round(float(pos["committed_usd"]) + funding["need_total_usd"], 4),
+                       balance_needed_usd=round(funding["need_total_usd"], 4),
+                       balance_topup_needed_usd=round(max(0.0, funding["need_total_usd"] - bal), 4))
+    stg = storage(root, relay_live, dev)
     return {"schema": SCHEMA, "computed_utc": C.utc(), "price_bound_usd_per_hour": p,
             "prep": prep, "train": train, "funding": funding, "storage": stg,
             "schedules": schedules(prep, train, stg),
             "hardware": ("NVIDIA L40S, secure cloud, at most the round's price bound per hour, any datacenter with "
                          "stock, no network volume; an A100 only after a measured L40S out-of-memory (AGENTS.md P8.2)"),
-            "not_counted": ["the teacher, the A-MIX pack and the evaluation set (already on the relay / in the image)",
-                            "round 1's closed kinds' remainders (void)", "any retry: a failed attempt is a new run "
-                                                                         "inside the same kind's cap"],
+            "not_counted": ["the teacher, the A-MIX pack, the evaluation set and the start (on the relay already)",
+                            "round 1's closed kinds' remainders (void)", "the superseded ~1B proposal (void)"],
             "authorizes": "nothing"}
 
 
@@ -284,26 +386,44 @@ def proposals(q: dict) -> dict:
     prep, train = q["prep"], q["train"]
     common = {"schema": "aadistill.dmr1.proposal/v1", "study": "MOI", "round": 2, "status": "proposed",
               "recorded_utc": C.utc(), "decision": "PENDING", "granted_by": "nobody",
-              "teardown_reserve_usd": TEARDOWN_RESERVE_USD, "authorizes": "nothing: a proposal; the maintainer's grant "
-                                                                          "decides", "gpus": {"NVIDIA L40S": q["price_bound_usd_per_hour"]},
-              "project_cumulative_cap_usd": live.get("project_cap_usd"), "hardware": q["hardware"]}
-    return {"moi_r2_prep": {**common, "kind": "moi_r2_prep", "gpu_count_max": 1,
-                            "scope": "ONE session on one L40S: each round-2 arm's untrained init built from the original "
-                                     "teacher (width -> depth), made durable and smoke-checked; on its eight registered "
-                                     "batches the full-term passes, its persistent outliers by the registered rule and "
-                                     "(when it has any) the robust passes; the engineering steps (step time, memory); "
-                                     "nothing trained. The exclusion sets and coefficients are frozen afterwards on the "
-                                     "dev box by the rule ($0)",
-                            "ceiling_usd": prep["cap_usd"], "per_session_hard_cap_usd": prep["cap_usd"],
+              "teardown_reserve_usd": TEARDOWN_RESERVE_USD,
+              "authorizes": "nothing: a proposal; the maintainer's grant decides",
+              "gpus": {"NVIDIA L40S": q["price_bound_usd_per_hour"]}, "gpu_count_max": 1,
+              "project_cumulative_cap_usd": live.get("project_cap_usd"), "hardware": q["hardware"],
+              "quote": {"path": C.rel(OUT)}}
+    pcap = float(prep["cap"]["all_in_usd"])
+    caps = {a: float(t["cap"]["all_in_usd"]) for a, t in train.items()}
+    return {"moi_r2_prep": {**common, "kind": "moi_r2_prep",
+                            "scope": "ONE session on one L40S: the sealed untrained Q24 init fetched and re-hashed; each "
+                                     "round-2 candidate (W24, W16, D24) built by one slicing step, gated bit for bit, "
+                                     "durable and smoke-checked; on its eight registered batches the full-term passes, "
+                                     "its persistent outliers by the registered rule and (when it has any) the robust "
+                                     "passes; the engineering steps (step time, memory); nothing trained. The exclusion "
+                                     "sets and coefficients are frozen afterwards on the dev box by the rule ($0)",
+                            "ceiling_usd": pcap, "per_session_hard_cap_usd": pcap,
+                            "ceiling_rule": "every attempt inside the one ceiling; a durable init and a recorded batch "
+                                            "are never rebuilt or re-measured (the driver's takeover)",
+                            "kinds": {"moi_r2_prep": {"driver_minutes": prep["driver_minutes"],
+                                                      "expected_usd": prep["expected_usd"],
+                                                      "per_session_hard_cap_usd": pcap,
+                                                      "max_price_per_pod_hour": prep["price_per_hour"]}},
                             "need_usd": q["funding"]["need_prep_usd"], "terms": prep},
-            "moi_r2_train": {**common, "kind": "moi_r2_train", "gpu_count_max": 1,
-                             "scope": "the three arms' formal trainings, one single-GPU session each (9,701 steps of "
-                                      "0.25 CE + KD + lambda_arm x robust MOS from the adopted init), each final "
-                                      "durable and evaluated in both modes; issued only after every arm's formal plan "
-                                      "exists (adopted init, frozen exclusion and coefficient)",
-                             "per_arm": {a: {"expected_usd": t["expected_usd"], "per_session_hard_cap_usd": t["cap_usd"],
-                                             "bound_hours": t["bound_hours"]} for a, t in train.items()},
-                             "ceiling_usd": round(sum(t["cap_usd"] for t in train.values()), 4),
+            "moi_r2_train": {**common, "kind": "moi_r2_train",
+                             "scope": "the three candidates' formal trainings, one single-GPU session each (--arm), "
+                                      "9,701 steps of 0.25 CE + KD + its frozen lambda x its robust MOS from its "
+                                      "adopted init, its final durable and evaluated in both modes; issued per "
+                                      "candidate only after its formal plan exists (adopted init, frozen exclusion and "
+                                      "coefficient)",
+                             "ceiling_usd": round(sum(caps.values()), 4),
+                             "per_session_hard_cap_usd": round(max(caps.values()), 4),
+                             "ceiling_rule": "the kind's ceiling is the sum of the three sessions' caps; each "
+                                             "candidate's attempts inside its own per-arm cap",
+                             "kinds": {"moi_r2_train": {"per_arm": {a: {
+                                 "driver_minutes": t["driver_minutes"],
+                                 "unit_deadline_hours": t["driver_terms"]["unit_deadline_hours"],
+                                 "expected_usd": t["expected_usd"], "per_session_hard_cap_usd": caps[a],
+                                 "max_price_per_pod_hour": t["price_per_hour"], "attempt_rule": t["attempt_rule"]}
+                                 for a, t in train.items()}}},
                              "need_usd": q["funding"]["need_train_usd"], "schedule": q["schedules"]["recommended"]}}
 
 
@@ -314,15 +434,18 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     q = quote(a.live)
     if a.write:
+        from stages.multi_operator_initialization import round2 as R2
         C.write_json(OUT, q)
         for k, doc in proposals(q).items():
-            C.write_json(C.PLANS / "round2" / f"proposal_{k}.json", doc)
+            C.write_json(R2.proposal_path(k), doc)
         print(f"wrote {C.rel(OUT)} and the two proposals")
-    print(json.dumps({"funding": q["funding"], "prep": {k: q["prep"][k] for k in ("expected_minutes", "bound_minutes",
-                                                                                  "expected_usd", "cap_usd")},
-                      "train": {k: {x: v[x] for x in ("expected_hours", "bound_hours", "expected_usd", "cap_usd")}
-                                for k, v in q["train"].items()},
+    print(json.dumps({"funding": q["funding"],
+                      "prep": {k: q["prep"][k] for k in ("driver_minutes", "expected_minutes_billed", "expected_usd")}
+                      | {"cap": q["prep"]["cap"]["all_in_usd"], "resources": q["prep"]["resources"]},
+                      "train": {k: {x: v[x] for x in ("driver_minutes", "expected_hours", "bound_hours", "expected_usd")}
+                                | {"cap": v["cap"]["all_in_usd"]} for k, v in q["train"].items()},
                       "storage": q["storage"]["gib"], "fits": q["storage"].get("fits"),
+                      "shortfall_gib": q["storage"].get("shortfall_gib"),
                       "schedules": {k: {x: v.get(x) for x in ("wall_clock_hours_expected", "extra_usd",
                                                               "relay_peak_gib")} for k, v in q["schedules"].items()
                                     if isinstance(v, dict)}}, indent=1, default=str))

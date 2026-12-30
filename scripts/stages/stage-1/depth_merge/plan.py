@@ -68,9 +68,9 @@ EXECUTION_BY_ARM = {"depth_loop_split": REPO / "configs/stages/stage-1/depth_rec
                     "mos_q24": REPO / "configs/stages/stage-1/module_output_supervision/execution.json",
                     #: MOI (maintainer brief 2026-12-27): the hybrid's own file, Q24's setting
                     "moi_ffn4864_q24_u28": REPO / "configs/stages/stage-1/multi_operator_initialization/execution.json",
-                    #: MOI round 2 (maintainer brief 2026-12-30): the three arms alike, the same setting
-                    "moi_r2_ffn896_q8": MOI_R2_EXECUTION, "moi_r2_ffn4480_q8_u14": MOI_R2_EXECUTION,
-                    "moi_r2_ffn3712_q8_u16": MOI_R2_EXECUTION}
+                    #: MOI round 2 (maintainer briefs 2026-12-30): the three candidates alike, the same setting
+                    "moi_r2_ffn1920_q24": MOI_R2_EXECUTION, "moi_r2_ffn2560_q16": MOI_R2_EXECUTION,
+                    "moi_r2_ffn3200_q24_u28": MOI_R2_EXECUTION}
 #: the unit-config fields an execution entry may set (`loss`), each a protocol-neutral step of the design's
 #: training.memory.on_oom, recorded as a deviation in the unit's config and its hash
 EXECUTION_LOSS_KEYS = ("kd_chunk",)
