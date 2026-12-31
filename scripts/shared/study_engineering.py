@@ -1137,6 +1137,12 @@ def launch_main(study: Study, launch: Launch, argv=None, *, root: Path = REPO_RO
 
 # ---- the grant, written only from the maintainer's decision ---------------------------------------------------
 
+def ceiling_up(usd: float) -> float:
+    """A ceiling written into a grant rounds UP (to 1/100 cent): rounded to the nearest cent, a W16 cap of $25.8723
+    became a $25.87 ceiling, below the session it funds (2026-12-31)."""
+    return math.ceil(round(float(usd) * 10000, 6)) / 10000
+
+
 def write_grant(study: Study, *, decision: str, granted_by: str, root: Path = REPO_ROOT, kind: str | None = None,
                 arms: tuple[str, ...] | None = None, project_cap_usd: float | None = None,
                 bindings: dict | None = None) -> Path:
@@ -1188,7 +1194,7 @@ def write_arm_grant(study: Study, *, kind: str, arm: str, proposal: Path | str, 
     doc = grant_document(study, Path(proposal), decision=decision, granted_by=granted_by, root=root, kind=kind,
                          arms=(arm,), project_cap_usd=project_cap_usd, bindings=bindings)
     if ceiling_usd is not None:
-        doc["ceiling_usd"] = round(float(ceiling_usd), 2)
+        doc["ceiling_usd"] = ceiling_up(float(ceiling_usd))
         doc["per_session_hard_cap_usd"] = min(float(doc["per_session_hard_cap_usd"]), doc["ceiling_usd"])
         doc["ceiling_rule"] = ("the decision's cumulative ceiling for every attempt of this arm (each retry's cap at "
                                "most what it leaves after every earlier attempt's closeout); the per-session cap is "
@@ -1228,7 +1234,7 @@ def grant_document(study: Study, ppath: Path, *, decision: str, granted_by: str,
         doc["proposal_totals"] = {k: doc.pop(k) for k in ("ceiling_usd", "per_session_hard_cap_usd", "per_session_rule",
                                                           "expected_usd_total", "hard_caps_total_usd",
                                                           "needed_with_reserves_usd", "fits_position") if k in doc}
-        doc["ceiling_usd"], doc["per_session_hard_cap_usd"] = round(sum(caps), 2), max(caps)
+        doc["ceiling_usd"], doc["per_session_hard_cap_usd"] = ceiling_up(sum(caps)), max(caps)
         if isinstance(doc.get("terms"), dict) and set(arms) <= set(doc["terms"]):
             doc["terms"] = {a: doc["terms"][a] for a in arms}
         doc["arms_granted"] = list(arms)
