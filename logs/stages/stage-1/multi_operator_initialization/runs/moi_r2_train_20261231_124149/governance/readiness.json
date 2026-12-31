@@ -1,0 +1,20 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.readiness/v1",
+ "kind": "moi_r2_train",
+ "arms": [
+  "moi_r2_ffn1920_q24"
+ ],
+ "checked_utc": "2026-12-31T12:42:39Z",
+ "ok": true,
+ "problems": [],
+ "checks": {
+  "derivations": [],
+  "init": [],
+  "coefficient": [],
+  "formal_plan": [],
+  "engineering": [],
+  "relay_and_concurrency": [],
+  "account": [],
+  "dev_box": []
+ }
+}

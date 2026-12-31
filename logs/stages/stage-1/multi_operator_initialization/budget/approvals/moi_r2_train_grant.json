@@ -1,0 +1,277 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "MOI",
+ "round": 2,
+ "status": "granted",
+ "recorded_utc": "2026-12-31T12:27:36Z",
+ "decision": "maintainer brief 2026-12-31 (UTC), third review: \u300c\u4e0d\u8d2d\u4e70\u989d\u5916\u4ed8\u8d39\u5b58\u50a8\uff0c\u4e0d\u64c5\u81ea\u6269\u5927\u8bad\u7ec3\u6388\u6743\uff0c\u4e0d\u6539\u4e3a\u5355\u5361\u987a\u5e8f\u8bad\u7ec3\u3002\u300d Terms of the decision: W24, W16 and D24 trained at once on three independent single-L40S pods (a scoped exception: at most three single-GPU pods, only for these three candidates); each candidate its own authorization, its per-session cap equal to its cumulative cap (W24 $28.7668, W16 $25.8723, D24 $29.8490), each with a $1.00 teardown reserve, total need at most $87.4881; project cap $1,705; the frozen inits, lambdas (W24 1.4, W16 2.4, D24 5.0) and exclusions unchanged; the relay shared through one cross-pod allocator with unified admission.",
+ "granted_by": "maintainer",
+ "teardown_reserve_usd": 1.0,
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "project_cumulative_cap_usd": 1705.0,
+ "hardware": "NVIDIA L40S, secure cloud, at most the round's price bound per hour, any datacenter with stock, no network volume; an A100 only after a measured L40S out-of-memory (AGENTS.md P8.2)",
+ "quote": {
+  "path": "logs/stages/stage-1/multi_operator_initialization/results/moi_round2_quote.json"
+ },
+ "kind": "moi_r2_train",
+ "scope": "the three candidates' formal trainings, one single-GPU session each (--arm), 9,701 steps of 0.25 CE + KD + its frozen lambda x its robust MOS from its adopted init, its final durable and evaluated in both modes; issued per candidate only after its formal plan exists (adopted init, frozen exclusion and coefficient)",
+ "ceiling_rule": "the kind's ceiling is the sum of the three sessions' caps; each candidate's attempts inside its own per-arm cap",
+ "kinds": {
+  "moi_r2_train": {
+   "per_arm": {
+    "moi_r2_ffn1920_q24": {
+     "driver_minutes": 1403.3,
+     "unit_deadline_hours": 20.57,
+     "expected_usd": 22.26,
+     "per_session_hard_cap_usd": 28.7668,
+     "max_price_per_pod_hour": 1.11,
+     "attempt_rule": {
+      "schema": "aadistill.dmr1.attempt_rule/v1",
+      "bound_factor": 1.5,
+      "init_fetch_minutes": 30.0,
+      "evaluation_minutes_measured": {
+       "H-T": 74.47,
+       "H-N": 9.82
+      },
+      "final_copy_minutes_measured": 0.95,
+      "closeout_minutes": 10.0,
+      "training": {
+       "total_steps": 9701,
+       "step_seconds_expected": 6.6374,
+       "monitor_steps": [],
+       "monitor_node_seconds": 0.0
+      },
+      "measured_in": {
+       "q24_mos_session": "mos_train_20261226_185111",
+       "robust_hybrid_session": "moi_robust_train_20261229_232138",
+       "scaled_to": "moi_r2_ffn1920_q24"
+      },
+      "basis": "measured: Q24 + MOS's and the robust hybrid's single-arm L40S sessions (setup-to-train-start, both evaluations, the final's copy, the larger per part); the training the candidate's measured engineering step x round 1's measured all-in ratio; assumed: 30 min for the init's fetch, 10 min closeout",
+      "price_usd_per_hour": 1.11,
+      "setup_to_train_start_minutes_measured": 0.62
+     }
+    }
+   }
+  }
+ },
+ "need_usd": 87.4881,
+ "schedule": "parallel_three_pods",
+ "proposal_totals": {
+  "ceiling_usd": 84.4881,
+  "per_session_hard_cap_usd": 29.849
+ },
+ "ceiling_usd": 28.7668,
+ "per_session_hard_cap_usd": 28.7668,
+ "arms_granted": [
+  "moi_r2_ffn1920_q24"
+ ],
+ "project_cap_before_usd": 1635.0,
+ "bound": {
+  "moi_r2_ffn1920_q24": {
+   "arm": "moi_r2_ffn1920_q24",
+   "plan": "logs/stages/stage-1/multi_operator_initialization/plans/training_plan_moi_r2_ffn1920_q24.json",
+   "plan_sha256": "43c1857410927611dd29e45944d43d3c05427efba93441fd3506db108dfb730e",
+   "init_record_sha256": "20e8b313417ffd85707101d1ff0fbf42a5f89d63486eeadaed84c9f11801cc79",
+   "unit_order": [
+    "moi_r2_ffn1920_q24-s20260726"
+   ]
+  }
+ },
+ "authorizes": "MOI's phase only (scope): its session kinds ['moi_r2_train'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
+ "granted_utc": "2026-12-31",
+ "proposal": {
+  "path": "logs/stages/stage-1/multi_operator_initialization/plans/proposal_moi_r2_train.json",
+  "sha256": "481884118a17c983e4443e34106abef2e0fa2501db4adc0791bd6699935ad7e3"
+ },
+ "study_identity_sha256": "c2f5fead9827c5b7375b869d5c17d30e562a2c990780cb05f3fc69c932392b24",
+ "granted_at_commit": "58c1b1cad722367760e83e171442253ab5d02675",
+ "arm_grants": {
+  "moi_r2_ffn2560_q16": {
+   "schema": "aadistill.dmr1.proposal/v1",
+   "study": "MOI",
+   "round": 2,
+   "status": "granted",
+   "recorded_utc": "2026-12-31T12:27:36Z",
+   "decision": "maintainer brief 2026-12-31 (UTC), third review: \u300c\u4e0d\u8d2d\u4e70\u989d\u5916\u4ed8\u8d39\u5b58\u50a8\uff0c\u4e0d\u64c5\u81ea\u6269\u5927\u8bad\u7ec3\u6388\u6743\uff0c\u4e0d\u6539\u4e3a\u5355\u5361\u987a\u5e8f\u8bad\u7ec3\u3002\u300d Terms of the decision: W24, W16 and D24 trained at once on three independent single-L40S pods (a scoped exception: at most three single-GPU pods, only for these three candidates); each candidate its own authorization, its per-session cap equal to its cumulative cap (W24 $28.7668, W16 $25.8723, D24 $29.8490), each with a $1.00 teardown reserve, total need at most $87.4881; project cap $1,705; the frozen inits, lambdas (W24 1.4, W16 2.4, D24 5.0) and exclusions unchanged; the relay shared through one cross-pod allocator with unified admission.",
+   "granted_by": "maintainer",
+   "teardown_reserve_usd": 1.0,
+   "gpus": {
+    "NVIDIA L40S": 1.11
+   },
+   "gpu_count_max": 1,
+   "project_cumulative_cap_usd": 1705.0,
+   "hardware": "NVIDIA L40S, secure cloud, at most the round's price bound per hour, any datacenter with stock, no network volume; an A100 only after a measured L40S out-of-memory (AGENTS.md P8.2)",
+   "quote": {
+    "path": "logs/stages/stage-1/multi_operator_initialization/results/moi_round2_quote.json"
+   },
+   "kind": "moi_r2_train",
+   "scope": "the three candidates' formal trainings, one single-GPU session each (--arm), 9,701 steps of 0.25 CE + KD + its frozen lambda x its robust MOS from its adopted init, its final durable and evaluated in both modes; issued per candidate only after its formal plan exists (adopted init, frozen exclusion and coefficient)",
+   "ceiling_rule": "the kind's ceiling is the sum of the three sessions' caps; each candidate's attempts inside its own per-arm cap",
+   "kinds": {
+    "moi_r2_train": {
+     "per_arm": {
+      "moi_r2_ffn2560_q16": {
+       "driver_minutes": 1257.0,
+       "unit_deadline_hours": 18.13,
+       "expected_usd": 19.87,
+       "per_session_hard_cap_usd": 25.8723,
+       "max_price_per_pod_hour": 1.11,
+       "attempt_rule": {
+        "schema": "aadistill.dmr1.attempt_rule/v1",
+        "bound_factor": 1.5,
+        "init_fetch_minutes": 30.0,
+        "evaluation_minutes_measured": {
+         "H-T": 74.47,
+         "H-N": 9.82
+        },
+        "final_copy_minutes_measured": 0.94,
+        "closeout_minutes": 10.0,
+        "training": {
+         "total_steps": 9701,
+         "step_seconds_expected": 5.8502,
+         "monitor_steps": [],
+         "monitor_node_seconds": 0.0
+        },
+        "measured_in": {
+         "q24_mos_session": "mos_train_20261226_185111",
+         "robust_hybrid_session": "moi_robust_train_20261229_232138",
+         "scaled_to": "moi_r2_ffn2560_q16"
+        },
+        "basis": "measured: Q24 + MOS's and the robust hybrid's single-arm L40S sessions (setup-to-train-start, both evaluations, the final's copy, the larger per part); the training the candidate's measured engineering step x round 1's measured all-in ratio; assumed: 30 min for the init's fetch, 10 min closeout",
+        "price_usd_per_hour": 1.11,
+        "setup_to_train_start_minutes_measured": 0.62
+       }
+      }
+     }
+    }
+   },
+   "need_usd": 87.4881,
+   "schedule": "parallel_three_pods",
+   "proposal_totals": {
+    "ceiling_usd": 84.4881,
+    "per_session_hard_cap_usd": 29.849
+   },
+   "ceiling_usd": 25.8723,
+   "per_session_hard_cap_usd": 25.8723,
+   "arms_granted": [
+    "moi_r2_ffn2560_q16"
+   ],
+   "project_cap_before_usd": 1635.0,
+   "bound": {
+    "moi_r2_ffn2560_q16": {
+     "arm": "moi_r2_ffn2560_q16",
+     "plan": "logs/stages/stage-1/multi_operator_initialization/plans/training_plan_moi_r2_ffn2560_q16.json",
+     "plan_sha256": "4ad46a0a226914dfa65f155cb8d9b075f39d5103243c7f1315527b6bd5d1c7af",
+     "init_record_sha256": "e185968fe5233a7c058181c4072ee387e519056d451311fcf3d239b862ffca74",
+     "unit_order": [
+      "moi_r2_ffn2560_q16-s20260726"
+     ]
+    }
+   },
+   "authorizes": "MOI's phase only (scope): its session kinds ['moi_r2_train'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
+   "granted_utc": "2026-12-31",
+   "proposal": {
+    "path": "logs/stages/stage-1/multi_operator_initialization/plans/proposal_moi_r2_train.json",
+    "sha256": "481884118a17c983e4443e34106abef2e0fa2501db4adc0791bd6699935ad7e3"
+   },
+   "study_identity_sha256": "c2f5fead9827c5b7375b869d5c17d30e562a2c990780cb05f3fc69c932392b24",
+   "granted_at_commit": "58c1b1cad722367760e83e171442253ab5d02675",
+   "envelope_scope": "this arm's runs only (stage_conditions.arm == 'moi_r2_ffn2560_q16'); the file's other arms' spend, closures and void remainders are theirs and fund nothing here"
+  },
+  "moi_r2_ffn3200_q24_u28": {
+   "schema": "aadistill.dmr1.proposal/v1",
+   "study": "MOI",
+   "round": 2,
+   "status": "granted",
+   "recorded_utc": "2026-12-31T12:27:36Z",
+   "decision": "maintainer brief 2026-12-31 (UTC), third review: \u300c\u4e0d\u8d2d\u4e70\u989d\u5916\u4ed8\u8d39\u5b58\u50a8\uff0c\u4e0d\u64c5\u81ea\u6269\u5927\u8bad\u7ec3\u6388\u6743\uff0c\u4e0d\u6539\u4e3a\u5355\u5361\u987a\u5e8f\u8bad\u7ec3\u3002\u300d Terms of the decision: W24, W16 and D24 trained at once on three independent single-L40S pods (a scoped exception: at most three single-GPU pods, only for these three candidates); each candidate its own authorization, its per-session cap equal to its cumulative cap (W24 $28.7668, W16 $25.8723, D24 $29.8490), each with a $1.00 teardown reserve, total need at most $87.4881; project cap $1,705; the frozen inits, lambdas (W24 1.4, W16 2.4, D24 5.0) and exclusions unchanged; the relay shared through one cross-pod allocator with unified admission.",
+   "granted_by": "maintainer",
+   "teardown_reserve_usd": 1.0,
+   "gpus": {
+    "NVIDIA L40S": 1.11
+   },
+   "gpu_count_max": 1,
+   "project_cumulative_cap_usd": 1705.0,
+   "hardware": "NVIDIA L40S, secure cloud, at most the round's price bound per hour, any datacenter with stock, no network volume; an A100 only after a measured L40S out-of-memory (AGENTS.md P8.2)",
+   "quote": {
+    "path": "logs/stages/stage-1/multi_operator_initialization/results/moi_round2_quote.json"
+   },
+   "kind": "moi_r2_train",
+   "scope": "the three candidates' formal trainings, one single-GPU session each (--arm), 9,701 steps of 0.25 CE + KD + its frozen lambda x its robust MOS from its adopted init, its final durable and evaluated in both modes; issued per candidate only after its formal plan exists (adopted init, frozen exclusion and coefficient)",
+   "ceiling_rule": "the kind's ceiling is the sum of the three sessions' caps; each candidate's attempts inside its own per-arm cap",
+   "kinds": {
+    "moi_r2_train": {
+     "per_arm": {
+      "moi_r2_ffn3200_q24_u28": {
+       "driver_minutes": 1458.0,
+       "unit_deadline_hours": 21.34,
+       "expected_usd": 23.13,
+       "per_session_hard_cap_usd": 29.849,
+       "max_price_per_pod_hour": 1.11,
+       "attempt_rule": {
+        "schema": "aadistill.dmr1.attempt_rule/v1",
+        "bound_factor": 1.5,
+        "init_fetch_minutes": 30.0,
+        "evaluation_minutes_measured": {
+         "H-T": 74.47,
+         "H-N": 9.82
+        },
+        "final_copy_minutes_measured": 0.94,
+        "closeout_minutes": 10.0,
+        "training": {
+         "total_steps": 9701,
+         "step_seconds_expected": 6.887,
+         "monitor_steps": [],
+         "monitor_node_seconds": 0.0
+        },
+        "measured_in": {
+         "q24_mos_session": "mos_train_20261226_185111",
+         "robust_hybrid_session": "moi_robust_train_20261229_232138",
+         "scaled_to": "moi_r2_ffn3200_q24_u28"
+        },
+        "basis": "measured: Q24 + MOS's and the robust hybrid's single-arm L40S sessions (setup-to-train-start, both evaluations, the final's copy, the larger per part); the training the candidate's measured engineering step x round 1's measured all-in ratio; assumed: 30 min for the init's fetch, 10 min closeout",
+        "price_usd_per_hour": 1.11,
+        "setup_to_train_start_minutes_measured": 6.12
+       }
+      }
+     }
+    }
+   },
+   "need_usd": 87.4881,
+   "schedule": "parallel_three_pods",
+   "proposal_totals": {
+    "ceiling_usd": 84.4881,
+    "per_session_hard_cap_usd": 29.849
+   },
+   "ceiling_usd": 29.849,
+   "per_session_hard_cap_usd": 29.849,
+   "arms_granted": [
+    "moi_r2_ffn3200_q24_u28"
+   ],
+   "project_cap_before_usd": 1635.0,
+   "bound": {
+    "moi_r2_ffn3200_q24_u28": {
+     "arm": "moi_r2_ffn3200_q24_u28",
+     "plan": "logs/stages/stage-1/multi_operator_initialization/plans/training_plan_moi_r2_ffn3200_q24_u28.json",
+     "plan_sha256": "1e0e02cc8bb10772f8b6a22dd7df505ca381b4080c56553cfe87e0487050cfe7",
+     "init_record_sha256": "1df473ca025a799b924cc7130f020d415c0253faddbd1f4aece03e628075a41c",
+     "unit_order": [
+      "moi_r2_ffn3200_q24_u28-s20260726"
+     ]
+    }
+   },
+   "authorizes": "MOI's phase only (scope): its session kinds ['moi_r2_train'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
+   "granted_utc": "2026-12-31",
+   "proposal": {
+    "path": "logs/stages/stage-1/multi_operator_initialization/plans/proposal_moi_r2_train.json",
+    "sha256": "481884118a17c983e4443e34106abef2e0fa2501db4adc0791bd6699935ad7e3"
+   },
+   "study_identity_sha256": "c2f5fead9827c5b7375b869d5c17d30e562a2c990780cb05f3fc69c932392b24",
+   "granted_at_commit": "58c1b1cad722367760e83e171442253ab5d02675",
+   "envelope_scope": "this arm's runs only (stage_conditions.arm == 'moi_r2_ffn3200_q24_u28'); the file's other arms' spend, closures and void remainders are theirs and fund nothing here"
+  }
+ }
+}
