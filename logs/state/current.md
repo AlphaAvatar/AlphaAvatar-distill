@@ -5120,8 +5120,8 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap, records basis (run and campaign closeouts) | `$1561.7524` spent of `$1635.0000`, leaving `$73.2476`: misses provider charges no run record owns, so it is NOT the headroom |
-| project cap, newest committed provider snapshot (fetched 2026-12-31T09:26:22+00:00, `logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2026-12-31T0926Z.json`) | committed `$1613.1437`, leaving `$21.8563` |
+| project cap, records basis (run and campaign closeouts) | `$1561.7524` spent of `$1705.0000`, leaving `$143.2476`: misses provider charges no run record owns, so it is NOT the headroom |
+| project cap, newest committed provider snapshot (fetched 2026-12-31T09:26:22+00:00, `logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2026-12-31T0926Z.json`) | committed `$1613.1437`, leaving `$91.8563` |
 | project cap, newest recorded live provider read (2026-12-31T08:19:10+00:00, `logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_prep_20261231_081716/runtime/session.json :: live_position`) | committed `$1611.9418`, leaving `$23.0582`, balance `$23.1118` |
 
 **A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.**
