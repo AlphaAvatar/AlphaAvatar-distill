@@ -729,3 +729,12 @@
   the concurrent kind's position reads now expect the other active sessions' pods (`live_position(expect_pods=)`,
   `session.expected_pods`), any other pod still refuses. Nothing trained and nothing written to the relay; each
   candidate re-issued inside its cumulative cap (W24 $28.7668 - $0.4269, W16 $25.8723 - $0.1386, D24 the whole cap).
+- Dev-box audit (the brief's "superseded checkpoints, duplicates, caches"; `/` 26 GiB free of 197 GiB, shared with
+  another project): every large weight file is a kept reference (Q24 + MOS final, R init + both finals, U-FL init and
+  both U-FL finals, FAA Q24 final and init, D1, TPI1) except FAA's Q8 arm (final 7.47 GiB, init 3.74 GiB). Those two
+  stay: on 2026-12-28 the maintainer kept every byte of them (relocated, not retired), and FAA's untrained-init
+  evaluation is an open decision ("neither cancelled nor required"), so the standing 2.5 rule does not cover them;
+  lifting that keep is the maintainer's. No duplicate weight copies; `~/.cache/uv` (19 GiB) is mostly hard-linked into
+  the venvs (a prune freed 0.3 GiB on 2026-12-01). Re-derivable own scratch: 15 staged code bundles (1.06 GiB, their
+  commits pushed) -- freed when the finals move, after the pods end. The finals' move needs about 24.9 GiB (18.6 GiB
+  of finals + one 6.2 GiB temporary copy); measured again then, and a final stays on the relay if it does not fit.
