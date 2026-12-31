@@ -217,7 +217,8 @@ def coordinate_round(root: Path = C.REPO) -> dict:
             ended.append((arm, run))
             continue
         lg = Path(act.get("scr") or "") / "launch.log"
-        hits = re.findall(r"TCP 22 at ([0-9.]+):(\d+)", lg.read_text()) if lg.is_file() else []
+        #: the runner's log carries the pod's raw output (not always UTF-8): read it as bytes replaced
+        hits = re.findall(r"TCP 22 at ([0-9.]+):(\d+)", lg.read_text(errors="replace")) if lg.is_file() else []
         if not hits:
             continue
         host, port = hits[-1]

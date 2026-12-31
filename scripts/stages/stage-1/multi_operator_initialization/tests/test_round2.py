@@ -1445,3 +1445,20 @@ def test_the_live_position_expects_only_the_other_active_sessions_pods(tmp_path,
     import inspect
     assert "expect_pods=expected_pods(v, kind, a_)" in inspect.getsource(S.main)
     assert "launch.accounted_resources()" in inspect.getsource(SE.session_spec)
+
+
+def test_the_coordinator_reads_a_launch_log_holding_raw_pod_bytes(tmp_path, monkeypatch):
+    """2026-12-31: every round failed (UnicodeDecodeError) once the runner's log held the pod's raw output."""
+    from shared.pod import relay_allocator as RA
+    from stages.multi_operator_initialization import launch as L
+    from stages.multi_operator_initialization import round2_parallel as P
+    p = _allocator(tmp_path, monkeypatch)
+    scr = tmp_path / "w24"
+    scr.mkdir()
+    (scr / "launch.log").write_bytes(b"[13:58:01] TCP 22 at 10.0.0.7:12345 after 2 min\n\x80\xff raw pod bytes\n")
+    RA.join(p, W24, "moi_r2_train_20270101_000009", meta={"scr": str(scr)})
+    got = {}
+    monkeypatch.setattr(RA, "round_once", lambda path, controls: got.update(controls) or {"actions": [], "limits": {}})
+    out = P.coordinate_round(tmp_path / "root")
+    assert set(got) == {W24} and got[W24].target.host == "10.0.0.7" and got[W24].target.port == "12345"
+    assert out["ended"] == []
