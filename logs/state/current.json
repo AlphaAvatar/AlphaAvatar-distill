@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. MOI round 2: moi_r2_prep COMPLETE (kind closed), lambdas frozen, formal plans derived; the formal training READY_FOR_REVIEW (short $65.63). Owner: multi_operator_initialization/budget/decisions.md.",
+ "blocker": "BLOCKED NO. MOI round 2's three-pod parallel training STOPPED at the review point on storage: worst case 64.42 GiB vs 45.20 GiB relay free (short 4.13 GiB after relocating MOI's kept objects). Owner: multi_operator_initialization/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",
@@ -139,12 +139,12 @@
   "launch_bound_ready": false,
   "owned_by": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json"
  },
- "next": "Stage 1 OPEN. The maintainer reviews ROUND2_PREPARATION.md section 12; no training grant exists.",
+ "next": "Stage 1 OPEN. The maintainer chooses ROUND2_PREPARATION.md 13.6 option A, B or C; nothing is issued.",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "the maintainer's review of MOI round 2's frozen coefficients and formal plans (ROUND2_PREPARATION.md section 12): the training funding and its order W24 -> W16 -> D24",
+  "next_work": "the maintainer's choice for MOI round 2's storage (13.6: A relocate + other stages' objects + a cross-pod allocator, B paid relay storage, C sequential)",
   "not_next": "no training session before its grant, no cap change, no top-up, no main merge. Owner: multi_operator_initialization/budget/decisions.md.",
-  "status": "Stage 1 OPEN; MOI round 1 (~2B) CLOSED: Q24 + MOS the ~2B baseline; round 2 W24 / W16 / D24: prep COMPLETE, lambda 1.4 / 2.4 / 5.0 frozen, formal plans derived; depth: U-FL reference.",
+  "status": "Stage 1 OPEN; MOI round 1 CLOSED; round 2 W24 / W16 / D24: prep COMPLETE, lambda 1.4 / 2.4 / 5.0 frozen, formal plans derived; parallel training stopped on storage.",
   "then": "nothing follows automatically: every further grant is the maintainer's"
  },
  "phase_b_result": {

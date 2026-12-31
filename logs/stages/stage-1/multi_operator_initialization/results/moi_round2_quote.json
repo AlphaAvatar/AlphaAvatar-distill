@@ -1,6 +1,6 @@
 {
  "schema": "aadistill.stage1.multi_operator_initialization.round2_quote/v2",
- "computed_utc": "2026-12-31T09:32:16Z",
+ "computed_utc": "2026-12-31T10:52:31Z",
  "price_bound_usd_per_hour": 1.11,
  "prep": {
   "kind": "moi_r2_prep",
@@ -443,22 +443,22 @@
   },
   "rule": "per session its cap (the launcher's all-in at its driver-minute bound) + the $1.00 teardown reserve; each kind its own grant, never a closed kind's remainder; a retry is a new attempt inside the same kind's ceiling",
   "live": {
-   "fetched_utc": "2026-12-31T09:31:38+00:00",
-   "provider_billed_usd": 1612.1194,
-   "committed_usd": 1613.1438,
+   "fetched_utc": "2026-12-31T10:51:50+00:00",
+   "provider_billed_usd": 1613.0864,
+   "committed_usd": 1613.138,
    "project_cap_usd": 1635.0,
-   "project_remaining_usd": 21.8562,
-   "balance_usd": 21.9130932614,
+   "project_remaining_usd": 21.862,
+   "balance_usd": 101.9130932614,
    "account_pods": [],
    "account_volumes": []
   },
   "prep_fits": true,
   "total_fits": false,
-  "shortfall_total_usd": 65.6319,
-  "shortfall_after_prep_usd": 65.6319,
-  "project_cap_needed_usd": 1700.6319,
+  "shortfall_total_usd": 65.6261,
+  "shortfall_after_prep_usd": 65.6261,
+  "project_cap_needed_usd": 1700.6261,
   "balance_needed_usd": 87.4881,
-  "balance_topup_needed_usd": 65.575
+  "balance_topup_needed_usd": 0.0
  },
  "storage": {
   "bytes": {
@@ -487,8 +487,9 @@
     "moi_r2_ffn2560_q16": 13352562688,
     "moi_r2_ffn3200_q24_u28": 20010321920
    },
-   "dev_box_need": 24842160128,
+   "dev_box_need": 31542034432,
    "dev_box_evidence_bound": 4831838208,
+   "dev_box_migration_temp": 6699874304,
    "kept_on_relay_if_never_moved": 30015482880,
    "relay_pending_peak": 35053883392
   },
@@ -502,7 +503,7 @@
    "relay_peak": 41.96,
    "relay_after_round": 9.32,
    "relay_peak_if_finals_stayed": 54.16,
-   "dev_box_need": 23.14,
+   "dev_box_need": 29.38,
    "dev_box_finals": 18.64,
    "relay_pending_peak": 32.65
   },
@@ -519,7 +520,7 @@
   "relay_live": {
    "headroom_gib": 45.203,
    "used_gib": 42.307,
-   "utc": "2026-12-31T09:32:16Z"
+   "utc": "2026-12-31T10:52:31Z"
   },
   "fits": {
    "prep": true,
@@ -531,11 +532,11 @@
   },
   "dev_box_live": {
    "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-   "free_gib": 29.67,
-   "utc": "2026-12-31T09:32:16Z",
+   "free_gib": 29.65,
+   "utc": "2026-12-31T10:52:31Z",
    "reserve_gib": 3.5,
-   "spare_after_round_gib": 3.03,
-   "fits": true
+   "spare_after_round_gib": -3.23,
+   "fits": false
   }
  },
  "schedules": {

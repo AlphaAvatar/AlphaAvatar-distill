@@ -410,7 +410,32 @@ def formal_problems(arm: str, root: Path = C.REPO) -> list[str]:
                "derivation_checks.")
     diff = differences(e, f)
     out = [x for x in diff if not x.startswith(allowed)]
-    return [f"the formal plan differs from the expected one outside the init and the frozen term: {out[:6]}"] if out else []
+    bad = [f"the formal plan differs from the expected one outside the init and the frozen term: {out[:6]}"] if out else []
+    return bad + run_config_problems(arm, f, root)
+
+
+def run_config_problems(arm: str, plan: dict, root: Path = C.REPO) -> list[str]:
+    """The config every unit of the formal plan is LOADED with (`depth_merge.plan`: a recurrent arm's
+    ``recurrent_config``, a stock arm's ``run_config``) is the candidate's registered config -- the structure's, and
+    the one its adopted calibration measured with (the session's identity, ``inputs.config_sha256``)."""
+    from stages.multi_operator_initialization import round2_calibration as RC
+    want = arms(root)[arm]["config"]
+    bad = []
+    for u in plan.get("units") or []:
+        ini = u.get("initialization") or {}
+        got = [ini[k] for k in ("recurrent_config", "run_config") if k in ini]
+        if len(got) != 1:
+            bad.append(f"{u.get('unit')}: binds {len(got)} run configs, not the candidate's one")
+            continue
+        if got[0].get("path") != want["path"] or got[0].get("sha256") != want["sha256"] or \
+                C.sha256_text(got[0].get("text") or "") != want["sha256"]:
+            bad.append(f"{u.get('unit')}: its run config is not the candidate's registered {want['path']}")
+    _res, _rec, ev, ctx, cb = RC.adopted(arm, root)
+    if cb:
+        return bad + [f"the calibration's configuration cannot be read: {cb[:2]}"]
+    if (ctx.get("identity") or {}).get("inputs", {}).get("config_sha256") != want["sha256"]:
+        bad.append("the adopted calibration measured another configuration than the formal plan runs")
+    return bad
 
 
 # ---- outputs -------------------------------------------------------------------------------------------------------

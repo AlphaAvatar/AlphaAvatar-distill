@@ -1100,3 +1100,144 @@ def test_the_formal_plan_derives_from_an_adopted_init_and_a_frozen_coefficient_o
     bad["units"][0]["config"]["seed"] = 1
     (root / C.rel(p)).write_text(PL.render(bad))
     assert R2.formal_problems(arm, root)
+
+
+# ---- 8. the run configuration bound end to end; the relocation resumable; the parallel storage audit -------------
+
+def test_the_formal_plans_bind_the_configuration_each_candidate_is_loaded_with():
+    """A stock candidate's plan binds its loading config (`run_config`, Qwen3ForCausalLM) beside the init's saved
+    child; D24 its recurrent config; each the structure's and the calibration's configuration."""
+    for arm in R2.arm_names():
+        f = C.read_json(C.REPO / C.rel(R2.formal_plan_path(arm)))
+        ini = f["units"][0]["initialization"]
+        key = "recurrent_config" if "depth" in R2.arms()[arm] else "run_config"
+        assert set(ini) & {"recurrent_config", "run_config"} == {key}
+        assert ini[key]["sha256"] == R2.arms()[arm]["config"]["sha256"] == C.sha256_text(ini[key]["text"])
+        assert json.loads(ini[key]["text"])["architectures"] == (["RecurrentDepthForCausalLM"] if key ==
+                                                                 "recurrent_config" else ["Qwen3ForCausalLM"])
+    if (C.REPO / C.rel(RC.RESULT)).is_file() and RC.adopted(W24)[4] == []:
+        assert all(R2.run_config_problems(a, C.read_json(C.REPO / C.rel(R2.formal_plan_path(a)))) == []
+                   for a in R2.arm_names())
+        bad = json.loads((C.REPO / C.rel(R2.formal_plan_path(W24))).read_text())
+        bad["units"][0]["initialization"]["run_config"]["sha256"] = "00" * 32
+        assert R2.run_config_problems(W24, bad)
+
+
+def test_the_pod_writes_the_run_config_and_refuses_a_final_saved_as_another_class(tmp_path):
+    from stages.depth_merge import train_driver as DTD
+    from stages.teacher_parent_initialization import relay as R
+    text = (C.REPO / R2.arms()[W24]["config"]["path"]).read_text()
+    sp = tmp_path / "init"
+    sp.mkdir()
+    (sp / "model.safetensors").write_bytes(b"w")
+    (sp / "config.json").write_text((C.REPO / R2.arms()[W24]["child_config"]["path"]).read_text())
+    u = {"unit": "u", "config": {"student_path": str(sp),
+                                 "lineage": {"initialization": {"model_safetensors_sha256": R.sha256_file(
+                                     sp / "model.safetensors")}}},
+         "initialization": {"run_config": {"path": "x", "sha256": C.sha256_text(text), "text": text}}}
+    got = DTD.stage_init(u, {})
+    assert got["run_config"]["sha256"] == C.sha256_text(text) and (sp / "config.json").read_text() == text
+    fin = tmp_path / "final"
+    fin.mkdir()
+    (fin / "config.json").write_text(text)
+    assert DTD.final_config_problems(u, fin) == []
+    saved = json.loads(text)
+    (fin / "config.json").write_text(json.dumps({**saved, "architectures": ["Qwen3Model"]}))
+    assert any("architectures" in x for x in DTD.final_config_problems(u, fin))
+    (fin / "config.json").write_text(text)
+    (sp / "config.json").write_text("{}")                  #: a student loaded with another config
+    assert any("not loaded" in x for x in DTD.final_config_problems(u, fin))
+    (sp / "config.json").unlink()                          #: a final restored onto a fresh pod: only its own config
+    assert DTD.final_config_problems(u, fin) == []
+    assert DTD.final_config_problems({"unit": "v", "config": {}, "initialization": {}}, fin) == []
+    two = {**u, "initialization": {"run_config": {}, "recurrent_config": {}}}
+    with pytest.raises(DTD.DriverError, match="two run configs"):
+        DTD.run_config_of(two)
+
+
+def test_the_shared_runner_checks_the_final_before_it_is_secured_and_before_every_evaluation():
+    import inspect
+    from stages.depth_merge import train_driver as DTD
+    from stages.single_operator_budget import train_driver as SD
+    src = inspect.getsource(SD.run_unit)
+    assert "final_check=None" in src and src.index("final_check(u, model)") < src.index("secure_final(")
+    assert "final_check=final_config_problems" in inspect.getsource(DTD.main)
+
+
+class _FakeTool:
+    """`relocate_dms_option_a`'s interface, over a temporary tree."""
+
+    def __init__(self, tmp: Path, files: dict, prefix: str):
+        self.TOMBSTONES = tmp / "tombstones.json"
+        self.TOMBSTONES.write_text(json.dumps({"tombstones": []}))
+        self.rec, self.files, self.ret = {"prefix": prefix, "files_sha256": files, "verified": True}, files, {
+            "products": {}}
+
+    def manifest(self, o):
+        return self.rec, dict(self.files)
+
+    def _retention(self, o):
+        return json.loads(json.dumps(self.ret))
+
+    def relay_check(self, rec, files):
+        return {"present": 0, "paths": len(files)}
+
+
+def test_a_relocation_whose_relay_removal_outran_its_records_settles_and_settles_once(tmp_path):
+    from stages.multi_operator_initialization import round2_relocate as RL
+    root = _root(tmp_path)
+    run = "moi_r2_train_20990101_000000"
+    rd = root / C.rel(C.LOGS / "runs" / run)
+    (rd / "evidence" / f"{W24}-s20260726").mkdir(parents=True)
+    local = tmp_path / "dev" / "final"
+    local.mkdir(parents=True)
+    (local / "model.safetensors").write_bytes(b"weights")
+    (local / "config.json").write_text("{}")
+    files = {k: C.sha256_file(local / k) for k in ("model.safetensors", "config.json")}
+    prefix = f"durable/stage1_multi_operator_initialization_r2/{W24}/{W24}-s20260726/final/abcd"
+    (rd / "evidence" / f"{W24}-s20260726" / "final.json").write_text(json.dumps({"prefix": prefix,
+                                                                                 "files_sha256": files}))
+    t = _FakeTool(tmp_path, files, prefix)
+    o = RL.obj(W24, run, root)
+    assert RL.settle(W24, run, root, t=t)["state"] == "NOT_FETCHED"
+    t.ret = {"products": {o["product"]: {"kept_on": "dev_box", "path": str(local), "readable": {"ok": True},
+                                         "relocated": {"from": "relay"}}}}
+    assert RL.settle(W24, run, root, t=t, relay_state={"present": 2})["state"] == "RELAY_COPY_PRESENT"
+    with pytest.raises(C.MOIError, match="no tombstone"):        #: gone from the relay with no record: never guessed
+        RL.settle(W24, run, root, t=t)
+    tid = RL.tombstone_id(o, files)
+    t.TOMBSTONES.write_text(json.dumps({"tombstones": [{"canonical_id": tid, "members": [
+        {"path": f"{prefix}/{k}", "sha256": v} for k, v in sorted(files.items())], "deletion": {"status": "PENDING"}}]}))
+    got = RL.settle(W24, run, root, t=t)
+    assert got["state"] == "SETTLED" and got["tombstone"] == tid
+    assert C.read_json(t.TOMBSTONES)["tombstones"][0]["deletion"]["status"] == "DELETED"
+    fin = C.read_json(root / C.rel(R2.finals_path(W24)))
+    assert fin["products"][o["product"]]["relocated"]["relay_copy"]["retired"] is True
+    t.ret = fin
+    assert RL.settle(W24, run, root, t=t)["state"] == "RETIRED"   #: idempotent
+    (local / "model.safetensors").write_bytes(b"other")
+    t.ret = {"products": {o["product"]: {"kept_on": "dev_box", "path": str(local), "readable": {"ok": True}}}}
+    with pytest.raises(C.MOIError, match="re-hash"):
+        RL.settle(W24, run, root, t=t)
+
+
+def test_the_parallel_audit_counts_each_way_at_its_worst_case():
+    from stages.multi_operator_initialization import round2_parallel as P
+    n = P.needs()
+    w = P.ways(n)
+    sp = [v["save_point"] for v in n.values()]
+    assert w["independent"]["peak_bytes"] == sum(v["session_need"] for v in n.values())
+    assert w["serialized_swaps"]["peak_bytes"] == sum(sp) + max(sp) + max(v["margin"] for v in n.values()) + sum(
+        v["archive"] for v in n.values())
+    assert w["first_save_point_only"]["full_recovery"] is False
+    G = 2 ** 30
+    tree = {"durable/stage1_multi_operator_initialization_rmos/x/model.safetensors": {"oid": "a", "size": 8 * G},
+            "durable/stage1_multi_operator_initialization_r2/w/init/model.safetensors": {"oid": "b", "size": 3 * G},
+            "permanent_controls/c/model.safetensors": {"oid": "c", "size": 2 * G},
+            "durable/stage1_multi_operator_initialization/h/init/model.safetensors": {"oid": "d", "size": 4 * G},
+            "copy/of/h": {"oid": "d", "size": 4 * G}}             #: a kept object another path also names
+    doc = P.audit(live=False, tree=tree, relay_live={"headroom_bytes": 45 * G, "headroom_gib": 45.0},
+                  dev={"free_bytes": 30 * G, "free_gib": 30.0}, transport={"lfs_bytes": 0})
+    assert doc["relay_holdings_gib"] == {"moi_kept": 8.0, "training_input": 3.0, "other": 6.0}
+    assert doc["capacity_gib"]["after_relocating_moi_kept"] == 53.0
+    assert not doc["ways"]["independent"]["fits_now"] and doc["ways"]["independent"]["full_recovery"]

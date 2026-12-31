@@ -234,6 +234,23 @@ def recurrent_binding(d: dict, arm: str, rec: dict | None, root: Path = REPO) ->
     return ref, ex
 
 
+def run_config_binding(d: dict, arm: str, root: Path = REPO) -> dict | None:
+    """A stock arm's run config: the config its design binds as the one the unit is LOADED with for training,
+    resumption and evaluation (``arms.<arm>.stock_config``: path, sha256), its text checked by sha256; None for an arm
+    whose design binds none (its init's own config.json is then the run config, as before). The init's saved
+    config.json may differ from it (a saved child's fields): the pod writes this text over it (`train_driver.
+    stage_init`), exactly as a recurrent arm's config, so no loader's implicit correction decides what runs."""
+    ref = (d["arms"].get(arm) or {}).get("stock_config")
+    if not isinstance(ref, dict):
+        return None
+    p = Path(root) / ref["path"]
+    if not p.is_file() or sha256_file(p) != ref["sha256"]:
+        raise PlanError(f"{arm}: {ref.get('path')} is not the stock config the design binds")
+    return {"path": ref["path"], "sha256": ref["sha256"], "text": p.read_text(),
+            "role": "the config the unit is loaded with (training, resumption, evaluation), written over the init's "
+                    "saved config.json on the pod"}
+
+
 def arm_module_output(d: dict, arm: str, root: Path = REPO, *, expected: bool = False) -> tuple[dict, dict] | None:
     """The module-output term an arm's OWN design registers for it (``arms.<arm>.module_output.config``; MOS,
     2026-12-26) with its coefficient, and the coefficient's binding for the plan; None for an arm without one. The
@@ -383,6 +400,10 @@ def derive(arm: str, init_record: Path | None, root: Path = REPO, design: str | 
                 a["initialization"]["recurrent_config"] = {"path": ref["path"], "sha256": ref["sha256"],
                                                            "text": text}
                 a["initialization"]["execution"] = ex
+            else:
+                run = run_config_binding(d, arm, root)
+                if run is not None:                  #: a stock arm whose design binds the config it is LOADED with
+                    a["initialization"]["run_config"] = run
             if arm == "depth_loop_hidden":
                 c["loss"]["hidden_state"] = copy.deepcopy(d["hidden_state"]["config"])
             elif arm_hidden_state(d, arm) is not None:

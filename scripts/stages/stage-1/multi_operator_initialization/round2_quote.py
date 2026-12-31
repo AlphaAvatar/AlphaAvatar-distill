@@ -320,14 +320,17 @@ def storage(root: Path = C.REPO, relay_live: dict | None = None, dev: dict | Non
     #: the prep session's evidence, once adopted, is on the dev box already (in its live free space)
     prep_written = all((Path(root) / C.rel(R2.adopted_path(a))).is_file() for a in names)
     evid = int(((0.0 if prep_written else EVIDENCE_BOUND_GIB["prep"]) + EVIDENCE_BOUND_GIB["train"] * len(names)) * GIB)
-    dev_need = sum(fin.values()) + evid
+    #: a relocation downloads the final beside nothing else: its partial copy is the final's size until the rename
+    migration_temp = max(fin.values())
+    dev_need = sum(fin.values()) + evid + migration_temp
     dev_after = {a: sum(fin[b] for b in names[:i + 1]) for i, a in enumerate(names)}
     out = {"bytes": {"inits_bf16": init, "prep_need": prep_need, "per_arm_need": need, "finals_fp32": fin,
                      "relay_peak_per_session": relocated, "relay_peak": seq, "relay_after_round": init,
                      "relay_peak_if_finals_stayed": init + max(need[a] + sum(fin[b] for b in names[:i])
                                                                for i, a in enumerate(names)),
                      "dev_box_finals_after_each": dev_after, "dev_box_need": dev_need,
-                     "dev_box_evidence_bound": evid, "kept_on_relay_if_never_moved": kept_on_relay},
+                     "dev_box_evidence_bound": evid, "dev_box_migration_temp": migration_temp,
+                     "kept_on_relay_if_never_moved": kept_on_relay},
            "gib": {"prep_need": round(prep_need / GIB, 2), "per_arm_need": {a: round(v / GIB, 2) for a, v in need.items()},
                    "relay_peak": round(seq / GIB, 2), "relay_after_round": round(init / GIB, 2),
                    "relay_peak_if_finals_stayed": round((init + max(need[a] + sum(fin[b] for b in names[:i])

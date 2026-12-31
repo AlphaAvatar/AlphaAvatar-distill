@@ -929,7 +929,8 @@ def final_identity(name: str, out: Path, ev_unit: Path, plan: dict, row: dict) -
 
 
 def run_unit(u: dict, *, out: Path, record: dict, dur: dict, prefix_root: str, snap: Path, a, attempt: str,
-             mark, save, plan: dict | None = None, stage_init=None, start_gate=None, barrier=None) -> None:
+             mark, save, plan: dict | None = None, stage_init=None, start_gate=None, barrier=None,
+             final_check=None) -> None:
     from stages.single_operator_budget import completion as CP
     name, cfg, arm, seed = u["unit"], u["config"], u["arm"], int(u["seed"])
     if CP.unit_name(arm, seed) != name:
@@ -998,6 +999,14 @@ def run_unit(u: dict, *, out: Path, record: dict, dur: dict, prefix_root: str, s
         if model is None:
             model = train_unit(u, row, ev_unit, out_dir, unit_prefix, dur, a, snap, mark, save, stage_init,
                                env=trainer_env(plan), start_gate=start_gate, barrier=barrier)
+        if final_check is not None:
+            #: optional (a study's own check of the final's saved config against what the unit was loaded with):
+            #: refused before the final is made durable or evaluated
+            bad = final_check(u, model)
+            row["final_check"] = {"problems": bad}
+            if bad:
+                save()
+                raise DriverError(f"{name}: the final is not the unit's run configuration: {bad}")
         secure_final(name, model, out_dir, cfg, ev_unit, unit_prefix, dur, row,
                      formula_bytes=(u.get("bytes") or {}).get("final"), alert=mark, deadline=deadline)
     else:
@@ -1029,6 +1038,10 @@ def run_unit(u: dict, *, out: Path, record: dict, dur: dict, prefix_root: str, s
             model = final_here(out_dir, cfg, steps)
         if model is None or R.sha256_file(model / "model.safetensors") != want:
             raise DriverError(f"{name}: the weights on this pod are not the final record's {want[:12]}")
+        if final_check is not None:
+            bad = final_check(u, model)
+            if bad:
+                raise DriverError(f"{name}: the final to evaluate is not the unit's run configuration: {bad}")
         return model
     # 5. each set to completion against the final
     entry = {"arm": arm, "seed": seed, "unit": name}

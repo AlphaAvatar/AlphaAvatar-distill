@@ -77,7 +77,7 @@ SCRIPTS = tuple(f"scripts/stages/stage-1/multi_operator_initialization/{n}" for 
     "recal_driver.py", "recal_analysis.py", "takeover.py", "robust_recipe.py", "compat_tree.py",
     #: round 2 (2026-12-30)
     "round2.py", "round2_structure.py", "round2_calibration.py", "r2_prep_driver.py", "round2_analysis.py",
-    "round2_quote.py", "round2_bytes.py", "round2_relocate.py")) + tuple(
+    "round2_quote.py", "round2_bytes.py", "round2_relocate.py", "round2_parallel.py")) + tuple(
     f"scripts/stages/stage-1/module_output_supervision/{n}" for n in (
         "__init__.py", "common.py", "design.py", "plans.py", "driver.py", "diagnostic.py", "numerics_resources.py",
         "analysis.py", "launch.py")) + (

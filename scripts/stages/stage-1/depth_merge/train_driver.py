@@ -151,18 +151,62 @@ def read_authorization(path, arm: str):
         raise DriverError(f"the artifact read names kind {got!r}; its loader was chosen for {kind!r}")
     return L, kind, auth
 
-def write_recurrent_config(u: dict, student_path: Path) -> dict:
-    """The plan's recurrent config text over the base's ``config.json`` (atomically), checked by sha256."""
+#: the configs a plan binds as what a unit is LOADED with, each written over the init's saved config.json: a recurrent
+#: arm's (`plan.recurrent_binding`) and a stock arm's whose design binds one (`plan.run_config_binding`)
+RUN_CONFIG_KEYS = ("recurrent_config", "run_config")
+#: what the final's saved config must keep from the run config (`final_config_problems`)
+FINAL_CONFIG_FIELDS = ("architectures", "model_type", "num_hidden_layers", "hidden_size", "intermediate_size",
+                       "num_attention_heads", "num_key_value_heads", "head_dim", "vocab_size", "tie_word_embeddings",
+                       "layer_to_block")
+
+
+def run_config_of(u: dict) -> tuple[str, dict] | None:
+    """``(key, binding)`` of the run config the unit's plan binds, or None (the init's own config.json runs)."""
+    got = [(k, u["initialization"][k]) for k in RUN_CONFIG_KEYS if k in (u.get("initialization") or {})]
+    if len(got) > 1:
+        raise DriverError(f"{u['unit']}: the plan binds two run configs ({[k for k, _ in got]})")
+    return got[0] if got else None
+
+
+def write_recurrent_config(u: dict, student_path: Path, key: str = "recurrent_config") -> dict:
+    """The plan's run config text (``key``: the recurrent config, or a stock arm's run config) over the base's
+    ``config.json`` (atomically), checked by sha256."""
     from stages.teacher_parent_initialization import relay as R
-    rc = u["initialization"]["recurrent_config"]
+    rc = u["initialization"][key]
     dest = Path(student_path) / "config.json"
     tmp = dest.with_name(".config.json.partial")
     tmp.write_text(rc["text"])
     os.replace(tmp, dest)
     got = R.sha256_file(dest)
     if got != rc["sha256"]:
-        raise DriverError(f"{u['unit']}: the recurrent config written hashes to {got[:12]}, the plan's {rc['sha256'][:12]}")
+        raise DriverError(f"{u['unit']}: the {key} written hashes to {got[:12]}, the plan's {rc['sha256'][:12]}")
     return {"config": str(dest), "sha256": got, "from": rc["path"]}
+
+
+def final_config_problems(u: dict, model_dir: Path) -> list[str]:
+    """Why the final's saved config is not the run config the plan binds (empty when it is, or when the plan binds
+    none): the unit's student config.json is the bound text (sha256), and the final's config.json keeps its class,
+    type and geometry (`FINAL_CONFIG_FIELDS`) -- checked here, before any evaluation reads the final, never assumed
+    from the saving library's own rewriting."""
+    rc = run_config_of(u)
+    if rc is None:
+        return []
+    from stages.teacher_parent_initialization import relay as R
+    key, ref = rc
+    bad = []
+    student = Path(u["config"]["student_path"]) / "config.json"
+    #: a student staged on this pod (it trained here) was loaded with the bound text; a final restored onto a fresh
+    #: pod for its evaluation has no student here, and only the final's own config is read
+    if student.is_file() and R.sha256_file(student) != ref["sha256"]:
+        bad.append(f"{u['unit']}: the student was not loaded with the plan's {key} ({student})")
+    p = Path(model_dir) / "config.json"
+    if not p.is_file():
+        return bad + [f"{u['unit']}: the final has no config.json"]
+    want, got = json.loads(ref["text"]), json.loads(p.read_text())
+    diff = [k for k in FINAL_CONFIG_FIELDS if (k in want or k in got) and want.get(k) != got.get(k)]
+    if diff:
+        bad.append(f"{u['unit']}: the final's config differs from the plan's {key} in {diff}")
+    return bad
 
 
 def stage_init(u: dict, dur: dict) -> dict:
@@ -177,8 +221,9 @@ def stage_init(u: dict, dur: dict) -> dict:
         got = {"path": str(w.parent), "from": "already staged on this pod, re-hashed", "utc": TD.utc()}
     else:
         got = TD.fetch_init(u, dur)
-    if "recurrent_config" in u["initialization"]:
-        got["recurrent_config"] = write_recurrent_config(u, Path(u["config"]["student_path"]))
+    rc = run_config_of(u)
+    if rc is not None:                          #: the recurrent config, or a stock arm's bound run config
+        got[rc[0]] = write_recurrent_config(u, Path(u["config"]["student_path"]), rc[0])
     return got
 
 
@@ -413,7 +458,8 @@ def main(argv=None) -> int:
                                                                  "gpu": a.barrier_gpu, "attempt": a.attempt}
         for u in us:
             SD.run_unit(u, out=out, record=record, dur=dur, prefix_root=prefix_root, snap=snap, a=a, attempt=attempt,
-                        mark=mark, save=save, plan=plan, stage_init=stage_init, start_gate=gate, barrier=barrier)
+                        mark=mark, save=save, plan=plan, stage_init=stage_init, start_gate=gate, barrier=barrier,
+                        final_check=final_config_problems)
         record["completion"] = CP.session(out, arm, write_records=True, plan=plan)
         save()
         if not a.units and not record["completion"]["complete"]:

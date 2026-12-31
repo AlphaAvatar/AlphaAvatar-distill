@@ -118,6 +118,76 @@ def obj(arm: str, run_id: str, root: Path = C.REPO) -> dict:
             "retire_problems": (lambda: release_problems(arm, run_id, root=root))}
 
 
+def tombstone_id(o: dict, files: dict) -> str:
+    """The tombstone id the tool writes for ``o`` (`relocate_dms_option_a.retire`)."""
+    return f"{o['tombstone_prefix']}_{files[o['weights']][:16]}"
+
+
+def settle(arm: str, run_id: str, root: Path = C.REPO, *, t=None, relay_state: dict | None = None) -> dict:
+    """The relocation's state re-established from what exists, idempotently -- the dev box's copy re-hashed against
+    the sealed manifest, the finals record, the tombstone, the LIVE relay listing of the object's paths -- and, when
+    an earlier ``retire`` removed the relay copy but stopped before writing its records, those records completed:
+
+    * ``RETIRED``: the finals record already says so; nothing changes.
+    * ``NOT_FETCHED``: no verified dev-box entry; ``fetch`` comes first (the tool's own fetch is idempotent).
+    * ``RELAY_COPY_PRESENT``: the relay still lists the object's paths; ``retire`` removes them (tombstone first).
+    * ``SETTLED``: the relay lists none of them, the tombstone for exactly these bytes exists and the dev box's copy
+      re-hashes to the manifest: the removal happened -- the tombstone's deletion and the finals record are written
+      as DELETED / retired (``settled``), with the evidence read.
+    * refused (``MOIError``): the dev box's copy does not re-hash, or the relay copy is gone with no tombstone of
+      these bytes -- reported, never guessed."""
+    t = t or tool()
+    o = obj(arm, run_id, root)
+    rec, files = t.manifest(o)
+    ret = t._retention(o)
+    entry = (ret.get("products") or {}).get(o["product"]) or {}
+    rc = (entry.get("relocated") or {}).get("relay_copy") or {}
+    if isinstance(rc, dict) and rc.get("retired"):
+        return {"state": "RETIRED", "tombstone": rc.get("tombstone")}
+    if entry.get("kept_on") != "dev_box" or not (entry.get("readable") or {}).get("ok"):
+        return {"state": "NOT_FETCHED"}
+    here = {k: C.sha256_file(Path(entry["path"]) / k) for k in files}
+    if here != files:
+        raise C.MOIError(f"{arm}: the dev box's copy does not re-hash to the sealed manifest; nothing is settled")
+    live = relay_state if relay_state is not None else t.relay_check(rec, files)
+    if int(live.get("present") or 0) > 0:
+        return {"state": "RELAY_COPY_PRESENT", "relay": live}
+    tid = tombstone_id(o, files)
+    tdoc = C.read_json(t.TOMBSTONES)
+    tomb = next((x for x in tdoc["tombstones"] if x.get("canonical_id") == tid), None)
+    members = [{"path": f"{rec['prefix']}/{k}", "sha256": v} for k, v in sorted(files.items())]
+    if tomb is None or tomb.get("members") != members:
+        raise C.MOIError(f"{arm}: the relay lists none of {rec['prefix']}'s paths and no tombstone {tid} records these "
+                         "bytes: reported, never guessed")
+    now = C.utc()
+    if (tomb.get("deletion") or {}).get("status") != "DELETED":
+        att = [*((tomb.get("deletion") or {}).get("attempts") or []),
+               {"utc": now, "verified_absent": True, "relay_paths_present_after": 0, "by": "settle (live listing)"}]
+        tomb.update(deleted_utc=tomb.get("deleted_utc") or now,
+                    deletion={**(tomb.get("deletion") or {}), "status": "DELETED", "attempts": att})
+        t.TOMBSTONES.write_text(__import__("json").dumps(tdoc, indent=1, ensure_ascii=False) + "\n")
+    entry.setdefault("relocated", {})["relay_copy"] = {
+        "retired": True, "tombstone": tid, "utc": now,
+        "settled": {"rule": "the relay listed none of the object's paths, the tombstone of these bytes existed and "
+                            "the dev box's copy re-hashed to the sealed manifest", "relay": live, "local_sha256": here}}
+    ret["checked_utc"] = now
+    rp = Path(root) / C.rel(R2_finals_path(arm))
+    rp.parent.mkdir(parents=True, exist_ok=True)
+    rp.write_text(__import__("json").dumps(ret, indent=1) + "\n")
+    log_p = Path(root) / RECORD
+    log = C.read_json(log_p) if log_p.is_file() else {"schema": "aadistill.stage1.multi_operator_initialization."
+                                                               "round2_relocation/v1", "decision": DECISION,
+                                                     "objects": {}}
+    log.setdefault("objects", {}).setdefault(arm, {})["settled"] = {"utc": now, "tombstone": tid, "relay": live}
+    C.write_json(log_p, log)
+    return {"state": "SETTLED", "tombstone": tid}
+
+
+def R2_finals_path(arm: str) -> Path:
+    from stages.multi_operator_initialization import round2 as R2
+    return R2.finals_path(arm)
+
+
 def finals_entry(arm: str, root: Path = C.REPO) -> dict:
     """Where ``arm``'s final is kept now, as its finals record says (the one place a reader resolves it): ``kept_on``
     (relay or dev box), the dev-box path or the relay prefix, and the files' sha256."""
@@ -148,9 +218,16 @@ def main(argv=None) -> int:
         doc["release_problems"] = {a.arm: release_problems(a.arm, a.run_id)}
         print(C.dumps(doc))
         return 0 if not doc["release_problems"][a.arm] and doc["fits"] else 1
-    out = t.fetch(objs) if a.cmd == "fetch" else t.retire(objs)
-    print(C.dumps(out))
-    return 0
+    if a.cmd == "fetch":
+        print(C.dumps(t.fetch(objs)))
+        return 0
+    #: retire is resumable: the state is re-established first (`settle`); only a copy the relay still lists is removed
+    st = settle(a.arm, a.run_id, t=t)
+    if st["state"] == "RELAY_COPY_PRESENT":
+        t.retire(objs)
+        st = settle(a.arm, a.run_id, t=t)
+    print(C.dumps(st))
+    return 0 if st["state"] in ("RETIRED", "SETTLED") else 1
 
 
 if __name__ == "__main__":

@@ -358,7 +358,13 @@ def _run(tmp: Path, monkeypatch, arm: str, out: Path, resume: Path | None = None
         seen.append({"config_json": json.loads((Path(cfg["student_path"]) / "config.json").read_text()),
                      "hidden": cfg["loss"].get("hidden_state"), "stage": cfg["stage"], "resume": resume,
                      "resumed_from": latest.read_text().strip() if latest.is_file() else None})
-        return inner(cfg_path, resume=resume, deadline_s=deadline_s, log=log)
+        rc = inner(cfg_path, resume=resume, deadline_s=deadline_s, log=log)
+        #: a real trainer saves the config of the model it loaded beside the final weights (the driver checks it:
+        #: `depth_merge.train_driver.final_config_problems`)
+        final = Path(cfg["out_dir"]) / "checkpoints" / f"step_{int(cfg['schedule']['total_steps']):06d}" / "model"
+        if final.is_dir():                         #: a trainer stopped before its last step saved no final
+            shutil.copyfile(Path(cfg["student_path"]) / "config.json", final / "config.json")
+        return rc
     monkeypatch.setattr(AU, "train", train)
     from stages.depth_recurrence import engine_check as EC
 

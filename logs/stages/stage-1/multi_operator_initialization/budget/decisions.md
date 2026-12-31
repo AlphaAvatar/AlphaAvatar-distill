@@ -645,3 +645,32 @@
   short $65.6319 (project cap >= $1,700.6319, balance + $65.575). Relay 12.56 GiB spare with the finals relocated;
   dev box 3.03 GiB spare after the three finals and the tool's reserve.
 - Not authorized and not done: any moi_r2_train grant or session, a top-up, a cap raise, a main merge.
+
+## 2026-12-31 (UTC, second review) -- three-pod parallel training decided, conditional on worst-case storage; the condition fails at $0: stopped at the review point; two $0 fixes done
+
+- Decided by the maintainer (second review of 2026-12-31; the top-up done): the frozen inits, lambdas and exclusions
+  accepted (no rebuild, no recalibration, no science change); the formal trainings of W24, W16 and D24 at once on three
+  independent single-L40S pods coordinated by one controlling session (no multi-GPU pod, no DDP); a scoped exception
+  to one-billing-resource-at-a-time for these three only (one active pod per candidate); project cap to $1,705; need
+  $87.4881 (caps $28.7668 / $25.8723 / $29.8490, each + $1.00 reserve); retries inside each candidate's own cap. Launch
+  only when, among others, the parallel storage plan's WORST-CASE peak fits without paid storage, without deleting
+  research objects and with full recovery; otherwise stop and report the gap.
+- $0 fixes done: (1) the run configuration bound end to end -- `depth_merge.plan.run_config_binding` binds a stock arm's
+  loading config (`initialization.run_config`), `train_driver.stage_init` writes it (as the recurrent config), the
+  final's saved config checked before it is secured and before every evaluation (`final_config_problems` through the
+  shared runner's optional `final_check`), `round2.run_config_problems` binds it to the structure and the calibration;
+  W24 / W16 formal plans re-derived with only `run_config` added, D24 unchanged, inits untouched. (2)
+  `round2_relocate.settle`: a retire whose relay removal outran its records completes them from the dev box's
+  re-hashed copy, the manifest, the tombstone and the live listing (idempotent; refuses when nothing proves it); the
+  dev-box plan counts the relocation's temporary space.
+- Storage audit (`results/moi_round2_parallel_storage.json`, live 10:31Z): relay 45.20 GiB free (a free account's
+  private quota, shared with `aadistill-transport`'s 5.55 GiB); MOI's kept relay objects 15.08 GiB (relocatable,
+  place only); dev box 29.65 GiB free (shared). Worst-case peaks: independent rotations 97.44 GiB (short 52.24; 37.16
+  after relocating MOI's kept objects); one global swap at a time 64.42 GiB (short 19.22; 4.13 after relocating, and it
+  needs a new cross-pod allocator); first save point only 54.84 GiB (fits after relocating but NOT full recovery). The
+  launcher's account check also refuses a second concurrent pod today, and concurrent issues need an atomic budget
+  reservation: neither is built.
+- Not done: no moi_r2_train grant written (the cap raise to $1,705 takes effect with it), no issue, no pod. Live 10:50Z:
+  balance $101.9131, committed $1,613.138, no pod, no volume. Options for the maintainer (ROUND2_PREPARATION.md 13.6):
+  A $0 relocation of MOI's kept objects + a decision on >= 4.13 GiB of other stages' objects, then the cross-pod
+  allocator; B paid relay storage, independent rotations; C the sequential schedule.

@@ -2176,8 +2176,8 @@ STAGE_1 = [
                 "2026-12-30 (Q24 + MOS the ~2B baseline); round 2 redirected 2026-12-30 (the ~1B proposal "
                 "superseded): three ~1.66B candidates W24 / W16 / D24 from the untrained Q24 init; accepted in the "
                 "2026-12-31 review; moi_r2_prep COMPLETE in two attempts ($1.5476, kind closed): lambda 1.4 / 2.4 / "
-                "5.0 frozen with FFN exclusions, formal plans derived; the formal training READY_FOR_REVIEW (no "
-                "training grant)"),
+                "5.0 frozen with FFN exclusions, formal plans derived; the second review's three-pod parallel "
+                "training stopped at the review point on a worst-case storage gap (nothing issued)"),
         title="Multi-operator initialization: how width and depth share the parameter deletion at a fixed budget",
         question=("With the final parameter budget fixed, how should width (the existing attention + FFN initialization) "
                   "and depth (U-FL's uniform selection, previous-kept fill and recurrent sharing) share the deletion?"),
@@ -2206,6 +2206,9 @@ STAGE_1 = [
             E("logs/stages/stage-1/multi_operator_initialization/results/moi_round2_quote.json",
               "round 2's three candidates' trainings priced by the launcher from their measured engineering steps, "
               "with funding and storage (live read 2026-12-31T09:31Z)", field="authorizes", equals="nothing"),
+            E("logs/stages/stage-1/multi_operator_initialization/results/moi_round2_parallel_storage.json",
+              "round 2's parallel-training storage audit: the relay and dev box live, each way's worst-case peak and gap",
+              field="authorizes", equals="nothing"),
             E("logs/stages/stage-1/multi_operator_initialization/results/moi_round2_calibration.json",
               "round 2's prep session adopted: per candidate its init record, outliers, lambda and engineering, every "
               "record checked", field="authorizes", equals="nothing"),
@@ -2230,7 +2233,9 @@ STAGE_1 = [
                    "superseded; W24, W16 and D24 from the untrained Q24 init, three pairs; $0 preparation only)",
                    "the maintainer's review of 2026-12-31 (the candidates and statistics accepted; the calibration "
                    "evidence's integrity, resume and engineering repaired at $0; moi_r2_prep authorized at $2.8576 + "
-                   "$1.00; sequential single-L40S training W24 -> W16 -> D24 with each final relocated to the dev box)"],
+                   "$1.00; sequential single-L40S training W24 -> W16 -> D24 with each final relocated to the dev box)",
+                   "the maintainer's second review of 2026-12-31 (three independent single-L40S pods in parallel, cap "
+                   "$1,705, conditional on a worst-case storage fit at $0: the condition fails; stopped at review)"],
         canonical_log_destination="logs/stages/stage-1/multi_operator_initialization",
         classification_reason=(
             "Stage 1 by subject: a structural initialization composed of the width and depth operators (AGENTS.md "
