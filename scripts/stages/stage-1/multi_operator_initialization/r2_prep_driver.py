@@ -28,28 +28,38 @@ persistent outliers by the registered rule and -- when it has any -- the robust 
    start is what its record says); (c) the saved file equals the start sliced at the start-coordinate selection (the
    bytes are the slicing). Reload under the candidate's config (recurrent or stock): every parameter once, a finite
    forward, the module-output layout resolved against the teacher.
-4. **Durable**: the weights, config and slicing record to the relay, re-downloaded and re-hashed, then
-   ``<arm>/init_record.json`` COMPLETE (`round2.record_problems` finds nothing but the smoke check).
+4. **Durable, per candidate before the next is built**: the weights, config and slicing record to the relay through
+   the training driver's watched copy (`teacher_parent_initialization.train_driver.secure_copy`: no overwrite of other
+   bytes, a stalled verifying download re-run, every file re-downloaded and re-hashed against the build's sha256),
+   then ``<arm>/init_record.json`` COMPLETE (`round2.record_problems` finds nothing but the smoke check). A later
+   candidate's failure leaves the earlier ones durable; a rebuild of the same candidate is the same bytes at the same
+   content-addressed prefix (the relay sends nothing it holds: no second object, no second booking).
 5. **vLLM smoke** at the formal context (the recurrent plugin for D24), bound to the weights.
 6. **Full-term passes** (``<arm>/calibration/full/step_<n>.json``): the student in fp32 under the candidate's config,
    the teacher in bf16, the trainer with the candidate's EXPECTED unit config (MOS's engineering weight in the config
    only; every term built); per registered batch (its blocks re-derived and refused unless MOS's) MOS's
    `driver.gradient_passes` -- ``bb`` (0.25 CE + KD) and ``xx`` (the whole term), pre-clip, every optimizer step
-   refused; the parameters' fingerprint unchanged.
-7. **Outliers** (``<arm>/calibration/outliers.json``): the registered rule on the full records' term errors
-   (`round2_calibration.analyze_arm`, the same function the dev box freezes with).
+   refused; the parameters' fingerprint before and after each batch's passes the session's. Each record is checked
+   when written (`round2_calibration.batch_problems`, the dev box's check) and refused at once if it is not a valid
+   measurement.
+7. **Outliers** (``<arm>/calibration/outliers.json``): the registered rule on the checked full records' term errors
+   (`round2_calibration.outlier_reading`, the function the dev box adopts and freezes with).
 8. **Robust passes** (``<arm>/calibration/robust/step_<n>.json``, only when step 7 finds persistent outliers): the same
-   passes with the set's terms not built, each record carrying the layout it was built on.
-9. **Engineering**: real AdamW steps on throwaway copies, MOS's typical and worst-case cases, the candidate's objective
-   at the engineering weight: step seconds, peaks, least free device memory; an out-of-memory error is that case's
-   recorded status.
+   passes with the set's terms not built (a real backward of the robust objective), the trainer's layout refused unless
+   it is the derived one; then the coefficient (`round2_calibration.analyze_arm`).
+9. **Engineering**: real AdamW steps on throwaway copies (the persisted init is only read, and re-hashed after),
+   MOS's typical and worst-case cases, the candidate's OWN objective -- its set and its lambda from step 8, the
+   weight its formal training will use: step seconds, loss, gradient norm, device peaks, least free device memory; an
+   out-of-memory error is that case's recorded status. Checked by `engineering_problems` (round 1's
+   `prep_driver.engineering_problems` plus the candidate's identity, objective and numerics).
 
 ``--resume`` takes over an earlier attempt's secured evidence first (`takeover.take_over`, the experiment's one
 implementation: the launcher's ``.tgz`` with its manifest, its directory, or the session directory holding it). A
-taken-over record is reused only when it was made by a run of the verified chain under THIS tree's identity: a legal
-init record (its init fetched back from its verified relay copy, `prep_driver.local_init`), a batch record of the same
-identity, layout and starting fingerprint. ``report.json`` is written on every path; COMPLETE only when every
-candidate's every step is.
+taken-over record is reused only when it passes the check a new one must pass: a legal init record of the verified
+chain (its init fetched back from its verified relay copy, `prep_driver.local_init`), a smoke record bound to its
+weights, each batch record on its own (`round2_calibration.batch_problems` under THIS attempt's identity, chain and
+fingerprint -- an invalid batch is measured again, alone), an engineering record (`engineering_problems`).
+``report.json`` is written on every path; COMPLETE only when every candidate's every step is.
 """
 from __future__ import annotations
 
@@ -57,8 +67,10 @@ import argparse
 import copy
 import gc
 import json
+import math
 import os
 import shutil
+import statistics
 import sys
 import time
 import traceback
@@ -72,15 +84,16 @@ for _p in ("src", "scripts", "scripts/stages/stage-1", "scripts/stages/stage-0/c
 
 from stages.multi_operator_initialization import common as C  # noqa: E402
 from stages.multi_operator_initialization import round2 as R2  # noqa: E402
+from stages.multi_operator_initialization import round2_calibration as RC  # noqa: E402
 from stages.multi_operator_initialization import round2_structure as R2S  # noqa: E402
 
 KIND = R2.KINDS["prep"]
 #: the custom kind's arm label (`depth_merge.session.CustomKind.arm`): the session serves all three candidates
 LABEL = "moi_r2"
-REPORT_SCHEMA = "aadistill.stage1.multi_operator_initialization.r2_prep_report/v2"
+REPORT_SCHEMA = "aadistill.stage1.multi_operator_initialization.r2_prep_report/v3"
 RESTORED_SCHEMA = "aadistill.stage1.multi_operator_initialization.r2_prep_restored/v1"
-STEP_SCHEMA = "aadistill.stage1.multi_operator_initialization.r2_calibration_step/v1"
-ENGINEERING_SCHEMA = "aadistill.stage1.multi_operator_initialization.r2_engineering/v1"
+STEP_SCHEMA = RC.STEP_SCHEMA                        #: one owner: what the dev box checks is what the pod writes
+ENGINEERING_SCHEMA = "aadistill.stage1.multi_operator_initialization.r2_engineering/v2"
 SLICING_SCHEMA = "aadistill.stage1.multi_operator_initialization.r2_slicing/v1"
 GIB = 2 ** 30
 IMPLEMENTATION_FILES = ("src/aadistill/training/module_output.py", "src/aadistill/training/module_outliers.py",
@@ -153,6 +166,10 @@ def resource_plan(root: Path = C.REPO) -> dict:
         "build_teacher_load": {"fetched_files_page_cache": fetch, "teacher_bfloat16_on_host": v["teacher_bf16_bytes"]},
         "build_save_and_gates": {"fetched_files_page_cache": fetch, "built_state_dict_on_host": init,
                                  "saved_inits_page_cache": inits},
+        #: each candidate made durable right after its gates, before the next is built (the teacher on the device):
+        #: its verifying download's page cache in place of the freed state dict (the temporary copy is removed)
+        "build_persist": {"fetched_files_page_cache": fetch, "saved_inits_page_cache": inits,
+                          "verifying_download_page_cache": init},
         "vllm_smoke": {"fetched_files_page_cache": fetch, "saved_inits_page_cache": inits,
                        "vllm_processes": v["vllm_smoke_host_bytes"]},
         "calibration_load": {"fetched_files_page_cache": fetch, "saved_inits_page_cache": inits,
@@ -167,7 +184,8 @@ def resource_plan(root: Path = C.REPO) -> dict:
     totals = {k: sum(s.values()) for k, s in stages.items()}
     peak = max(totals, key=totals.get)
     need = totals[peak] + v["margin_bytes"]
-    disk_peak = fetch + inits + init                 #: the fetched start and pack, every saved init, one verify copy
+    #: the fetched start and pack, every saved init, one verifying copy (the relay put's, removed after each candidate)
+    disk_peak = fetch + inits + init
     disk_need = disk_peak + v["disk_margin_bytes"]
     return {"inputs": x, "round2_sizes": {"init_bf16_max": init, "inits_bf16_sum": inits, "student_fp32_max": student,
                                           "trainable_fp32_max": trainable},
@@ -474,26 +492,41 @@ def build(arm: str, start: dict, teacher, root_rec: dict, work: Path, out: Path,
 
 # ---- 4. durable ----------------------------------------------------------------------------------------------------
 
-def persist(b: dict, out: Path, work: Path, run_id: str, status, root: Path = C.REPO, put=None) -> dict:
-    """Step 4: the candidate's products to the relay (``put`` for a test), each group verified by its re-downloaded
-    hashes; then its init record, written only when `round2.record_problems` finds nothing but the smoke check."""
-    from stages.teacher_parent_initialization import relay as R
-    put = put or (lambda payload, timeout_s: R.run_online("put", payload, timeout_s=timeout_s))
+def relay_prefix(arm: str, b: dict, root: Path = C.REPO) -> str:
+    """The candidate's init prefix: content-addressed by its slicing record (a rebuild of the same candidate is the same
+    prefix and the same bytes)."""
+    return f"{R2S.round2(root)['storage']['relay_prefix_root']}/{arm}/init/{b['mapping']['content_digest'][:16]}"
+
+
+def persist(b: dict, out: Path, work: Path, run_id: str, status, root: Path = C.REPO, copy_fn=None,
+            deadline: float | None = None) -> dict:
+    """Step 4: the candidate's products to the relay, each group through the training driver's watched copy
+    (``copy_fn`` for a test: `train_driver.secure_copy`'s signature) and verified by its re-downloaded hashes against
+    the build's; then its init record, written only when `round2.record_problems` finds nothing but the smoke check.
+    Every group's answer is in ``<arm>/records/relay.json`` whatever happened."""
+    from stages.teacher_parent_initialization import train_driver as TD
+    copy_fn = copy_fn or TD.secure_copy
     arm = b["arm"]
     a = R2.arms(root)[arm]
     prod = work / arm / "products"
     groups = {"init": {f"init/{k}": v for k, v in b["checkpoint"]["files_sha256"].items()},
               "mapping": {f"mapping/{k}": v for k, v in b["mapping"]["files_sha256"].items()}}
-    prefix = f"{R2S.round2(root)['storage']['relay_prefix_root']}/{arm}/init/{b['mapping']['content_digest'][:16]}"
+    prefix = relay_prefix(arm, b, root)
     relay = {}
     for name, files in groups.items():
         local = {k: prod / k for k in files}
+        got = {k: C.sha256_file(v) for k, v in local.items()}
+        if got != files:
+            raise DriverError(f"{arm}: the local {name} files hash to {got}, not the build's {files}")
         nbytes = sum(q.stat().st_size for q in local.values())
-        res = put({"files": {k: str(v) for k, v in local.items()}, "prefix": prefix,
-                   "message": f"MOI round 2 {arm} {run_id}: {name}", "scratch": str(work)},
-                  max(3600.0, nbytes / 2.6e6 * 1.25 + 600))
-        relay[name] = res
-        if not (res.get("verified") is True and res.get("files_sha256") == files):
+        res = copy_fn(local, prefix, dict(files), nbytes=nbytes, d=TD.DURABILITY, scratch=work,
+                      message=f"MOI round 2 {arm} {run_id}: {name}", end_by=deadline)
+        relay[name] = {**{k: res.get(k) for k in ("relay", "prefix", "files_sha256", "bytes", "uploaded", "present",
+                                                  "downloaded_sha256", "verify_tries", "upload_seconds",
+                                                  "verify_seconds", "outcome", "error", "refused", "foreign")
+                          if k in res}, "verified": res.get("verified") is True}
+        if not (res.get("verified") is True and res.get("files_sha256") == files and
+                (res.get("downloaded_sha256") or files) == files):
             C.write_json(out / arm / "records" / "relay.json", relay)
             raise DriverError(f"{arm}: the relay copy of {name} is not its manifest verified: {str(res)[:600]}")
         status.mark(f"RELAY_OK:{arm}:{name}")
@@ -564,9 +597,9 @@ def unit_config(arm: str, weight: float, excluded: dict | None, *, student_path:
     cfg.pop("lineage", None)
     mo = {k: v for k, v in cfg["loss"]["module_output"].items() if k not in ("excluded_terms", "diagnose_excluded")}
     mo["weight"] = float(weight)
-    if excluded:
-        mo.update(excluded_terms={p: sorted(int(x) for x in v) for p, v in excluded.items() if v},
-                  diagnose_excluded=True)
+    ex = RC.excluded_of(excluded)                    #: ``{point: []}`` excludes nothing: the full term
+    if ex:
+        mo.update(excluded_terms=ex, diagnose_excluded=True)
     cfg["loss"]["module_output"] = mo
     cfg["checkpoint"] = {**cfg["checkpoint"], "save_every": 0}
     cfg["intervals"] = {**cfg["intervals"], "eval_every": 0}
@@ -581,7 +614,8 @@ def load_env(arm: str, rec: dict, fetched: dict, work: Path, device: str, teache
     from stages.module_output_supervision import driver as MD
     from transformers import AutoModelForCausalLM
     u = C.read_json(Path(root) / C.rel(R2.expected_plan_path(arm)))["units"][0]
-    mdir = model_dir(arm, local_init(rec, work, root), work / arm / "student", root)
+    ckpt = local_init(rec, work, root)
+    mdir = model_dir(arm, ckpt, work / arm / "student", root)
     register_custom_model_families()
     set_determinism(int(u["config"]["seed"]))
 
@@ -593,7 +627,7 @@ def load_env(arm: str, rec: dict, fetched: dict, work: Path, device: str, teache
               "config_sha256": R2.arms(root)[arm]["config"]["sha256"],
               "pack_files_sha256": dict(fetched["inputs"]["pack_files_sha256"]),
               "teacher_weights_sha256": dict(u["config"]["lineage"]["teacher"]["weights_sha256"])}
-    return SimpleNamespace(arm=arm, teacher=teacher, train=train, rdir=mdir, make_student=make_student,
+    return SimpleNamespace(arm=arm, teacher=teacher, train=train, rdir=mdir, init_ckpt=ckpt, make_student=make_student,
                            inputs=inputs, identity={"student": ident}, student=None, trainer=None, cfg=None)
 
 
@@ -613,30 +647,39 @@ def step_path(out: Path, arm: str, kind: str, step: int) -> Path:
     return Path(out) / arm / "calibration" / kind / f"step_{step:05d}.json"
 
 
-def passes(env, kind: str, out: Path, device: str, run_id: str, status, ident: dict, deadline: float | None,
-           root: Path = C.REPO, allowed_runs: set | None = None) -> dict:
+def passes(env, kind: str, out: Path, device: str, run_id: str, status, ctx: dict, excluded: dict | None,
+           deadline: float | None, root: Path = C.REPO) -> dict:
     """Steps 6 / 8: MOS's gradient passes per registered batch on the current trainer, each record written when it
-    completes with the parameters' fingerprint before and after and the layout it was built on. A record already in
-    ``out`` is reused only when a run of this attempt's verified chain made it under the same identity, layout and
-    starting fingerprint."""
+    completes with the parameters' fingerprint before and after its passes and the layout it was built on, and checked
+    at once (`round2_calibration.batch_problems` under ``ctx``: this attempt's identity, chain and fingerprint). A
+    record already in ``out`` (taken over, or this attempt's) is reused only when it passes the same check; one that
+    does not -- incomplete, another identity or layout, other parameters, non-finite -- is measured again, alone, and
+    why it was refused is returned. The trainer must build exactly the derived layout before any batch runs."""
     import math
     from stages.module_output_supervision import driver as MD
-    from stages.multi_operator_initialization import prep_driver as PD
     from stages.multi_operator_initialization import recal_driver as RD
-    allowed = set(allowed_runs or ()) | {run_id}
-    diag = PD.mos_diagnostic(root)
     lay = RD.trainer_layout(env.trainer)
+    if lay != RC.record_layout(env.arm, excluded, root):
+        raise DriverError(f"{env.arm} {kind}: the trainer builds {len(lay['terms'])} terms on layout "
+                          f"{ {k: lay[k] for k in ('points', 'logical_layers', 'excluded_terms')} }, not the derived one")
     before = MD.fingerprint(env.student)
-    done = {}
-    for b in diag["batches"]["block_indices"]:
+    if before != ctx["fingerprint"]:
+        raise DriverError(f"{env.arm} {kind}: the student's parameters are not the session's (its fingerprint)")
+    named = MD.named_trainable(env.trainer)
+    done, refused = {}, {}
+    for b in RC.registered_batches(root):
         s = int(b["step"])
         p = step_path(out, env.arm, kind, s)
         if p.is_file():
-            old = C.read_json(p)
-            if old.get("identity") == ident and old.get("layout") == lay and old.get("run_id") in allowed and \
-                    (old.get("parameters") or {}).get("before") == before:
+            try:
+                old = C.read_json(p)
+                why = RC.batch_problems(old, arm=env.arm, kind=kind, batch=b, excluded=excluded, ctx=ctx, root=root)
+            except ValueError as exc:
+                why = [f"unreadable ({exc})"]
+            if not why:
                 done[s] = {"reused": True, "run_id": old.get("run_id")}
                 continue
+            refused[s] = why[:4]
         if deadline is not None and time.time() > deadline - 900:
             raise DriverError(f"the session's deadline leaves no room for {env.arm} {kind} batch {s}")
         idx, kd_total, _parts = MD._batch(env.trainer, s)
@@ -644,24 +687,29 @@ def passes(env, kind: str, out: Path, device: str, run_id: str, status, ident: d
             raise DriverError(f"{env.arm} batch {s}: {idx} / {kd_total} is not MOS's {b['block_indices']} / "
                               f"{b['kd_total']}")
         t0 = time.time()
+        fp0 = MD.fingerprint(env.student)
         g = MD.gradient_passes(env.trainer, s, device)
         fp1 = MD.fingerprint(env.student)
         w = g["gram"]["whole"]
         rho = math.sqrt(w["xx"]) / math.sqrt(w["bb"]) if w["bb"] > 0 and w["xx"] >= 0 else None
-        rec = {"schema": STEP_SCHEMA, "run_id": run_id, "arm": env.arm, "kind": kind, "step": s, "identity": ident,
-               "batch": {"block_indices": idx, "kd_total": kd_total}, "passes": g["passes"], "gram": g["gram"],
-               "nonfinite_tensors": g["nonfinite_tensors"], "rho": rho, "layout": lay,
-               "parameters": {"before": before, "after": fp1, "unchanged": fp1 == before},
-               "unique_trainable_parameters": int(sum(q.numel() for _n, q in MD.named_trainable(env.trainer))),
+        rec = {"schema": STEP_SCHEMA, "run_id": run_id, "arm": env.arm, "kind": kind, "step": s,
+               "identity": ctx["identity"], "batch": {"block_indices": idx, "kd_total": kd_total},
+               "passes": g["passes"], "gram": g["gram"], "nonfinite_tensors": g["nonfinite_tensors"], "rho": rho,
+               "layout": lay,
+               "parameters": {"before": fp0, "after": fp1, "unchanged": fp0 == fp1 == before,
+                              "fingerprint": "module_output_supervision.driver.fingerprint (integer bit sums and "
+                                             "squared sums per tensor)"},
+               "unique_trainable_parameters": int(sum(q.numel() for _n, q in named)), "trainable_tensors": len(named),
                "seconds": round(time.time() - t0, 1), "utc": C.utc()}
         C.write_json(p, rec)
-        if fp1 != before:
-            raise DriverError(f"{env.arm} batch {s}: the student's parameters changed during its passes")
-        if g["nonfinite_tensors"] or rho is None:
-            raise DriverError(f"{env.arm} batch {s}: non-finite gradients or no valid ratio")
+        bad = RC.batch_problems(rec, arm=env.arm, kind=kind, batch=b, excluded=excluded, ctx=ctx, root=root)
+        if bad:
+            raise DriverError(f"{env.arm} {kind} batch {s} is not a valid measurement: {bad[:4]}")
         done[s] = {"reused": False, "rho": rho}
         status.mark(f"{kind.upper()}_BATCH:{env.arm}:{s}")
-    return {"batches": done, "layout": lay, "parameters_unchanged": True,
+    if MD.fingerprint(env.student) != before:
+        raise DriverError(f"{env.arm} {kind}: the student's parameters changed during the passes")
+    return {"batches": done, "reuse_refused": refused, "layout_terms": len(lay["terms"]), "parameters_unchanged": True,
             "refused_optimizer_steps": getattr(env.trainer, "_refused_steps", 0)}
 
 
@@ -675,12 +723,22 @@ def release(env, device: str) -> None:
         torch.cuda.empty_cache()
 
 
-def engineering(env, excluded: dict | None, work: Path, out: Path, device: str, ident: dict, run_id: str,
-                root: Path = C.REPO) -> dict:
-    """Step 9: real AdamW steps on throwaway copies (MOS's typical and worst-case cases), the candidate's objective."""
+def objective(arm: str, weight: float, excluded: dict | None, root: Path = C.REPO) -> dict:
+    """The term config the engineering steps run (`unit_config`'s ``loss.module_output``): the candidate's set and
+    weight -- the objective its formal training runs."""
+    return unit_config(arm, weight, excluded, student_path="", out_dir="", root=root)["loss"]["module_output"]
+
+
+def engineering(env, excluded: dict | None, weight: float, work: Path, out: Path, device: str, ctx: dict,
+                run_id: str, root: Path = C.REPO) -> dict:
+    """Step 9: real AdamW steps on throwaway copies (MOS's typical and worst-case cases), the candidate's own objective
+    (``excluded`` and ``weight``: the calibration's set and lambda). Each case's student is loaded from the persisted
+    init (only read: re-hashed after the last case) and fingerprinted before its first step; its trainer's built terms
+    recorded; its train log copied beside the record."""
     import torch
     from aadistill.training import hidden_state as HS
     from aadistill.training.train import MEMORY_PROBE_ENV, NonFiniteTrainingError, Trainer, _unpack_blocks
+    from stages.module_output_supervision import driver as MD
     from stages.multi_operator_initialization import prep_driver as PD
     d = PD.mos_diagnostic(root)["engineering"]
     ids, mask, content, _pos = _unpack_blocks(env.train)
@@ -688,25 +746,31 @@ def engineering(env, excluded: dict | None, work: Path, out: Path, device: str, 
     worst_blocks = tuple(x[worst] for x in (ids, mask, content) if x is not None)
     n_of = PD.engineering_cases(root)
     cases = (("module_typical", env.train, n_of["module_typical"]), ("module_worst", worst_blocks, n_of["module_worst"]))
-    res = {"schema": ENGINEERING_SCHEMA, "run_id": run_id, "arm": env.arm, "identity": ident,
-           "weight": float(d["weight"]), "excluded_terms": excluded or None, "cases": {}}
+    res = {"schema": ENGINEERING_SCHEMA, "run_id": run_id, "arm": env.arm, "identity": ctx["identity"],
+           "weight": float(weight), "weight_role": "the candidate's calibrated robust MOS lambda (its formal objective)",
+           "excluded_terms": RC.excluded_of(excluded) or None, "objective": objective(env.arm, weight, excluded, root),
+           "worst_case": d["worst_case"], "cases": {}}
     old = os.environ.get(MEMORY_PROBE_ENV)
     release(env, device)
+    res["device_before"] = ({"allocated_gib": round(torch.cuda.memory_allocated() / GIB, 3),
+                             "device_free_gib": round(torch.cuda.mem_get_info()[0] / GIB, 3)}
+                            if str(device).startswith("cuda") else {})
     for name, blocks, n in cases:
         odir = Path(work) / env.arm / "engineering" / name
         shutil.rmtree(odir, ignore_errors=True)
-        cfg = unit_config(env.arm, float(d["weight"]), excluded, student_path=str(env.rdir), out_dir=str(odir),
-                          root=root)
+        cfg = unit_config(env.arm, float(weight), excluded, student_path=str(env.rdir), out_dir=str(odir), root=root)
         os.environ[MEMORY_PROBE_ENV] = str(n)
         if str(device).startswith("cuda"):
             torch.cuda.synchronize()
             torch.cuda.reset_peak_memory_stats()
         student = tr = None
-        steps, phase = [], "load_student"
+        steps, phase, fp, terms = [], "load_student", None, None
         try:
             student = env.make_student()
             phase = "load_trainer"
             tr = Trainer(cfg, student, blocks, None, teacher=env.teacher, device=device)
+            fp = MD.fingerprint(student)
+            terms = sorted((f"{l}:{p}" for l, p in tr.module_layout.terms), key=lambda x: (int(x.split(":")[0]), x))
             phase = "step"
             for _ in range(n):
                 t0 = time.time()
@@ -714,25 +778,33 @@ def engineering(env, excluded: dict | None, work: Path, out: Path, device: str, 
                 if str(device).startswith("cuda"):
                     torch.cuda.synchronize()
                 steps.append({"seconds": time.time() - t0, "kd_positions": m["kd_positions"],
-                              "grad_norm": m["grad_norm"], "module": m.get("module"), "loss": m["loss"]})
+                              "grad_norm": m["grad_norm"], "module": m.get("module"),
+                              "module_weight": m.get("module_weight"), "loss": m["loss"]})
             peak = ({"peak_allocated_gib": round(torch.cuda.max_memory_allocated() / GIB, 3),
                      "peak_reserved_gib": round(torch.cuda.max_memory_reserved() / GIB, 3),
                      "device_free_gib_after": round(torch.cuda.mem_get_info()[0] / GIB, 3)}
                     if str(device).startswith("cuda") else {})
             res["cases"][name] = {"steps": steps, **peak, "status": "OK", "registered_steps": n,
+                                  "init_fingerprint": fp, "layout_terms": terms,
+                                  "module_host_buffer_bytes": tr.module_buffers.bytes() if tr.module_buffers else 0,
                                   "memory_probes": getattr(tr, "memory_probes", None)}
         except torch.cuda.OutOfMemoryError as exc:
             res["cases"][name] = {"steps": steps, "status": "OUT_OF_MEMORY", "phase": phase, "registered_steps": n,
-                                  "error": str(exc)[:2000]}
+                                  "init_fingerprint": fp, "layout_terms": terms, "error": str(exc)[:2000]}
         except (NonFiniteTrainingError, HS.NonFiniteHiddenState) as exc:
             res["cases"][name] = {"steps": steps, "status": "NONFINITE_REFUSED", "phase": phase,
-                                  "registered_steps": n, "error": str(exc)[:2000]}
+                                  "registered_steps": n, "init_fingerprint": fp, "layout_terms": terms,
+                                  "error": str(exc)[:2000]}
         except Exception as exc:                                   # noqa: BLE001
             res["cases"][name] = {"steps": steps, "status": "FAILED", "phase": phase, "registered_steps": n,
-                                  "error": repr(exc)[:2000]}
+                                  "init_fingerprint": fp, "layout_terms": terms, "error": repr(exc)[:2000]}
             C.write_json(out / env.arm / "calibration" / "engineering.json", res)
             raise
         finally:
+            log = odir / "train_log.jsonl"
+            if log.is_file():
+                (out / env.arm / "calibration" / "engineering").mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(log, out / env.arm / "calibration" / "engineering" / f"{name}.jsonl")
             student = tr = None
             gc.collect()
             if str(device).startswith("cuda"):
@@ -741,18 +813,85 @@ def engineering(env, excluded: dict | None, work: Path, out: Path, device: str, 
         os.environ.pop(MEMORY_PROBE_ENV, None)
     else:
         os.environ[MEMORY_PROBE_ENV] = old
-    res["problems"] = [f"{k}: {v['status']}" for k, v in res["cases"].items()
-                       if v["status"] != "OK" or len(v["steps"]) != v["registered_steps"]]
+    got = C.sha256_file(Path(env.init_ckpt) / "model.safetensors")
+    res["init_after"] = {"model_safetensors_sha256": got,
+                         "rule": "the persisted init re-hashed after the last case: the steps ran on copies"}
+    res["init_unchanged"] = got == ctx["identity"]["inputs"]["init_model_safetensors_sha256"]
+    res["problems"] = engineering_problems(res, arm=env.arm, ctx=ctx, weight=weight, excluded=excluded, root=root)
     C.write_json(out / env.arm / "calibration" / "engineering.json", res)
     return res
 
 
-def engineering_done(out: Path, arm: str, ident: dict, allowed: set) -> bool:
-    p = Path(out) / arm / "calibration" / "engineering.json"
-    if not p.is_file():
+def _finite(x, *, positive: bool = False, nonneg: bool = False) -> bool:
+    if not isinstance(x, (int, float)) or isinstance(x, bool) or not math.isfinite(float(x)):
         return False
-    doc = C.read_json(p)
-    return doc.get("identity") == ident and doc.get("run_id") in allowed and doc.get("problems") == []
+    return (float(x) > 0) if positive else (float(x) >= 0) if nonneg else True
+
+
+def engineering_problems(eng, *, arm: str, ctx: dict, weight, excluded, root: Path = C.REPO) -> list[str]:
+    """Why an engineering record does not stand for ``arm`` (empty when it does) -- re-derived from the record, never
+    its own ``problems`` or ``status``: round 1's `prep_driver.engineering_problems` (every registered case present and
+    OK, exactly its registered number of steps with finite positive times, the registered worst-case batch, the device
+    peaks), and the candidate's: its arm, a run of the session's chain, the session's identity; the objective its set
+    and its lambda ``weight`` (the steps' own module weight too); each step's loss and gradient norm finite and its KD
+    positions positive; the peaks finite with reserved >= allocated; each case's student the session's init (its
+    fingerprint) and its trainer the derived terms; the persisted init unchanged after the steps."""
+    from stages.multi_operator_initialization import prep_driver as PD
+    if not isinstance(eng, dict) or not eng:
+        return ["no engineering record"]
+    bad = []
+    if eng.get("schema") != ENGINEERING_SCHEMA:
+        bad.append(f"the engineering record is {eng.get('schema')!r}, not {ENGINEERING_SCHEMA}")
+    bad += PD.engineering_problems({**eng, "schema": PD.ENGINEERING_SCHEMA}, root)
+    if eng.get("arm") != arm:
+        bad.append(f"the engineering record is {eng.get('arm')!r}'s, not {arm}'s")
+    if eng.get("run_id") not in set(ctx.get("allowed") or ()):
+        bad.append(f"the engineering record was made by run {eng.get('run_id')!r}, not one of the session's chain")
+    if eng.get("identity") != ctx.get("identity"):
+        bad.append("the engineering record was made under another identity than the session's for this candidate")
+    if not _finite(weight, positive=True) or not _finite(eng.get("weight"), positive=True) or \
+            float(eng["weight"]) != float(weight):
+        bad.append(f"the engineering weight {eng.get('weight')!r} is not the candidate's lambda {weight!r}")
+    elif eng.get("objective") != objective(arm, float(weight), excluded, root):
+        bad.append("the engineering objective is not the candidate's set and lambda")
+    if (eng.get("excluded_terms") or None) != (RC.excluded_of(excluded) or None):
+        bad.append(f"the engineering set {eng.get('excluded_terms')} is not the calibration's {RC.excluded_of(excluded)}")
+    terms = RC.expected_terms(arm, excluded, root)["aux"]
+    for name, c in (eng.get("cases") or {}).items():
+        if c.get("status") != "OK":
+            continue
+        for i, x in enumerate(c.get("steps") or []):
+            if not (_finite(x.get("loss"), positive=True) and _finite(x.get("grad_norm"), nonneg=True)
+                    and _finite(x.get("module"), nonneg=True) and isinstance(x.get("kd_positions"), int)
+                    and not isinstance(x.get("kd_positions"), bool) and x["kd_positions"] > 0):
+                bad.append(f"{name}: step {i}'s loss, gradient norm, module term or KD positions are not valid")
+            elif not _finite(x.get("module_weight")) or float(x["module_weight"]) != float(eng.get("weight") or 0):
+                bad.append(f"{name}: step {i} ran the term at weight {x.get('module_weight')!r}, not the record's")
+        a, r = c.get("peak_allocated_gib"), c.get("peak_reserved_gib")
+        if not (_finite(a, positive=True) and _finite(r, positive=True) and float(r) >= float(a)) or \
+                not _finite(c.get("device_free_gib_after"), nonneg=True):
+            bad.append(f"{name}: the device peaks {a!r} / {r!r} (free {c.get('device_free_gib_after')!r}) are not valid")
+        if c.get("init_fingerprint") != ctx.get("fingerprint"):
+            bad.append(f"{name}: the case's student is not the session's init (its fingerprint)")
+        if c.get("layout_terms") != terms:
+            bad.append(f"{name}: the case's trainer built other terms than the candidate's set derives")
+    if eng.get("init_unchanged") is not True:
+        bad.append("the persisted init was not re-hashed unchanged after the engineering steps")
+    return bad
+
+
+def engineering_summary(eng: dict) -> dict:
+    """Per case: status, steps, median step seconds, peaks, least free device memory (descriptive)."""
+    out = {}
+    for k, v in (eng.get("cases") or {}).items():
+        secs = [float(x["seconds"]) for x in v.get("steps") or []]          #: in step order
+        out[k] = {"status": v.get("status"), "steps": len(secs),
+                  "median_step_seconds": statistics.median(secs) if secs else None,
+                  "mean_step_seconds_after_first": statistics.fmean(secs[1:]) if len(secs) > 1 else None,
+                  "step_seconds": secs,
+                  "peak_allocated_gib": v.get("peak_allocated_gib"), "peak_reserved_gib": v.get("peak_reserved_gib"),
+                  "device_free_gib_after": v.get("device_free_gib_after")}
+    return out
 
 
 # ---- resume --------------------------------------------------------------------------------------------------------
@@ -781,7 +920,6 @@ def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float
     from stages.module_output_supervision import numerics_resources as NR
     from stages.multi_operator_initialization import prep_driver as PD
     from stages.multi_operator_initialization import recal_driver as RD
-    from stages.multi_operator_initialization import round2_calibration as RC
     from stages.teacher_modes import full_search as FS
     trace = report.setdefault("memory_trace", [])
     allowed = {run_id, *(report.get("attempt_chain") or [])}
@@ -800,6 +938,7 @@ def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float
         rec = C.read_json(p) if p.is_file() else None
         if rec is not None and (rec.get("run_id") not in allowed or [
                 x for x in R2.record_problems(arm, rec, root, smoke=_SMOKE_PLACEHOLDER) if "smoke" not in x]):
+            report.setdefault("reuse_refused", {})[f"{arm}:init"] = "outside the chain or not legal"
             rec = None
         if rec is None:
             todo.append(arm)
@@ -813,13 +952,16 @@ def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float
         if root_rec["root_teacher_sha256"] != R2S.round2(root)["teacher"]["root_teacher_sha256"]:
             raise DriverError("the loaded teacher is not the registered root")
         mark("TEACHER_LOADED")
-        built = {arm: build(arm, start, teacher, root_rec, work, out, device, run_id, status, root) for arm in todo}
+        for arm in todo:                                 #: each candidate durable before the next is built
+            b = build(arm, start, teacher, root_rec, work, out, device, run_id, status, root)
+            mark(f"BUILT:{arm}")
+            recs[arm] = persist(b, out, work, run_id, status, root, deadline=deadline)
+            report.setdefault("builds", {})[arm] = {"run_id": run_id, "reused": False}
+            mark(f"PERSISTED:{arm}")
         del teacher
         gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
-        for arm, b in built.items():
-            recs[arm] = persist(b, out, work, run_id, status, root)
     else:
         mark("INPUTS_FETCHED")
     report["builds"] = {a: {"run_id": r["run_id"], "reused": a not in todo} for a, r in recs.items()}
@@ -841,42 +983,52 @@ def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float
     u = C.read_json(Path(root) / C.rel(R2.expected_plan_path(arms[0])))["units"][0]["config"]["teacher"]
     teacher, _tok, t_ident = load_teacher(u["model_id"], u["revision"], dtype=u["dtype"], device="cpu")
     report["calibration_teacher"] = t_ident if isinstance(t_ident, dict) else str(t_ident)
+    impl = report["contract"]["implementation_sha256"]
     for arm in arms:
         env = load_env(arm, recs[arm], fetched, work, device, teacher, root)
-        ident = {"inputs": env.inputs, "contract": report["contract"]["implementation_sha256"],
-                 "student": env.identity["student"]}
+        ident = {"inputs": env.inputs, "contract": impl, "student": env.identity["student"]}
+        bad = RC.identity_problems(ident, arm, recs[arm], impl, root)
+        if bad:
+            raise DriverError(f"{arm}: the calibration identity is not the candidate's: {bad[:4]}")
         trainer_for(env, None, work / arm / "trainer" / "full", device, root)
         bad = PD.batch_problems(env, root)
         if bad:
             raise DriverError(f"{arm}: {'; '.join(bad)}")
-        a = {"full": passes(env, "full", out, device, run_id, status, ident, deadline, root, allowed)}
+        ctx = {"identity": ident, "allowed": allowed, "fingerprint": MD.fingerprint(env.student)}
+        a = report.setdefault("calibration", {})[arm] = {"identity": ident, "fingerprint": ctx["fingerprint"]}
+        a["full"] = passes(env, "full", out, device, run_id, status, ctx, {}, deadline, root)
         release(env, device)
         mark(f"FULL_PASSES_DONE:{arm}")
-        o = RC.analyze_arm(arm, out, root)
+        o = RC.outlier_reading(arm, out, root, ctx=ctx)
+        o.pop("_full", None)
         C.write_json(out / arm / "calibration" / "outliers.json", o)
-        if o["problems"] and not any((o.get("persistent") or {}).values()):
+        if o["problems"]:
             raise DriverError(f"{arm}: the outlier reading failed: {o['problems'][:4]}")
-        excluded = {p: v for p, v in (o.get("persistent") or {}).items() if v}
+        excluded = {p: v for p, v in o["persistent"].items() if v}
         if excluded:
             trainer_for(env, excluded, work / arm / "trainer" / "robust", device, root)
-            a["robust"] = passes(env, "robust", out, device, run_id, status, ident, deadline, root, allowed)
+            a["robust"] = passes(env, "robust", out, device, run_id, status, ctx, excluded, deadline, root)
             release(env, device)
             mark(f"ROBUST_PASSES_DONE:{arm}")
-        o = RC.analyze_arm(arm, out, root)
+        o = RC.analyze_arm(arm, out, root, ctx=ctx)
         C.write_json(out / arm / "calibration" / "outliers.json", o)
         if o["problems"]:
             raise DriverError(f"{arm}: the calibration does not give a value: {o['problems'][:4]}")
-        a["outliers"] = {"persistent": o["persistent"], "lambda": o["lambda"]["value"],
+        lam = float(o["lambda"]["value"])
+        a["outliers"] = {"persistent": o["persistent"], "lambda": lam,
                          "lambda_status": "COMPUTED on the pod; frozen on the dev box by round2_calibration.py freeze"}
-        if engineering_done(out, arm, ident, allowed):
-            a["engineering"] = {"reused": True}
+        ep = out / arm / "calibration" / "engineering.json"
+        old = C.read_json(ep) if ep.is_file() else None
+        why = engineering_problems(old, arm=arm, ctx=ctx, weight=lam, excluded=excluded, root=root) if old else None
+        if old is not None and not why:
+            a["engineering"] = {"reused": True, "run_id": old.get("run_id")}
         else:
-            eng = engineering(env, excluded or None, work, out, device, ident, run_id, root)
+            if why:
+                a["engineering_reuse_refused"] = why[:4]
+            eng = engineering(env, excluded or None, lam, work, out, device, ctx, run_id, root)
             a["engineering"] = {k: v["status"] for k, v in eng["cases"].items()}
             if eng["problems"]:
-                report.setdefault("calibration", {})[arm] = a
-                raise DriverError(f"{arm}: the engineering steps are not complete: {eng['problems']}")
-        report.setdefault("calibration", {})[arm] = a
+                raise DriverError(f"{arm}: the engineering steps are not complete: {eng['problems'][:4]}")
         mark(f"ENGINEERING_DONE:{arm}")
         release(env, device)
         del env
@@ -884,12 +1036,12 @@ def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float
 
 
 def completion_problems(out: Path, root: Path = C.REPO) -> dict:
-    """Why the session is not complete on its secured files (empty when it is): the report COMPLETE; per candidate its
-    init record legal with its smoke record, every registered batch's full record (and, for a non-empty set, robust
-    record) made by a run of the report's chain, the outlier reading valuable (`round2_calibration.analyze_arm`) and the
-    engineering record complete under the report's chain."""
-    from stages.multi_operator_initialization import prep_driver as PD
-    from stages.multi_operator_initialization import round2_calibration as RC
+    """Why the session is not complete on its secured files (empty when it is), every check the dev box's: the report
+    COMPLETE; per candidate its init record legal with its smoke record and made by a run of the report's chain; its
+    calibration standing under the session context (`round2_calibration.session_context`: the chain issued, the
+    implementation issued, the identity the candidate's) -- every full and (for a non-empty set) robust record checked
+    (`round2_calibration.analyze_arm`); its engineering record checked against the calibration's set and lambda
+    (`engineering_problems`)."""
     out = Path(out)
     bad = {}
     rep = C.read_json(out / "report.json") if (out / "report.json").is_file() else {}
@@ -905,20 +1057,21 @@ def completion_problems(out: Path, root: Path = C.REPO) -> dict:
         probs = R2.record_problems(arm, rec, root, smoke=C.read_json(sp) if sp.is_file() else None)
         if probs or rec.get("run_id") not in allowed:
             bad[f"{arm}:init"] = probs or [f"made by {rec.get('run_id')}, outside the report's chain"]
-        o = RC.analyze_arm(arm, out, root)
+            continue
+        ctx, cb = RC.session_context(arm, out, rec, root)
+        if cb:
+            bad[f"{arm}:session"] = cb[:4]
+            continue
+        o = RC.analyze_arm(arm, out, root, ctx=ctx)
         if o["problems"]:
             bad[f"{arm}:calibration"] = o["problems"][:4]
-        kinds = ("full", "robust") if any((o.get("persistent") or {}).values()) else ("full",)
-        for kind in kinds:
-            for b in PD.mos_diagnostic(root)["batches"]["block_indices"]:
-                p = step_path(out, arm, kind, int(b["step"]))
-                r = C.read_json(p) if p.is_file() else {}
-                if r.get("run_id") not in allowed or r.get("arm") != arm:
-                    bad[f"{arm}:{kind}:{b['step']}"] = "missing, or made by a run outside the report's chain"
+            continue
         e = out / arm / "calibration" / "engineering.json"
         doc = C.read_json(e) if e.is_file() else None
-        if doc is None or doc.get("run_id") not in allowed or doc.get("problems") != []:
-            bad[f"{arm}:engineering"] = "missing, incomplete or made outside the report's chain"
+        ep = engineering_problems(doc, arm=arm, ctx=ctx, weight=o["lambda"]["value"], excluded=o["persistent"],
+                                  root=root)
+        if ep:
+            bad[f"{arm}:engineering"] = ep[:4]
     return bad
 
 

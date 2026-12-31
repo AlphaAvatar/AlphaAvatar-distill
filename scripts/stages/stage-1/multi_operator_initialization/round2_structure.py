@@ -108,13 +108,26 @@ def stock_count(base: dict, q: int, f: int, layers: int) -> int:
     return S.stock(base, {"num_attention_heads": q, "intermediate_size": f, "num_hidden_layers": layers})["num_parameters"]
 
 
+#: the mutually exclusive parameter categories, each a set of the real model's module names (`structure`'s
+#: enumeration): attention with its q/k norms, the FFN, the tied embedding (counted once), and the other norms (the
+#: blocks' input / post-attention RMSNorms and the final RMSNorm). Every module is in exactly one; the categories sum
+#: to the model's parameter count (`_by_kind` refuses otherwise).
+CATEGORIES = {"attention": lambda k: k.startswith("attention."),
+              "ffn": lambda k: k.startswith("ffn."),
+              "embedding_tied": lambda k: k == "embedding (tied head)",
+              "other_norms": lambda k: k in ("block RMSNorms", "final RMSNorm")}
+
+
 def _by_kind(mods: dict) -> dict:
-    att = sum(v for k, v in mods.items() if k.startswith("attention."))
-    ffn = sum(v for k, v in mods.items() if k.startswith("ffn."))
-    emb = int(mods.get("embedding (tied head)", 0))
-    return {"attention": att, "ffn": ffn, "embedding_tied": emb,
-            "norms": sum(v for k, v in mods.items() if "RMSNorm" in k or k.endswith("_norm")),
-            "other": sum(mods.values()) - att - ffn - emb}
+    """``mods`` (module name -> parameters) in the exclusive `CATEGORIES`, with their total."""
+    owners = {k: [c for c, rule in CATEGORIES.items() if rule(k)] for k in mods}
+    stray = {k: v for k, v in owners.items() if len(v) != 1}
+    if stray:
+        raise C.MOIError(f"modules not in exactly one parameter category: {stray}")
+    out = {c: sum(int(v) for k, v in mods.items() if owners[k] == [c]) for c in CATEGORIES}
+    if sum(out.values()) != sum(int(v) for v in mods.values()):
+        raise C.MOIError("the parameter categories do not sum to the model's parameters")
+    return {**out, "total": sum(out.values())}
 
 
 # ---- the start -----------------------------------------------------------------------------------------------------
@@ -242,6 +255,8 @@ def arm(base: dict, key: str, cand: dict, st: dict, teacher: dict, t_fl: dict, c
     s_kind, f_kind = _by_kind(st["modules"]), _by_kind(mods)
     deleted = {k: s_kind[k] - f_kind[k] for k in s_kind}
     total = st["num_parameters"] - fn
+    if deleted["total"] != total or s_kind["total"] != st["num_parameters"] or f_kind["total"] != fn:
+        raise C.MOIError(f"{key}: the parameter categories do not sum to the start's, the final's or the deletion")
     mf = cand.get("maintainer_figures") or {}
     agree = {"final": int(mf["final"]) == fn if "final" in mf else None,
              "deleted": int(mf["deleted"]) == total if "deleted" in mf else None,
@@ -255,6 +270,8 @@ def arm(base: dict, key: str, cand: dict, st: dict, teacher: dict, t_fl: dict, c
                    "per group (legal: a multiple of the KV heads; KV heads, head_dim and the residual width kept)"),
            "stages": {"teacher": teacher["num_parameters"], "start": st["num_parameters"], "final": fn},
            "deletions": {"from_start": total, "from_start_by_module": deleted,
+                         "categories": "exclusive (round2_structure.CATEGORIES): attention incl. q/k norms, FFN, tied "
+                                       "embedding once, other norms (block and final RMSNorms); they sum to the total",
                          "from_start_fraction": round(total / st["num_parameters"], 5),
                          "attention_share": round(deleted["attention"] / total, 4),
                          "ffn_share": round(deleted["ffn"] / total, 4),

@@ -154,76 +154,478 @@ def test_the_designs_register_the_three_pairs_and_the_serial_gate():
         assert d["baseline"]["comparator"] is None and d["training"]["kind"] == "moi_r2_train"
 
 
-# ---- 3. calibration ------------------------------------------------------------------------------------------------
+# ---- 3. calibration: records as the driver writes them, every check, every counterexample ------------------------
 
-def _record(step: int, errs: dict, xx: float, bb: float, excluded: dict | None = None) -> dict:
-    n = 1000
-    by = {f"{l}:{p}": v * n for p, d in errs.items() for l, v in d.items()}
-    joint = sum(sum(d.values()) / (2 * len(d)) for d in errs.values())
-    split = {p: {"module_by_term": {f"{l}:{p}": v * n for l, v in d.items()}} for p, d in errs.items()}
-    return {"step": step, "passes": {"aux": {"module_total": n, "module_by_term": by, "module_sum": joint * n}, **split},
-            "gram": {"whole": {"xx": xx, "bb": bb}}, "layout": {"excluded_terms": excluded or {}}}
+RUN = "moi_r2_prep_20990101_000000"
+FP = "f0" * 32
 
 
-def _evidence(tmp: Path, arm: str, outlier: bool, robust_declared: dict | None = None) -> Path:
-    steps = [0, 1212, 2425, 3637, 4850, 6063, 7275, 8488]
-    for i, s in enumerate(steps):
-        errs = {p: {l: 0.30 + 0.01 * ((l * 7 + i) % 5) for l in range(36)} for p in ("attention", "ffn")}
-        if outlier:
-            errs["ffn"][7] = 40.0
-        for kind, ex, xx in (("full", None, 100.0), ("robust", robust_declared, 4.0)):
-            if kind == "robust" and not outlier:
-                continue
-            d = tmp / arm / "calibration" / kind
-            d.mkdir(parents=True, exist_ok=True)
-            (d / f"step_{s:05d}.json").write_text(json.dumps(_record(s, errs, xx * (1 + 0.01 * i), 1.0, ex)))
-    return tmp
+def _impl() -> dict:
+    from stages.multi_operator_initialization import r2_prep_driver as D
+    return {f: "11" * 32 for f in D.IMPLEMENTATION_FILES}
+
+
+def _init_record(root: Path, arm: str) -> dict:
+    """A legal-shaped COMPLETE init record of ``arm`` (its gates, relay copies and smoke check as a completed session
+    writes them; the weights' sha256 made up, one per candidate)."""
+    import hashlib
+    a = R2.arms(root)[arm]
+    files = {"model.safetensors": hashlib.sha256(arm.encode()).hexdigest(), "config.json": a["child_config"]["sha256"]}
+    d = C.read_json(Path(root) / C.rel(R2.design_path(arm)))
+    ok = {"equal": True}
+    rec = {"schema": R2.INIT_SCHEMA, "status": "COMPLETE", "arm": arm, "run_id": RUN,
+           "root_teacher": {"root_teacher_id": d["teacher"]["root_teacher_id"],
+                            "root_teacher_sha256": d["teacher"]["root_teacher_sha256"]},
+           "start": {**R2.start_ref(root), "verified": True},
+           "checkpoint": {"artifact_digest": "cd" * 32, "files_sha256": files,
+                          "shards": [{"filename": "model.safetensors", "sha256": files["model.safetensors"],
+                                      "size_bytes": a["final"]["checkpoint_bytes"]["init_bf16"]}],
+                          "geometry": R2.checkpoint_geometry(a), "num_parameters": a["final"]["num_parameters"]},
+           "mapping": {"sha256": "ef" * 32, "files_sha256": {"slicing.json": "ef" * 32}},
+           "gates": {g: ok for g in R2.GATES},
+           "reload": {("recurrent_forward_finite" if "depth" in a else "forward_finite"): True},
+           "relay": {"init": {"verified": True, "relay": "AlphaAvatar/aadistill-artifacts",
+                              "prefix": f"durable/stage1_multi_operator_initialization_r2/{arm}/init/test",
+                              "files_sha256": {f"init/{k}": v for k, v in files.items()}},
+                     "mapping": {"verified": True}},
+           "round2_sha256": C.sha256_file(Path(root) / C.rel(R2S.round2_path())),
+           "selection_sha256": C.sha256_file(Path(root) / C.rel(R2S.selection_path())),
+           "structure_sha256": C.sha256_file(Path(root) / C.rel(R2S.structure_path())),
+           "vllm_smoke": {"returncode": 0, "rows": [{"tokens": 8, "finite": True}] * 2,
+                          "context": d["evaluation"]["protocol"]["context"]["tokens"],
+                          "weights_sha256": files["model.safetensors"]}}
+    if "depth" in a:
+        rec["execution"] = {"config": {"path": a["config"]["path"], "sha256": a["config"]["sha256"]},
+                            **{k: a["depth"][k] for k in R2.EXECUTION_KEYS}}
+    return rec
+
+
+def _ctx(arm: str, rec: dict, root: Path = C.REPO) -> dict:
+    n = RC.init_tensor_count(arm, root)
+    ident = {"inputs": RC.expected_inputs(arm, rec, root), "contract": _impl(),
+             "student": {"tensors_checked": n, "equal": n, "tied_head": True}}
+    return {"identity": ident, "allowed": {RUN}, "fingerprint": FP}
+
+
+def _errs(i: int, outlier: bool) -> dict:
+    errs = {p: {l: 0.30 + 0.01 * ((l * 7 + i) % 5) for l in range(36)} for p in ("attention", "ffn")}
+    if outlier:
+        errs["ffn"][7] = 40.0
+    return errs
+
+
+def _batch_record(arm: str, b: dict, i: int, kind: str, excluded: dict, ctx: dict, outlier: bool,
+                  root: Path = C.REPO) -> dict:
+    """One batch record as `r2_prep_driver.passes` writes it: MOS's four passes over exactly the derived terms."""
+    errs = _errs(i, outlier)
+    terms = RC.expected_terms(arm, excluded, root)
+    kd = int(b["kd_total"])
+    n_point = {p: sum(1 for t in terms["aux"] if t.endswith(f":{p}")) for p in ("attention", "ffn")}
+    passes = {}
+    for key, ts in terms.items():
+        by = {t: errs[t.split(":")[1]][int(t.split(":")[0])] * kd for t in ts}
+        passes[key] = {"ce_sum": 2.0 * kd, "kd_sum": 1.5 * kd, "ce_total": kd, "kd_total": kd,
+                       "module_total": kd if ts else 0,
+                       "module_sum": sum(v / (2 * n_point[t.split(":")[1]]) for t, v in by.items()),
+                       "module_by_term": by}
+    xx = (100.0 if kind == "full" else 4.0) * (1 + 0.01 * i)
+    g = {"bb": 1.0, "aa": 2.0, "ff": 3.0, "af": 0.1, "ba": 0.1, "bf": 0.1, "xx": xx, "bx": 0.1, "x_minus_s": 0.0}
+    tr = RC.trainable(arm, root)
+    return {"schema": RC.STEP_SCHEMA, "run_id": RUN, "arm": arm, "kind": kind, "step": int(b["step"]),
+            "identity": ctx["identity"], "batch": {"block_indices": list(b["block_indices"]), "kd_total": kd},
+            "passes": passes, "gram": {"whole": g, "by_category": {}, "by_block": {}}, "nonfinite_tensors": [],
+            "rho": math.sqrt(xx), "layout": RC.record_layout(arm, excluded, root),
+            "parameters": {"before": FP, "after": FP, "unchanged": True},
+            "unique_trainable_parameters": tr["parameters"], "trainable_tensors": tr["tensors"]}
+
+
+def _engineering(arm: str, ctx: dict, lam: float, excluded: dict, root: Path = C.REPO) -> dict:
+    """An engineering record as `r2_prep_driver.engineering` writes a complete one, at the candidate's lambda."""
+    from stages.multi_operator_initialization import prep_driver as PD
+    from stages.multi_operator_initialization import r2_prep_driver as D
+    terms = RC.expected_terms(arm, excluded, root)["aux"]
+    cases = {name: {"steps": [{"seconds": 6.5, "kd_positions": 900, "grad_norm": 1.2, "module": 0.31,
+                               "module_weight": lam, "loss": 2.1} for _ in range(n)],
+                    "peak_allocated_gib": 34.3, "peak_reserved_gib": 36.0, "device_free_gib_after": 5.0,
+                    "status": "OK", "registered_steps": n, "init_fingerprint": FP, "layout_terms": terms}
+             for name, n in PD.engineering_cases(root).items()}
+    return {"schema": D.ENGINEERING_SCHEMA, "run_id": RUN, "arm": arm, "identity": ctx["identity"], "weight": lam,
+            "excluded_terms": RC.excluded_of(excluded) or None, "objective": D.objective(arm, lam, excluded, root),
+            "worst_case": PD.mos_diagnostic(root)["engineering"]["worst_case"], "cases": cases,
+            "init_unchanged": True}
+
+
+OUTLIERS = {W24: False, W16: True, D24: True}
+
+
+def _arm_evidence(out: Path, arm: str, root: Path, outlier: bool) -> dict:
+    rec = _init_record(root, arm)
+    smoke = rec.pop("vllm_smoke")
+    (out / arm / "checks").mkdir(parents=True, exist_ok=True)
+    (out / arm / "init_record.json").write_text(json.dumps(rec, indent=1) + "\n")
+    (out / arm / "checks" / "vllm_smoke.json").write_text(json.dumps(smoke, indent=1) + "\n")
+    ctx = _ctx(arm, rec, root)
+    ex = {"ffn": [7]} if outlier else {}
+    for kind, excluded in (("full", {}), ("robust", ex)):
+        if kind == "robust" and not outlier:
+            continue
+        d = out / arm / "calibration" / kind
+        d.mkdir(parents=True, exist_ok=True)
+        for i, b in enumerate(RC.registered_batches(root)):
+            (d / f"step_{int(b['step']):05d}.json").write_text(
+                json.dumps(_batch_record(arm, b, i, kind, excluded, ctx, outlier, root)))
+    lam = RC.analyze_arm(arm, out, root, ctx=ctx)["lambda"]["value"]
+    (out / arm / "calibration" / "engineering.json").write_text(json.dumps(_engineering(arm, ctx, lam, ex, root)))
+    return ctx
+
+
+def _root(tmp: Path) -> Path:
+    """A temporary root holding the records the chain reads (copied from this tree)."""
+    from stages.multi_operator_initialization import robust_calibration as RCAL
+    root = tmp / "root"
+    rels = [C.rel(R2S.round2_path()), C.rel(R2S.selection_path()), C.rel(R2S.structure_path()), C.rel(RCAL.DESIGN),
+            R2S.round2()["start"]["init_record"], C.rel(C.ROBUST_RECIPE), C.rel(C.ROUND),
+            C.round_doc()["source"]["design"], C.rel(C.CONFIGS / "round2" / "execution.json"),
+            "logs/stages/stage-1/module_output_supervision/plans/training_plan_mos_q24.json"]
+    for arm in R2.arm_names():
+        a = R2.arms()[arm]
+        rels += [C.rel(R2.design_path(arm)), C.rel(R2.expected_plan_path(arm)), a["config"]["path"],
+                 a["child_config"]["path"]]
+    for rel in dict.fromkeys(rels):
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(C.REPO / rel, root / rel)
+    return root
+
+
+def _world(tmp: Path, monkeypatch, outliers: dict | None = None) -> SimpleNamespace:
+    """A COMPLETE moi_r2_prep session on a temporary root: its issued authorization, its secured evidence (every
+    candidate's init record, smoke check, full and -- with an outlier -- robust records, engineering record, the
+    report) and its closeout. The issued implementation (git at the authorization's commit) is the report's."""
+    from stages.multi_operator_initialization import r2_prep_driver as D
+    root = _root(tmp)
+    scr = tmp / "scr"
+    out = scr / "store" / "out"
+    rep = {"schema": D.REPORT_SCHEMA, "run_id": RUN, "status": "COMPLETE", "attempt_chain": [],
+           "contract": {"implementation_sha256": _impl()}, "calibration": {}}
+    ctxs = {}
+    for arm in R2.arm_names(root):
+        ctxs[arm] = _arm_evidence(out, arm, root, (outliers or OUTLIERS)[arm])
+        rep["calibration"][arm] = {"identity": ctxs[arm]["identity"], "fingerprint": FP}
+    (out / "report.json").write_text(json.dumps(rep, indent=1) + "\n")
+    rd = root / C.rel(C.LOGS / "runs" / RUN)
+    (rd / "governance").mkdir(parents=True)
+    (rd / "governance" / "authorization.json").write_text(json.dumps(
+        {"stage_conditions": {"kind": "moi_r2_prep"}, "provenance_commit": "c0ffee" * 6 + "c0ff"}))
+    (rd / "closeout").mkdir()
+    (rd / "closeout" / "session_completion.json").write_text(json.dumps(
+        {"kind": "moi_r2_prep", "status": "COMPLETE", "run_id": RUN, "scr": str(scr)}))
+    monkeypatch.setattr(RC, "issued_implementation", lambda run_id, root=None: _impl())
+    return SimpleNamespace(root=root, out=out, ctx=ctxs, report=rep)
+
+
+def _rewrite(p: Path, fn) -> None:
+    doc = json.loads(p.read_text())
+    fn(doc)
+    p.write_text(json.dumps(doc))
 
 
 def test_a_persistent_outlier_needs_the_robust_passes_and_gives_their_lambda(tmp_path):
-    ev = _evidence(tmp_path, W16, outlier=True, robust_declared={"ffn": [7]})
-    a = RC.analyze_arm(W16, ev)
+    rec = _init_record(C.REPO, W16)
+    ctx = _arm_evidence(tmp_path, W16, C.REPO, True)
+    a = RC.analyze_arm(W16, tmp_path, ctx=ctx)
     assert a["problems"] == [] and a["persistent"] == {"attention": [], "ffn": [7]} and a["rho"]["source"] == "robust"
     assert a["lambda"]["value"] == RC.RCAL.round_sig(0.25 / a["rho"]["median"])
-    assert any("rule derives" in b for b in RC.analyze_arm(W16, _evidence(tmp_path / "x", W16, True, {"ffn": [8]}))[
-        "problems"])
+    assert a["excluded_blocks"] == {"ffn": [{"logical_position": 7, "parameter_block": 7}]}
+    assert a["retained_counts"] == {"attention": 36, "ffn": 35} and len(a["rho_full"]) == len(a["rho_robust"]) == 8
+    assert rec["arm"] == W16
+    #: robust records built on another set than the rule derives refuse (their layout, terms and module sums)
+    for p in (tmp_path / W16 / "calibration" / "robust").glob("step_*.json"):
+        b = next(x for x in RC.registered_batches() if f"step_{int(x['step']):05d}.json" == p.name)
+        i = RC.registered_batches().index(b)
+        p.write_text(json.dumps(_batch_record(W16, b, i, "robust", {"ffn": [8]}, ctx, True)))
+    assert any("layout" in x for x in RC.analyze_arm(W16, tmp_path, ctx=ctx)["problems"])
+
+
+def test_d24_s_excluded_terms_name_their_shared_parameter_blocks(tmp_path):
+    ctx = _arm_evidence(tmp_path, D24, C.REPO, True)
+    a = RC.analyze_arm(D24, tmp_path, ctx=ctx)
+    sched = R2.arms()[D24]["depth"]["layer_to_block"]
+    assert a["problems"] == [] and a["excluded_blocks"]["ffn"] == [{"logical_position": 7, "parameter_block": sched[7]}]
 
 
 def test_no_outlier_reads_the_full_gradients_once(tmp_path):
     import statistics
-    a = RC.analyze_arm(W24, _evidence(tmp_path, W24, outlier=False))
+    ctx = _arm_evidence(tmp_path, W24, C.REPO, False)
+    a = RC.analyze_arm(W24, tmp_path, ctx=ctx)
     assert a["problems"] == [] and a["robust_equals_full"] and a["rho"]["source"] == "full"
     assert a["lambda"]["value"] == RC.RCAL.round_sig(0.25 / statistics.median(a["rho"]["per_batch"]))
 
 
-def test_the_freeze_writes_once_and_stands_only_on_its_records(tmp_path):
-    root = tmp_path / "root"
-    for rel in (C.rel(R2.design_path(D24)), C.rel(R2S.structure_path()), C.rel(RC.RCAL.DESIGN)):
-        (root / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(C.REPO / rel, root / rel)
-    ev = _evidence(tmp_path / "ev", D24, outlier=True, robust_declared={"ffn": [7]})
-    rec = RC.freeze(D24, ev, "test_run", root)
-    assert rec["status"] == "FROZEN" and rec["excluded_terms"] == {"ffn": [7]} and RC.standing_problems(rec, root) == []
+def _batch_file(ev: Path, arm: str, kind: str, k: int = 0) -> Path:
+    return sorted((ev / arm / "calibration" / kind).glob("step_*.json"))[k]
+
+
+#: every way a record can be wrong, each refused by the one check the pod and the dev box share (P1 of the
+#: 2026-12-31 review): the brief's own example (parameters.after / nonfinite_tensors edited, the same lambda before)
+COUNTEREXAMPLES = {
+    "another_init": lambda d: d["identity"]["inputs"].__setitem__("init_model_safetensors_sha256", "00" * 32),
+    "another_candidate_s_record": lambda d: d.__setitem__("arm", W24),
+    "another_config": lambda d: d["identity"]["inputs"].__setitem__("config_sha256", "00" * 32),
+    "another_implementation": lambda d: d["identity"]["contract"].__setitem__(
+        "scripts/stages/stage-1/multi_operator_initialization/r2_prep_driver.py", "00" * 32),
+    "another_batch": lambda d: d["batch"]["block_indices"].__setitem__(0, 1),
+    "another_kd_rows": lambda d: d["passes"]["aux"].__setitem__("kd_total", 1),
+    "a_term_missing": lambda d: d["passes"]["aux"]["module_by_term"].pop("3:ffn"),
+    "an_extra_term": lambda d: d["passes"]["attention"]["module_by_term"].__setitem__("3:ffn", 1.0),
+    "another_schedule": lambda d: d["layout"]["schedule"].__setitem__(3, 0),
+    "another_logical_count": lambda d: d["layout"].__setitem__("logical_layers", 28),
+    "a_gradient_pass_missing": lambda d: d["passes"].pop("ffn"),
+    "parameters_changed": lambda d: d["parameters"].__setitem__("after", "0f" * 32),
+    "another_starting_point": lambda d: d["parameters"].update(before="0f" * 32, after="0f" * 32),
+    "nonfinite_gradient_named": lambda d: d.__setitem__("nonfinite_tensors", ["model.layers.3.mlp.up_proj.weight"]),
+    "nonfinite_gram": lambda d: d["gram"]["whole"].__setitem__("xx", float("nan")),
+    "infinite_sum": lambda d: d["passes"]["aux"].__setitem__("module_sum", float("inf")),
+    "zero_gradient_ratio": lambda d: d["gram"]["whole"].__setitem__("xx", 0.0),
+    "zero_base_norm": lambda d: d["gram"]["whole"].__setitem__("bb", 0.0),
+    "a_bool_for_a_number": lambda d: d["gram"]["whole"].__setitem__("aa", True),
+    "a_string_for_a_number": lambda d: d["passes"]["base"].__setitem__("ce_sum", "1.0"),
+    "a_ratio_not_the_gram_s": lambda d: d.__setitem__("rho", d["rho"] * 2),
+    "no_ratio": lambda d: d.pop("rho"),
+    "another_trainable_count": lambda d: d.__setitem__("unique_trainable_parameters", 1),
+    "another_run": lambda d: d.__setitem__("run_id", "moi_prep_20261228_110428"),
+    "another_schema": lambda d: d.__setitem__("schema", "aadistill.stage1.multi_operator_initialization.robust_calibration_step/v1"),
+}
+
+
+@pytest.mark.parametrize("kind", ["full", "robust"])
+@pytest.mark.parametrize("name", sorted(COUNTEREXAMPLES))
+def test_every_illegal_batch_record_is_refused_in_both_measurements(tmp_path, name, kind):
+    ctx = _arm_evidence(tmp_path, D24, C.REPO, True)
+    assert RC.analyze_arm(D24, tmp_path, ctx=ctx)["problems"] == []
+    _rewrite(_batch_file(tmp_path, D24, kind, 3), COUNTEREXAMPLES[name])
+    a = RC.analyze_arm(D24, tmp_path, ctx=ctx)
+    assert a["problems"] and "lambda" not in a, name
+
+
+def test_a_missing_or_unregistered_record_refuses(tmp_path):
+    ctx = _arm_evidence(tmp_path, W24, C.REPO, False)
+    p = _batch_file(tmp_path, W24, "full", 2)
+    shutil.copyfile(p, p.parent / "step_00001.json")
+    assert any("not a registered batch" in x for x in RC.analyze_arm(W24, tmp_path, ctx=ctx)["problems"])
+    (p.parent / "step_00001.json").unlink()
+    p.unlink()
+    assert any("no record" in x for x in RC.analyze_arm(W24, tmp_path, ctx=ctx)["problems"])
+
+
+def test_the_session_context_refuses_another_identity_chain_or_implementation(tmp_path, monkeypatch):
+    w = _world(tmp_path, monkeypatch)
+    rec = C.read_json(w.out / W24 / "init_record.json")
+    ctx, bad = RC.session_context(W24, w.out, rec, w.root)
+    assert bad == [] and ctx["allowed"] == {RUN} and ctx["fingerprint"] == FP
+    other = {**rec, "checkpoint": {**rec["checkpoint"], "files_sha256": {**rec["checkpoint"]["files_sha256"],
+                                                                         "model.safetensors": "00" * 32}}}
+    assert any("init_model_safetensors_sha256" in x for x in RC.session_context(W24, w.out, other, w.root)[1])
+    monkeypatch.setattr(RC, "issued_implementation", lambda run_id, root=None: {**_impl(), "x": "y"})
+    assert any("issued" in x for x in RC.session_context(W24, w.out, rec, w.root)[1])
+    monkeypatch.setattr(RC, "issued_implementation", lambda run_id, root=None: _impl())
+    _rewrite(w.out / "report.json", lambda d: d.__setitem__("attempt_chain", ["moi_recal_20261229_201109"]))
+    assert any("authorization" in x or "issued for" in x for x in RC.session_context(W24, w.out, rec, w.root)[1])
+
+
+def test_a_complete_session_is_adopted_frozen_and_stands(tmp_path, monkeypatch):
+    from stages.multi_operator_initialization import launch as L
+    from stages.multi_operator_initialization import r2_prep_driver as D
+    w = _world(tmp_path, monkeypatch)
+    assert D.completion_problems(w.out, w.root) == {}
+    doc = RC.adopt(RUN, w.root)
+    assert all(v["engineering_problems"] == [] for v in doc["arms"].values())
+    for arm in R2.arm_names(w.root):
+        rec = RC.freeze(arm, w.root)
+        assert rec["status"] == "FROZEN" and RC.standing_problems(rec, w.root) == []
+        assert rec["excluded_terms"] == ({"ffn": [7]} if OUTLIERS[arm] else None)
+        assert L.r2_engineering_problems(arm, w.root) == []
     with pytest.raises(C.MOIError, match="never replaced"):
-        RC.freeze(D24, ev, "test_run", root)
-    p = ev / D24 / "calibration" / "robust" / "step_00000.json"
-    doc = json.loads(p.read_text())
-    doc["gram"]["whole"]["xx"] *= 9
-    p.write_text(json.dumps(doc))
-    assert RC.standing_problems(rec, root)
+        RC.freeze(W24, w.root)
 
 
-def test_a_frozen_set_enters_the_design_with_its_diagnostic_and_an_empty_one_without(tmp_path):
-    src = {"weight": None, "points": ["attention", "ffn"], "excluded_terms": {"ffn": [1]}, "diagnose_excluded": True}
-    assert R2.module_output_config(src, W24, tmp_path) == {"weight": None, "points": ["attention", "ffn"],
-                                                          "excluded_terms": None, "diagnose_excluded": None}
-    p = tmp_path / C.rel(R2.coefficient_path(W24))
-    p.parent.mkdir(parents=True)
-    p.write_text(json.dumps({"excluded_terms": None}))
-    assert "diagnose_excluded" not in R2.module_output_config(src, W24, tmp_path)
-    p.write_text(json.dumps({"excluded_terms": {"ffn": [3]}}))
-    got = R2.module_output_config(src, W24, tmp_path)
-    assert got["excluded_terms"] == {"ffn": [3]} and got["diagnose_excluded"] is True
+def test_a_freeze_is_bound_to_the_adoption_never_to_a_path_or_run_it_is_handed(tmp_path, monkeypatch):
+    w = _world(tmp_path, monkeypatch)
+    RC.adopt(RUN, w.root)
+    ip = w.root / C.rel(R2.adopted_path(W16))
+    good = ip.read_text()
+    #: the adopted init record edited after the adoption
+    _rewrite(ip, lambda d: d["checkpoint"]["files_sha256"].__setitem__("model.safetensors", "00" * 32))
+    with pytest.raises(C.MOIError, match="not freezable"):
+        RC.freeze(W16, w.root)
+    ip.write_text(good)
+    #: the adoption pointed at another evidence directory (a self-consistent copy elsewhere)
+    res = w.root / C.rel(RC.RESULT)
+    keep = res.read_text()
+    _rewrite(res, lambda d: d.__setitem__("evidence", str(tmp_path / "elsewhere")))
+    with pytest.raises(C.MOIError, match="not freezable"):
+        RC.freeze(W16, w.root)
+    res.write_text(keep)
+    #: a record replaced after the adoption, even by another valid one
+    p = _batch_file(w.out, W16, "robust", 0)
+    _rewrite(p, lambda d: d.__setitem__("seconds", 9.9))
+    with pytest.raises(C.MOIError, match="other records"):
+        RC.freeze(W16, w.root)
+
+
+def test_a_frozen_record_stops_standing_when_its_evidence_changes(tmp_path, monkeypatch):
+    w = _world(tmp_path, monkeypatch)
+    RC.adopt(RUN, w.root)
+    rec = RC.freeze(D24, w.root)
+    assert RC.standing_problems(rec, w.root) == []
+    _rewrite(_batch_file(w.out, D24, "robust", 0), lambda d: d["gram"]["whole"].__setitem__("xx", 36.0))
+    assert RC.standing_problems(rec, w.root)
+
+
+def test_an_incomplete_session_is_not_complete_and_not_adopted(tmp_path, monkeypatch):
+    from stages.multi_operator_initialization import r2_prep_driver as D
+    w = _world(tmp_path, monkeypatch)
+    _rewrite(_batch_file(w.out, W16, "full", 5), COUNTEREXAMPLES["parameters_changed"])
+    bad = D.completion_problems(w.out, w.root)
+    assert list(bad) == [f"{W16}:calibration"]
+    with pytest.raises(C.MOIError, match="not complete"):
+        RC.adopt(RUN, w.root)
+
+
+ENGINEERING_COUNTEREXAMPLES = {
+    "a_case_missing": lambda d: d["cases"].pop("module_worst"),
+    "a_step_short": lambda d: d["cases"]["module_worst"]["steps"].pop(),
+    "status_ok_no_peak": lambda d: d["cases"]["module_typical"].pop("peak_reserved_gib"),
+    "reserved_below_allocated": lambda d: d["cases"]["module_typical"].__setitem__("peak_reserved_gib", 1.0),
+    "an_out_of_memory_case": lambda d: d["cases"]["module_worst"].__setitem__("status", "OUT_OF_MEMORY"),
+    "a_nonfinite_loss": lambda d: d["cases"]["module_typical"]["steps"][2].__setitem__("loss", float("nan")),
+    "a_nonfinite_grad_norm": lambda d: d["cases"]["module_typical"]["steps"][0].__setitem__("grad_norm", float("inf")),
+    "a_zero_second_step": lambda d: d["cases"]["module_typical"]["steps"][1].__setitem__("seconds", 0.0),
+    "another_worst_case": lambda d: d["worst_case"].__setitem__("block_indices", [1, 2]),
+    "round_1_s_engineering_weight": lambda d: d.__setitem__("weight", 0.019),
+    "steps_at_another_weight": lambda d: d["cases"]["module_worst"]["steps"][0].__setitem__("module_weight", 0.019),
+    "round_1_s_weight_throughout": lambda d: (d.__setitem__("weight", 0.019), [x.__setitem__("module_weight", 0.019)
+                                              for c in d["cases"].values() for x in c["steps"]]),
+    "another_set": lambda d: d.__setitem__("excluded_terms", {"ffn": [3]}),
+    "another_objective": lambda d: d["objective"].__setitem__("points", ["ffn"]),
+    "another_init_fingerprint": lambda d: d["cases"]["module_worst"].__setitem__("init_fingerprint", "0f" * 32),
+    "other_terms_built": lambda d: d["cases"]["module_worst"]["layout_terms"].pop(),
+    "the_init_changed": lambda d: d.__setitem__("init_unchanged", False),
+    "another_identity": lambda d: d["identity"]["inputs"].__setitem__("config_sha256", "00" * 32),
+    "another_run": lambda d: d.__setitem__("run_id", "moi_prep_20261228_110428"),
+    "self_declared_success": lambda d: (d.__setitem__("problems", []),
+                                        d["cases"]["module_worst"]["steps"].pop()),
+}
+
+
+@pytest.mark.parametrize("name", sorted(ENGINEERING_COUNTEREXAMPLES))
+def test_every_incomplete_or_foreign_engineering_record_is_refused(tmp_path, name):
+    from stages.multi_operator_initialization import r2_prep_driver as D
+    ctx = _arm_evidence(tmp_path, D24, C.REPO, True)
+    a = RC.analyze_arm(D24, tmp_path, ctx=ctx)
+    eng = json.loads((tmp_path / D24 / "calibration" / "engineering.json").read_text())
+    kw = dict(arm=D24, ctx=ctx, weight=a["lambda"]["value"], excluded=a["persistent"])
+    assert D.engineering_problems(eng, **kw) == []
+    ENGINEERING_COUNTEREXAMPLES[name](eng)
+    assert D.engineering_problems(eng, **kw), name
+
+
+def test_the_engineering_runs_the_candidate_s_own_lambda_and_set():
+    from stages.multi_operator_initialization import r2_prep_driver as D
+    obj = D.objective(D24, 3.1, {"attention": [], "ffn": [7]})
+    assert obj["weight"] == 3.1 and obj["excluded_terms"] == {"ffn": [7]} and obj["diagnose_excluded"] is True
+    assert "excluded_terms" not in D.objective(W24, 2.0, {"attention": [], "ffn": []})
+
+
+# ---- 3b. resuming the passes: a valid batch is reused, an invalid one alone measured again -------------------------
+
+class _FakeTrainer:
+    def __init__(self, arm, excluded):
+        self.arm, self.excluded, self._refused_steps = arm, excluded, 0
+
+
+def _fake_measurement(monkeypatch, arm: str, outlier: bool, calls: list):
+    """MOS's measurement functions replaced by the synthetic world's: each batch's passes and Gram are
+    `_batch_record`'s, the fingerprint the session's."""
+    from stages.module_output_supervision import driver as MD
+    from stages.multi_operator_initialization import recal_driver as RD
+    batches = RC.registered_batches()
+    by_step = {int(b["step"]): (i, b) for i, b in enumerate(batches)}
+
+    def gp(tr, step, device):
+        calls.append((tr.excluded and "robust") or "full")
+        i, b = by_step[step]
+        kind = "robust" if tr.excluded else "full"
+        r = _batch_record(arm, b, i, kind, tr.excluded, {"identity": {}}, outlier)
+        return {"passes": r["passes"], "gram": r["gram"], "nonfinite_tensors": []}
+    tr_count = RC.trainable(arm)
+
+    class _P:
+        def __init__(self, n):
+            self.n = n
+
+        def numel(self):
+            return self.n
+    named = [("w", _P(tr_count["parameters"] - (tr_count["tensors"] - 1)))] + \
+        [(f"t{k}", _P(1)) for k in range(tr_count["tensors"] - 1)]
+    monkeypatch.setattr(MD, "gradient_passes", gp)
+    monkeypatch.setattr(MD, "_batch", lambda tr, s: (list(by_step[s][1]["block_indices"]), int(by_step[s][1]["kd_total"]), None))
+    monkeypatch.setattr(MD, "fingerprint", lambda m: FP)
+    monkeypatch.setattr(MD, "named_trainable", lambda tr: named)
+    monkeypatch.setattr(RD, "trainer_layout", lambda tr: RC.record_layout(arm, tr.excluded))
+
+
+def _passes(out: Path, arm: str, ctx: dict, excluded: dict, kind: str):
+    from stages.multi_operator_initialization import r2_prep_driver as D
+    env = SimpleNamespace(arm=arm, trainer=_FakeTrainer(arm, excluded), student=object())
+    return D.passes(env, kind, out, "cpu", RUN, SimpleNamespace(mark=lambda m: None), ctx, excluded, None)
+
+
+def test_a_resumed_session_measures_only_the_invalid_batches_and_reads_what_one_run_reads(tmp_path, monkeypatch):
+    calls = []
+    _fake_measurement(monkeypatch, D24, True, calls)
+    rec = _init_record(C.REPO, D24)
+    ctx = _ctx(D24, rec)
+    once = tmp_path / "once"
+    _passes(once, D24, ctx, {}, "full")
+    _passes(once, D24, ctx, {"ffn": [7]}, "robust")
+    ref = RC.analyze_arm(D24, once, ctx=ctx)
+    assert ref["problems"] == [] and len(calls) == 16
+    #: an earlier attempt's records, three of them made invalid (the brief's examples) and one lost
+    resumed = tmp_path / "resumed"
+    shutil.copytree(once, resumed)
+    _rewrite(_batch_file(resumed, D24, "full", 1), COUNTEREXAMPLES["parameters_changed"])
+    _rewrite(_batch_file(resumed, D24, "full", 4), COUNTEREXAMPLES["a_gradient_pass_missing"])
+    _rewrite(_batch_file(resumed, D24, "robust", 6), COUNTEREXAMPLES["nonfinite_gram"])
+    _batch_file(resumed, D24, "robust", 2).unlink()
+    calls.clear()
+    f = _passes(resumed, D24, ctx, {}, "full")
+    r = _passes(resumed, D24, ctx, {"ffn": [7]}, "robust")
+    assert calls == ["full", "full", "robust", "robust"]
+    assert sorted(f["reuse_refused"]) == sorted(int(RC.registered_batches()[k]["step"]) for k in (1, 4))
+    assert sum(v["reused"] for v in f["batches"].values()) == 6 and sum(v["reused"] for v in r["batches"].values()) == 6
+    got = RC.analyze_arm(D24, resumed, ctx=ctx)
+    assert got["problems"] == []
+    for k in ("persistent", "counts", "rho_full", "rho_robust", "rho", "lambda", "retained_counts"):
+        assert got[k] == ref[k], k
+    #: records of another identity (another attempt's tree) are measured again, every one
+    calls.clear()
+    _passes(resumed, D24, {**ctx, "identity": {**ctx["identity"], "contract": {**_impl(), "x": "y"}}}, {}, "full")
+    assert calls == ["full"] * 8
+
+
+def test_the_passes_refuse_a_trainer_that_builds_another_layout_or_starts_elsewhere(tmp_path, monkeypatch):
+    from stages.multi_operator_initialization import r2_prep_driver as D
+    from stages.multi_operator_initialization import recal_driver as RD
+    calls = []
+    _fake_measurement(monkeypatch, D24, True, calls)
+    ctx = _ctx(D24, _init_record(C.REPO, D24))
+    monkeypatch.setattr(RD, "trainer_layout", lambda tr: RC.record_layout(D24, {"ffn": [8]}))
+    with pytest.raises(D.DriverError, match="layout"):
+        _passes(tmp_path, D24, ctx, {"ffn": [7]}, "robust")
+    monkeypatch.setattr(RD, "trainer_layout", lambda tr: RC.record_layout(D24, tr.excluded))
+    with pytest.raises(D.DriverError, match="fingerprint"):
+        _passes(tmp_path, D24, {**ctx, "fingerprint": "0f" * 32}, {}, "full")
+    assert calls == []
 
 
 def test_the_unit_config_is_a_valid_trainer_config_with_and_without_an_exclusion():
@@ -320,6 +722,94 @@ def test_the_driver_s_contract_holds_on_this_tree(tmp_path):
     from stages.multi_operator_initialization import r2_prep_driver as D
     c = D.contract()
     assert c["arms"] == R2.arm_names() and c["start"]["model_safetensors_sha256"].startswith("1d37d5f9")
+
+
+def _build_record(tmp: Path, arm: str) -> dict:
+    """A build record (`r2_prep_driver.build`'s) of ``arm`` with its products on disk at the bytes it names."""
+    import hashlib
+    rec = _init_record(C.REPO, arm)
+    for k in ("relay", "vllm_smoke", "schema", "status"):
+        rec.pop(k, None)
+    prod = tmp / arm / "products"
+    (prod / "init").mkdir(parents=True)
+    (prod / "mapping").mkdir(parents=True)
+    (prod / "init" / "model.safetensors").write_bytes(arm.encode() * 1000)
+    (prod / "init" / "config.json").write_text((C.REPO / R2.arms()[arm]["child_config"]["path"]).read_text())
+    (prod / "mapping" / "slicing.json").write_text('{"arm": "%s"}\n' % arm)
+    w = hashlib.sha256((prod / "init" / "model.safetensors").read_bytes()).hexdigest()
+    m = C.sha256_file(prod / "mapping" / "slicing.json")
+    rec["checkpoint"]["files_sha256"]["model.safetensors"] = w
+    rec["checkpoint"]["shards"][0]["sha256"] = w
+    rec["mapping"] = {"sha256": m, "content_digest": m, "files_sha256": {"slicing.json": m}}
+    return rec
+
+
+def _copy_ok(calls):
+    def copy(files, prefix, want, *, nbytes, d, scratch, message, end_by=None):
+        calls.append((prefix, sorted(files), nbytes))
+        return {"relay": "AlphaAvatar/aadistill-artifacts", "prefix": prefix, "files_sha256": dict(want),
+                "downloaded_sha256": dict(want), "verified": True, "uploaded": sorted(want)}
+    return copy
+
+
+def test_a_persisted_candidate_is_verified_group_by_group_before_its_record_is_written(tmp_path):
+    from stages.multi_operator_initialization import r2_prep_driver as D
+    st = SimpleNamespace(mark=lambda m: None)
+    b = _build_record(tmp_path / "work", D24)
+    calls = []
+    rec = D.persist(b, tmp_path / "out", tmp_path / "work", RUN, st, copy_fn=_copy_ok(calls))
+    assert [c[1] for c in calls] == [["init/config.json", "init/model.safetensors"], ["mapping/slicing.json"]]
+    assert calls[0][0] == calls[1][0] == D.relay_prefix(D24, b) and calls[0][0].startswith(
+        "durable/stage1_multi_operator_initialization_r2/")
+    assert (tmp_path / "out" / D24 / "init_record.json").is_file() and rec["relay"]["init"]["verified"] is True
+    assert [x for x in R2.record_problems(D24, rec, smoke=D._SMOKE_PLACEHOLDER) if "smoke" not in x] == []
+    #: a verifying download of other bytes refuses: no init record, the relay answers kept
+    b2 = _build_record(tmp_path / "work2", W16)
+
+    def mismatch(files, prefix, want, **k):
+        return {"prefix": prefix, "files_sha256": dict(want), "verified": False, "outcome": "mismatch",
+                "downloaded_sha256": {x: "00" * 32 for x in want}}
+    with pytest.raises(D.DriverError, match="not its manifest verified"):
+        D.persist(b2, tmp_path / "out2", tmp_path / "work2", RUN, st, copy_fn=mismatch)
+    assert not (tmp_path / "out2" / W16 / "init_record.json").exists()
+    assert (tmp_path / "out2" / W16 / "records" / "relay.json").is_file()
+    #: local products that are not the build's bytes are never sent
+    (tmp_path / "work2" / W16 / "products" / "init" / "model.safetensors").write_bytes(b"x")
+    with pytest.raises(D.DriverError, match="not the build's"):
+        D.persist(b2, tmp_path / "out3", tmp_path / "work2", RUN, st, copy_fn=_copy_ok([]))
+
+
+def test_each_candidate_is_durable_before_the_next_is_built(tmp_path, monkeypatch):
+    """A third candidate's failed build leaves the first two durable with their init records (2026-12-31 review)."""
+    from stages.multi_operator_initialization import r2_prep_driver as D
+    from stages.multi_operator_initialization import recal_driver as RD
+    from stages.teacher_modes import full_search as FS
+    order = []
+    monkeypatch.setattr(D, "host", lambda work, root=None: {})
+    monkeypatch.setattr(RD, "fetch_pack", lambda work: {"seconds": 0.0, "inputs": {}, "pack_dir": work})
+    monkeypatch.setattr(D, "fetch_start", lambda work, root=None: {"seconds": 0.0, "identity": {}})
+    monkeypatch.setattr(FS, "load_root", lambda device: (object(), {"root_teacher_sha256": R2S.round2()["teacher"][
+        "root_teacher_sha256"]}))
+
+    def build(arm, *a, **k):
+        order.append(("build", arm))
+        if arm == D24:
+            raise D.DriverError("the third build fails")
+        return _build_record(tmp_path / "work", arm)
+
+    def persist(b, out, work, run_id, status, root=C.REPO, copy_fn=None, deadline=None):
+        order.append(("persist", b["arm"]))
+        return D.persist.__wrapped__(b, out, work, run_id, status, root, copy_fn=_copy_ok([]), deadline=deadline)
+    persist.__wrapped__ = D.persist
+    monkeypatch.setattr(D, "build", build)
+    monkeypatch.setattr(D, "persist", persist)
+    report = {"contract": {"implementation_sha256": _impl()}}
+    with pytest.raises(D.DriverError, match="third build"):
+        D.run(tmp_path / "out", tmp_path / "work", "cpu", SimpleNamespace(mark=lambda m: None), RUN, None, "/x",
+              report, R2.arm_names())
+    assert order == [("build", W24), ("persist", W24), ("build", W16), ("persist", W16), ("build", D24)]
+    assert all((tmp_path / "out" / a / "init_record.json").is_file() for a in (W24, W16))
+    assert report["builds"] == {W24: {"run_id": RUN, "reused": False}, W16: {"run_id": RUN, "reused": False}}
 
 
 def test_the_host_plan_counts_every_saved_init_and_fits_the_registered_disk():
@@ -506,59 +996,20 @@ def test_the_quote_prices_every_session_by_the_launcher_and_the_proposals_are_th
 
 # ---- 7. the formal chain on a synthetic adopted init (a temporary root; nothing real is written) -------------------
 
-def _synthetic_root(tmp: Path, arm: str) -> tuple[Path, Path]:
-    """A temporary root holding the records the formal chain reads, a legal-shaped COMPLETE init record of ``arm`` (its
-    gates, relay copies and smoke check as a completed session writes them, the weights' sha256 made up) and the
-    candidate's calibration evidence with no persistent outlier, frozen by the rule."""
-    root = tmp / "root"
-    a = R2.arms()[arm]
-    rels = [C.rel(R2S.round2_path()), C.rel(R2S.selection_path()), C.rel(R2S.structure_path()), C.rel(RC.RCAL.DESIGN),
-            C.rel(R2.design_path(arm)), C.rel(R2.expected_plan_path(arm)), a["config"]["path"], a["child_config"]["path"],
-            R2S.round2()["start"]["init_record"], C.rel(C.ROBUST_RECIPE),
-            "logs/stages/stage-1/module_output_supervision/plans/training_plan_mos_q24.json"]
-    for rel in dict.fromkeys(rels):
-        (root / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(C.REPO / rel, root / rel)
-    files = {"model.safetensors": "ab" * 32, "config.json": a["child_config"]["sha256"]}
-    d = C.read_json(C.REPO / C.rel(R2.design_path(arm)))
-    ok = {"equal": True}
-    rec = {"schema": R2.INIT_SCHEMA, "status": "COMPLETE", "arm": arm, "run_id": "moi_r2_prep_test",
-           "root_teacher": {"root_teacher_id": d["teacher"]["root_teacher_id"],
-                            "root_teacher_sha256": d["teacher"]["root_teacher_sha256"]},
-           "start": {**R2.start_ref(root), "verified": True},
-           "checkpoint": {"artifact_digest": "cd" * 32, "files_sha256": files,
-                          "shards": [{"filename": "model.safetensors", "sha256": files["model.safetensors"],
-                                      "size_bytes": a["final"]["checkpoint_bytes"]["init_bf16"]}],
-                          "geometry": R2.checkpoint_geometry(a), "num_parameters": a["final"]["num_parameters"]},
-           "mapping": {"sha256": "ef" * 32, "files_sha256": {"slicing.json": "ef" * 32}},
-           "gates": {g: ok for g in R2.GATES},
-           "reload": {("recurrent_forward_finite" if "depth" in a else "forward_finite"): True},
-           "relay": {"init": {"verified": True, "relay": "AlphaAvatar/aadistill-artifacts",
-                              "prefix": f"durable/stage1_multi_operator_initialization_r2/{arm}/init/test",
-                              "files_sha256": {f"init/{k}": v for k, v in files.items()}},
-                     "mapping": {"verified": True}},
-           "round2_sha256": C.sha256_file(root / C.rel(R2S.round2_path())),
-           "selection_sha256": C.sha256_file(root / C.rel(R2S.selection_path())),
-           "structure_sha256": C.sha256_file(root / C.rel(R2S.structure_path())),
-           "vllm_smoke": {"returncode": 0, "rows": [{"tokens": 8, "finite": True}] * 2,
-                          "context": d["evaluation"]["protocol"]["context"]["tokens"],
-                          "weights_sha256": files["model.safetensors"]}}
-    if "depth" in a:
-        rec["execution"] = {"config": {"path": a["config"]["path"], "sha256": a["config"]["sha256"]},
-                            **{k: a["depth"][k] for k in R2.EXECUTION_KEYS}}
-    ip = root / C.rel(R2.adopted_path(arm))
-    ip.parent.mkdir(parents=True, exist_ok=True)
-    ip.write_text(json.dumps(rec, indent=1) + "\n")
-    ev = _evidence(tmp / "ev", arm, outlier=False)
-    RC.freeze(arm, ev, "moi_r2_prep_test", root)
-    return root, ip
+def _synthetic_root(tmp: Path, arm: str, monkeypatch) -> tuple[Path, Path]:
+    """A temporary root holding a COMPLETE prep session with no persistent outlier (`_world`), adopted and ``arm``'s
+    coefficient frozen by the chain (`round2_calibration.adopt`, `freeze`)."""
+    w = _world(tmp, monkeypatch, outliers={x: False for x in R2.arm_names()})
+    RC.adopt(RUN, w.root)
+    RC.freeze(arm, w.root)
+    return w.root, w.root / C.rel(R2.adopted_path(arm))
 
 
 @pytest.mark.parametrize("arm", [W24, D24])
 def test_the_formal_plan_derives_from_an_adopted_init_and_a_frozen_coefficient_only(tmp_path, arm, monkeypatch):
     from stages.depth_merge import common as DC
     from stages.depth_merge import plan as PL
-    root, ip = _synthetic_root(tmp_path, arm)
+    root, ip = _synthetic_root(tmp_path, arm, monkeypatch)
     assert R2.record_problems(arm, C.read_json(ip), root) == []
     with pytest.raises(C.MOIError, match="round2.py write"):      #: the design still names an UNDETERMINED term
         R2.formal_output(arm, root)
@@ -571,7 +1022,8 @@ def test_the_formal_plan_derives_from_an_adopted_init_and_a_frozen_coefficient_o
     w = C.read_json(root / C.rel(R2.coefficient_path(arm)))["weight"]
     assert plan["init_record"]["path"] == C.rel(R2.adopted_path(arm)) and plan["init_record"]["sha256"]
     assert u["loss"]["module_output"]["weight"] == w > 0 and "excluded_terms" not in u["loss"]["module_output"]
-    assert u["lineage"]["initialization"]["model_safetensors_sha256"] == "ab" * 32
+    assert u["lineage"]["initialization"]["model_safetensors_sha256"] == C.read_json(ip)["checkpoint"]["files_sha256"][
+        "model.safetensors"]
     assert plan["coefficient"]["status"] == "FROZEN" and plan["relay_prefix_root"].endswith("_r2")
     (root / C.rel(p)).write_text(text)
     assert R2.formal_problems(arm, root) == []

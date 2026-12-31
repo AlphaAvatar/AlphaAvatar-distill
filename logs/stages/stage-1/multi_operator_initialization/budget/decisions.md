@@ -570,3 +570,49 @@
   GiB to spare), two in parallel 80.57 GiB (short 25.9 GiB). Recommended: one L40S, four sessions in turn (~56.5 h).
 - Authorizes nothing: no grant, no issue, no pod; no cap change, no top-up, no network volume, no main merge. Next: the
   maintainer's review of round 2.
+
+## 2026-12-31 (UTC, independent review of 820962c2) -- the three candidates accepted; calibration-evidence integrity and resume repaired at $0; moi_r2_prep authorized ($2.8576 + $1.00); sequential single-L40S training decided
+
+- Decided by the maintainer (independent review of round 2, 2026-12-31 UTC): W24, W16 and D24 (~1.66B), the common
+  untrained Q24 init, the depth-sharing rule, the robust MOS method and the three-pair statistics ACCEPTED; no structure
+  changes, no further candidate. Owed before the prep session, fixed at $0 (`docs/.../ROUND2_PREPARATION.md` section
+  12):
+  - P1 calibration results bound to the real init and measurement identity: every batch record is checked by ONE
+    function on the pod (written and reused) and on the dev box (completion, adopt, freeze, standing check):
+    `round2_calibration.batch_problems` = round 1's `recal_driver.step_problems` (schema, registered batch, exactly the
+    four passes with exactly the derived terms, rows, finite sums, the configured reduction, every Gram entry finite and
+    recomputed, positive norms) + the arm and kind, a run of the verified chain, the candidate's identity (its legal
+    init's weights, config, pack, teacher, the ISSUED implementation, the student loaded as its file), the trainer's
+    layout (points, logical positions, the shared-block schedule, the excluded set, the built terms), the parameters'
+    fingerprint unchanged and the session's, the structure's trainable parameters and tensors, the ratio the Gram's.
+    The dev box derives the context (`session_context`: report COMPLETE, every run of the chain an issued moi_r2_prep,
+    the implementation at the authorization's provenance commit). The freeze reads ONLY the adoption (its adopted init
+    record by sha256, its run's closeout evidence, the records it read by sha256); no path or run handed to it.
+    Non-finite gradients, zero ratios, illegal numbers and an unobtainable lambda refuse with the reason; no epsilon,
+    clamp or default. The outlier rule and the lambda formula unchanged.
+  - P2 resume: `r2_prep_driver.passes` reuses a batch record only when it passes the same check under THIS attempt's
+    identity, chain and fingerprint; an invalid one is measured again alone (the reason recorded); a test shows a
+    resumed session reads the same set and lambda as one complete run.
+  - P2 engineering: `r2_prep_driver.engineering_problems` re-derives completeness (round 1's
+    `prep_driver.engineering_problems` + identity, chain, the candidate's set and its OWN calibrated lambda as the
+    objective and in every step, finite loss / gradient norm / module term, reserved >= allocated, the case's student
+    the session's init, the trainer's terms the derived ones, the persisted init re-hashed unchanged). The engineering
+    steps now run the candidate's computed robust lambda (not round 1's engineering weight) on throwaway copies.
+  - Persistence: each candidate's init is made durable (the training driver's watched `secure_copy`, re-downloaded and
+    re-hashed) and its record written before the next candidate is built; the host and disk peaks are unchanged (a
+    `build_persist` stage counted; container >= 90.0 GB, disk 78.55 GB of 100).
+  - The parameter categories are exclusive at their source (`round2_structure.CATEGORIES`): attention incl. q/k norms,
+    FFN, tied embedding, other norms; W24 754,983,936 / 530,841,600 / 388,956,160 / 186,880; W16 566,240,256 /
+    707,788,800 / 388,956,160 / 186,880; D24 587,209,728 / 688,128,000 / 388,956,160 / 145,920; D24's deletion
+    167,774,208 + 196,608,000 + 40,960 = 364,423,168. Structures unchanged.
+- Training schedule decided: one L40S in turn, W24 -> W16 -> D24; no pair kind, no DDP, no paid storage. Each
+  candidate's final relocated to the dev box after its COMPLETE closeout (`round2_relocate.py`: the verified relocation
+  tool, its final re-hashed and read back, the finals record a dev-box entry, the relay copy retired behind its
+  tombstone) before the next session: relay peak 41.96 GiB of 54.672 free (12.71 spare; the 0.31 GiB plan with every
+  final on the relay is not used); dev box 23.94 GiB of 29.84 free with the tool's 3.50 GiB reserve (2.40 spare).
+- Authorized: ONE moi_r2_prep session -- per-session cap $2.8576, the kind's cumulative cap $2.8576 over every attempt,
+  $1.00 teardown reserve, total $3.8576; one secure L40S at <= $1.11/h, 100 GB container disk, no network volume; a
+  container below the admission is redrawn by the existing admission (its billing confirmed, never called $0 unseen);
+  no A100 for stock or host memory; stop and report if the repaired session's need exceeds it. After the session at
+  $0: adopt, freeze, the designs re-derived, the formal plans. Not authorized: any moi_r2_train grant or session, a
+  top-up, a project-cap raise, a main merge. Stop at the formal training's READY_FOR_REVIEW.

@@ -14,6 +14,7 @@
    },
    "deletions": {
     "attention_share": 0.4604,
+    "categories": "exclusive (round2_structure.CATEGORIES): attention incl. q/k norms, FFN, tied embedding once, other norms (block and final RMSNorms); they sum to the total",
     "compression_vs_teacher": 2.4167,
     "equal_to_maintainer_figures": {
      "deleted": true,
@@ -25,8 +26,8 @@
      "attention": 167774208,
      "embedding_tied": 0,
      "ffn": 196608000,
-     "norms": 43008,
-     "other": 40960
+     "other_norms": 40960,
+     "total": 364423168
     },
     "from_start_fraction": 0.17962,
     "from_teacher": 2358028288,
@@ -464,8 +465,8 @@
      "attention": 587209728,
      "embedding_tied": 388956160,
      "ffn": 688128000,
-     "norms": 153088,
-     "other": 145920
+     "other_norms": 145920,
+     "total": 1664439808
     },
     "attention_share_of_blocks": 0.4604,
     "checkpoint_bytes": {
@@ -548,6 +549,7 @@
    },
    "deletions": {
     "attention_share": 0.5161,
+    "categories": "exclusive (round2_structure.CATEGORIES): attention incl. q/k norms, FFN, tied embedding once, other norms (block and final RMSNorms); they sum to the total",
     "compression_vs_teacher": 2.4186,
     "equal_to_maintainer_figures": {
      "deleted": true,
@@ -561,8 +563,8 @@
      "attention": 188743680,
      "embedding_tied": 0,
      "ffn": 176947200,
-     "norms": 0,
-     "other": 0
+     "other_norms": 0,
+     "total": 365690880
     },
     "from_start_fraction": 0.18024,
     "from_teacher": 2359296000,
@@ -578,8 +580,8 @@
      "attention": 566240256,
      "embedding_tied": 388956160,
      "ffn": 707788800,
-     "norms": 196096,
-     "other": 186880
+     "other_norms": 186880,
+     "total": 1663172096
     },
     "attention_share_of_blocks": 0.4444,
     "checkpoint_bytes": {
@@ -662,6 +664,7 @@
    },
    "deletions": {
     "attention_share": 0.0,
+    "categories": "exclusive (round2_structure.CATEGORIES): attention incl. q/k norms, FFN, tied embedding once, other norms (block and final RMSNorms); they sum to the total",
     "compression_vs_teacher": 2.4015,
     "equal_to_maintainer_figures": {
      "deleted": true,
@@ -673,8 +676,8 @@
      "attention": 0,
      "embedding_tied": 0,
      "ffn": 353894400,
-     "norms": 0,
-     "other": 0
+     "other_norms": 0,
+     "total": 353894400
     },
     "from_start_fraction": 0.17443,
     "from_teacher": 2347499520,
@@ -688,8 +691,8 @@
      "attention": 754983936,
      "embedding_tied": 388956160,
      "ffn": 530841600,
-     "norms": 196096,
-     "other": 186880
+     "other_norms": 186880,
+     "total": 1674968576
     },
     "attention_share_of_blocks": 0.5872,
     "checkpoint_bytes": {
@@ -931,8 +934,8 @@
    "attention": 754983936,
    "embedding_tied": 388956160,
    "ffn": 884736000,
-   "norms": 196096,
-   "other": 186880
+   "other_norms": 186880,
+   "total": 2028862976
   },
   "arm": "faa_ffn3200_q24",
   "checkpoint_bytes": {

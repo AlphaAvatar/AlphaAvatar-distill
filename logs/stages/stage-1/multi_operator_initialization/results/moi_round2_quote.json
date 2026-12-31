@@ -1,6 +1,6 @@
 {
  "schema": "aadistill.stage1.multi_operator_initialization.round2_quote/v2",
- "computed_utc": "2026-12-30T19:20:28Z",
+ "computed_utc": "2026-12-31T07:40:28Z",
  "price_bound_usd_per_hour": 1.11,
  "prep": {
   "kind": "moi_r2_prep",
@@ -387,7 +387,7 @@
   },
   "rule": "per session its cap (the launcher's all-in at its driver-minute bound) + the $1.00 teardown reserve; each kind its own grant, never a closed kind's remainder; a retry is a new attempt inside the same kind's ceiling",
   "live": {
-   "fetched_utc": "2026-12-30T19:19:42+00:00",
+   "fetched_utc": "2026-12-31T07:39:49+00:00",
    "provider_billed_usd": 1611.5461,
    "committed_usd": 1611.5961,
    "project_cap_usd": 1635.0,
@@ -418,15 +418,22 @@
     "moi_r2_ffn2560_q16": 6652688384,
     "moi_r2_ffn3200_q24_u28": 6657759232
    },
-   "sequential_peak_registered_order": 58158916608,
-   "sequential_peak_worst_order": 58369491968,
-   "two_parallel_peak": {
-    "moi_r2_ffn1920_q24+moi_r2_ffn2560_q16": 86487571456,
-    "moi_r2_ffn1920_q24+moi_r2_ffn3200_q24_u28": 86512925696,
-    "moi_r2_ffn2560_q16+moi_r2_ffn3200_q24_u28": 86276996096
+   "relay_peak_per_session": {
+    "moi_r2_ffn1920_q24": 45059044352,
+    "moi_r2_ffn2560_q16": 44775928832,
+    "moi_r2_ffn3200_q24_u28": 44806353920
    },
-   "three_parallel_peak": 114631005184,
-   "kept_after_round": 30015482880
+   "relay_peak": 45059044352,
+   "relay_after_round": 10005160960,
+   "relay_peak_if_finals_stayed": 58158916608,
+   "dev_box_finals_after_each": {
+    "moi_r2_ffn1920_q24": 6699874304,
+    "moi_r2_ffn2560_q16": 13352562688,
+    "moi_r2_ffn3200_q24_u28": 20010321920
+   },
+   "dev_box_need": 25701153587,
+   "dev_box_evidence_bound": 5690831667,
+   "kept_on_relay_if_never_moved": 30015482880
   },
   "gib": {
    "prep_need": 10.32,
@@ -435,65 +442,74 @@
     "moi_r2_ffn2560_q16": 32.38,
     "moi_r2_ffn3200_q24_u28": 32.41
    },
-   "sequential_peak_worst_order": 54.36,
-   "two_parallel_peak_max": 80.57,
-   "two_parallel_peak_min": 80.35,
-   "three_parallel_peak": 106.76,
-   "kept_after_round": 27.95
+   "relay_peak": 41.96,
+   "relay_after_round": 9.32,
+   "relay_peak_if_finals_stayed": 54.16,
+   "dev_box_need": 23.94,
+   "dev_box_finals": 18.64
   },
-  "rule": "relay bytes at their admission sizes (formula + the design's object allowance) with each session's margin; the inits and the finished finals held; the dev box receives evidence only (under 1.5 GiB per session); no network volume, no storage purchase",
+  "schedule": {
+   "order": [
+    "moi_r2_ffn1920_q24",
+    "moi_r2_ffn2560_q16",
+    "moi_r2_ffn3200_q24_u28"
+   ],
+   "relocation": "after each candidate's COMPLETE closeout (trained and evaluated in both modes): its final fetched to the dev box, re-hashed and read back, registered, then the relay copy retired (round2_relocate.py); before the next candidate's session"
+  },
+  "rule": "relay bytes at their admission sizes (formula + the design's object allowance) with each session's margin; the inits kept (each candidate's training reads its own); no network volume, no storage purchase",
   "relay_live": {
    "headroom_gib": 54.672,
    "used_gib": 32.841,
-   "utc": "2026-12-30T19:20:28Z"
+   "utc": "2026-12-31T07:40:28Z"
   },
   "fits": {
    "prep": true,
-   "sequential_worst_order": true,
-   "two_parallel_any_pair": false,
-   "two_parallel_every_pair": false,
-   "three_parallel": false
+   "sequential_relocated": true
   },
+  "relay_spare_gib": 12.71,
   "shortfall_gib": {
-   "sequential_worst_order": 0.0,
-   "two_parallel_worst_pair": 25.9,
-   "three_parallel": 52.09
+   "sequential_relocated": 0.0
   },
   "dev_box_live": {
    "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-   "free_gib": 30.71,
-   "utc": "2026-12-30T19:20:28Z"
+   "free_gib": 29.84,
+   "utc": "2026-12-31T07:40:28Z",
+   "reserve_gib": 3.5,
+   "spare_after_round_gib": 2.4,
+   "fits": true
   }
  },
  "schedules": {
   "sequential_one_gpu": {
+   "order": [
+    "moi_r2_ffn1920_q24",
+    "moi_r2_ffn2560_q16",
+    "moi_r2_ffn3200_q24_u28"
+   ],
    "wall_clock_hours_expected": 56.5,
    "sessions": 4,
    "idle_gpu_hours": 0.0,
    "extra_usd": 0.0,
-   "relay_peak_gib": 54.36,
+   "relay_peak_gib": 41.96,
    "registered": true,
-   "reading": "one billing resource at a time (the registered single-arm path of moi_r2_train); the lowest cost and storage peak"
+   "reading": "one billing resource at a time (moi_r2_train's single-arm path, one L40S), each candidate's final relocated to the dev box before the next session"
   },
-  "two_parallel_then_one": {
-   "wall_clock_hours_expected": 38.2,
-   "pair": [
+  "recommended": "sequential_one_gpu",
+  "decided": {
+   "schedule": "sequential_one_gpu",
+   "order": [
     "moi_r2_ffn1920_q24",
+    "moi_r2_ffn2560_q16",
     "moi_r2_ffn3200_q24_u28"
    ],
-   "idle_gpu_hours": 1.67,
-   "extra_usd": 1.85,
-   "relay_peak_gib": 80.57,
-   "registered": false,
-   "reading": "the two longest candidates at once on two L40S (two independent single-GPU processes, never DDP), the third after: shorter wall clock; NOT registered -- it needs either a pair kind on one 2 x L40S pod (`pair_driver`, the maintainer naming the pair) or two pods at once (a departure from one billing resource at a time); the relay must hold two rotations"
-  },
-  "three_parallel": {
-   "wall_clock_hours_expected": 21.3,
-   "relay_peak_gib": 106.76,
-   "registered": false,
-   "reading": "three rotations at once; not proposed"
-  },
-  "recommended": "sequential_one_gpu"
+   "by": "maintainer brief 2026-12-31 (UTC), section 6: 单张 L40S 顺序执行 W24 → W16 → D24；不注册双卡并行 kind，不使用 DDP，不扩容付费存储",
+   "not_registered": [
+    "a two-GPU pair kind",
+    "two pods at once",
+    "DDP",
+    "paid storage"
+   ]
+  }
  },
  "hardware": "NVIDIA L40S, secure cloud, at most the round's price bound per hour, any datacenter with stock, no network volume; an A100 only after a measured L40S out-of-memory (AGENTS.md P8.2)",
  "not_counted": [

@@ -352,7 +352,7 @@
  },
  "structure": {
   "path": "logs/stages/stage-1/multi_operator_initialization/plans/round2/structure.json",
-  "sha256": "652a940192eef881f0da667c87d147cab6af62142475698c047ca998f157baca"
+  "sha256": "8baf1be3fdbd96d7530cfda0119c170120bd60eba75531d678a309daa6fc0b39"
  },
  "selection": {
   "path": "configs/stages/stage-1/multi_operator_initialization/round2_selection.json",

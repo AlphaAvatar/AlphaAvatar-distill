@@ -77,7 +77,7 @@ SCRIPTS = tuple(f"scripts/stages/stage-1/multi_operator_initialization/{n}" for 
     "recal_driver.py", "recal_analysis.py", "takeover.py", "robust_recipe.py", "compat_tree.py",
     #: round 2 (2026-12-30)
     "round2.py", "round2_structure.py", "round2_calibration.py", "r2_prep_driver.py", "round2_analysis.py",
-    "round2_quote.py", "round2_bytes.py")) + tuple(
+    "round2_quote.py", "round2_bytes.py", "round2_relocate.py")) + tuple(
     f"scripts/stages/stage-1/module_output_supervision/{n}" for n in (
         "__init__.py", "common.py", "design.py", "plans.py", "driver.py", "diagnostic.py", "numerics_resources.py",
         "analysis.py", "launch.py")) + (
@@ -565,16 +565,25 @@ def r2_prep_ready(arm: str | None, request: dict | None = None, root: Path = REP
 
 
 def r2_engineering_problems(arm: str, root: Path = REPO) -> list[str]:
-    """The candidate's engineering steps in the adopted calibration (`round2_calibration.adopt`'s result): complete, a
-    missing field is not a pass."""
+    """The candidate's engineering steps, RE-DERIVED from the adopted session's secured record -- never the
+    adoption's or the record's own list: the adoption stands (`round2_calibration.adopted`), the record is the one it
+    read (sha256), and it passes `r2_prep_driver.engineering_problems` against the calibration's set and lambda under
+    the session context."""
+    from stages.multi_operator_initialization import r2_prep_driver as D
     from stages.multi_operator_initialization import round2_calibration as RC
-    p = Path(root) / C.rel(RC.RESULT)
+    res, _rec, ev, ctx, bad = RC.adopted(arm, root)
+    if bad:
+        return bad
+    p = ev / arm / "calibration" / "engineering.json"
     if not p.is_file():
-        return [f"no {C.rel(RC.RESULT)}: the prep session has not been run and adopted"]
-    a = (C.read_json(p).get("arms") or {}).get(arm) or {}
-    if "engineering_problems" not in a:
-        return [f"the adopted calibration states no engineering completeness for {arm}"]
-    return list(a["engineering_problems"])
+        return [f"{arm}: the adopted session holds no engineering record"]
+    if C.sha256_file(p) != res["arms"][arm].get("engineering_sha256"):
+        return [f"{arm}: the engineering record is not the one the adoption read"]
+    a = RC.analyze_arm(arm, ev, root, ctx=ctx)
+    if a["problems"]:
+        return a["problems"][:4]
+    return D.engineering_problems(C.read_json(p), arm=arm, ctx=ctx, weight=a["lambda"]["value"],
+                                  excluded=a["persistent"], root=root)
 
 
 def r2_relay_problems(arm: str, root: Path = REPO, live: dict | None = None) -> list[str]:

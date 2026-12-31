@@ -7,7 +7,7 @@
   "path": "logs/stages/stage-1/module_output_supervision/plans/training_plan_mos_q24.json",
   "sha256": "a1a4b809d41c113021d8e99d760787935f72919fedfdf79ac209caf3e20335fc"
  },
- "design_sha256": "1f6c469fbf33daedcfbb2042ddb02eaf19bfbe35618584ede7a1d9793c259d25",
+ "design_sha256": "6d42d3a266e834723201a01f311e3f8888c5076869aeca997ff66435e25a6c1f",
  "init_record": {
   "path": "logs/stages/stage-1/multi_operator_initialization/inits/moi_r2_ffn3200_q24_u28/init_record.json",
   "sha256": null,

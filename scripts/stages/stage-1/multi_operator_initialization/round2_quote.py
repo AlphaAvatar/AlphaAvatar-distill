@@ -257,10 +257,17 @@ def arm_relay_need(arm: str, root: Path = C.REPO) -> dict:
     return {k: v for k, v in need.items() if k != "trace"} | {"plan": "formal" if fp.is_file() else "expected"}
 
 
+#: the dev-box evidence bound per session (`depth_merge.session` evidence_bound_gib: prep 0.8, a training's under 1.5)
+EVIDENCE_BOUND_GIB = {"prep": 0.8, "train": 1.5}
+
+
 def storage(root: Path = C.REPO, relay_live: dict | None = None, dev: dict | None = None) -> dict:
-    """Relay peaks per schedule: the three inits held from the prep session on (each training reads its own; they are
-    evidence), each running session's own need (`arm_relay_need`), and every finished candidate's final (placement:
-    the relay)."""
+    """Storage of the decided schedule (maintainer brief 2026-12-31, section 6: one L40S, W24 -> W16 -> D24, each
+    candidate's final relocated to the dev box after its session evaluated it, before the next session; no pair kind,
+    no paid storage). Relay: the three inits held from the prep session on (each training reads its own) beside ONE
+    running session's own need (`arm_relay_need`); a finished final leaves for the dev box (`round2_relocate`).
+    Dev box: every relocated final (fp32) and every session's evidence bound, against its live free space and the
+    relocation tool's reserve. Also, for comparison only, the relay peak if the finals stayed on the relay."""
     from stages.multi_operator_initialization import round2 as R2
     arms = R2.arms(root)
     names = R2.arm_names(root)
@@ -268,67 +275,69 @@ def storage(root: Path = C.REPO, relay_live: dict | None = None, dev: dict | Non
     need = {a: int(arm_relay_need(a, root)["need_bytes"]) for a in names}
     fin = {a: int(arms[a]["final"]["checkpoint_bytes"]["final_fp32"]) for a in names}
     prep_need = init + 4 * (1 << 20) + GIB
-    seq = init + max(need[a] + sum(fin[b] for b in names[:i]) for i, a in enumerate(names))
-    worst_seq = init + max(need[a] + sum(fin[b] for b in names if b != a) for a in names)
-    pairs = [(a, b) for i, a in enumerate(names) for b in names[i + 1:]]
-    two = {f"{a}+{b}": init + need[a] + need[b] + sum(fin[c] for c in names if c not in (a, b)) for a, b in pairs}
-    three = init + sum(need.values())
-    kept = init + sum(fin.values())
+    relocated = {a: init + need[a] for a in names}                    #: each session with the earlier finals moved
+    seq = max(relocated.values())
+    kept_on_relay = init + sum(fin.values())
+    evid = int((EVIDENCE_BOUND_GIB["prep"] + EVIDENCE_BOUND_GIB["train"] * len(names)) * GIB)
+    dev_need = sum(fin.values()) + evid
+    dev_after = {a: sum(fin[b] for b in names[:i + 1]) for i, a in enumerate(names)}
     out = {"bytes": {"inits_bf16": init, "prep_need": prep_need, "per_arm_need": need, "finals_fp32": fin,
-                     "sequential_peak_registered_order": seq, "sequential_peak_worst_order": worst_seq,
-                     "two_parallel_peak": two, "three_parallel_peak": three, "kept_after_round": kept},
+                     "relay_peak_per_session": relocated, "relay_peak": seq, "relay_after_round": init,
+                     "relay_peak_if_finals_stayed": init + max(need[a] + sum(fin[b] for b in names[:i])
+                                                               for i, a in enumerate(names)),
+                     "dev_box_finals_after_each": dev_after, "dev_box_need": dev_need,
+                     "dev_box_evidence_bound": evid, "kept_on_relay_if_never_moved": kept_on_relay},
            "gib": {"prep_need": round(prep_need / GIB, 2), "per_arm_need": {a: round(v / GIB, 2) for a, v in need.items()},
-                   "sequential_peak_worst_order": round(worst_seq / GIB, 2),
-                   "two_parallel_peak_max": round(max(two.values()) / GIB, 2),
-                   "two_parallel_peak_min": round(min(two.values()) / GIB, 2),
-                   "three_parallel_peak": round(three / GIB, 2), "kept_after_round": round(kept / GIB, 2)},
+                   "relay_peak": round(seq / GIB, 2), "relay_after_round": round(init / GIB, 2),
+                   "relay_peak_if_finals_stayed": round((init + max(need[a] + sum(fin[b] for b in names[:i])
+                                                                    for i, a in enumerate(names))) / GIB, 2),
+                   "dev_box_need": round(dev_need / GIB, 2),
+                   "dev_box_finals": round(sum(fin.values()) / GIB, 2)},
+           "schedule": {"order": names, "relocation": "after each candidate's COMPLETE closeout (trained and evaluated in "
+                                                      "both modes): its final fetched to the dev box, re-hashed and "
+                                                      "read back, registered, then the relay copy retired "
+                                                      "(round2_relocate.py); before the next candidate's session"},
            "rule": "relay bytes at their admission sizes (formula + the design's object allowance) with each session's "
-                   "margin; the inits and the finished finals held; the dev box receives evidence only (under 1.5 GiB "
-                   "per session); no network volume, no storage purchase"}
+                   "margin; the inits kept (each candidate's training reads its own); no network volume, no storage "
+                   "purchase"}
     if relay_live is not None:
         h = int(relay_live["headroom_bytes"])
         out["relay_live"] = {k: relay_live[k] for k in ("headroom_gib", "used_gib", "utc")}
-        out["fits"] = {"prep": prep_need <= h, "sequential_worst_order": worst_seq <= h,
-                       "two_parallel_any_pair": min(two.values()) <= h, "two_parallel_every_pair": max(two.values()) <= h,
-                       "three_parallel": three <= h}
-        out["shortfall_gib"] = {"sequential_worst_order": round(max(0, worst_seq - h) / GIB, 2),
-                                "two_parallel_worst_pair": round(max(0, max(two.values()) - h) / GIB, 2),
-                                "three_parallel": round(max(0, three - h) / GIB, 2)}
+        out["fits"] = {"prep": prep_need <= h, "sequential_relocated": seq <= h}
+        out["relay_spare_gib"] = round((h - seq) / GIB, 2)
+        out["shortfall_gib"] = {"sequential_relocated": round(max(0, seq - h) / GIB, 2)}
     if dev is not None:
+        tool = None
+        try:
+            from stages.multi_operator_initialization import round2_relocate as RL
+            tool = RL.tool().reserve_bytes()
+        except Exception:                                   # noqa: BLE001 -- a reserve that cannot be read is unknown
+            tool = None
         out["dev_box_live"] = {k: dev[k] for k in ("path", "free_gib", "utc")}
+        if tool is not None:
+            free = int(dev.get("free_bytes") or dev["free_gib"] * GIB)
+            out["dev_box_live"].update(reserve_gib=round(tool / GIB, 2),
+                                       spare_after_round_gib=round((free - dev_need - tool) / GIB, 2),
+                                       fits=free - dev_need >= tool)
     return out
 
 
 def schedules(prep: dict, train: dict[str, dict], stg: dict) -> dict:
     tr = list(train.values())
-    p = tr[0]["price_per_hour"]
     seq_h = sum(t["expected_hours"] for t in tr)
-    by = sorted(tr, key=lambda t: t["expected_hours"])
-    pair = by[-2:]
-    pair_h = max(t["expected_hours"] for t in pair)
-    idle_h = pair_h - min(t["expected_hours"] for t in pair)
     prep_h = prep["expected_minutes_billed"] / 60
-    return {"sequential_one_gpu": {"wall_clock_hours_expected": round(prep_h + seq_h, 1),
+    return {"sequential_one_gpu": {"order": [t["arm"] for t in tr],
+                                   "wall_clock_hours_expected": round(prep_h + seq_h, 1),
                                    "sessions": 1 + len(tr), "idle_gpu_hours": 0.0, "extra_usd": 0.0,
-                                   "relay_peak_gib": stg["gib"]["sequential_peak_worst_order"],
-                                   "registered": True,
-                                   "reading": "one billing resource at a time (the registered single-arm path of "
-                                              "moi_r2_train); the lowest cost and storage peak"},
-            "two_parallel_then_one": {"wall_clock_hours_expected": round(prep_h + pair_h + by[0]["expected_hours"], 1),
-                                      "pair": [t["arm"] for t in pair], "idle_gpu_hours": round(idle_h, 2),
-                                      "extra_usd": round(idle_h * p, 2),
-                                      "relay_peak_gib": stg["gib"]["two_parallel_peak_max"],
-                                      "registered": False,
-                                      "reading": "the two longest candidates at once on two L40S (two independent "
-                                                 "single-GPU processes, never DDP), the third after: shorter wall clock; "
-                                                 "NOT registered -- it needs either a pair kind on one 2 x L40S pod "
-                                                 "(`pair_driver`, the maintainer naming the pair) or two pods at once "
-                                                 "(a departure from one billing resource at a time); the relay must "
-                                                 "hold two rotations"},
-            "three_parallel": {"wall_clock_hours_expected": round(prep_h + by[-1]["expected_hours"], 1),
-                               "relay_peak_gib": stg["gib"]["three_parallel_peak"], "registered": False,
-                               "reading": "three rotations at once; not proposed"},
-            "recommended": "sequential_one_gpu"}
+                                   "relay_peak_gib": stg["gib"]["relay_peak"], "registered": True,
+                                   "reading": "one billing resource at a time (moi_r2_train's single-arm path, one "
+                                              "L40S), each candidate's final relocated to the dev box before the "
+                                              "next session"},
+            "recommended": "sequential_one_gpu",
+            "decided": {"schedule": "sequential_one_gpu", "order": [t["arm"] for t in tr],
+                        "by": "maintainer brief 2026-12-31 (UTC), section 6: 单张 L40S 顺序执行 W24 → W16 → D24；不注册"
+                              "双卡并行 kind，不使用 DDP，不扩容付费存储",
+                        "not_registered": ["a two-GPU pair kind", "two pods at once", "DDP", "paid storage"]}}
 
 
 def quote(live: bool = False, root: Path = C.REPO) -> dict:
