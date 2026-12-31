@@ -372,22 +372,82 @@ def storage(root: Path = C.REPO, relay_live: dict | None = None, dev: dict | Non
     return out
 
 
-def schedules(prep: dict, train: dict[str, dict], stg: dict) -> dict:
+def parallel_terms(train: dict[str, dict], root: Path = C.REPO) -> dict:
+    """The three candidates at once on three single-L40S pods (maintainer brief 2026-12-31, third), per candidate:
+    the storage wait it may add (its final waiting for the allocator's one slot, at most `launch.r2_final_room_wait_s`;
+    a deferred save point never stops the GPU) and whether its expected billed time plus that wait stays inside its hard
+    window (the cap is that window: the watchdog ends the session there, so no wait costs more than the cap); the
+    recovery bound (the training a lost pod costs: one save-point interval at the bound step, a new setup, and the
+    final's evaluations) against what the cap leaves after the expected session. The relay's worst case is the
+    allocator's capacity (`round2_parallel.allocator_terms`)."""
+    from stages.multi_operator_initialization import launch as L
+    from stages.multi_operator_initialization import round2 as R2
+    from stages.multi_operator_initialization import round2_parallel as P
+    wait_s = float(L.r2_final_room_wait_s(root))
+    t = P.allocator_terms(root)
+    arms = {}
+    for a, x in train.items():
+        plan = C.read_json(Path(root) / C.rel(R2.formal_plan_path(a)))
+        every = int(plan["units"][0]["config"]["checkpoint"]["save_every"])
+        price = float(x["price_per_hour"])
+        exp_min = float(x["expected_minutes_billed"])
+        hard_min = float(x["cap"]["hard_terminate_minutes"])
+        bound_step = float(x["parts"]["bound_step_seconds"])
+        lost_min = every * bound_step / 60
+        retry_min = (lost_min + float(x["parts"]["minutes"]["setup"]) + float(x["attempt_rule"]["init_fetch_minutes"])
+                     + sum(float(v) for v in x["attempt_rule"]["evaluation_minutes_measured"].values())
+                     + float(x["attempt_rule"]["closeout_minutes"]))
+        arms[a] = {"expected_minutes_billed": exp_min, "final_slot_wait_minutes_max": round(wait_s / 60, 1),
+                   "expected_plus_wait_minutes": round(exp_min + wait_s / 60, 1), "hard_terminate_minutes": hard_min,
+                   "wait_fits_the_window": exp_min + wait_s / 60 <= hard_min,
+                   "wait_usd_max": round(wait_s / 3600 * price, 4), "cap_usd": x["cap"]["all_in_usd"],
+                   "expected_usd": x["expected_usd"],
+                   "recovery": {"save_every_steps": every, "staleness_minutes_max_without_waits": round(lost_min, 1),
+                                "retry_minutes_bound": round(retry_min, 1),
+                                "retry_usd_bound": round(retry_min / 60 * price, 4),
+                                "cap_left_after_expected_usd": round(float(x["cap"]["all_in_usd"]) -
+                                                                     float(x["expected_usd"]), 4),
+                                "rule": "a retry is a new attempt inside the candidate's cumulative cap (= its "
+                                        "session cap): funded only by what its earlier sessions leave; one that does "
+                                        "not fit stops at review"}}
+    return {"order": list(train), "pods": len(train), "gpus_per_pod": 1,
+            "wall_clock_hours_expected": round(max(float(x["expected_hours"]) for x in train.values()), 1),
+            "relay_peak_gib": round(t["need_bytes"] / GIB, 3), "allocator": {
+                "bases_gib": {a: round(v / GIB, 3) for a, v in t["bases"].items()},
+                "slot_gib": round(t["slot_bytes"] / GIB, 3),
+                "static_reserved_gib": round(t["static_reserved_bytes"] / GIB, 3),
+                "margin_gib": round(t["margin_bytes"] / GIB, 3)},
+            "final_room_wait_s": wait_s, "arms": arms,
+            "transfer_contention": ("the three pods' setup reads (teacher snapshot, pack, init) come from the hub at "
+                                    "once: each pod's own download path, inside the attempt rule's pre-training bound "
+                                    "(the init fetch assumed 30 min, 5 min measured); the relay uploads are each pod's "
+                                    "own, and the allocator orders only the second copies (the slot)"),
+            "registered": True,
+            "reading": ("three single-arm sessions of moi_r2_train at once, each on its own L40S pod with its own "
+                        "artifact, cap, watchdog and closeout; one relay allocator (each candidate one save point, "
+                        "one slot for any second copy: a save point beside the held one, a final beside the last save "
+                        "point, a retry beside an uncertain try); each final left on the relay at its session's end "
+                        "and moved to the dev box after every pod ended")}
+
+
+def schedules(prep: dict, train: dict[str, dict], stg: dict, root: Path = C.REPO) -> dict:
     tr = list(train.values())
     seq_h = sum(t["expected_hours"] for t in tr)
     prep_h = 0.0 if prep.get("done") else prep["expected_minutes_billed"] / 60     #: a finished prep owes no time
     return {"sequential_one_gpu": {"order": [t["arm"] for t in tr],
                                    "wall_clock_hours_expected": round(prep_h + seq_h, 1),
                                    "sessions": 1 + len(tr), "idle_gpu_hours": 0.0, "extra_usd": 0.0,
-                                   "relay_peak_gib": stg["gib"]["relay_peak"], "registered": True,
+                                   "relay_peak_gib": stg["gib"]["relay_peak"], "registered": False,
                                    "reading": "one billing resource at a time (moi_r2_train's single-arm path, one "
                                               "L40S), each candidate's final relocated to the dev box before the "
-                                              "next session"},
-            "recommended": "sequential_one_gpu",
-            "decided": {"schedule": "sequential_one_gpu", "order": [t["arm"] for t in tr],
-                        "by": "maintainer brief 2026-12-31 (UTC), section 6: 单张 L40S 顺序执行 W24 → W16 → D24；不注册"
-                              "双卡并行 kind，不使用 DDP，不扩容付费存储",
-                        "not_registered": ["a two-GPU pair kind", "two pods at once", "DDP", "paid storage"]}}
+                                              "next session; superseded by the third brief's decision"},
+            "parallel_three_pods": parallel_terms(train, root),
+            "recommended": "parallel_three_pods",
+            "decided": {"schedule": "parallel_three_pods", "order": [t["arm"] for t in tr],
+                        "by": "maintainer brief 2026-12-31 (UTC), third: 继续采用三个独立 Pod 并行：不购买额外付费存储，"
+                              "不擅自扩大训练授权，不改为单卡顺序训练；仅 W24/W16/D24 允许最多 3 个单卡 Pod 的范围化例外",
+                        "superseded": "the second brief's sequential_one_gpu decision",
+                        "not_registered": ["a two-GPU pair kind", "DDP", "paid storage", "more than three pods"]}}
 
 
 def prep_done(root: Path = C.REPO) -> dict | None:
@@ -454,7 +514,7 @@ def quote(live: bool = False, root: Path = C.REPO) -> dict:
     stg = storage(root, relay_live, dev)
     return {"schema": SCHEMA, "computed_utc": C.utc(), "price_bound_usd_per_hour": p,
             "prep": prep, "train": train, "funding": funding, "storage": stg,
-            "schedules": schedules(prep, train, stg),
+            "schedules": schedules(prep, train, stg, root),
             "hardware": ("NVIDIA L40S, secure cloud, at most the round's price bound per hour, any datacenter with "
                          "stock, no network volume; an A100 only after a measured L40S out-of-memory (AGENTS.md P8.2)"),
             "not_counted": ["the teacher, the A-MIX pack, the evaluation set and the start (on the relay already)",

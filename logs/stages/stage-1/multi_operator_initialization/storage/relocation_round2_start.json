@@ -1,0 +1,119 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.relocation/v1",
+ "decision": "maintainer brief 2026-12-31 (UTC, third): 「FAA Q24＋FFN3200 未训练初始化 3.780 GiB：保留，允许迁移到开发机」",
+ "procedure": "download -> full manifest and hashes -> location and retention registered -> migration record and tombstone -> relay copy deleted -> re-checked",
+ "objects": {
+  "faa_q24_start": {
+   "retention_transitions": [
+    {
+     "step": "fetch",
+     "path": "logs/stages/stage-1/ffn_attention_allocation/storage/init_faa_ffn3200_q24.json",
+     "before_sha256": null,
+     "after_sha256": "787f0603846d5a7b8e3392b9dd4227b8b336807aad1fa4331eecaf0858637dd3",
+     "utc": "2026-12-31T11:46:48Z"
+    },
+    {
+     "step": "retire",
+     "path": "logs/stages/stage-1/ffn_attention_allocation/storage/init_faa_ffn3200_q24.json",
+     "before_sha256": "787f0603846d5a7b8e3392b9dd4227b8b336807aad1fa4331eecaf0858637dd3",
+     "after_sha256": "b624824f76866a15f97be717c28682a8b45832824ef9513ab3d2953d7ed68417",
+     "utc": "2026-12-31T11:48:46Z"
+    }
+   ],
+   "name": "FAA's untrained Q24 init (faa_ffn3200_q24; bf16) -- MOI round 2's start",
+   "sealed": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json",
+   "prefix": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844",
+   "files_sha256": {
+    "init/model.safetensors": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+    "init/config.json": "d9c2db82b99cc38234dc7a3fb33685b68b63bbe8d17c136a30be0fd78edb6e31"
+   },
+   "bytes": {
+    "init/model.safetensors": 4057771816,
+    "init/config.json": 1594
+   },
+   "dest": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844",
+   "retention": "logs/stages/stage-1/ffn_attention_allocation/storage/init_faa_ffn3200_q24.json",
+   "fetched": {
+    "utc": "2026-12-31T11:46:48Z",
+    "seconds": 314.7,
+    "relay_check_before": {
+     "paths": 2,
+     "present": 2,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-31T11:41:33Z"
+    },
+    "readable": {
+     "sha256_match": true,
+     "n_tensors": 398,
+     "n_elements": 2028862976,
+     "dtypes": [
+      "BF16"
+     ],
+     "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+     "probe_finite": true,
+     "config": {
+      "model_type": "qwen3",
+      "num_hidden_layers": 36,
+      "hidden_size": 2560,
+      "torch_dtype": null
+     },
+     "utc": "2026-12-31T11:46:46Z",
+     "ok": true,
+     "structure": {
+      "model_class": "Qwen3ForCausalLM",
+      "model_type": "qwen3",
+      "tensors": 398,
+      "missing": [],
+      "unexpected": [],
+      "shape_mismatch": [],
+      "n_parameters": 2028862976,
+      "dtypes": [
+       "BF16"
+      ],
+      "num_hidden_layers": 36,
+      "head_tied": true,
+      "expected": {
+       "n_parameters": 2028862976,
+       "dtype": "BF16",
+       "num_hidden_layers": 36
+      },
+      "ok": true
+     }
+    }
+   },
+   "tombstone": {
+    "id": "relay_moi_r2_start_faa_q24_init_1d37d5f9870a9c5e",
+    "written_utc": "2026-12-31T11:48:25Z"
+   },
+   "removal": {
+    "relay_check_before": {
+     "paths": 2,
+     "present": 2,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2026-12-31T11:48:25Z"
+    },
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844/init/config.json",
+      "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844/init/model.safetensors"
+     ],
+     "lfs_objects_deleted": 1,
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 4057771816,
+     "verified_absent": true,
+     "error": null
+    },
+    "recheck": {
+     "relay_paths_present_after": 0,
+     "local_sha256_match": true,
+     "utc": "2026-12-31T11:48:46Z"
+    }
+   }
+  }
+ },
+ "updated_utc": "2026-12-31T11:48:46Z"
+}

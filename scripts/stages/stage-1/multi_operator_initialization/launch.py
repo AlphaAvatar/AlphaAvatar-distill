@@ -77,7 +77,7 @@ SCRIPTS = tuple(f"scripts/stages/stage-1/multi_operator_initialization/{n}" for 
     "recal_driver.py", "recal_analysis.py", "takeover.py", "robust_recipe.py", "compat_tree.py",
     #: round 2 (2026-12-30)
     "round2.py", "round2_structure.py", "round2_calibration.py", "r2_prep_driver.py", "round2_analysis.py",
-    "round2_quote.py", "round2_bytes.py", "round2_relocate.py", "round2_parallel.py")) + tuple(
+    "round2_quote.py", "round2_bytes.py", "round2_relocate.py", "round2_parallel.py", "round2_retire.py")) + tuple(
     f"scripts/stages/stage-1/module_output_supervision/{n}" for n in (
         "__init__.py", "common.py", "design.py", "plans.py", "driver.py", "diagnostic.py", "numerics_resources.py",
         "analysis.py", "launch.py")) + (
@@ -154,15 +154,19 @@ def resources_problems(root: Path = REPO) -> list[str]:
                                            f"the driver's disk need ({q / 1e9:.1f} GB)"]
 
 
-def _account(pos: dict) -> list[str]:
+def _account(pos: dict, allowed: tuple = ()) -> list[str]:
+    """No pod or volume on the account but ``allowed`` (a concurrent kind's other ACTIVE sessions' pods)."""
     if not pos:
         return ["no live position read"]
 
     def n(x) -> int:
         return len(x) if isinstance(x, (list, tuple)) else int(x or 0)
     bad = []
-    if n(pos.get("account_pods")):
-        bad.append(f"the account holds pod(s) {pos.get('account_pods')}: reconcile before any session")
+    pods = pos.get("account_pods")
+    stray = ([p for p in pods if p not in set(allowed)] if isinstance(pods, (list, tuple)) else
+             (["(a count)"] if n(pods) else []))
+    if stray:
+        bad.append(f"the account holds pod(s) {stray}: reconcile before any session")
     if n(pos.get("account_volumes")):
         bad.append(f"the account holds network volume(s) {pos.get('account_volumes')}")
     return bad
@@ -599,6 +603,67 @@ def r2_relay_problems(arm: str, root: Path = REPO, live: dict | None = None) -> 
     return []
 
 
+def r2_open_artifacts(root: Path = REPO) -> dict[str, dict]:
+    """Every issued moi_r2_train artifact not yet closed out (no ``closeout/session_completion.json``): run -> its arm
+    and hard cap. Each holds its cap and reserve against the live remainder until its closeout records its spend."""
+    out = {}
+    runs = Path(root) / C.rel(C.LOGS) / "runs"
+    for d in sorted(runs.glob(f"{R2TRAIN}_*")) if runs.is_dir() else []:
+        a = d / "governance" / "authorization.json"
+        if not a.is_file() or (d / "closeout" / "session_completion.json").is_file():
+            continue
+        doc = C.read_json(a)
+        sc = doc.get("stage_conditions") or {}
+        if sc.get("kind") == R2TRAIN and sc.get("dry_run") != "true":
+            out[d.name] = {"arm": sc.get("arm"), "hard_cap_usd": float(doc.get("hard_cap_usd") or 0.0)}
+    return out
+
+
+def r2_allowed_pods(arm: str) -> tuple:
+    """The pods of the other candidates' active sessions (`depth_merge.concurrent.accounted_pods`); none without an
+    allocator."""
+    from stages.depth_merge import concurrent as CC
+    try:
+        return CC.accounted_pods(VARIANT.concurrent[R2TRAIN], arm)
+    except (OSError, ValueError, KeyError):
+        return ()
+
+
+def r2_concurrency_problems(arm: str, request: dict, root: Path = REPO, relay: dict | None = None) -> list[str]:
+    """The issue's share of the concurrent sessions: the allocator stands and holds the candidate; the live relay
+    holds every member's limit not yet held and the static reserve (``relay``, when read); no other open artifact of
+    the candidate; and the live remainder (project cap and balance) less every other open artifact's cap and reserve
+    holds this one's."""
+    from shared.pod import relay_allocator as RA
+    bad = []
+    p = r2_allocator_path()
+    if not p.is_file():
+        bad.append(f"no relay allocator at {p}: round2_parallel.py allocator-create (before any pod)")
+    else:
+        doc = RA.load(p)
+        bad += RA.invariant_problems(doc)
+        if arm not in doc["members"]:
+            bad.append(f"{arm} is not a member of the allocator")
+        if relay is not None:
+            need = RA.unheld_bytes(doc) + int(doc["static_reserved_bytes"])
+            if int(relay["headroom_bytes"]) < need:
+                bad.append(f"the relay holds {relay['headroom_bytes'] / GIB:.2f} GiB free, the allocator's members "
+                           f"may still add {need / GIB:.2f} GiB: something outside the allocator took room")
+    opn = r2_open_artifacts(root)
+    same = [r for r, x in opn.items() if x["arm"] == arm]
+    if same:
+        bad.append(f"{arm} already has an open artifact {same}: one session per candidate")
+    pos = request.get("position") or {}
+    if pos:
+        avail = min(float(pos.get("project_remaining_usd") or 0.0), float(pos.get("balance_usd") or 0.0))
+        others = sum(x["hard_cap_usd"] + 1.0 for x in opn.values() if x["arm"] != arm)
+        need = float(request.get("hard_cap_usd") or 0.0) + 1.0
+        if avail - others < need:
+            bad.append(f"${avail:.4f} live less the other open artifacts' ${others:.4f} leaves less than this one's "
+                       f"${need:.4f}")
+    return bad
+
+
 def r2_train_ready(arm: str | None, request: dict | None = None, root: Path = REPO, *, dev: dict | None = None,
                    relay: dict | None = None) -> dict:
     """``moi_r2_train``'s pre-issue checks for ``arm`` (``--arm`` is required: one candidate per session): the
@@ -623,8 +688,10 @@ def r2_train_ready(arm: str | None, request: dict | None = None, root: Path = RE
     checks = {"derivations": r2_derivations(root), "init": init,
               "coefficient": K.problems(C.read_json(root / C.rel(R2.design_path(arm))), arm, root),
               "formal_plan": R2.formal_problems(arm, root), "engineering": r2_engineering_problems(arm, root),
-              "relay": r2_relay_problems(arm, root, relay),
-              "account": _account(request.get("position") or {}), "dev_box": _dev_box(R2TRAIN, dev)}
+              #: the relay room is the round's allocator's (three sessions at once), not the live headroom per session
+              "relay_and_concurrency": r2_concurrency_problems(arm, request, root, relay),
+              "account": _account(request.get("position") or {}, allowed=r2_allowed_pods(arm)),
+              "dev_box": _dev_box(R2TRAIN, dev)}
     problems = [f"{k}: {x}" for k, v in checks.items() for x in v]
     return {"schema": "aadistill.stage1.multi_operator_initialization.readiness/v1", "kind": R2TRAIN, "arms": [arm],
             "checked_utc": C.utc(), "ok": not problems, "problems": problems, "checks": checks}
@@ -671,6 +738,39 @@ def _teacher() -> tuple[str, str]:
     return t["model"], t["revision"]
 
 
+def r2_allocator_path() -> Path:
+    """Round 2's relay allocator (`shared.pod.relay_allocator`; live state on the dev box, beside the round's local
+    store; `round2_parallel.py allocator-create` writes it once, `coordinate` keeps it)."""
+    import os
+    return Path(os.path.expanduser(r2_round()["storage"]["local_store"])) / "relay_allocator.json"
+
+
+def r2_unit_prefix(arm: str) -> str:
+    """Where a candidate's training unit keeps its save points and final on the relay (its init stays beside it)."""
+    r = r2_round()
+    return f"{r['storage']['relay_prefix_root']}/{arm}/{arm}-s{int(r['training']['seed'])}"
+
+
+def r2_final_room_wait_s(root: Path = REPO) -> float:
+    """How long a candidate's final waits for the allocator's slot: the longest another candidate's save-point swap
+    may hold it -- the largest save point's floor-rate copy (upload and verifying download, the plans' durability
+    terms), one listing read and every handoff retry. The driver's own bound still ends the wait in time for the
+    final's copy and the closeout before the session's hard deadline (`single_operator_budget.train_driver.
+    wait_deadline`)."""
+    from stages.multi_operator_initialization import round2_parallel as P
+    from stages.teacher_parent_initialization import train_driver as TD
+    d = {**TD.DURABILITY, **TD.durability(C.read_json(Path(root) / S.kind_plan(VARIANT, R2TRAIN, r2_arms(root)[0])))}
+    sp = max(v["save_point"] for v in P.needs(root).values())
+    return round(TD.transfer_seconds(sp, d) + float(d["listing_timeout_seconds"])
+                 + int(d["handoff_attempts"]) * float(d["handoff_wait_seconds"]))
+
+
+def _r2_concurrent():
+    from stages.depth_merge.concurrent import ConcurrentKind
+    return ConcurrentKind(max_pods=3, allocator=r2_allocator_path, relay_prefix=r2_unit_prefix, reserve_usd=1.0,
+                          final_room_wait_s=r2_final_room_wait_s)
+
+
 VARIANT = S.Variant(
     key="MOI", plan_id="stage1.multi_operator_initialization", logs=Path(C.rel(C.LOGS)),
     session_kind="stage1_multi_operator_initialization",
@@ -690,6 +790,9 @@ VARIANT = S.Variant(
     label="MOI", grant_prefix="", scripts=SCRIPTS,
     issue_checks={PREP: prep_ready, TRAIN: train_ready, RECAL: recal_ready, ROBUST: robust_ready,
                   R2PREP: r2_prep_ready, R2TRAIN: r2_train_ready},
+    #: maintainer brief 2026-12-31 (third): W24, W16 and D24 at once on three independent single-L40S pods, one per
+    #: candidate, their relay room shared through one allocator; no other kind of this or any study
+    concurrent={R2TRAIN: _r2_concurrent()},
     custom={
         PREP: S.CustomKind(
             arm=HYBRID,

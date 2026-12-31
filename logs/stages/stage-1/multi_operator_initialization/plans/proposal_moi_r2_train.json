@@ -3,7 +3,7 @@
  "study": "MOI",
  "round": 2,
  "status": "proposed",
- "recorded_utc": "2026-12-31T10:52:31Z",
+ "recorded_utc": "2026-12-31T12:27:36Z",
  "decision": "PENDING",
  "granted_by": "nobody",
  "teardown_reserve_usd": 1.0,
@@ -125,5 +125,5 @@
   }
  },
  "need_usd": 87.4881,
- "schedule": "sequential_one_gpu"
+ "schedule": "parallel_three_pods"
 }

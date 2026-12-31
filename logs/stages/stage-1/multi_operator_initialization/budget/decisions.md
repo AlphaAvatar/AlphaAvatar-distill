@@ -674,3 +674,38 @@
   balance $101.9131, committed $1,613.138, no pod, no volume. Options for the maintainer (ROUND2_PREPARATION.md 13.6):
   A $0 relocation of MOI's kept objects + a decision on >= 4.13 GiB of other stages' objects, then the cross-pod
   allocator; B paid relay storage, independent rotations; C the sequential schedule.
+
+## 2026-12-31 (UTC, third review) -- historical relay weights retired and FAA's Q24 init moved; a cross-pod relay allocator and the concurrency governance built at $0; the parallel worst case fits; three pods launched
+
+- Decided by the maintainer (third review of 2026-12-31): keep three independent single-L40S pods in parallel; no paid
+  storage, no wider training authorization, no fallback to sequential training. Retire under AGENTS.md 2.5's standing
+  rule, without asking per object: round 1's robust hybrid final and untrained init, the transport repo's Phase A
+  attempt-12 selected leaves (after the consumer audit), the two old preflight controls if superseded; keep FAA's
+  untrained Q24 init (moved to the dev box), the Q24 + MOS baseline, the three candidates' inits, the other formal
+  baselines, every object with a consumer and all scientific evidence. Build a cross-pod storage allocator with unified
+  admission (save points, finals, resume archives, uncertain uploads: one ledger; at most one candidate with a second
+  copy at a time), independent authorization per pod with per-candidate cumulative caps (W24 $28.7668, W16 $25.8723,
+  D24 $29.8490, each + $1.00 reserve; need $87.4881), project cap $1,705; launch the three pods directly once every
+  condition holds, else stop and report the gap; finals may stay on the relay until every pod ended.
+- Retired (`storage/retirement_round2_capacity.json`, tombstones `relay_moi_r2_capacity_*`, `round2_retire.py`): 9
+  objects, every identity matched before removal, each removal read back absent: the robust hybrid final, the hybrid
+  init, the two preflight controls (their tokenizer object, shared with E1 scaling paths, kept) and the five Phase A
+  leaves (transport repo; C2 closed 2026-09-24, no downstream reader). Kept by the audit: the Stage-0 finalists
+  (consumer: the PROPOSED independent-gated-E launcher) and the protected qwen3_0p6b init. FAA's Q24 init
+  `1d37d5f9...`: fetched to the dev box, re-hashed (BF16, 2,028,862,976 parameters, 36 layers), its retention record
+  rewritten, then its relay copy retired (`relay_moi_r2_start_faa_q24_init_*`). Live relay 11:49Z: 70.17 GiB free
+  (22.79 GiB used).
+- $0 engineering (no science change): `shared/pod/relay_allocator.py` (members' bases + one slot, invariant
+  `sum(base) + slot + reserve <= capacity`; the pod's own `RelayLedger` admits every upload, the coordinator only sets
+  its capacity under the pod's relay lock, a shrink guarded; final first, then FIFO; a grant kept through a 10-minute
+  grace until used; an unreachable or ended holder keeps the slot until a reading shows it within its base; an ended
+  candidate's superseded save points reclaimed from the dev box first); `depth_merge/concurrent.py` + `Variant.concurrent`
+  (allocator join at launch, the other active sessions' pods accounted by the runner, at most three sessions, one per
+  candidate and per directory, the live remainder net of every other active cap); the issue refuses a second open
+  artifact per candidate and a budget the other open artifacts' caps exhaust; `--final-room-wait-seconds 9425` (the
+  largest save point's floor-rate copy + one listing + the handoff retries).
+- Re-quote (`results/moi_round2_quote.json :: schedules.parallel_three_pods`): wall clock 20.5 h expected; the
+  allocator's worst case 64.70 GiB (bases 15.82 / 15.69 / 15.71, slot 15.82, reserve 0.65, margin 1.00) against 70.17
+  GiB live; each candidate's expected billed time plus the final's longest slot wait inside its hard window (1,338.7 /
+  1,211.4 / 1,384.5 of 1,525.5 / 1,371.9 / 1,582.9 min); a retry bound $4.61-$5.04 against $6.00-$6.72 its cap leaves
+  after an expected session (a retry that does not fit stops at review).

@@ -654,6 +654,10 @@ class Launch:
     #: reconciliation) is written -- the formal launch's closeout and a manual one alike: ``(run_id, scr) -> record``
     #: with a ``status``; the record joins the outcome as ``study_completion``. A failure is recorded, never raised.
     completion_check: Callable[[str, Path], dict] | None = None
+    #: provider resources the account may hold beside this session's pod and the recorded volumes: () by default; a
+    #: concurrent kind's other ACTIVE sessions' pods (`depth_merge.concurrent.accounted_pods`), read when the runner
+    #: checks the account before its create
+    accounted_resources: Callable[[], tuple] | None = None
 
     def audit(self) -> str:
         return f"{self.session_kind}_engineering" if self.kind == "engineering_validation" else self.session_kind
@@ -895,7 +899,8 @@ def session_spec(study: Study, launch: Launch, args, root: Path = REPO_ROOT):
             soft_stop_reserves=(Phase("closeout_and_teardown", round(f * 10.0, 2)),),
             artifact_recovery_reserve_minutes=10.0,
             account_balance_required_usd=lambda plan: plan.hard_terminate_usd,
-            accounted_provider_resources=lambda: owned_volumes(root)),
+            accounted_provider_resources=lambda: owned_volumes(root) + tuple(
+                launch.accounted_resources() if launch.accounted_resources is not None else ())),
         setup=SetupManifest(
             env={"SESSION_KIND": launch.session_kind, "TEACHER_MODEL": launch.teacher_model, **launch.setup_env},
             required_env=("SESSION_COMMIT", "BUNDLE_NAME", "SESSION_STATUS", "SESSION_KIND", "TEACHER_REVISION",

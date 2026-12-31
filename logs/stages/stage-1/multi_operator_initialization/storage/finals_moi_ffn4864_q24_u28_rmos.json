@@ -3,7 +3,7 @@
  "store": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization",
  "products": {
   "moi_ffn4864_q24_u28-s20260726/final": {
-   "kept_on": "relay",
+   "kept_on": "retired",
    "relay": "AlphaAvatar/aadistill-artifacts",
    "prefix": "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87",
    "files_sha256": {
@@ -20,7 +20,13 @@
    },
    "verified": true,
    "producer_run": "moi_robust_train_20261229_232138",
-   "checked": "every file listed at its relay prefix and each weight object's LFS sha256 the record's (placement: relay)"
+   "checked": "every file listed at its relay prefix and each weight object's LFS sha256 the record's (placement: relay)",
+   "retired": {
+    "tombstone": "relay_moi_r2_capacity_moi_r1_robust_hybrid_final",
+    "utc": "2026-12-31T11:39:58Z",
+    "decision": "maintainer brief 2026-12-31 (third)",
+    "verified_absent": true
+   }
   }
  },
  "status": "COMPLETE",

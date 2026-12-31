@@ -348,6 +348,9 @@ def main(argv=None) -> int:
     ap.add_argument("--barrier-gpu", default=None, help="the GPU the pair driver bound this arm to")
     #: the relay allowance of a single-arm session that is given one (the pair driver writes the pair's own ledger)
     ap.add_argument("--relay-capacity-bytes", type=int, default=None)
+    ap.add_argument("--final-room-wait-seconds", type=float, default=None,
+                    help="an execution term: how long the final waits for relay room (the plan's durability, else one "
+                         "hour); a session beside others sharing one allocator slot waits as long as a swap may hold it")
     ap.add_argument("--relay-object-allowance-bytes", type=int, default=0)
     a = ap.parse_args(argv)
     from stages.teacher_parent_initialization import train_driver as TD
@@ -406,6 +409,8 @@ def main(argv=None) -> int:
         if bad:
             raise DriverError(f"the authorization does not fund the plan this driver loaded: {bad}")
         dur = TD.durability(plan)
+        if a.final_room_wait_seconds is not None:
+            dur = {**dur, "final_room_wait_s": float(a.final_room_wait_seconds)}
         prefix_root = a.prefix_root or plan["relay_prefix_root"]
         record.update(plan=str(plan_path), plan_sha256=R.sha256_file(plan_path), arm=arm, prefix_root=prefix_root,
                       durability=dur, recurrent=DC.is_recurrent(arm))
@@ -425,17 +430,22 @@ def main(argv=None) -> int:
         if (plan.get("engine_validation") or {}).get("required"):
             record["engine_validation"] = engine_validation(us[0], plan, out, dur, a.vllm_python, mark)
             save()
-        from shared.pod.parallel_units import RelayLedger, ledger_from_env, relay_lock
+        from shared.pod.parallel_units import LOCK_ENV as PU_LOCK_ENV, RelayLedger, ledger_from_env, relay_lock
         if a.relay_capacity_bytes is not None and not os.environ.get(PU_LEDGER_ENV):
             led = Path(a.barrier_dir or out.parent) / f"relay_ledger_{attempt}.json"
-            RelayLedger.create(led, capacity_bytes=int(a.relay_capacity_bytes), roots=[out], register=True,
-                               object_allowance_bytes=int(a.relay_object_allowance_bytes or 0),
-                               basis="the relay room the launch verified for this session (its need less the margin)")
+            #: the pod-wide relay lock beside its ledger: every admission, and every capacity change a dev-box
+            #: allocator makes on this pod (`shared.pod.relay_allocator.ctl_set`), happen under it
+            os.environ.setdefault(PU_LOCK_ENV, str(led) + ".lock")
+            with relay_lock():
+                RelayLedger.create(led, capacity_bytes=int(a.relay_capacity_bytes), roots=[out], register=True,
+                                   object_allowance_bytes=int(a.relay_object_allowance_bytes or 0),
+                                   basis="the relay room the launch verified for this session (its need less the margin)")
             os.environ[PU_LEDGER_ENV] = str(led)
         elif ledger_from_env() is not None:
             with relay_lock():                   #: this arm's baseline, after its takeover (`RelayLedger.register`)
                 record["relay_baseline"] = ledger_from_env().register(out)
         record["relay_ledger"] = os.environ.get(PU_LEDGER_ENV)
+        record["relay_lock"] = os.environ.get(PU_LOCK_ENV)
         #: an artifact that binds an attempt's terms (`depth_merge.attempt_budget`): the trainer starts only if the
         #: remaining training fits the window this session really has left
         sc = getattr(auth, "stage_conditions", None) or {}

@@ -90,7 +90,6 @@ def relay_holdings(tree: dict) -> dict:
 def needs(root: Path = C.REPO) -> dict:
     """Per candidate its save point and final at their admission sizes, its session's own relay need, and the
     design's margin and closeout-archive bound."""
-    from stages.depth_merge import session as S
     from stages.multi_operator_initialization import round2 as R2
     from stages.multi_operator_initialization import round2_quote as Q
     out = {}
@@ -119,10 +118,162 @@ def ways(n: dict) -> dict:
         "serialized_swaps": {"peak_bytes": sum(sp) + max(sp) + margin + archives, "full_recovery": True,
                              "needs": "a NEW cross-pod allocator (the existing ledger is pod-local): at most one "
                                       "candidate's second save point at a time"},
+        "allocated": {"peak_bytes": sum(sp) + max(sp) + margin + archives + RETRY_BUNDLES_BYTES,
+                      "full_recovery": True,
+                      "needs": "the cross-pod allocator (shared.pod.relay_allocator): every pod's ledger admits every "
+                               "upload (save point, final, retry) within its limit; one slot for any second object; "
+                               "the peak is the allocator's capacity under any interleaving"},
         "first_save_point_only": {"peak_bytes": sum(sp) + max(max(fin), 0) + margin + archives,
                                   "full_recovery": False,
                                   "needs": "a cross-pod allocator; each candidate's recovery point stays at its first "
                                            "save point while all three hold one"}}
+
+
+#: what the allocator keeps out of its capacity beside the members' limits: one margin, each candidate's closeout
+#: archive bound (a resume archive the dev box stages) and its retry bundles (a code bundle per later attempt)
+MARGIN_BYTES = GIB
+RETRY_BUNDLES_BYTES = 3 * 100 * 10 ** 6
+
+
+def allocator_terms(root: Path = C.REPO) -> dict:
+    """The allocator's members and slot from the candidates' sizes (`needs`): each base one save point at its
+    admission size, the slot the largest; the static reserve the archives and retry bundles."""
+    n = needs(root)
+    bases = {a: v["save_point"] for a, v in n.items()}
+    return {"bases": bases, "slot_bytes": max(bases.values()),
+            "static_reserved_bytes": sum(v["archive"] for v in n.values()) + RETRY_BUNDLES_BYTES,
+            "margin_bytes": MARGIN_BYTES,
+            "need_bytes": sum(bases.values()) + max(bases.values()) + sum(v["archive"] for v in n.values())
+            + RETRY_BUNDLES_BYTES + MARGIN_BYTES}
+
+
+def allocator_create(root: Path = C.REPO, *, relay_live: dict | None = None) -> dict:
+    """The round's allocator (refused if it exists, if any pod exists, or if the live headroom does not hold every
+    base, the slot, the reserve and the margin)."""
+    from shared import study_engineering as SE
+    from shared.pod import relay_allocator as RA
+    from stages.depth_merge import storage as STO
+    from stages.multi_operator_initialization import launch as L
+    pos = SE.live_position(Path(root))
+    if pos.get("account_pods"):
+        raise C.MOIError("pods exist: the allocator's capacity is measured before any session of the round adds bytes")
+    live = relay_live or STO.live()
+    t = allocator_terms(root)
+    cap = int(live["headroom_bytes"]) - t["margin_bytes"]
+    doc = RA.create(L.r2_allocator_path(), capacity_bytes=cap, slot_bytes=t["slot_bytes"],
+                    static_reserved_bytes=t["static_reserved_bytes"], bases=t["bases"],
+                    basis={"relay_live": {k: live[k] for k in ("headroom_bytes", "headroom_gib", "used_gib", "utc")},
+                           "margin_bytes": t["margin_bytes"], "need_bytes": t["need_bytes"],
+                           "rule": "capacity = the live headroom less one margin; every candidate's base (its "
+                                   "save point at its admission size), the slot (the largest save point), the "
+                                   "archives and the retry bundles must fit it"})
+    allocator_record(root)
+    return doc
+
+
+def allocator_record(root: Path = C.REPO) -> Path:
+    """The allocator's state and its decision log copied into the experiment's storage records (the live file is on
+    the dev box beside the round's store): at its creation, and again at the round's end."""
+    from shared.pod import relay_allocator as RA
+    from stages.multi_operator_initialization import launch as L
+    path = L.r2_allocator_path()
+    lg = Path(str(path) + ".log.jsonl")
+    rows = [json.loads(x) for x in lg.read_text().splitlines() if x.strip()] if lg.is_file() else []
+    dest = Path(root) / C.rel(C.LOGS) / "storage" / "relay_allocator_round2.json"
+    C.write_json(dest, {"schema": "aadistill.stage1.multi_operator_initialization.relay_allocator_record/v1",
+                        "recorded_utc": C.utc(), "live_path": str(path), "state": RA.load(path),
+                        "log_rows": len(rows), "log": rows,
+                        "reading": "the cross-pod relay allocator of MOI round 2's three concurrent trainings "
+                                   "(shared.pod.relay_allocator; maintainer brief 2026-12-31, third)"})
+    return dest
+
+
+#: a wait for room longer than this is logged every round (the slot's typical hold is minutes; its floor-rate worst
+#: case `launch.r2_final_room_wait_s`)
+STALE_WAIT_S = 1800.0
+
+
+def coordinate_round(root: Path = C.REPO) -> dict:
+    """One allocator round over the candidates whose session is live (its pod's ssh endpoint in its launch log, no
+    closeout yet): their pods' ledgers read and set (`relay_allocator.round_once`); a session closed out leaves it."""
+    import re
+    import time
+    from aadistill.infrastructure.remote import SSHTarget
+    from shared import study_engineering as SE
+    from shared.pod import relay_allocator as RA
+    from stages.depth_merge import concurrent as CC
+    from stages.multi_operator_initialization import launch as L
+    path = L.r2_allocator_path()
+    doc = RA.load(path)
+    controls, ended = {}, []
+    for arm, m in doc["members"].items():
+        act = m.get("active") or {}
+        run = m.get("active_run")
+        if not run:
+            if doc.get("slot_holder") == arm and m.get("runs"):
+                ended.append((arm, m["runs"][-1]))       #: ended still holding the slot: read again each round
+            continue
+        if (Path(root) / C.rel(C.LOGS) / "runs" / run / "closeout" / "session_completion.json").is_file():
+            ended.append((arm, run))
+            continue
+        lg = Path(act.get("scr") or "") / "launch.log"
+        hits = re.findall(r"TCP 22 at ([0-9.]+):(\d+)", lg.read_text()) if lg.is_file() else []
+        if not hits:
+            continue
+        host, port = hits[-1]
+        launch = L.launch_spec(L.R2TRAIN, arm=arm)
+        ev = Path(SE.evidence_dir(launch, run))
+        ledger = str(ev.parent / f"relay_ledger_{run}.json")
+        controls[arm] = RA.PodControl(SSHTarget(host, port), repo=SE.POD_REPO, python="/opt/train/bin/python",
+                                      ledger=ledger, lock=ledger + ".lock")
+    from stages.depth_merge import session as S
+    ended_rows = []
+    for arm, run in ended:
+        #: the ended pod's superseded save points removed from the dev box and confirmed absent (a pod lost mid-swap
+        #: leaves two), then the allocator reads what the relay holds for the candidate: its slot is released only
+        #: when that is within its base
+        try:
+            rec = S.reclaim_arm(L.VARIANT, L.R2TRAIN, arm)
+        except Exception as exc:                                 # noqa: BLE001 -- recorded; the end still reads
+            rec = {"error": f"{type(exc).__name__}: {str(exc)[:300]}"}
+        got = CC.end(L.VARIANT.concurrent[L.R2TRAIN], arm, run)
+        ended_rows.append({"arm": arm, "run_id": run, "reclaim": {k: rec.get(k) for k in ("error",) if k in rec} or
+                           "done", "slot_holder": got.get("slot_holder")})
+    out = RA.round_once(path, controls) if controls else {"actions": [], "limits": {}}
+    out["ended"] = ended_rows
+    #: recovery-point staleness: a member waiting for room longer than this is logged each round (its last durable
+    #: save point is older than the trainer's)
+    for arm, m in RA.load(path)["members"].items():
+        since = RA._epoch(m.get("waiting_since"))
+        if since is not None and time.time() - since > STALE_WAIT_S:
+            RA.log(path, "waiting_long", key=arm, waiting_since=m["waiting_since"], waiting_what=m.get("waiting_what"),
+                   slot_holder=RA.load(path).get("slot_holder"))
+    return out
+
+
+def coordinate(root: Path = C.REPO, *, every_s: float = 60.0, rounds: int | None = None) -> None:
+    """`coordinate_round` every ``every_s`` until no member has an active session (or ``rounds``); each round's
+    actions appended to the allocator's log; an exception is logged and the loop goes on (a pod's ledger never needs
+    the coordinator to stay within its limit)."""
+    import time
+    from shared.pod import relay_allocator as RA
+    from stages.multi_operator_initialization import launch as L
+    path = L.r2_allocator_path()
+    n = 0
+    while rounds is None or n < rounds:
+        n += 1
+        try:
+            got = coordinate_round(root)
+            if got["actions"] or got["ended"]:
+                RA.log(path, "round", actions=len(got["actions"]), ended=got["ended"], slot_holder=got.get("slot_holder"))
+        except Exception as exc:                                    # noqa: BLE001 -- logged; the next round retries
+            RA.log(path, "round_failed", error=f"{type(exc).__name__}: {str(exc)[:400]}")
+        doc = RA.load(path)
+        if rounds is None and n > 30 and not any(m.get("active_run") for m in doc["members"].values()):
+            RA.log(path, "coordinator_stopped", why="no member has an active session")
+            allocator_record(root)
+            return
+        time.sleep(every_s)
 
 
 def audit(live: bool = True, root: Path = C.REPO, *, tree: dict | None = None, relay_live: dict | None = None,
@@ -177,8 +328,22 @@ def audit(live: bool = True, root: Path = C.REPO, *, tree: dict | None = None, r
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("cmd", nargs="?", default="audit", choices=("audit", "allocator-create", "allocator-record",
+                                                               "coordinate", "coordinate-once"))
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args(argv)
+    if a.cmd == "allocator-create":
+        print(json.dumps({k: v for k, v in allocator_create().items() if k != "members"}, indent=1, default=str))
+        return 0
+    if a.cmd == "allocator-record":
+        print(allocator_record())
+        return 0
+    if a.cmd == "coordinate-once":
+        print(json.dumps(coordinate_round(), indent=1, default=str))
+        return 0
+    if a.cmd == "coordinate":
+        coordinate()
+        return 0
     doc = audit(live=True)
     if a.write:
         C.write_json(OUT, doc)

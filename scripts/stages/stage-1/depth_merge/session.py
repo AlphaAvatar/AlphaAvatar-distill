@@ -86,6 +86,8 @@ COMMON_SCRIPTS = (
     "scripts/shared/study_engineering.py",
     #: several arms on one pod (2026-12-14): the pair session's driver, its barrier and the relay lock
     "scripts/stages/stage-1/depth_merge/pair_driver.py", "scripts/shared/pod/parallel_units.py",
+    #: concurrent single-arm sessions (2026-12-31): the launcher's terms and the pod-side ledger control
+    "scripts/stages/stage-1/depth_merge/concurrent.py", "scripts/shared/pod/relay_allocator.py",
     #: the training driver's record of the container's memory (2026-12-30)
     "scripts/shared/pod/container_memory.py")
 
@@ -152,6 +154,10 @@ class Variant:
     #: ``issue`` refuses before writing any artifact unless it is ok, and records it beside the artifact
     #: (``readiness.json``). Added for FL-Next (maintainer briefs 2026-12-19): checks that no other gate stands in for
     issue_checks: dict = field(default_factory=dict)
+    #: training kind -> `concurrent.ConcurrentKind`: its single-arm sessions may run AT THE SAME TIME on separate pods
+    #: (one per arm, at most ``max_pods``), their relay room shared through one allocator (maintainer brief
+    #: 2026-12-31, third: MOI round 2's three candidates); every other kind keeps one billing resource at a time
+    concurrent: dict = field(default_factory=dict)
 
     @property
     def kinds(self) -> tuple[str, ...]:
@@ -654,7 +660,27 @@ def gates(v: Variant, arm: str | None) -> tuple:
         return n == len(pa), f"{len(pa)} arms on one pod with {n} GPU(s): one GPU per arm"
 
     def the_relay_has_room(ctx) -> tuple[bool, str]:
+        if _kind(ctx) in v.concurrent:
+            return concurrent_relay_room(v, _kind(ctx), _arm(ctx), ctx)
         return relay_room(v, _kind(ctx), _arm(ctx), ctx.evidence, resume_from=getattr(ctx.args, "resume_from", None))
+
+    def the_concurrent_sessions_are_bounded(ctx) -> tuple[bool, str]:
+        from stages.depth_merge import concurrent as CC
+        if _kind(ctx) not in v.concurrent:
+            return True, "not a concurrent kind"
+        bad = CC.sessions_problems(v.concurrent[_kind(ctx)], v.arm_of(_kind(ctx), _arm(ctx)), ctx.args.run_id,
+                                   getattr(ctx.args, "scr", None))
+        return (not bad, "; ".join(bad) or f"at most {v.concurrent[_kind(ctx)].max_pods} active sessions of "
+                f"{_kind(ctx)}, one per arm")
+
+    def the_concurrent_budget_holds(ctx) -> tuple[bool, str]:
+        from stages.depth_merge import concurrent as CC
+        if _kind(ctx) not in v.concurrent:
+            return True, "not a concurrent kind"
+        pos = ctx.evidence.get("live_position") or SE.live_position(REPO)
+        bad = CC.budget_problems(v.concurrent[_kind(ctx)], v.arm_of(_kind(ctx), _arm(ctx)),
+                                 float(ctx.auth.hard_cap_usd), pos)
+        return (not bad, "; ".join(bad) or "the live remainder holds this session beside every other active one")
 
     def the_dev_box_has_room(ctx) -> tuple[bool, str]:
         import shutil
@@ -688,6 +714,10 @@ def gates(v: Variant, arm: str | None) -> tuple:
            the_launch_is_the_artifacts_attempt)
     if v.pair_kinds:
         out += (the_pair_has_one_gpu_per_arm,)
+    if v.concurrent:
+        #: before the relay check joins the allocator: the bounds and the budget of the concurrent sessions
+        i = out.index(the_relay_has_room)
+        out = out[:i] + (the_concurrent_sessions_are_bounded, the_concurrent_budget_holds) + out[i:]
     return out + ((the_launch_runs_the_authorized_arm_and_plan,) if arm is not None else ())
 
 
@@ -963,6 +993,34 @@ def restorable_content(plan: dict):
     return lambda rec: TD.published_check(rec, dur)
 
 
+def reclaim_arm(v: Variant, kind: str, arm: str | None) -> dict:
+    """The superseded save points a lost or ended pod of ``arm`` left on the relay removed from the dev box ($0;
+    `single_operator_budget.launch.reclaim_superseded`: the latest valid one kept, every one once a valid final is
+    listed; a removal that does not confirm stays counted)."""
+    from stages.single_operator_budget import common as SC
+    from stages.single_operator_budget import launch as SL
+    arm = v.arm_of(kind, arm)
+    before = DC.bind_for(arm, v.design_for(kind, arm))
+    try:
+        plan = json.loads((REPO / kind_plan(v, kind, arm)).read_text())
+        return SL.reclaim_superseded(arm, plan=plan, record=REPO / v.logs / "storage/relay_reclaim.json")
+    finally:
+        SC.restore(before)
+
+
+def concurrent_relay_room(v: Variant, kind: str, arm: str | None, ctx) -> tuple[bool, str]:
+    """A concurrent kind's session (`concurrent.relay_room`): first, as for any training session, the superseded save
+    points a lost pod of THIS arm left are removed (`reclaim_arm`), then the session joins the kind's allocator."""
+    from stages.depth_merge import concurrent as CC
+    arm = v.arm_of(kind, arm)
+    if not getattr(ctx.args, "dry_run", False):
+        ctx.evidence["relay_reclaim"] = reclaim_arm(v, kind, arm)
+    allowance = int(((DC.design_of(arm, v.design_for(kind, arm)).get("storage") or {}).get("object_allowance") or {})
+                    .get("bytes") or 0)
+    return CC.relay_room(v.concurrent[kind], arm, ctx.args.run_id, ctx.args.scr, float(ctx.auth.hard_cap_usd),
+                         ctx.evidence, allowance_bytes=allowance, dry_run=bool(getattr(ctx.args, "dry_run", False)))
+
+
 def relay_room(v: Variant, kind: str, arm: str | None, evidence: dict, *,
                resume_from: str | None = None) -> tuple[bool, str]:
     """A build session: what the chain still adds -- its products (less those a takeover holds on the relay) and the
@@ -1129,9 +1187,15 @@ def command(v: Variant, launch, kind: str, arm: str | None, ctx, plan) -> str:
                                                         arm=arm))["unit_deadline_hours"])
         #: an arm of a pair kind resumed alone keeps the pair's byte ledger rule (`parallel_units.RelayLedger`)
         need = (ctx.evidence or {}).get("relay_need") or {}
+        if kind in v.concurrent and not need.get("allocated"):
+            raise SE.AuthorizationError(f"{kind} runs beside other sessions: its pod's relay ledger needs the "
+                                        "allocator's terms (no allocated relay_need in the launch's evidence)")
         cap = (f"--relay-capacity-bytes {int(need['peak_bytes'])} "
                f"--relay-object-allowance-bytes {int(need.get('object_allowance_bytes') or 0)} "
-               if kind in v.pair_kinds and "peak_bytes" in need else "")
+               if (kind in v.pair_kinds or kind in v.concurrent) and "peak_bytes" in need else "")
+        if kind in v.concurrent and v.concurrent[kind].final_room_wait_s is not None:
+            #: a final waits for the allocator's one slot as long as another unit's swap may hold it
+            cap += f"--final-room-wait-seconds {int(v.concurrent[kind].final_room_wait_s())} "
         cmd = (f"{DRIVERS['train']} --authorization {auth} --out {ev} --status {status} --plan {kind_plan(v, kind, arm)} "
                f"--prefix-root {kind_relay_root(v, kind, (arm,))} --unit-deadline-hours {hours} "
                + (f"--session-deadline-utc {deadline} " if deadline else "") + cap
@@ -1242,6 +1306,8 @@ def launch_spec(v: Variant, authorization: type, kind: str, minutes: float = 0.0
     admission = v.custom[kind].host_admission if kind in v.custom else None
     launch = SE.Launch(
         host_admission=admission,
+        accounted_resources=((lambda: __import__("stages.depth_merge.concurrent", fromlist=["x"]).accounted_pods(
+            v.concurrent[kind], v.arm_of(kind, arm))) if kind in v.concurrent and arm is not None else None),
         session_kind=v.session_kind, authorization=authorization, teacher_model=teacher[0],
         teacher_revision=teacher[1], kind=kind, local_assets=assets, disk_gb=disk_gb, relay_inputs=relay,
         driver=driver, extra_prechecks=gates(v, arm),
@@ -1304,6 +1370,14 @@ def completion(v: Variant, kind: str, arm: str | None, run_id: str, scr: Path, *
         unfinished.update(bad)
     doc.update(status="COMPLETE" if not unfinished else "INCOMPLETE", unfinished=unfinished,
                checked_utc=__import__("time").strftime("%Y-%m-%dT%H:%M:%SZ", __import__("time").gmtime()))
+    if kind in v.concurrent and arm is not None:
+        #: the run leaves the kind's allocator with what its arm holds on the relay now (its pod is gone)
+        from stages.depth_merge import concurrent as CC
+        try:
+            doc["allocator_end"] = {k: x for k, x in CC.end(v.concurrent[kind], v.arm_of(kind, arm), run_id)[
+                "members"][v.arm_of(kind, arm)].items() if k in ("active_run", "reading")}
+        except Exception as exc:                            # noqa: BLE001 -- recorded; the closeout is never stopped
+            doc["allocator_end"] = {"error": f"{type(exc).__name__}: {exc}"}
     dest = Path(root) / v.study().run_dir(run_id) / "closeout/session_completion.json"
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(doc, indent=1, default=str) + "\n")

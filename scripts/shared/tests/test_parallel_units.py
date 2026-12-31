@@ -550,3 +550,211 @@ def test_an_earlier_try_of_other_bytes_stays_counted_until_confirmed_absent(tmp_
     assert PU.occupancy([tmp_path / "out/a"])["bytes"] == 200
     led = PU.RelayLedger.create(tmp_path / "ledger.json", capacity_bytes=1, roots=[tmp_path / "out/a"], register=True)
     assert led.usage()["uncertain_bytes"] == 200 and led.note("probe", tag="x")["uncertain_bytes"] == 200
+
+
+# ---- the cross-pod relay allocator (`relay_allocator`, maintainer brief 2026-12-31, third) --------------------------
+
+class _Pod:
+    """A pod's ledger as the allocator sees it: the unit holds ``baseline + added``; it admits an object only while
+    ``added + n <= capacity`` (the real ledger's rule); a refused admission leaves it waiting."""
+
+    def __init__(self, baseline=0, capacity=0):
+        self.baseline, self.added, self.capacity, self.waiting, self.since = baseline, 0, capacity, False, None
+        self.up, self.what, self.admitted = True, None, False
+
+    def try_add(self, n, utc, what="save point"):
+        if self.added + n <= self.capacity:
+            self.added += n
+            self.waiting, self.since, self.what, self.admitted = False, None, None, True
+            return True
+        self.waiting, self.since, self.what = True, self.since or utc, what
+        return False
+
+    def remove(self, n):
+        self.added -= n
+
+    def read(self):
+        if not self.up:
+            return {"ok": False, "error": "unreachable"}
+        return {"ok": True, "held_bytes": self.baseline + self.added, "added_bytes": self.added,
+                "capacity_bytes": self.capacity, "baseline_bytes": self.baseline, "uncertain_bytes": 0,
+                "waiting": self.waiting, "waiting_since": self.since, "waiting_what": self.what,
+                "admitted_since_set": self.admitted}
+
+    def set(self, cap, *, if_added_le=None, why=""):
+        if if_added_le is not None and self.added > if_added_le:
+            return {"ok": True, "applied": False}
+        self.capacity, self.waiting, self.since, self.what, self.admitted = cap, False, None, None, False
+        return {"ok": True, "applied": True}
+
+
+def _alloc(tmp_path, bases=None, slot=10, static=1, cap=None):
+    from shared.pod import relay_allocator as RA
+    bases = bases or {"a": 10, "b": 9, "c": 8}
+    cap = cap if cap is not None else sum(bases.values()) + slot + static
+    p = tmp_path / "alloc.json"
+    RA.create(p, capacity_bytes=cap, slot_bytes=slot, static_reserved_bytes=static, bases=bases, basis={})
+    for k in bases:
+        RA.join(p, k, f"run_{k}", meta={"scr": str(tmp_path / k), "hard_cap_usd": 10.0})
+    return p
+
+
+def test_the_allocator_refuses_a_capacity_that_cannot_hold_every_base_and_the_slot(tmp_path):
+    from shared.pod import relay_allocator as RA
+    with pytest.raises(RA.AllocatorError, match="capacity"):
+        RA.create(tmp_path / "x.json", capacity_bytes=36, slot_bytes=10, static_reserved_bytes=1,
+                  bases={"a": 10, "b": 9, "c": 8}, basis={})
+    p = _alloc(tmp_path)
+    with pytest.raises(RA.AllocatorError, match="never replaced"):
+        RA.create(p, capacity_bytes=99, slot_bytes=1, static_reserved_bytes=0, bases={"a": 1}, basis={})
+    with pytest.raises(RA.AllocatorError, match="one pod per member"):
+        RA.join(p, "a", "run_a2")
+
+
+def test_one_slot_goes_to_the_member_waiting_longest_and_comes_back_only_within_its_base(tmp_path):
+    from shared.pod import relay_allocator as RA
+    p = _alloc(tmp_path)
+    pods = {"a": _Pod(), "b": _Pod(), "c": _Pod()}
+    RA.round_once(p, pods)
+    assert {k: x.capacity for k, x in pods.items()} == {"a": 10, "b": 9, "c": 8}
+    for k in pods:                                            #: the first save points fit each base
+        assert pods[k].try_add({"a": 10, "b": 9, "c": 8}[k], "t0")
+    assert not pods["b"].try_add(9, "t1") and not pods["a"].try_add(10, "t2")    #: both need a second copy
+    got = RA.round_once(p, pods, now=0)
+    assert got["slot_holder"] == "b" and pods["b"].capacity == 19 and pods["a"].capacity == 10
+    assert pods["b"].try_add(9, "t3")                         #: b's new save point beside its old one
+    RA.round_once(p, pods)
+    assert RA.load(p)["slot_holder"] == "b"                   #: b holds two copies: the slot stays
+    pods["b"].remove(9)                                       #: b's old save point removed and confirmed
+    got = RA.round_once(p, pods)
+    assert pods["b"].capacity == 9 and got["slot_holder"] == "a" and pods["a"].capacity == 20
+
+
+def test_a_reclaim_never_shrinks_below_what_the_holder_admitted_meanwhile(tmp_path):
+    from shared.pod import relay_allocator as RA
+    p = _alloc(tmp_path)
+    pods = {"a": _Pod(), "b": _Pod(), "c": _Pod()}
+    RA.round_once(p, pods, now=0)
+    pods["a"].try_add(10, "t0")
+    pods["a"].try_add(10, "t1")
+    RA.round_once(p, pods, now=0)
+    assert RA.load(p)["slot_holder"] == "a"
+
+    class Racing(_Pod):
+        """a's final admitted between the allocator's read and its shrink."""
+        def set(self, cap, *, if_added_le=None, why=""):
+            self.added = 20
+            return super().set(cap, if_added_le=if_added_le, why=why)
+    r = Racing()
+    r.baseline, r.added, r.capacity = 0, 10, 20
+    pods["a"] = r
+    pods["c"].try_add(8, "t2")
+    pods["c"].try_add(8, "t3")                                #: c waits for a second object meanwhile
+    got = RA.round_once(p, pods, now=RA.GRANT_GRACE_S + 1)    #: the grant is past its grace: a reclaim is tried
+    assert any(x.get("result", {}).get("applied") is False for x in got["actions"])
+    assert got["slot_holder"] == "a" and r.capacity == 20 and pods["c"].capacity == 8
+
+
+def test_an_unused_grant_is_kept_through_its_grace_and_a_final_goes_first(tmp_path):
+    """The unit asks again on its own cadence: a reclaim before it does would take the slot back before its use.
+    A final waiting is granted before a save point that waited longer."""
+    from shared.pod import relay_allocator as RA
+    p = _alloc(tmp_path)
+    pods = {"a": _Pod(), "b": _Pod(), "c": _Pod()}
+    RA.round_once(p, pods, now=0)
+    for k, n in (("a", 10), ("b", 9), ("c", 8)):
+        pods[k].try_add(n, "t0")
+    pods["a"].try_add(10, "2026-12-31T00:00:00Z")             #: a save point, waiting first
+    pods["c"].try_add(5, "2026-12-31T00:05:00Z", what="final")
+    got = RA.round_once(p, pods, now=0)
+    assert got["slot_holder"] == "c" and pods["c"].capacity == 18
+    got = RA.round_once(p, pods, now=60)                      #: c has not asked again yet: no reclaim
+    assert got["slot_holder"] == "c" and pods["c"].capacity == 18
+    assert pods["c"].try_add(5, "t1", what="final")           #: its final admitted beside its save point
+    pods["c"].remove(8)                                       #: its save points retired after the final's handoff
+    got = RA.round_once(p, pods, now=120)                     #: used and back within its base: reclaimed
+    assert pods["c"].capacity == 8 and got["slot_holder"] == "a" and pods["a"].capacity == 20
+
+
+def test_objects_a_lost_pod_left_stay_counted_for_a_fresh_session(tmp_path):
+    """A session that does not take over the earlier one's records (its ledger's baseline 0) still has the relay's
+    holding at its join counted: its pod's capacity is its limit less that holding."""
+    from shared.pod import relay_allocator as RA
+    p = tmp_path / "alloc.json"
+    RA.create(p, capacity_bytes=50, slot_bytes=10, static_reserved_bytes=1, bases={"a": 10, "b": 9, "c": 8}, basis={})
+    RA.join(p, "a", "run_a", meta={"held_at_launch_bytes": 7})
+    pods = {"a": _Pod()}
+    RA.round_once(p, pods, now=0)
+    assert pods["a"].capacity == 3 and RA.load(p)["members"]["a"]["reading"]["effective_held_bytes"] == 7
+
+
+def test_an_unreachable_holder_keeps_the_slot_and_an_ended_one_releases_it_only_within_its_base(tmp_path):
+    from shared.pod import relay_allocator as RA
+    p = _alloc(tmp_path)
+    pods = {"a": _Pod(), "b": _Pod(), "c": _Pod()}
+    RA.round_once(p, pods)
+    pods["a"].try_add(10, "t0")
+    pods["a"].try_add(10, "t1")
+    RA.round_once(p, pods)
+    pods["a"].up = False                                      #: its pod vanished mid-swap
+    pods["c"].try_add(8, "t2")
+    pods["c"].try_add(8, "t3")
+    assert RA.round_once(p, pods)["slot_holder"] == "a" and pods["c"].capacity == 8
+    RA.end(p, "a", "run_a", held_bytes=20)                    #: its secured records still show two copies
+    assert RA.load(p)["slot_holder"] == "a"
+    RA.end(p, "a", "run_a", held_bytes=10)                    #: a later reading: one copy
+    doc = RA.load(p)
+    assert doc["slot_holder"] is None and doc["members"]["a"]["active_run"] is None
+    assert RA.round_once(p, {k: v for k, v in pods.items() if k != "a"})["slot_holder"] == "c"
+
+
+def test_under_any_interleaving_the_relay_never_holds_more_than_the_capacity(tmp_path):
+    """Random rounds of three pods: save points, finals, stalls (a copy held while uploading), removals, pods lost and
+    back, rounds in between -- the bytes every pod holds never exceed the capacity less the reserve."""
+    import random
+    from shared.pod import relay_allocator as RA
+    bases = {"a": 10, "b": 9, "c": 8}
+    p = _alloc(tmp_path, bases=bases, slot=10, static=1)
+    cap = RA.load(p)["capacity_bytes"] - 1
+    rng = random.Random(20261231)
+    pods = {k: _Pod() for k in bases}
+    held = {k: [] for k in bases}                             #: objects each unit holds
+    for i in range(4000):
+        RA.round_once(p, {k: x for k, x in pods.items()}, now=i * 60.0)
+        k = rng.choice(list(bases))
+        x = pods[k]
+        op = rng.random()
+        if op < 0.4:                                          #: a new save point or a final (smaller)
+            n = bases[k] if rng.random() < 0.8 else bases[k] // 2
+            if x.try_add(n, f"t{i}"):
+                held[k].append(n)
+        elif op < 0.7 and len(held[k]) > 1:                   #: the older copy removed once the newer verified
+            x.remove(held[k].pop(0))
+        elif op < 0.8:
+            x.up = not x.up
+        assert sum(sum(v) for v in held.values()) <= cap, i
+        assert not RA.invariant_problems(RA.load(p))
+
+
+def test_the_pod_side_control_reads_waiting_and_guards_a_shrink(tmp_path):
+    from shared.pod import relay_allocator as RA
+    root = tmp_path / "out"
+    root.mkdir()
+    led = PU.RelayLedger.create(tmp_path / "ledger.json", capacity_bytes=5, roots=[root], register=True)
+    lock = str(tmp_path / "ledger.json.lock")
+    led.admit(9, who="u", what="save point")                  #: refused: logged, the unit waits
+    r = RA.ctl_read(str(tmp_path / "ledger.json"), lock)
+    assert r["waiting"] and r["waiting_what"] == "save point" and r["capacity_bytes"] == 5 and r["added_bytes"] == 0
+    assert RA.ctl_set(str(tmp_path / "ledger.json"), lock, 15, why="grant")["applied"]
+    r = RA.ctl_read(str(tmp_path / "ledger.json"), lock)
+    assert not r["waiting"] and r["capacity_bytes"] == 15 and not r["admitted_since_set"]
+    PU.RelayLedger(tmp_path / "ledger.json").admit(9, who="u", what="save point")
+    assert RA.ctl_read(str(tmp_path / "ledger.json"), lock)["admitted_since_set"]
+    assert RA.ctl_set(str(tmp_path / "ledger.json"), lock, 3, if_added_le=-1)["applied"] is False
+
+
+def test_the_driver_sets_the_relay_lock_beside_its_ledger():
+    import inspect
+    from stages.depth_merge import train_driver as DTD
+    src = inspect.getsource(DTD.main)
+    assert "os.environ.setdefault(PU_LOCK_ENV, str(led) + \".lock\")" in src and "with relay_lock():" in src

@@ -124,6 +124,11 @@ def tombstone_id(o: dict, files: dict) -> str:
 
 
 def settle(arm: str, run_id: str, root: Path = C.REPO, *, t=None, relay_state: dict | None = None) -> dict:
+    """`settle_object` for ``arm``'s final (its training session ``run_id``)."""
+    return settle_object(obj(arm, run_id, root), root, t=t, relay_state=relay_state)
+
+
+def settle_object(o: dict, root: Path = C.REPO, *, t=None, relay_state: dict | None = None) -> dict:
     """The relocation's state re-established from what exists, idempotently -- the dev box's copy re-hashed against
     the sealed manifest, the finals record, the tombstone, the LIVE relay listing of the object's paths -- and, when
     an earlier ``retire`` removed the relay copy but stopped before writing its records, those records completed:
@@ -137,7 +142,7 @@ def settle(arm: str, run_id: str, root: Path = C.REPO, *, t=None, relay_state: d
     * refused (``MOIError``): the dev box's copy does not re-hash, or the relay copy is gone with no tombstone of
       these bytes -- reported, never guessed."""
     t = t or tool()
-    o = obj(arm, run_id, root)
+    arm = o["product"]
     rec, files = t.manifest(o)
     ret = t._retention(o)
     entry = (ret.get("products") or {}).get(o["product"]) or {}
@@ -171,10 +176,10 @@ def settle(arm: str, run_id: str, root: Path = C.REPO, *, t=None, relay_state: d
         "settled": {"rule": "the relay listed none of the object's paths, the tombstone of these bytes existed and "
                             "the dev box's copy re-hashed to the sealed manifest", "relay": live, "local_sha256": here}}
     ret["checked_utc"] = now
-    rp = Path(root) / C.rel(R2_finals_path(arm))
+    rp = Path(root) / o["retention"]
     rp.parent.mkdir(parents=True, exist_ok=True)
     rp.write_text(__import__("json").dumps(ret, indent=1) + "\n")
-    log_p = Path(root) / RECORD
+    log_p = Path(root) / o.get("record", RECORD)
     log = C.read_json(log_p) if log_p.is_file() else {"schema": "aadistill.stage1.multi_operator_initialization."
                                                                "round2_relocation/v1", "decision": DECISION,
                                                      "objects": {}}

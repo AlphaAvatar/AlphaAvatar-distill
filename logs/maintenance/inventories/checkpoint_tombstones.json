@@ -2,12 +2,14 @@
  "schema": "aadistill.tombstone/v2",
  "fields": [
   "architecture",
+  "byte_identical",
   "byte_identical_evidence",
   "byte_identical_reconstruction",
   "canonical_id",
   "canonical_surviving_evidence",
   "config_sha256",
   "consumer_audit",
+  "consumers",
   "correction_20261114",
   "deleted_utc",
   "deletion",
@@ -19,6 +21,7 @@
   "frozen_results_location",
   "historical_paths",
   "identity",
+  "identity_record",
   "live_check_before_removal",
   "maintainer_decision",
   "members",
@@ -26,12 +29,14 @@
   "other_copies",
   "protection_lifted",
   "reason_physical_weights_deleted",
+  "reconstruction",
   "reconstruction_kind",
   "reconstruction_recipe",
   "references_at_deletion",
   "relay_hash_verified",
   "relay_history_only",
   "relay_path",
+  "relay_repo",
   "resumable_after_deletion",
   "retention_tier",
   "same_hash_copies",
@@ -40,6 +45,7 @@
   "size_bytes",
   "size_human",
   "store",
+  "terminal",
   "tombstone_written_utc",
   "weights_sha256",
   "withdrawn",
@@ -49,10 +55,10 @@
  "note": "A tombstone is the precondition for deletion. Every entry carries the hash, the reason, whether reconstruction is possible, the recipe and its cost, and where the frozen results live. A scientific conclusion must never depend on a file still happening to exist at some path.",
  "totals": {
   "_owner": "the active-tombstone accounting. Derive counts and bytes from here, not by summing the list and hoping the caller remembered to skip withdrawals.",
-  "tombstones_total": 216,
-  "active": 213,
-  "active_retired_bytes": 1046886078520,
-  "active_retired_human": "974.989 GiB",
+  "tombstones_total": 226,
+  "active": 223,
+  "active_retired_bytes": 1073831142646,
+  "active_retired_human": "1000.083 GiB",
   "withdrawn": 3,
   "withdrawn_ids": [
    "devbox_20261201_sob1_depth_only_init_copy",
@@ -15489,6 +15495,636 @@
      "oid_left": [],
      "head_at_its_path_after": "867029bece693a6c7bb4f8d120f838db5cb8356fc08172444f2e4e1fa5c32db9",
      "head_unchanged": true
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_moi_r2_capacity_moi_r1_robust_hybrid_final",
+   "historical_paths": [
+    "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/config.json",
+    "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/generation_config.json",
+    "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/model.safetensors",
+    "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/record.json",
+    "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/run_completion.json"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87",
+   "relay_repo": "AlphaAvatar/aadistill-artifacts",
+   "retention_tier": "SUPERSEDED_HISTORICAL_WEIGHTS",
+   "experiment": "multi_operator_initialization (round 1)",
+   "scientific_role": "MOI round 1's robust hybrid final (moi_ffn4864_q24_u28-s20260726, lambda 7.2, fp32)",
+   "weights_sha256": "7f241b85d72d5d87ee94d3ce3425030a7c9640370a27b5c944b2ba88c206513b",
+   "size_bytes": 8089115648,
+   "size_human": "7.534 GiB",
+   "n_files": 5,
+   "members": [
+    {
+     "path": "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/config.json",
+     "lfs_sha256": null,
+     "bytes": 1947
+    },
+    {
+     "path": "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/generation_config.json",
+     "lfs_sha256": null,
+     "bytes": 143
+    },
+    {
+     "path": "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/model.safetensors",
+     "lfs_sha256": "7f241b85d72d5d87ee94d3ce3425030a7c9640370a27b5c944b2ba88c206513b",
+     "bytes": 8089100896
+    },
+    {
+     "path": "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/record.json",
+     "lfs_sha256": null,
+     "bytes": 2002
+    },
+    {
+     "path": "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/run_completion.json",
+     "lfs_sha256": null,
+     "bytes": 10660
+    }
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "terminal": "round 1 CLOSED 2026-12-30; moi_robust_train closed; its registered comparison done (below Q24 + MOS in thinking mode, ROBUST_RESULT.md)",
+   "consumers": "none: no launcher, registry row or code reader names it (audit_relay_weights, 2026-12-31); round 2 never reads its weights; the ~2B references are result records, not weights",
+   "identity_record": "logs/stages/stage-1/multi_operator_initialization/storage/finals_moi_ffn4864_q24_u28_rmos.json",
+   "reconstruction": "retrain from the recorded recipe (new weights, not these bytes)",
+   "reconstruction_kind": "retrain",
+   "byte_identical": "not_expected",
+   "maintainer_decision": "maintainer brief 2026-12-31 (UTC, third): 「对于当前存储缺口，可以主动退役一些已经过时、被新实验淘汰、没有后续消费者的历史 checkpoint。没有必要保留所有历史模型的权重。……第一轮 MOI 混合模型已经完成科学比较，结果低于当前 Q24＋MOS baseline，第二轮也不使用它的权重。因此，我同意在确认没有后续消费者后，解除对第一轮混合模型 final 和初始化的原保留决定，直接退役这些权重，而不是迁移到开发机。……对于其他明确满足 AGENTS.md §2.5 历史 checkpoint 退役条件的对象，按照已有常设授权完成清理，不需要逐个询问。」",
+   "tombstone_written_utc": "2026-12-31T11:36:03Z",
+   "deleted_utc": "2026-12-31T11:39:58Z",
+   "deletion": {
+    "status": "DELETED",
+    "freed_bytes": 8089100896,
+    "lfs_objects_deleted": 1,
+    "shared_oids_kept": []
+   },
+   "reason_physical_weights_deleted": "AGENTS.md 2.5 standing retirement for MOI round 2's three concurrent trainings (maintainer brief 2026-12-31, third): terminal (round 1 CLOSED 2026-12-30; moi_robust_train closed; its registered comparison done (below Q24 + MOS in thinking mode, ROBUST_RESULT.md)); consumers: none: no launcher, registry row or code reader names it (audit_relay_weights, 2026-12-31); round 2 never reads its weights; the ~2B references are result records, not weights; its evidence and hashes are durable in its identity record; its relay room goes to the round's relay allocator"
+  },
+  {
+   "canonical_id": "relay_moi_r2_capacity_moi_r1_hybrid_init",
+   "historical_paths": [
+    "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/init/3c8b051ded69d10a/init/config.json",
+    "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/init/3c8b051ded69d10a/init/model.safetensors",
+    "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/init/3c8b051ded69d10a/mapping/mapping.json"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/init/3c8b051ded69d10a",
+   "relay_repo": "AlphaAvatar/aadistill-artifacts",
+   "retention_tier": "SUPERSEDED_HISTORICAL_WEIGHTS",
+   "experiment": "multi_operator_initialization (round 1)",
+   "scientific_role": "MOI round 1's hybrid untrained init (moi_ffn4864_q24_u28, bf16)",
+   "weights_sha256": "761ba4aae19d18de1afde675f0bb5c32012716a1684c0b00809306eed7bdcd47",
+   "size_bytes": 4046117068,
+   "size_human": "3.768 GiB",
+   "n_files": 3,
+   "members": [
+    {
+     "path": "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/init/3c8b051ded69d10a/init/config.json",
+     "lfs_sha256": null,
+     "bytes": 1418
+    },
+    {
+     "path": "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/init/3c8b051ded69d10a/init/model.safetensors",
+     "lfs_sha256": "761ba4aae19d18de1afde675f0bb5c32012716a1684c0b00809306eed7bdcd47",
+     "bytes": 4044568432
+    },
+    {
+     "path": "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/init/3c8b051ded69d10a/mapping/mapping.json",
+     "lfs_sha256": null,
+     "bytes": 1547218
+    }
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "terminal": "round 1 CLOSED 2026-12-30; every kind that read it (moi_prep, moi_train, moi_recal, moi_robust_train) closed",
+   "consumers": "none: no launcher, registry row or code reader (audit_relay_weights, 2026-12-31); round 2 slices FAA's Q24 init, never this one",
+   "identity_record": "logs/stages/stage-1/multi_operator_initialization/inits/moi_ffn4864_q24_u28/init_record.json",
+   "reconstruction": "retrain from the recorded recipe (new weights, not these bytes)",
+   "reconstruction_kind": "retrain",
+   "byte_identical": "not_expected",
+   "maintainer_decision": "maintainer brief 2026-12-31 (UTC, third): 「对于当前存储缺口，可以主动退役一些已经过时、被新实验淘汰、没有后续消费者的历史 checkpoint。没有必要保留所有历史模型的权重。……第一轮 MOI 混合模型已经完成科学比较，结果低于当前 Q24＋MOS baseline，第二轮也不使用它的权重。因此，我同意在确认没有后续消费者后，解除对第一轮混合模型 final 和初始化的原保留决定，直接退役这些权重，而不是迁移到开发机。……对于其他明确满足 AGENTS.md §2.5 历史 checkpoint 退役条件的对象，按照已有常设授权完成清理，不需要逐个询问。」",
+   "tombstone_written_utc": "2026-12-31T11:36:05Z",
+   "deleted_utc": "2026-12-31T11:36:23Z",
+   "deletion": {
+    "status": "DELETED",
+    "freed_bytes": 4044568432,
+    "lfs_objects_deleted": 1,
+    "shared_oids_kept": []
+   },
+   "reason_physical_weights_deleted": "AGENTS.md 2.5 standing retirement for MOI round 2's three concurrent trainings (maintainer brief 2026-12-31, third): terminal (round 1 CLOSED 2026-12-30; every kind that read it (moi_prep, moi_train, moi_recal, moi_robust_train) closed); consumers: none: no launcher, registry row or code reader (audit_relay_weights, 2026-12-31); round 2 slices FAA's Q24 init, never this one; its evidence and hashes are durable in its identity record; its relay room goes to the round's relay allocator"
+  },
+  {
+   "canonical_id": "relay_moi_r2_capacity_preflight_ctl_r0860k_sa",
+   "historical_paths": [
+    "permanent_controls/preflight_ctl_r0860k_sa/model/chat_template.jinja",
+    "permanent_controls/preflight_ctl_r0860k_sa/model/config.json",
+    "permanent_controls/preflight_ctl_r0860k_sa/model/generation_config.json",
+    "permanent_controls/preflight_ctl_r0860k_sa/model/model.safetensors",
+    "permanent_controls/preflight_ctl_r0860k_sa/model/tokenizer.json",
+    "permanent_controls/preflight_ctl_r0860k_sa/model/tokenizer_config.json",
+    "permanent_controls/preflight_ctl_r0860k_sa/probe_identity.json",
+    "permanent_controls/preflight_ctl_r0860k_sa/run_completion.json",
+    "permanent_controls/preflight_ctl_r0860k_sa/run_manifest.json"
+   ],
+   "store": "relay",
+   "relay_path": "permanent_controls/preflight_ctl_r0860k_sa",
+   "relay_repo": "AlphaAvatar/aadistill-artifacts",
+   "retention_tier": "SUPERSEDED_HISTORICAL_WEIGHTS",
+   "experiment": "recovery_continuation / autoinit micro-preflight",
+   "scientific_role": "the autoinit micro-preflight's control sa (Qwen3-0.6B era)",
+   "weights_sha256": "573847a730c1a4997a2fa4554ac2fe45d72633b1d8f3234c6ca72aac2ec4468f",
+   "size_bytes": 2395687198,
+   "size_human": "2.231 GiB",
+   "n_files": 9,
+   "members": [
+    {
+     "path": "permanent_controls/preflight_ctl_r0860k_sa/model/chat_template.jinja",
+     "lfs_sha256": null,
+     "bytes": 4049
+    },
+    {
+     "path": "permanent_controls/preflight_ctl_r0860k_sa/model/config.json",
+     "lfs_sha256": null,
+     "bytes": 1418
+    },
+    {
+     "path": "permanent_controls/preflight_ctl_r0860k_sa/model/generation_config.json",
+     "lfs_sha256": null,
+     "bytes": 205
+    },
+    {
+     "path": "permanent_controls/preflight_ctl_r0860k_sa/model/model.safetensors",
+     "lfs_sha256": "573847a730c1a4997a2fa4554ac2fe45d72633b1d8f3234c6ca72aac2ec4468f",
+     "bytes": 2384234968
+    },
+    {
+     "path": "permanent_controls/preflight_ctl_r0860k_sa/model/tokenizer.json",
+     "lfs_sha256": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506",
+     "bytes": 11422650
+    },
+    {
+     "path": "permanent_controls/preflight_ctl_r0860k_sa/model/tokenizer_config.json",
+     "lfs_sha256": null,
+     "bytes": 694
+    },
+    {
+     "path": "permanent_controls/preflight_ctl_r0860k_sa/probe_identity.json",
+     "lfs_sha256": null,
+     "bytes": 13120
+    },
+    {
+     "path": "permanent_controls/preflight_ctl_r0860k_sa/run_completion.json",
+     "lfs_sha256": null,
+     "bytes": 1811
+    },
+    {
+     "path": "permanent_controls/preflight_ctl_r0860k_sa/run_manifest.json",
+     "lfs_sha256": null,
+     "bytes": 8283
+    }
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "terminal": "recovery_continuation complete; the autoinit 0.6B line closed (C2 CLOSED 2026-09-24, D-series CLOSED 2026-10-17); its local copies retired 2026-11-17 as TIER_4_DISPOSABLE",
+   "consumers": "superseded: only the completed recovery_continuation's launcher declares it (autoinit_continuation_launch); no open or proposed study, no registry protection",
+   "identity_record": "logs/shared/validations/micro-preflight/runs/autoinit_preflight_run4/preflight_evidence.json",
+   "reconstruction": "retrain from the recorded recipe (new weights, not these bytes)",
+   "reconstruction_kind": "retrain",
+   "byte_identical": "not_expected",
+   "maintainer_decision": "maintainer brief 2026-12-31 (UTC, third): 「对于当前存储缺口，可以主动退役一些已经过时、被新实验淘汰、没有后续消费者的历史 checkpoint。没有必要保留所有历史模型的权重。……第一轮 MOI 混合模型已经完成科学比较，结果低于当前 Q24＋MOS baseline，第二轮也不使用它的权重。因此，我同意在确认没有后续消费者后，解除对第一轮混合模型 final 和初始化的原保留决定，直接退役这些权重，而不是迁移到开发机。……对于其他明确满足 AGENTS.md §2.5 历史 checkpoint 退役条件的对象，按照已有常设授权完成清理，不需要逐个询问。」",
+   "tombstone_written_utc": "2026-12-31T11:36:24Z",
+   "deleted_utc": "2026-12-31T11:36:44Z",
+   "deletion": {
+    "status": "DELETED",
+    "freed_bytes": 2384234968,
+    "lfs_objects_deleted": 1,
+    "shared_oids_kept": [
+     "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506"
+    ]
+   },
+   "reason_physical_weights_deleted": "AGENTS.md 2.5 standing retirement for MOI round 2's three concurrent trainings (maintainer brief 2026-12-31, third): terminal (recovery_continuation complete; the autoinit 0.6B line closed (C2 CLOSED 2026-09-24, D-series CLOSED 2026-10-17); its local copies retired 2026-11-17 as TIER_4_DISPOSABLE); consumers: superseded: only the completed recovery_continuation's launcher declares it (autoinit_continuation_launch); no open or proposed study, no registry protection; its evidence and hashes are durable in its identity record; its relay room goes to the round's relay allocator"
+  },
+  {
+   "canonical_id": "relay_moi_r2_capacity_preflight_ctl_r0860k_sb",
+   "historical_paths": [
+    "permanent_controls/preflight_ctl_r0860k_sb/model/chat_template.jinja",
+    "permanent_controls/preflight_ctl_r0860k_sb/model/config.json",
+    "permanent_controls/preflight_ctl_r0860k_sb/model/generation_config.json",
+    "permanent_controls/preflight_ctl_r0860k_sb/model/model.safetensors",
+    "permanent_controls/preflight_ctl_r0860k_sb/model/tokenizer.json",
+    "permanent_controls/preflight_ctl_r0860k_sb/model/tokenizer_config.json",
+    "permanent_controls/preflight_ctl_r0860k_sb/probe_identity.json",
+    "permanent_controls/preflight_ctl_r0860k_sb/run_completion.json",
+    "permanent_controls/preflight_ctl_r0860k_sb/run_manifest.json"
+   ],
+   "store": "relay",
+   "relay_path": "permanent_controls/preflight_ctl_r0860k_sb",
+   "relay_repo": "AlphaAvatar/aadistill-artifacts",
+   "retention_tier": "SUPERSEDED_HISTORICAL_WEIGHTS",
+   "experiment": "recovery_continuation / autoinit micro-preflight",
+   "scientific_role": "the autoinit micro-preflight's control sb (Qwen3-0.6B era)",
+   "weights_sha256": "4c6adcf8618716902d763c00a1e64db1d9a6fdcb77472d3f8a0fd5ff157a7629",
+   "size_bytes": 2395687197,
+   "size_human": "2.231 GiB",
+   "n_files": 9,
+   "members": [
+    {
+     "path": "permanent_controls/preflight_ctl_r0860k_sb/model/chat_template.jinja",
+     "lfs_sha256": null,
+     "bytes": 4049
+    },
+    {
+     "path": "permanent_controls/preflight_ctl_r0860k_sb/model/config.json",
+     "lfs_sha256": null,
+     "bytes": 1418
+    },
+    {
+     "path": "permanent_controls/preflight_ctl_r0860k_sb/model/generation_config.json",
+     "lfs_sha256": null,
+     "bytes": 205
+    },
+    {
+     "path": "permanent_controls/preflight_ctl_r0860k_sb/model/model.safetensors",
+     "lfs_sha256": "4c6adcf8618716902d763c00a1e64db1d9a6fdcb77472d3f8a0fd5ff157a7629",
+     "bytes": 2384234968
+    },
+    {
+     "path": "permanent_controls/preflight_ctl_r0860k_sb/model/tokenizer.json",
+     "lfs_sha256": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506",
+     "bytes": 11422650
+    },
+    {
+     "path": "permanent_controls/preflight_ctl_r0860k_sb/model/tokenizer_config.json",
+     "lfs_sha256": null,
+     "bytes": 694
+    },
+    {
+     "path": "permanent_controls/preflight_ctl_r0860k_sb/probe_identity.json",
+     "lfs_sha256": null,
+     "bytes": 13120
+    },
+    {
+     "path": "permanent_controls/preflight_ctl_r0860k_sb/run_completion.json",
+     "lfs_sha256": null,
+     "bytes": 1810
+    },
+    {
+     "path": "permanent_controls/preflight_ctl_r0860k_sb/run_manifest.json",
+     "lfs_sha256": null,
+     "bytes": 8283
+    }
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "terminal": "recovery_continuation complete; the autoinit 0.6B line closed (C2 CLOSED 2026-09-24, D-series CLOSED 2026-10-17); its local copies retired 2026-11-17 as TIER_4_DISPOSABLE",
+   "consumers": "superseded: only the completed recovery_continuation's launcher declares it (autoinit_continuation_launch); no open or proposed study, no registry protection",
+   "identity_record": "logs/shared/validations/micro-preflight/runs/autoinit_preflight_run4/preflight_evidence.json",
+   "reconstruction": "retrain from the recorded recipe (new weights, not these bytes)",
+   "reconstruction_kind": "retrain",
+   "byte_identical": "not_expected",
+   "maintainer_decision": "maintainer brief 2026-12-31 (UTC, third): 「对于当前存储缺口，可以主动退役一些已经过时、被新实验淘汰、没有后续消费者的历史 checkpoint。没有必要保留所有历史模型的权重。……第一轮 MOI 混合模型已经完成科学比较，结果低于当前 Q24＋MOS baseline，第二轮也不使用它的权重。因此，我同意在确认没有后续消费者后，解除对第一轮混合模型 final 和初始化的原保留决定，直接退役这些权重，而不是迁移到开发机。……对于其他明确满足 AGENTS.md §2.5 历史 checkpoint 退役条件的对象，按照已有常设授权完成清理，不需要逐个询问。」",
+   "tombstone_written_utc": "2026-12-31T11:36:45Z",
+   "deleted_utc": "2026-12-31T11:37:06Z",
+   "deletion": {
+    "status": "DELETED",
+    "freed_bytes": 2384234968,
+    "lfs_objects_deleted": 1,
+    "shared_oids_kept": [
+     "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506"
+    ]
+   },
+   "reason_physical_weights_deleted": "AGENTS.md 2.5 standing retirement for MOI round 2's three concurrent trainings (maintainer brief 2026-12-31, third): terminal (recovery_continuation complete; the autoinit 0.6B line closed (C2 CLOSED 2026-09-24, D-series CLOSED 2026-10-17); its local copies retired 2026-11-17 as TIER_4_DISPOSABLE); consumers: superseded: only the completed recovery_continuation's launcher declares it (autoinit_continuation_launch); no open or proposed study, no registry protection; its evidence and hashes are durable in its identity record; its relay room goes to the round's relay allocator"
+  },
+  {
+   "canonical_id": "relay_moi_r2_capacity_phase_a_attempt12_leaf_158b96cf651f",
+   "historical_paths": [
+    "phase_a_attempt12/selected_leaves/158b96cf651fd8ba8f8ceaefefde2067/config.json",
+    "phase_a_attempt12/selected_leaves/158b96cf651fd8ba8f8ceaefefde2067/generation_config.json",
+    "phase_a_attempt12/selected_leaves/158b96cf651fd8ba8f8ceaefefde2067/model.safetensors"
+   ],
+   "store": "transport",
+   "relay_path": "phase_a_attempt12/selected_leaves/158b96cf651fd8ba8f8ceaefefde2067",
+   "relay_repo": "AlphaAvatar/aadistill-transport",
+   "retention_tier": "SUPERSEDED_HISTORICAL_WEIGHTS",
+   "experiment": "phase_a (autoinit)",
+   "scientific_role": "Phase A attempt 12's selected leaf 158b96cf651fd8ba8f8ceaefefde2067 (Qwen3-0.6B era)",
+   "weights_sha256": "7f6a7889a87c65aa2ebf135a8b57c9660abefccd26536890dc77f559cc65e2f9",
+   "size_bytes": 1192136721,
+   "size_human": "1.110 GiB",
+   "n_files": 3,
+   "members": [
+    {
+     "path": "phase_a_attempt12/selected_leaves/158b96cf651fd8ba8f8ceaefefde2067/config.json",
+     "lfs_sha256": null,
+     "bytes": 1419
+    },
+    {
+     "path": "phase_a_attempt12/selected_leaves/158b96cf651fd8ba8f8ceaefefde2067/generation_config.json",
+     "lfs_sha256": null,
+     "bytes": 206
+    },
+    {
+     "path": "phase_a_attempt12/selected_leaves/158b96cf651fd8ba8f8ceaefefde2067/model.safetensors",
+     "lfs_sha256": "7f6a7889a87c65aa2ebf135a8b57c9660abefccd26536890dc77f559cc65e2f9",
+     "bytes": 1192135096
+    }
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "terminal": "phase_a complete; everything downstream of its leaves closed (Phase B, C1, C2 CLOSED 2026-09-24 with further spend not authorized, continuations complete, D-series CLOSED); its dev-box copies retired 2026-11-09 behind tombstones",
+   "consumers": "none current: the scripts naming the transport repo are the closed experiments' own historical entry points (publisher, continuation_b, recovery_continuation, phase_d2); no test reads the repository; the autoinit line's incumbent B is a Phase B leaf whose weights were already retired",
+   "identity_record": "logs/stages/stage-1/phase_a/runs/attempt12/selected_leaf_durability.json",
+   "reconstruction": "retrain from the recorded recipe (new weights, not these bytes)",
+   "reconstruction_kind": "retrain",
+   "byte_identical": "not_expected",
+   "maintainer_decision": "maintainer brief 2026-12-31 (UTC, third): 「对于当前存储缺口，可以主动退役一些已经过时、被新实验淘汰、没有后续消费者的历史 checkpoint。没有必要保留所有历史模型的权重。……第一轮 MOI 混合模型已经完成科学比较，结果低于当前 Q24＋MOS baseline，第二轮也不使用它的权重。因此，我同意在确认没有后续消费者后，解除对第一轮混合模型 final 和初始化的原保留决定，直接退役这些权重，而不是迁移到开发机。……对于其他明确满足 AGENTS.md §2.5 历史 checkpoint 退役条件的对象，按照已有常设授权完成清理，不需要逐个询问。」",
+   "tombstone_written_utc": "2026-12-31T11:37:06Z",
+   "deleted_utc": "2026-12-31T11:37:09Z",
+   "deletion": {
+    "status": "DELETED",
+    "freed_bytes": 1192135096,
+    "lfs_objects_deleted": 1,
+    "shared_oids_kept": []
+   },
+   "reason_physical_weights_deleted": "AGENTS.md 2.5 standing retirement for MOI round 2's three concurrent trainings (maintainer brief 2026-12-31, third): terminal (phase_a complete; everything downstream of its leaves closed (Phase B, C1, C2 CLOSED 2026-09-24 with further spend not authorized, continuations complete, D-series CLOSED); its dev-box copies retired 2026-11-09 behind tombstones); consumers: none current: the scripts naming the transport repo are the closed experiments' own historical entry points (publisher, continuation_b, recovery_continuation, phase_d2); no test reads the repository; the autoinit line's incumbent B is a Phase B leaf whose weights were already retired; its evidence and hashes are durable in its identity record; its relay room goes to the round's relay allocator"
+  },
+  {
+   "canonical_id": "relay_moi_r2_capacity_phase_a_attempt12_leaf_281a02c3ac18",
+   "historical_paths": [
+    "phase_a_attempt12/selected_leaves/281a02c3ac18419b70e896296dac0d03/config.json",
+    "phase_a_attempt12/selected_leaves/281a02c3ac18419b70e896296dac0d03/generation_config.json",
+    "phase_a_attempt12/selected_leaves/281a02c3ac18419b70e896296dac0d03/model.safetensors"
+   ],
+   "store": "transport",
+   "relay_path": "phase_a_attempt12/selected_leaves/281a02c3ac18419b70e896296dac0d03",
+   "relay_repo": "AlphaAvatar/aadistill-transport",
+   "retention_tier": "SUPERSEDED_HISTORICAL_WEIGHTS",
+   "experiment": "phase_a (autoinit)",
+   "scientific_role": "Phase A attempt 12's selected leaf 281a02c3ac18419b70e896296dac0d03 (Qwen3-0.6B era)",
+   "weights_sha256": "62daf60dac46487a7513b25ae984de4205d2a3e0849a58f7de633493ae7f57c6",
+   "size_bytes": 1192136721,
+   "size_human": "1.110 GiB",
+   "n_files": 3,
+   "members": [
+    {
+     "path": "phase_a_attempt12/selected_leaves/281a02c3ac18419b70e896296dac0d03/config.json",
+     "lfs_sha256": null,
+     "bytes": 1419
+    },
+    {
+     "path": "phase_a_attempt12/selected_leaves/281a02c3ac18419b70e896296dac0d03/generation_config.json",
+     "lfs_sha256": null,
+     "bytes": 206
+    },
+    {
+     "path": "phase_a_attempt12/selected_leaves/281a02c3ac18419b70e896296dac0d03/model.safetensors",
+     "lfs_sha256": "62daf60dac46487a7513b25ae984de4205d2a3e0849a58f7de633493ae7f57c6",
+     "bytes": 1192135096
+    }
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "terminal": "phase_a complete; everything downstream of its leaves closed (Phase B, C1, C2 CLOSED 2026-09-24 with further spend not authorized, continuations complete, D-series CLOSED); its dev-box copies retired 2026-11-09 behind tombstones",
+   "consumers": "none current: the scripts naming the transport repo are the closed experiments' own historical entry points (publisher, continuation_b, recovery_continuation, phase_d2); no test reads the repository; the autoinit line's incumbent B is a Phase B leaf whose weights were already retired",
+   "identity_record": "logs/stages/stage-1/phase_a/runs/attempt12/selected_leaf_durability.json",
+   "reconstruction": "retrain from the recorded recipe (new weights, not these bytes)",
+   "reconstruction_kind": "retrain",
+   "byte_identical": "not_expected",
+   "maintainer_decision": "maintainer brief 2026-12-31 (UTC, third): 「对于当前存储缺口，可以主动退役一些已经过时、被新实验淘汰、没有后续消费者的历史 checkpoint。没有必要保留所有历史模型的权重。……第一轮 MOI 混合模型已经完成科学比较，结果低于当前 Q24＋MOS baseline，第二轮也不使用它的权重。因此，我同意在确认没有后续消费者后，解除对第一轮混合模型 final 和初始化的原保留决定，直接退役这些权重，而不是迁移到开发机。……对于其他明确满足 AGENTS.md §2.5 历史 checkpoint 退役条件的对象，按照已有常设授权完成清理，不需要逐个询问。」",
+   "tombstone_written_utc": "2026-12-31T11:37:09Z",
+   "deleted_utc": "2026-12-31T11:37:12Z",
+   "deletion": {
+    "status": "DELETED",
+    "freed_bytes": 1192135096,
+    "lfs_objects_deleted": 1,
+    "shared_oids_kept": []
+   },
+   "reason_physical_weights_deleted": "AGENTS.md 2.5 standing retirement for MOI round 2's three concurrent trainings (maintainer brief 2026-12-31, third): terminal (phase_a complete; everything downstream of its leaves closed (Phase B, C1, C2 CLOSED 2026-09-24 with further spend not authorized, continuations complete, D-series CLOSED); its dev-box copies retired 2026-11-09 behind tombstones); consumers: none current: the scripts naming the transport repo are the closed experiments' own historical entry points (publisher, continuation_b, recovery_continuation, phase_d2); no test reads the repository; the autoinit line's incumbent B is a Phase B leaf whose weights were already retired; its evidence and hashes are durable in its identity record; its relay room goes to the round's relay allocator"
+  },
+  {
+   "canonical_id": "relay_moi_r2_capacity_phase_a_attempt12_leaf_4e429f7ed722",
+   "historical_paths": [
+    "phase_a_attempt12/selected_leaves/4e429f7ed722b180dd662c779895693f/config.json",
+    "phase_a_attempt12/selected_leaves/4e429f7ed722b180dd662c779895693f/generation_config.json",
+    "phase_a_attempt12/selected_leaves/4e429f7ed722b180dd662c779895693f/model.safetensors"
+   ],
+   "store": "transport",
+   "relay_path": "phase_a_attempt12/selected_leaves/4e429f7ed722b180dd662c779895693f",
+   "relay_repo": "AlphaAvatar/aadistill-transport",
+   "retention_tier": "SUPERSEDED_HISTORICAL_WEIGHTS",
+   "experiment": "phase_a (autoinit)",
+   "scientific_role": "Phase A attempt 12's selected leaf 4e429f7ed722b180dd662c779895693f (Qwen3-0.6B era)",
+   "weights_sha256": "cd334d30d7466ae3c76ed3dcdc7b66cceb0473d56e7af74028d6c7e93de45ace",
+   "size_bytes": 1192136721,
+   "size_human": "1.110 GiB",
+   "n_files": 3,
+   "members": [
+    {
+     "path": "phase_a_attempt12/selected_leaves/4e429f7ed722b180dd662c779895693f/config.json",
+     "lfs_sha256": null,
+     "bytes": 1419
+    },
+    {
+     "path": "phase_a_attempt12/selected_leaves/4e429f7ed722b180dd662c779895693f/generation_config.json",
+     "lfs_sha256": null,
+     "bytes": 206
+    },
+    {
+     "path": "phase_a_attempt12/selected_leaves/4e429f7ed722b180dd662c779895693f/model.safetensors",
+     "lfs_sha256": "cd334d30d7466ae3c76ed3dcdc7b66cceb0473d56e7af74028d6c7e93de45ace",
+     "bytes": 1192135096
+    }
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "terminal": "phase_a complete; everything downstream of its leaves closed (Phase B, C1, C2 CLOSED 2026-09-24 with further spend not authorized, continuations complete, D-series CLOSED); its dev-box copies retired 2026-11-09 behind tombstones",
+   "consumers": "none current: the scripts naming the transport repo are the closed experiments' own historical entry points (publisher, continuation_b, recovery_continuation, phase_d2); no test reads the repository; the autoinit line's incumbent B is a Phase B leaf whose weights were already retired",
+   "identity_record": "logs/stages/stage-1/phase_a/runs/attempt12/selected_leaf_durability.json",
+   "reconstruction": "retrain from the recorded recipe (new weights, not these bytes)",
+   "reconstruction_kind": "retrain",
+   "byte_identical": "not_expected",
+   "maintainer_decision": "maintainer brief 2026-12-31 (UTC, third): 「对于当前存储缺口，可以主动退役一些已经过时、被新实验淘汰、没有后续消费者的历史 checkpoint。没有必要保留所有历史模型的权重。……第一轮 MOI 混合模型已经完成科学比较，结果低于当前 Q24＋MOS baseline，第二轮也不使用它的权重。因此，我同意在确认没有后续消费者后，解除对第一轮混合模型 final 和初始化的原保留决定，直接退役这些权重，而不是迁移到开发机。……对于其他明确满足 AGENTS.md §2.5 历史 checkpoint 退役条件的对象，按照已有常设授权完成清理，不需要逐个询问。」",
+   "tombstone_written_utc": "2026-12-31T11:37:13Z",
+   "deleted_utc": "2026-12-31T11:37:16Z",
+   "deletion": {
+    "status": "DELETED",
+    "freed_bytes": 1192135096,
+    "lfs_objects_deleted": 1,
+    "shared_oids_kept": []
+   },
+   "reason_physical_weights_deleted": "AGENTS.md 2.5 standing retirement for MOI round 2's three concurrent trainings (maintainer brief 2026-12-31, third): terminal (phase_a complete; everything downstream of its leaves closed (Phase B, C1, C2 CLOSED 2026-09-24 with further spend not authorized, continuations complete, D-series CLOSED); its dev-box copies retired 2026-11-09 behind tombstones); consumers: none current: the scripts naming the transport repo are the closed experiments' own historical entry points (publisher, continuation_b, recovery_continuation, phase_d2); no test reads the repository; the autoinit line's incumbent B is a Phase B leaf whose weights were already retired; its evidence and hashes are durable in its identity record; its relay room goes to the round's relay allocator"
+  },
+  {
+   "canonical_id": "relay_moi_r2_capacity_phase_a_attempt12_leaf_85bde4ded2c3",
+   "historical_paths": [
+    "phase_a_attempt12/selected_leaves/85bde4ded2c31953f802e39cf2252c87/config.json",
+    "phase_a_attempt12/selected_leaves/85bde4ded2c31953f802e39cf2252c87/generation_config.json",
+    "phase_a_attempt12/selected_leaves/85bde4ded2c31953f802e39cf2252c87/model.safetensors"
+   ],
+   "store": "transport",
+   "relay_path": "phase_a_attempt12/selected_leaves/85bde4ded2c31953f802e39cf2252c87",
+   "relay_repo": "AlphaAvatar/aadistill-transport",
+   "retention_tier": "SUPERSEDED_HISTORICAL_WEIGHTS",
+   "experiment": "phase_a (autoinit)",
+   "scientific_role": "Phase A attempt 12's selected leaf 85bde4ded2c31953f802e39cf2252c87 (Qwen3-0.6B era)",
+   "weights_sha256": "0a9a5a78e87cc800c1187a2c19f75c5e490734d1518fe8968d517b2077353c45",
+   "size_bytes": 1192136721,
+   "size_human": "1.110 GiB",
+   "n_files": 3,
+   "members": [
+    {
+     "path": "phase_a_attempt12/selected_leaves/85bde4ded2c31953f802e39cf2252c87/config.json",
+     "lfs_sha256": null,
+     "bytes": 1419
+    },
+    {
+     "path": "phase_a_attempt12/selected_leaves/85bde4ded2c31953f802e39cf2252c87/generation_config.json",
+     "lfs_sha256": null,
+     "bytes": 206
+    },
+    {
+     "path": "phase_a_attempt12/selected_leaves/85bde4ded2c31953f802e39cf2252c87/model.safetensors",
+     "lfs_sha256": "0a9a5a78e87cc800c1187a2c19f75c5e490734d1518fe8968d517b2077353c45",
+     "bytes": 1192135096
+    }
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "terminal": "phase_a complete; everything downstream of its leaves closed (Phase B, C1, C2 CLOSED 2026-09-24 with further spend not authorized, continuations complete, D-series CLOSED); its dev-box copies retired 2026-11-09 behind tombstones",
+   "consumers": "none current: the scripts naming the transport repo are the closed experiments' own historical entry points (publisher, continuation_b, recovery_continuation, phase_d2); no test reads the repository; the autoinit line's incumbent B is a Phase B leaf whose weights were already retired",
+   "identity_record": "logs/stages/stage-1/phase_a/runs/attempt12/selected_leaf_durability.json",
+   "reconstruction": "retrain from the recorded recipe (new weights, not these bytes)",
+   "reconstruction_kind": "retrain",
+   "byte_identical": "not_expected",
+   "maintainer_decision": "maintainer brief 2026-12-31 (UTC, third): 「对于当前存储缺口，可以主动退役一些已经过时、被新实验淘汰、没有后续消费者的历史 checkpoint。没有必要保留所有历史模型的权重。……第一轮 MOI 混合模型已经完成科学比较，结果低于当前 Q24＋MOS baseline，第二轮也不使用它的权重。因此，我同意在确认没有后续消费者后，解除对第一轮混合模型 final 和初始化的原保留决定，直接退役这些权重，而不是迁移到开发机。……对于其他明确满足 AGENTS.md §2.5 历史 checkpoint 退役条件的对象，按照已有常设授权完成清理，不需要逐个询问。」",
+   "tombstone_written_utc": "2026-12-31T11:37:16Z",
+   "deleted_utc": "2026-12-31T11:37:19Z",
+   "deletion": {
+    "status": "DELETED",
+    "freed_bytes": 1192135096,
+    "lfs_objects_deleted": 1,
+    "shared_oids_kept": []
+   },
+   "reason_physical_weights_deleted": "AGENTS.md 2.5 standing retirement for MOI round 2's three concurrent trainings (maintainer brief 2026-12-31, third): terminal (phase_a complete; everything downstream of its leaves closed (Phase B, C1, C2 CLOSED 2026-09-24 with further spend not authorized, continuations complete, D-series CLOSED); its dev-box copies retired 2026-11-09 behind tombstones); consumers: none current: the scripts naming the transport repo are the closed experiments' own historical entry points (publisher, continuation_b, recovery_continuation, phase_d2); no test reads the repository; the autoinit line's incumbent B is a Phase B leaf whose weights were already retired; its evidence and hashes are durable in its identity record; its relay room goes to the round's relay allocator"
+  },
+  {
+   "canonical_id": "relay_moi_r2_capacity_phase_a_attempt12_leaf_cca699c93f34",
+   "historical_paths": [
+    "phase_a_attempt12/selected_leaves/cca699c93f34dad7e94a5d13a25b2bc2/config.json",
+    "phase_a_attempt12/selected_leaves/cca699c93f34dad7e94a5d13a25b2bc2/generation_config.json",
+    "phase_a_attempt12/selected_leaves/cca699c93f34dad7e94a5d13a25b2bc2/model.safetensors"
+   ],
+   "store": "transport",
+   "relay_path": "phase_a_attempt12/selected_leaves/cca699c93f34dad7e94a5d13a25b2bc2",
+   "relay_repo": "AlphaAvatar/aadistill-transport",
+   "retention_tier": "SUPERSEDED_HISTORICAL_WEIGHTS",
+   "experiment": "phase_a (autoinit)",
+   "scientific_role": "Phase A attempt 12's selected leaf cca699c93f34dad7e94a5d13a25b2bc2 (Qwen3-0.6B era)",
+   "weights_sha256": "db056398840f5c64f767fe8690803478918399c04bd7b4a1aeae6b7549c624af",
+   "size_bytes": 1192136721,
+   "size_human": "1.110 GiB",
+   "n_files": 3,
+   "members": [
+    {
+     "path": "phase_a_attempt12/selected_leaves/cca699c93f34dad7e94a5d13a25b2bc2/config.json",
+     "lfs_sha256": null,
+     "bytes": 1419
+    },
+    {
+     "path": "phase_a_attempt12/selected_leaves/cca699c93f34dad7e94a5d13a25b2bc2/generation_config.json",
+     "lfs_sha256": null,
+     "bytes": 206
+    },
+    {
+     "path": "phase_a_attempt12/selected_leaves/cca699c93f34dad7e94a5d13a25b2bc2/model.safetensors",
+     "lfs_sha256": "db056398840f5c64f767fe8690803478918399c04bd7b4a1aeae6b7549c624af",
+     "bytes": 1192135096
+    }
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "terminal": "phase_a complete; everything downstream of its leaves closed (Phase B, C1, C2 CLOSED 2026-09-24 with further spend not authorized, continuations complete, D-series CLOSED); its dev-box copies retired 2026-11-09 behind tombstones",
+   "consumers": "none current: the scripts naming the transport repo are the closed experiments' own historical entry points (publisher, continuation_b, recovery_continuation, phase_d2); no test reads the repository; the autoinit line's incumbent B is a Phase B leaf whose weights were already retired",
+   "identity_record": "logs/stages/stage-1/phase_a/runs/attempt12/selected_leaf_durability.json",
+   "reconstruction": "retrain from the recorded recipe (new weights, not these bytes)",
+   "reconstruction_kind": "retrain",
+   "byte_identical": "not_expected",
+   "maintainer_decision": "maintainer brief 2026-12-31 (UTC, third): 「对于当前存储缺口，可以主动退役一些已经过时、被新实验淘汰、没有后续消费者的历史 checkpoint。没有必要保留所有历史模型的权重。……第一轮 MOI 混合模型已经完成科学比较，结果低于当前 Q24＋MOS baseline，第二轮也不使用它的权重。因此，我同意在确认没有后续消费者后，解除对第一轮混合模型 final 和初始化的原保留决定，直接退役这些权重，而不是迁移到开发机。……对于其他明确满足 AGENTS.md §2.5 历史 checkpoint 退役条件的对象，按照已有常设授权完成清理，不需要逐个询问。」",
+   "tombstone_written_utc": "2026-12-31T11:37:19Z",
+   "deleted_utc": "2026-12-31T11:37:22Z",
+   "deletion": {
+    "status": "DELETED",
+    "freed_bytes": 1192135096,
+    "lfs_objects_deleted": 1,
+    "shared_oids_kept": []
+   },
+   "reason_physical_weights_deleted": "AGENTS.md 2.5 standing retirement for MOI round 2's three concurrent trainings (maintainer brief 2026-12-31, third): terminal (phase_a complete; everything downstream of its leaves closed (Phase B, C1, C2 CLOSED 2026-09-24 with further spend not authorized, continuations complete, D-series CLOSED); its dev-box copies retired 2026-11-09 behind tombstones); consumers: none current: the scripts naming the transport repo are the closed experiments' own historical entry points (publisher, continuation_b, recovery_continuation, phase_d2); no test reads the repository; the autoinit line's incumbent B is a Phase B leaf whose weights were already retired; its evidence and hashes are durable in its identity record; its relay room goes to the round's relay allocator"
+  },
+  {
+   "canonical_id": "relay_moi_r2_start_faa_q24_init_1d37d5f9870a9c5e",
+   "historical_paths": [
+    "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844/init/config.json",
+    "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844/init/model.safetensors"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844",
+   "retention_tier": "REDUNDANT_REMOTE_COPY",
+   "experiment": "ffn_attention_allocation",
+   "scientific_role": "FAA's untrained Q24 init (faa_ffn3200_q24; bf16) -- MOI round 2's start: the relay COPY; the dev box keeps the copy",
+   "weights_sha256": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+   "config_sha256": "d9c2db82b99cc38234dc7a3fb33685b68b63bbe8d17c136a30be0fd78edb6e31",
+   "architecture": null,
+   "size_bytes": 4057773410,
+   "size_human": "3.779 GiB",
+   "n_files": 2,
+   "members": [
+    {
+     "path": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844/init/config.json",
+     "sha256": "d9c2db82b99cc38234dc7a3fb33685b68b63bbe8d17c136a30be0fd78edb6e31"
+    },
+    {
+     "path": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844/init/model.safetensors",
+     "sha256": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8"
+    }
+   ],
+   "deletion_criterion": "byte_identical_duplicate",
+   "deletion_criterion_meaning": "byte-identical to a copy that survives",
+   "same_hash_copies": [
+    {
+     "location": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844",
+     "kind": "local",
+     "verified": "every file re-hashed to the sealed record just before the removal"
+    }
+   ],
+   "canonical_surviving_evidence": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844",
+   "frozen_results_location": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json",
+   "reason_physical_weights_deleted": "relocation to the dev box (MOI round 2's relay room for the three-pod parallel training): the start is KEPT on the dev box, verified file by file and structurally; the relay copy is redundant",
+   "maintainer_decision": "maintainer brief 2026-12-31 (UTC, third): 「FAA Q24＋FFN3200 未训练初始化 3.780 GiB：保留，允许迁移到开发机」",
+   "tombstone_written_utc": "2026-12-31T11:48:25Z",
+   "deleted_utc": "2026-12-31T11:48:46Z",
+   "deletion": {
+    "status": "DELETED",
+    "attempts": [
+     {
+      "utc": "2026-12-31T11:48:46Z",
+      "verified_absent": true,
+      "relay_paths_present_after": 0,
+      "error": null
+     }
+    ],
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844/init/config.json",
+      "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844/init/model.safetensors"
+     ],
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 4057771816,
+     "error": null
     }
    }
   }

@@ -1,0 +1,424 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.retirement/v2",
+ "decision": "maintainer brief 2026-12-31 (UTC, third): 「对于当前存储缺口，可以主动退役一些已经过时、被新实验淘汰、没有后续消费者的历史 checkpoint。没有必要保留所有历史模型的权重。……第一轮 MOI 混合模型已经完成科学比较，结果低于当前 Q24＋MOS baseline，第二轮也不使用它的权重。因此，我同意在确认没有后续消费者后，解除对第一轮混合模型 final 和初始化的原保留决定，直接退役这些权重，而不是迁移到开发机。……对于其他明确满足 AGENTS.md §2.5 历史 checkpoint 退役条件的对象，按照已有常设授权完成清理，不需要逐个询问。」",
+ "created_utc": "2026-12-31T11:36:02Z",
+ "objects": {
+  "moi_r1_robust_hybrid_final": {
+   "prefix": "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87",
+   "repo": "AlphaAvatar/aadistill-artifacts",
+   "tombstone": "relay_moi_r2_capacity_moi_r1_robust_hybrid_final",
+   "state": "RETIRED",
+   "files": {
+    "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/config.json": {
+     "oid": null,
+     "size": 1947
+    },
+    "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/generation_config.json": {
+     "oid": null,
+     "size": 143
+    },
+    "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/model.safetensors": {
+     "oid": "7f241b85d72d5d87ee94d3ce3425030a7c9640370a27b5c944b2ba88c206513b",
+     "size": 8089100896
+    },
+    "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/record.json": {
+     "oid": null,
+     "size": 2002
+    },
+    "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/run_completion.json": {
+     "oid": null,
+     "size": 10660
+    }
+   },
+   "tombstone_utc": "2026-12-31T11:39:39Z",
+   "removal": {
+    "removed_paths": [
+     "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/config.json",
+     "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/generation_config.json",
+     "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/model.safetensors",
+     "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/record.json",
+     "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28/moi_ffn4864_q24_u28-s20260726/final/7f241b85d72d5d87/run_completion.json"
+    ],
+    "lfs_objects_deleted": 1,
+    "lfs_left": [],
+    "paths_left": [],
+    "shared_oids_kept": [],
+    "freed_bytes": 8089100896,
+    "verified_absent": true,
+    "error": null
+   },
+   "utc": "2026-12-31T11:39:58Z"
+  },
+  "moi_r1_hybrid_init": {
+   "prefix": "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/init/3c8b051ded69d10a",
+   "repo": "AlphaAvatar/aadistill-artifacts",
+   "tombstone": "relay_moi_r2_capacity_moi_r1_hybrid_init",
+   "state": "RETIRED",
+   "files": {
+    "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/init/3c8b051ded69d10a/init/config.json": {
+     "oid": null,
+     "size": 1418
+    },
+    "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/init/3c8b051ded69d10a/init/model.safetensors": {
+     "oid": "761ba4aae19d18de1afde675f0bb5c32012716a1684c0b00809306eed7bdcd47",
+     "size": 4044568432
+    },
+    "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/init/3c8b051ded69d10a/mapping/mapping.json": {
+     "oid": null,
+     "size": 1547218
+    }
+   },
+   "tombstone_utc": "2026-12-31T11:36:05Z",
+   "removal": {
+    "removed_paths": [
+     "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/init/3c8b051ded69d10a/init/config.json",
+     "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/init/3c8b051ded69d10a/init/model.safetensors",
+     "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28/init/3c8b051ded69d10a/mapping/mapping.json"
+    ],
+    "lfs_objects_deleted": 1,
+    "lfs_left": [],
+    "paths_left": [],
+    "shared_oids_kept": [],
+    "freed_bytes": 4044568432,
+    "verified_absent": true,
+    "error": null
+   },
+   "utc": "2026-12-31T11:36:23Z"
+  },
+  "preflight_ctl_r0860k_sa": {
+   "prefix": "permanent_controls/preflight_ctl_r0860k_sa",
+   "repo": "AlphaAvatar/aadistill-artifacts",
+   "tombstone": "relay_moi_r2_capacity_preflight_ctl_r0860k_sa",
+   "state": "RETIRED",
+   "files": {
+    "permanent_controls/preflight_ctl_r0860k_sa/model/chat_template.jinja": {
+     "oid": null,
+     "size": 4049
+    },
+    "permanent_controls/preflight_ctl_r0860k_sa/model/config.json": {
+     "oid": null,
+     "size": 1418
+    },
+    "permanent_controls/preflight_ctl_r0860k_sa/model/generation_config.json": {
+     "oid": null,
+     "size": 205
+    },
+    "permanent_controls/preflight_ctl_r0860k_sa/model/model.safetensors": {
+     "oid": "573847a730c1a4997a2fa4554ac2fe45d72633b1d8f3234c6ca72aac2ec4468f",
+     "size": 2384234968
+    },
+    "permanent_controls/preflight_ctl_r0860k_sa/model/tokenizer.json": {
+     "oid": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506",
+     "size": 11422650
+    },
+    "permanent_controls/preflight_ctl_r0860k_sa/model/tokenizer_config.json": {
+     "oid": null,
+     "size": 694
+    },
+    "permanent_controls/preflight_ctl_r0860k_sa/probe_identity.json": {
+     "oid": null,
+     "size": 13120
+    },
+    "permanent_controls/preflight_ctl_r0860k_sa/run_completion.json": {
+     "oid": null,
+     "size": 1811
+    },
+    "permanent_controls/preflight_ctl_r0860k_sa/run_manifest.json": {
+     "oid": null,
+     "size": 8283
+    }
+   },
+   "tombstone_utc": "2026-12-31T11:36:24Z",
+   "removal": {
+    "removed_paths": [
+     "permanent_controls/preflight_ctl_r0860k_sa/model/chat_template.jinja",
+     "permanent_controls/preflight_ctl_r0860k_sa/model/config.json",
+     "permanent_controls/preflight_ctl_r0860k_sa/model/generation_config.json",
+     "permanent_controls/preflight_ctl_r0860k_sa/model/model.safetensors",
+     "permanent_controls/preflight_ctl_r0860k_sa/model/tokenizer.json",
+     "permanent_controls/preflight_ctl_r0860k_sa/model/tokenizer_config.json",
+     "permanent_controls/preflight_ctl_r0860k_sa/probe_identity.json",
+     "permanent_controls/preflight_ctl_r0860k_sa/run_completion.json",
+     "permanent_controls/preflight_ctl_r0860k_sa/run_manifest.json"
+    ],
+    "lfs_objects_deleted": 1,
+    "lfs_left": [],
+    "paths_left": [],
+    "shared_oids_kept": [
+     "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506"
+    ],
+    "freed_bytes": 2384234968,
+    "verified_absent": true,
+    "error": null
+   },
+   "utc": "2026-12-31T11:36:44Z"
+  },
+  "preflight_ctl_r0860k_sb": {
+   "prefix": "permanent_controls/preflight_ctl_r0860k_sb",
+   "repo": "AlphaAvatar/aadistill-artifacts",
+   "tombstone": "relay_moi_r2_capacity_preflight_ctl_r0860k_sb",
+   "state": "RETIRED",
+   "files": {
+    "permanent_controls/preflight_ctl_r0860k_sb/model/chat_template.jinja": {
+     "oid": null,
+     "size": 4049
+    },
+    "permanent_controls/preflight_ctl_r0860k_sb/model/config.json": {
+     "oid": null,
+     "size": 1418
+    },
+    "permanent_controls/preflight_ctl_r0860k_sb/model/generation_config.json": {
+     "oid": null,
+     "size": 205
+    },
+    "permanent_controls/preflight_ctl_r0860k_sb/model/model.safetensors": {
+     "oid": "4c6adcf8618716902d763c00a1e64db1d9a6fdcb77472d3f8a0fd5ff157a7629",
+     "size": 2384234968
+    },
+    "permanent_controls/preflight_ctl_r0860k_sb/model/tokenizer.json": {
+     "oid": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506",
+     "size": 11422650
+    },
+    "permanent_controls/preflight_ctl_r0860k_sb/model/tokenizer_config.json": {
+     "oid": null,
+     "size": 694
+    },
+    "permanent_controls/preflight_ctl_r0860k_sb/probe_identity.json": {
+     "oid": null,
+     "size": 13120
+    },
+    "permanent_controls/preflight_ctl_r0860k_sb/run_completion.json": {
+     "oid": null,
+     "size": 1810
+    },
+    "permanent_controls/preflight_ctl_r0860k_sb/run_manifest.json": {
+     "oid": null,
+     "size": 8283
+    }
+   },
+   "tombstone_utc": "2026-12-31T11:36:45Z",
+   "removal": {
+    "removed_paths": [
+     "permanent_controls/preflight_ctl_r0860k_sb/model/chat_template.jinja",
+     "permanent_controls/preflight_ctl_r0860k_sb/model/config.json",
+     "permanent_controls/preflight_ctl_r0860k_sb/model/generation_config.json",
+     "permanent_controls/preflight_ctl_r0860k_sb/model/model.safetensors",
+     "permanent_controls/preflight_ctl_r0860k_sb/model/tokenizer.json",
+     "permanent_controls/preflight_ctl_r0860k_sb/model/tokenizer_config.json",
+     "permanent_controls/preflight_ctl_r0860k_sb/probe_identity.json",
+     "permanent_controls/preflight_ctl_r0860k_sb/run_completion.json",
+     "permanent_controls/preflight_ctl_r0860k_sb/run_manifest.json"
+    ],
+    "lfs_objects_deleted": 1,
+    "lfs_left": [],
+    "paths_left": [],
+    "shared_oids_kept": [
+     "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506"
+    ],
+    "freed_bytes": 2384234968,
+    "verified_absent": true,
+    "error": null
+   },
+   "utc": "2026-12-31T11:37:06Z"
+  },
+  "phase_a_attempt12_leaf_158b96cf651f": {
+   "prefix": "phase_a_attempt12/selected_leaves/158b96cf651fd8ba8f8ceaefefde2067",
+   "repo": "AlphaAvatar/aadistill-transport",
+   "tombstone": "relay_moi_r2_capacity_phase_a_attempt12_leaf_158b96cf651f",
+   "state": "RETIRED",
+   "files": {
+    "phase_a_attempt12/selected_leaves/158b96cf651fd8ba8f8ceaefefde2067/config.json": {
+     "oid": null,
+     "size": 1419
+    },
+    "phase_a_attempt12/selected_leaves/158b96cf651fd8ba8f8ceaefefde2067/generation_config.json": {
+     "oid": null,
+     "size": 206
+    },
+    "phase_a_attempt12/selected_leaves/158b96cf651fd8ba8f8ceaefefde2067/model.safetensors": {
+     "oid": "7f6a7889a87c65aa2ebf135a8b57c9660abefccd26536890dc77f559cc65e2f9",
+     "size": 1192135096
+    }
+   },
+   "tombstone_utc": "2026-12-31T11:37:06Z",
+   "removal": {
+    "removed_paths": [
+     "phase_a_attempt12/selected_leaves/158b96cf651fd8ba8f8ceaefefde2067/config.json",
+     "phase_a_attempt12/selected_leaves/158b96cf651fd8ba8f8ceaefefde2067/generation_config.json",
+     "phase_a_attempt12/selected_leaves/158b96cf651fd8ba8f8ceaefefde2067/model.safetensors"
+    ],
+    "lfs_objects_deleted": 1,
+    "lfs_left": [],
+    "paths_left": [],
+    "shared_oids_kept": [],
+    "freed_bytes": 1192135096,
+    "verified_absent": true,
+    "error": null
+   },
+   "utc": "2026-12-31T11:37:09Z"
+  },
+  "phase_a_attempt12_leaf_281a02c3ac18": {
+   "prefix": "phase_a_attempt12/selected_leaves/281a02c3ac18419b70e896296dac0d03",
+   "repo": "AlphaAvatar/aadistill-transport",
+   "tombstone": "relay_moi_r2_capacity_phase_a_attempt12_leaf_281a02c3ac18",
+   "state": "RETIRED",
+   "files": {
+    "phase_a_attempt12/selected_leaves/281a02c3ac18419b70e896296dac0d03/config.json": {
+     "oid": null,
+     "size": 1419
+    },
+    "phase_a_attempt12/selected_leaves/281a02c3ac18419b70e896296dac0d03/generation_config.json": {
+     "oid": null,
+     "size": 206
+    },
+    "phase_a_attempt12/selected_leaves/281a02c3ac18419b70e896296dac0d03/model.safetensors": {
+     "oid": "62daf60dac46487a7513b25ae984de4205d2a3e0849a58f7de633493ae7f57c6",
+     "size": 1192135096
+    }
+   },
+   "tombstone_utc": "2026-12-31T11:37:09Z",
+   "removal": {
+    "removed_paths": [
+     "phase_a_attempt12/selected_leaves/281a02c3ac18419b70e896296dac0d03/config.json",
+     "phase_a_attempt12/selected_leaves/281a02c3ac18419b70e896296dac0d03/generation_config.json",
+     "phase_a_attempt12/selected_leaves/281a02c3ac18419b70e896296dac0d03/model.safetensors"
+    ],
+    "lfs_objects_deleted": 1,
+    "lfs_left": [],
+    "paths_left": [],
+    "shared_oids_kept": [],
+    "freed_bytes": 1192135096,
+    "verified_absent": true,
+    "error": null
+   },
+   "utc": "2026-12-31T11:37:12Z"
+  },
+  "phase_a_attempt12_leaf_4e429f7ed722": {
+   "prefix": "phase_a_attempt12/selected_leaves/4e429f7ed722b180dd662c779895693f",
+   "repo": "AlphaAvatar/aadistill-transport",
+   "tombstone": "relay_moi_r2_capacity_phase_a_attempt12_leaf_4e429f7ed722",
+   "state": "RETIRED",
+   "files": {
+    "phase_a_attempt12/selected_leaves/4e429f7ed722b180dd662c779895693f/config.json": {
+     "oid": null,
+     "size": 1419
+    },
+    "phase_a_attempt12/selected_leaves/4e429f7ed722b180dd662c779895693f/generation_config.json": {
+     "oid": null,
+     "size": 206
+    },
+    "phase_a_attempt12/selected_leaves/4e429f7ed722b180dd662c779895693f/model.safetensors": {
+     "oid": "cd334d30d7466ae3c76ed3dcdc7b66cceb0473d56e7af74028d6c7e93de45ace",
+     "size": 1192135096
+    }
+   },
+   "tombstone_utc": "2026-12-31T11:37:13Z",
+   "removal": {
+    "removed_paths": [
+     "phase_a_attempt12/selected_leaves/4e429f7ed722b180dd662c779895693f/config.json",
+     "phase_a_attempt12/selected_leaves/4e429f7ed722b180dd662c779895693f/generation_config.json",
+     "phase_a_attempt12/selected_leaves/4e429f7ed722b180dd662c779895693f/model.safetensors"
+    ],
+    "lfs_objects_deleted": 1,
+    "lfs_left": [],
+    "paths_left": [],
+    "shared_oids_kept": [],
+    "freed_bytes": 1192135096,
+    "verified_absent": true,
+    "error": null
+   },
+   "utc": "2026-12-31T11:37:16Z"
+  },
+  "phase_a_attempt12_leaf_85bde4ded2c3": {
+   "prefix": "phase_a_attempt12/selected_leaves/85bde4ded2c31953f802e39cf2252c87",
+   "repo": "AlphaAvatar/aadistill-transport",
+   "tombstone": "relay_moi_r2_capacity_phase_a_attempt12_leaf_85bde4ded2c3",
+   "state": "RETIRED",
+   "files": {
+    "phase_a_attempt12/selected_leaves/85bde4ded2c31953f802e39cf2252c87/config.json": {
+     "oid": null,
+     "size": 1419
+    },
+    "phase_a_attempt12/selected_leaves/85bde4ded2c31953f802e39cf2252c87/generation_config.json": {
+     "oid": null,
+     "size": 206
+    },
+    "phase_a_attempt12/selected_leaves/85bde4ded2c31953f802e39cf2252c87/model.safetensors": {
+     "oid": "0a9a5a78e87cc800c1187a2c19f75c5e490734d1518fe8968d517b2077353c45",
+     "size": 1192135096
+    }
+   },
+   "tombstone_utc": "2026-12-31T11:37:16Z",
+   "removal": {
+    "removed_paths": [
+     "phase_a_attempt12/selected_leaves/85bde4ded2c31953f802e39cf2252c87/config.json",
+     "phase_a_attempt12/selected_leaves/85bde4ded2c31953f802e39cf2252c87/generation_config.json",
+     "phase_a_attempt12/selected_leaves/85bde4ded2c31953f802e39cf2252c87/model.safetensors"
+    ],
+    "lfs_objects_deleted": 1,
+    "lfs_left": [],
+    "paths_left": [],
+    "shared_oids_kept": [],
+    "freed_bytes": 1192135096,
+    "verified_absent": true,
+    "error": null
+   },
+   "utc": "2026-12-31T11:37:19Z"
+  },
+  "phase_a_attempt12_leaf_cca699c93f34": {
+   "prefix": "phase_a_attempt12/selected_leaves/cca699c93f34dad7e94a5d13a25b2bc2",
+   "repo": "AlphaAvatar/aadistill-transport",
+   "tombstone": "relay_moi_r2_capacity_phase_a_attempt12_leaf_cca699c93f34",
+   "state": "RETIRED",
+   "files": {
+    "phase_a_attempt12/selected_leaves/cca699c93f34dad7e94a5d13a25b2bc2/config.json": {
+     "oid": null,
+     "size": 1419
+    },
+    "phase_a_attempt12/selected_leaves/cca699c93f34dad7e94a5d13a25b2bc2/generation_config.json": {
+     "oid": null,
+     "size": 206
+    },
+    "phase_a_attempt12/selected_leaves/cca699c93f34dad7e94a5d13a25b2bc2/model.safetensors": {
+     "oid": "db056398840f5c64f767fe8690803478918399c04bd7b4a1aeae6b7549c624af",
+     "size": 1192135096
+    }
+   },
+   "tombstone_utc": "2026-12-31T11:37:19Z",
+   "removal": {
+    "removed_paths": [
+     "phase_a_attempt12/selected_leaves/cca699c93f34dad7e94a5d13a25b2bc2/config.json",
+     "phase_a_attempt12/selected_leaves/cca699c93f34dad7e94a5d13a25b2bc2/generation_config.json",
+     "phase_a_attempt12/selected_leaves/cca699c93f34dad7e94a5d13a25b2bc2/model.safetensors"
+    ],
+    "lfs_objects_deleted": 1,
+    "lfs_left": [],
+    "paths_left": [],
+    "shared_oids_kept": [],
+    "freed_bytes": 1192135096,
+    "verified_absent": true,
+    "error": null
+   },
+   "utc": "2026-12-31T11:37:22Z"
+  }
+ },
+ "procedure": "identity on the live listing against the sealing record -> this record and the tombstone -> relay.remove (whole prefix: paths deleted, LFS objects no kept path names permanently deleted) -> the listing read back -> the relay's live headroom re-read",
+ "kept": [
+  "Q24 + MOS (the ~2B baseline) and its evidence",
+  "FAA's untrained Q24 init (moved to the dev box, place only)",
+  "W24, W16, D24's adopted inits",
+  "every structure, config, lineage, selection, hash, log, generation, score, analysis, conclusion, budget and authorization record"
+ ],
+ "authorizes": "nothing",
+ "headroom_before": {
+  "headroom_gib": 58.969,
+  "used_gib": 34.099,
+  "utc": "2026-12-31T11:39:38Z"
+ },
+ "headroom_after": {
+  "headroom_gib": 59.984,
+  "used_gib": 26.565,
+  "utc": "2026-12-31T11:40:51Z"
+ },
+ "updated_utc": "2026-12-31T11:40:51Z"
+}

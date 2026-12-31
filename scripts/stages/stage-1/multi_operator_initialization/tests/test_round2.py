@@ -853,7 +853,7 @@ def _command(kind: str, arm: str | None = None, resume: str | None = None) -> st
     spec = L.launch_spec(kind, minutes=30.0, resume_from=resume, arm=arm)
     ctx = SimpleNamespace(args=SimpleNamespace(run_id="moi_r2_prep_20270101_000000", dry_run=True),
                           evidence={"billed_window_deadline_utc": "2027-01-01T06:00:00Z",
-                                    "relay_need": {"peak_bytes": 1, "object_allowance_bytes": 0}},
+                                    "relay_need": {"peak_bytes": 1, "object_allowance_bytes": 0, "allocated": True}},
                           auth=SimpleNamespace(stage_conditions={}))
     return spec.command(ctx, None)
 
@@ -1051,7 +1051,12 @@ def test_the_quote_prices_every_session_by_the_launcher_and_the_proposals_are_th
     assert math.isclose(q["funding"]["need_prep_usd"], prep_need, abs_tol=1e-3)
     assert math.isclose(q["funding"]["need_total_usd"], prep_need + sum(
         float(t["cap"]["all_in_usd"]) for t in q["train"].values()) + 3 * 1.0, abs_tol=1e-3)
-    assert q["schedules"]["recommended"] == "sequential_one_gpu"
+    #: the third review (2026-12-31) decided the three candidates at once; each final's longest wait for the
+    #: allocator's slot lies inside its hard window, so no storage wait costs more than its cap
+    assert q["schedules"]["recommended"] == q["schedules"]["decided"]["schedule"] == "parallel_three_pods"
+    par = q["schedules"]["parallel_three_pods"]
+    assert set(par["arms"]) == set(R2.arm_names()) and all(a["wait_fits_the_window"] for a in par["arms"].values())
+    assert par["final_room_wait_s"] == L.r2_final_room_wait_s()
     prep = C.read_json(C.REPO / C.rel(R2.proposal_path(L.R2PREP)))
     train = C.read_json(C.REPO / C.rel(R2.proposal_path(L.R2TRAIN)))
     assert prep["decision"] == train["decision"] == "PENDING"
@@ -1241,3 +1246,127 @@ def test_the_parallel_audit_counts_each_way_at_its_worst_case():
     assert doc["relay_holdings_gib"] == {"moi_kept": 8.0, "training_input": 3.0, "other": 6.0}
     assert doc["capacity_gib"]["after_relocating_moi_kept"] == 53.0
     assert not doc["ways"]["independent"]["fits_now"] and doc["ways"]["independent"]["full_recovery"]
+
+
+# ---- 9. three candidates at once: the relay allocator, the bounds and the budget of the concurrent sessions ---------
+
+def _allocator(tmp_path, monkeypatch, *, held=None):
+    from shared.pod import relay_allocator as RA
+    from stages.multi_operator_initialization import launch as L
+    p = tmp_path / "relay_allocator.json"
+    monkeypatch.setattr(L, "r2_allocator_path", lambda: p)
+    RA.create(p, capacity_bytes=100, slot_bytes=20, static_reserved_bytes=2, bases={W24: 20, W16: 19, D24: 18},
+              basis={})
+    return p
+
+
+def test_the_concurrent_sessions_check_before_the_allocator_joins_and_only_for_their_kind():
+    from stages.depth_merge import session as S
+    from stages.multi_operator_initialization import launch as L
+    names = [f.__name__ for f in S.gates(L.VARIANT, W24)]
+    i = names.index("the_relay_has_room")
+    assert names[i - 2:i] == ["the_concurrent_sessions_are_bounded", "the_concurrent_budget_holds"]
+    assert set(L.VARIANT.concurrent) == {L.R2TRAIN} and L.VARIANT.concurrent[L.R2TRAIN].max_pods == 3
+
+
+def test_one_session_per_candidate_each_its_own_directory_and_the_budget_net_of_the_others(tmp_path, monkeypatch):
+    from shared.pod import relay_allocator as RA
+    from stages.depth_merge import concurrent as CC
+    from stages.multi_operator_initialization import launch as L
+    p = _allocator(tmp_path, monkeypatch)
+    ck = CC.ConcurrentKind(max_pods=3, allocator=lambda: p, relay_prefix=L.r2_unit_prefix)
+    RA.join(p, W24, "run_w24", meta={"scr": str(tmp_path / "w24"), "hard_cap_usd": 28.7668})
+    assert CC.sessions_problems(ck, W24, "run_w24_b")                      #: a second session of the candidate
+    assert CC.sessions_problems(ck, W16, "run_w16", str(tmp_path / "w24"))  #: the same session directory
+    assert not CC.sessions_problems(ck, W16, "run_w16", str(tmp_path / "w16"))
+    pos = {"project_remaining_usd": 91.86, "balance_usd": 101.91}
+    assert not CC.budget_problems(ck, W16, 25.8723, pos)
+    assert CC.budget_problems(ck, W16, 25.8723, {**pos, "project_remaining_usd": 29.7668 + 26.8723 - 0.01})
+    (tmp_path / "w24").mkdir()
+    (tmp_path / "w24" / "pod_id").write_text("podw24\n")
+    assert CC.accounted_pods(ck, W16) == ("podw24",) and CC.accounted_pods(ck, W24) == ()
+
+
+def test_a_session_joins_with_its_limit_less_what_the_relay_holds_and_a_dry_run_joins_nothing(tmp_path, monkeypatch):
+    from shared.pod import relay_allocator as RA
+    from stages.depth_merge import concurrent as CC
+    from stages.multi_operator_initialization import launch as L
+    p = _allocator(tmp_path, monkeypatch)
+    ck = CC.ConcurrentKind(max_pods=3, allocator=lambda: p, relay_prefix=L.r2_unit_prefix)
+    asked = []
+    probe = (lambda n: asked.append(n) or SimpleNamespace(accepted=True))
+    ev = {}
+    ok, why = CC.relay_room(ck, W24, "run_w24", str(tmp_path / "w24"), 28.7668, ev, held_bytes=5, probe=probe,
+                            dry_run=True)
+    assert ok and RA.load(p)["members"][W24]["active_run"] is None            #: read, not joined
+    ok, why = CC.relay_room(ck, W24, "run_w24", str(tmp_path / "w24"), 28.7668, ev, held_bytes=5, probe=probe)
+    assert ok and ev["relay_need"]["peak_bytes"] == 15 and ev["relay_need"]["allocated"]
+    assert RA.load(p)["members"][W24]["active"]["held_at_launch_bytes"] == 5
+    assert asked[-1] == 15 + 19 + 18 + 20                                     #: every unheld limit, the free slot
+    ok, why = CC.relay_room(ck, W16, "run_w16", str(tmp_path / "w16"), 25.87, {}, held_bytes=0,
+                            probe=lambda n: SimpleNamespace(accepted=False))
+    assert not ok                                                             #: the live relay lost room outside it
+
+
+def test_the_training_command_carries_the_allocated_ledger_and_the_final_s_slot_wait(monkeypatch):
+    from shared import study_engineering as SE
+    from stages.depth_merge import session as S
+    from stages.multi_operator_initialization import launch as L
+    monkeypatch.setattr(S, "kind_relay_root", lambda v, kind, arms: C.read_json(
+        C.REPO / C.rel(R2.expected_plan_path(arms[0])))["relay_prefix_root"])
+    args = _driver_args(_command(L.R2TRAIN, arm=W24), "train_driver.py")
+    assert args[args.index("--relay-capacity-bytes") + 1] == "1"
+    wait = int(args[args.index("--final-room-wait-seconds") + 1])
+    assert wait == int(L.r2_final_room_wait_s()) and 2 * 3600 < wait < 3 * 3600
+    spec = L.launch_spec(L.R2TRAIN, minutes=30.0, arm=W24)
+    ctx = SimpleNamespace(args=SimpleNamespace(run_id="moi_r2_train_20270101_000000", dry_run=True),
+                          evidence={"billed_window_deadline_utc": "2027-01-01T06:00:00Z",
+                                    "relay_need": {"peak_bytes": 1, "object_allowance_bytes": 0}},
+                          auth=SimpleNamespace(stage_conditions={}))
+    with pytest.raises(SE.AuthorizationError, match="allocator"):
+        spec.command(ctx, None)                                               #: no ledger, no concurrent session
+    from stages.depth_merge import train_driver as DTD
+    import inspect
+    assert 'dur = {**dur, "final_room_wait_s": float(a.final_room_wait_seconds)}' in inspect.getsource(DTD.main)
+
+
+def test_the_issue_allows_only_the_other_candidates_active_pods_and_one_open_artifact_each(tmp_path, monkeypatch):
+    from shared.pod import relay_allocator as RA
+    from stages.multi_operator_initialization import launch as L
+    assert L._account({"account_pods": ["podw24"], "account_volumes": []}, allowed=("podw24",)) == []
+    assert L._account({"account_pods": ["podw24", "stray"], "account_volumes": []}, allowed=("podw24",))
+    assert L._account({"account_pods": ["podw24"], "account_volumes": []})
+    monkeypatch.setattr(L, "r2_allocator_path", lambda: tmp_path / "none.json")
+    assert any("no relay allocator" in x for x in L.r2_concurrency_problems(W24, {}, tmp_path))
+    p = _allocator(tmp_path, monkeypatch)
+    root = tmp_path / "root"
+    run = root / C.rel(C.LOGS) / "runs" / "moi_r2_train_20270101_000000" / "governance"
+    run.mkdir(parents=True)
+    (run / "authorization.json").write_text(json.dumps({"hard_cap_usd": 28.7668, "stage_conditions": {
+        "kind": L.R2TRAIN, "arm": W24}}))
+    req = {"hard_cap_usd": 25.8723, "position": {"project_remaining_usd": 91.86, "balance_usd": 101.91}}
+    assert L.r2_concurrency_problems(W16, req, root) == []
+    assert any("one session per candidate" in x for x in L.r2_concurrency_problems(W24, req, root))
+    tight = {**req, "position": {"project_remaining_usd": 29.7668 + 26.8723 - 0.01, "balance_usd": 101.91}}
+    assert any("leaves less" in x for x in L.r2_concurrency_problems(W16, tight, root))
+    assert any("outside the allocator" in x for x in L.r2_concurrency_problems(
+        W16, req, root, relay={"headroom_bytes": 2 + 20 + 19 + 18 + 20 - 1}))
+    assert not RA.invariant_problems(RA.load(p))
+
+
+def test_the_runner_accounts_the_other_sessions_pods_through_the_launch_hook():
+    import inspect
+    from shared import study_engineering as SE
+    src = inspect.getsource(SE.session_spec)
+    assert "launch.accounted_resources()" in src and "owned_volumes(root)" in src
+
+
+def test_the_allocated_way_peaks_at_its_capacity_and_fits_the_measured_relay():
+    from stages.multi_operator_initialization import round2_parallel as P
+    n = P.needs()
+    t = P.allocator_terms()
+    sp = [v["save_point"] for v in n.values()]
+    assert t["bases"] == {a: v["save_point"] for a, v in n.items()} and t["slot_bytes"] == max(sp)
+    assert P.ways(n)["allocated"]["peak_bytes"] == sum(sp) + max(sp) + max(v["margin"] for v in n.values()) + sum(
+        v["archive"] for v in n.values()) + P.RETRY_BUNDLES_BYTES
+    assert max(v["final"] for v in n.values()) <= t["slot_bytes"]            #: a final fits the one slot

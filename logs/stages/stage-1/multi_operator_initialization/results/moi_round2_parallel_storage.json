@@ -1,17 +1,17 @@
 {
  "schema": "aadistill.stage1.multi_operator_initialization.round2_parallel_storage/v1",
- "computed_utc": "2026-12-31T10:32:56Z",
+ "computed_utc": "2026-12-31T12:28:29Z",
  "authorizes": "nothing",
  "relay_live": {
   "relay": "AlphaAvatar/aadistill-artifacts",
-  "headroom_gib": 45.203,
-  "used_gib": 42.307,
-  "utc": "2026-12-31T10:32:55Z"
+  "headroom_gib": 70.172,
+  "used_gib": 22.786,
+  "utc": "2026-12-31T12:28:29Z"
  },
  "relay_holdings_gib": {
   "training_input": 17.255,
-  "other": 10.269,
-  "moi_kept": 15.082
+  "other": 5.828,
+  "moi_kept": 0.001
  },
  "relay_prefixes_gib": {
   "training_input": {
@@ -28,8 +28,6 @@
   },
   "other": {
    "stage1/qwen3_0p6b_init_v0": 2.221,
-   "permanent_controls/preflight_ctl_r0860k_sa": 2.221,
-   "permanent_controls/preflight_ctl_r0860k_sb": 2.221,
    "stage0_calvol/finalists": 1.11,
    "stage3_recovery_corpus_v2/candidates.jsonl": 0.836,
    "transfer/tool_generation": 0.255,
@@ -187,25 +185,23 @@
    "transfer/e5_quota_probe.txt": 0.0
   },
   "moi_kept": {
-   "durable/stage1_multi_operator_initialization_rmos/moi_ffn4864_q24_u28": 7.534,
-   "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24": 3.78,
-   "durable/stage1_multi_operator_initialization/moi_ffn4864_q24_u28": 3.768
+   "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24": 0.001
   }
  },
  "quota_shared_with": {
   "repo": "AlphaAvatar/aadistill-transport",
-  "lfs_bytes": 5960675480,
-  "objects": 5
+  "lfs_bytes": 0,
+  "objects": 0
  },
  "dev_box_live": {
   "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-  "free_gib": 29.65,
-  "utc": "2026-12-31T10:32:55Z"
+  "free_gib": 25.48,
+  "utc": "2026-12-31T12:28:29Z"
  },
  "dev_box": {
   "reserve_gib": 3.5,
   "evidence_bounds_gib": 4.5,
-  "can_take_gib": 21.65,
+  "can_take_gib": 17.48,
   "note": "the dev box is shared with another project's work; its free space is read, never promised"
  },
  "needs_gib": {
@@ -232,18 +228,18 @@
   }
  },
  "capacity_gib": {
-  "relay_headroom": 45.2,
-  "after_relocating_moi_kept": 60.28
+  "relay_headroom": 70.17,
+  "after_relocating_moi_kept": 70.17
  },
- "relocatable_moi_kept_gib": 15.08,
- "relocated_in_the_bound_gib": 15.08,
+ "relocatable_moi_kept_gib": 0.0,
+ "relocated_in_the_bound_gib": 0.0,
  "ways": {
   "independent": {
    "peak_gib": 97.44,
    "full_recovery": true,
    "needs": "nothing new: each pod-local ledger enforces its own static allowance",
-   "gap_gib_relay_headroom": 52.24,
-   "gap_gib_after_relocating_moi_kept": 37.16,
+   "gap_gib_relay_headroom": 27.27,
+   "gap_gib_after_relocating_moi_kept": 27.27,
    "fits_now": false,
    "fits_after_relocating_moi_kept": false
   },
@@ -251,18 +247,27 @@
    "peak_gib": 64.42,
    "full_recovery": true,
    "needs": "a NEW cross-pod allocator (the existing ledger is pod-local): at most one candidate's second save point at a time",
-   "gap_gib_relay_headroom": 19.22,
-   "gap_gib_after_relocating_moi_kept": 4.13,
-   "fits_now": false,
-   "fits_after_relocating_moi_kept": false
+   "gap_gib_relay_headroom": 0.0,
+   "gap_gib_after_relocating_moi_kept": 0.0,
+   "fits_now": true,
+   "fits_after_relocating_moi_kept": true
+  },
+  "allocated": {
+   "peak_gib": 64.7,
+   "full_recovery": true,
+   "needs": "the cross-pod allocator (shared.pod.relay_allocator): every pod's ledger admits every upload (save point, final, retry) within its limit; one slot for any second object; the peak is the allocator's capacity under any interleaving",
+   "gap_gib_relay_headroom": 0.0,
+   "gap_gib_after_relocating_moi_kept": 0.0,
+   "fits_now": true,
+   "fits_after_relocating_moi_kept": true
   },
   "first_save_point_only": {
    "peak_gib": 54.84,
    "full_recovery": false,
    "needs": "a cross-pod allocator; each candidate's recovery point stays at its first save point while all three hold one",
-   "gap_gib_relay_headroom": 9.63,
+   "gap_gib_relay_headroom": 0.0,
    "gap_gib_after_relocating_moi_kept": 0.0,
-   "fits_now": false,
+   "fits_now": true,
    "fits_after_relocating_moi_kept": true
   }
  },
