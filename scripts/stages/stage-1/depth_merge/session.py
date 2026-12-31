@@ -1324,6 +1324,20 @@ def launch_spec(v: Variant, authorization: type, kind: str, minutes: float = 0.0
 
 def completion(v: Variant, kind: str, arm: str | None, run_id: str, scr: Path, *, root: Path = REPO,
                lfs_sha=None) -> dict:
+    """`_completion`; a concurrent kind's run then leaves the kind's allocator whatever the completion found or
+    raised (`concurrent.end`: its slot released only once the run created nothing or the provider confirms its pod
+    gone, and the relay shows it within its base)."""
+    if kind not in v.concurrent or arm is None:
+        return _completion(v, kind, arm, run_id, scr, root=root, lfs_sha=lfs_sha)
+    from stages.depth_merge import concurrent as CC
+    try:
+        return _completion(v, kind, arm, run_id, scr, root=root, lfs_sha=lfs_sha)
+    finally:
+        CC.leave(v.concurrent[kind], v.arm_of(kind, arm), run_id, Path(root) / v.study().run_dir(run_id))
+
+
+def _completion(v: Variant, kind: str, arm: str | None, run_id: str, scr: Path, *, root: Path = REPO,
+                lfs_sha=None) -> dict:
     """A build session: the init record durable on the secured copy under this tree's identity of the build's
     products (`build_driver.durable_init`, `build_driver.current_identity`). A training
     session: each seed's final and its sets in both modes complete against it (`completion.session`, SOB1's chain
@@ -1370,14 +1384,6 @@ def completion(v: Variant, kind: str, arm: str | None, run_id: str, scr: Path, *
         unfinished.update(bad)
     doc.update(status="COMPLETE" if not unfinished else "INCOMPLETE", unfinished=unfinished,
                checked_utc=__import__("time").strftime("%Y-%m-%dT%H:%M:%SZ", __import__("time").gmtime()))
-    if kind in v.concurrent and arm is not None:
-        #: the run leaves the kind's allocator with what its arm holds on the relay now (its pod is gone)
-        from stages.depth_merge import concurrent as CC
-        try:
-            doc["allocator_end"] = {k: x for k, x in CC.end(v.concurrent[kind], v.arm_of(kind, arm), run_id)[
-                "members"][v.arm_of(kind, arm)].items() if k in ("active_run", "reading")}
-        except Exception as exc:                            # noqa: BLE001 -- recorded; the closeout is never stopped
-            doc["allocator_end"] = {"error": f"{type(exc).__name__}: {exc}"}
     dest = Path(root) / v.study().run_dir(run_id) / "closeout/session_completion.json"
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(doc, indent=1, default=str) + "\n")

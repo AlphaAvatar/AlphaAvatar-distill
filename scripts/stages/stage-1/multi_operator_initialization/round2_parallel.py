@@ -213,7 +213,7 @@ def coordinate_round(root: Path = C.REPO) -> dict:
             if doc.get("slot_holder") == arm and m.get("runs"):
                 ended.append((arm, m["runs"][-1]))       #: ended still holding the slot: read again each round
             continue
-        if (Path(root) / C.rel(C.LOGS) / "runs" / run / "closeout" / "session_completion.json").is_file():
+        if CC.ended(Path(root) / C.rel(C.LOGS) / "runs" / run)[0]:
             ended.append((arm, run))
             continue
         lg = Path(act.get("scr") or "") / "launch.log"
@@ -236,7 +236,8 @@ def coordinate_round(root: Path = C.REPO) -> dict:
             rec = S.reclaim_arm(L.VARIANT, L.R2TRAIN, arm)
         except Exception as exc:                                 # noqa: BLE001 -- recorded; the end still reads
             rec = {"error": f"{type(exc).__name__}: {str(exc)[:300]}"}
-        got = CC.end(L.VARIANT.concurrent[L.R2TRAIN], arm, run)
+        got = CC.end(L.VARIANT.concurrent[L.R2TRAIN], arm, run,
+                     gone=CC.ended(Path(root) / C.rel(C.LOGS) / "runs" / run)[1])
         ended_rows.append({"arm": arm, "run_id": run, "reclaim": {k: rec.get(k) for k in ("error",) if k in rec} or
                            "done", "slot_holder": got.get("slot_holder")})
     out = RA.round_once(path, controls) if controls else {"actions": [], "limits": {}}

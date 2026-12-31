@@ -604,13 +604,16 @@ def r2_relay_problems(arm: str, root: Path = REPO, live: dict | None = None) -> 
 
 
 def r2_open_artifacts(root: Path = REPO) -> dict[str, dict]:
-    """Every issued moi_r2_train artifact not yet closed out (no ``closeout/session_completion.json``): run -> its arm
-    and hard cap. Each holds its cap and reserve against the live remainder until its closeout records its spend."""
+    """Every issued moi_r2_train artifact still open: run -> its arm and hard cap. Open until its closeout's outcome
+    is recorded with its pod known gone (created nothing, or the provider confirms it deleted); an unconfirmed teardown
+    keeps it open (an unknown resource state funds nothing). Each holds its cap and reserve against the live remainder
+    until then."""
+    from stages.depth_merge import concurrent as CC
     out = {}
     runs = Path(root) / C.rel(C.LOGS) / "runs"
     for d in sorted(runs.glob(f"{R2TRAIN}_*")) if runs.is_dir() else []:
         a = d / "governance" / "authorization.json"
-        if not a.is_file() or (d / "closeout" / "session_completion.json").is_file():
+        if not a.is_file() or all(CC.ended(d)):
             continue
         doc = C.read_json(a)
         sc = doc.get("stage_conditions") or {}

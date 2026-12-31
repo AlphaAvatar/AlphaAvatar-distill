@@ -709,3 +709,14 @@
   GiB live; each candidate's expected billed time plus the final's longest slot wait inside its hard window (1,338.7 /
   1,211.4 / 1,384.5 of 1,525.5 / 1,371.9 / 1,582.9 min); a retry bound $4.61-$5.04 against $6.00-$6.72 its cap leaves
   after an expected session (a retry that does not fit stops at review).
+- Grants (`budget/approvals/moi_r2_train_grant.json`): W24 the kind's top-level grant, W16 and D24 their own
+  `arm_grants`, each ceiling = its cap, project cap $1,705. A $0 defect found first: a part grant's ceiling was
+  rounded to the nearest cent (W16's $25.8723 became $25.87, below its own session); ceilings now round up
+  (`study_engineering.ceiling_up`, 58c1b1ca) and the uncommitted grant was rewritten before any issue. Each attempt is
+  issued at its cap rounded down to the cent (the attempt rule's limit): $28.76 / $25.87 / $29.84.
+- Three artifacts issued 12:41-12:43Z (`moi_r2_train_20261231_124149` / `_124244` / `_124344`, session commit
+  199d59d6) were closed out at $0 and never launched (`closeout/superseded_before_launch.json`): a $0 fix to the
+  concurrent closeout found before launch changed the harness they bind -- the run now leaves the allocator in a
+  `finally` (a completion that raises no longer skips it), the slot is released only once the pod is known gone (an
+  unconfirmed teardown keeps it and keeps the artifact open), and "ended" is the closeout's `outcome.json`, which
+  every launch writes. Each candidate re-issued under the fixed harness.

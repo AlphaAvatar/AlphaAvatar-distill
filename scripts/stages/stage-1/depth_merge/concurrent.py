@@ -149,7 +149,38 @@ def budget_problems(ck: ConcurrentKind, arm: str, hard_cap_usd: float, pos: dict
     return []
 
 
-def end(ck: ConcurrentKind, arm: str, run_id: str, *, held_bytes=None) -> dict:
+def ended(run_dir: Path) -> tuple[bool, bool]:
+    """(the session is closed out, its pod is known gone) from its own records: the closeout's ``outcome.json``
+    (every launch writes one, a pod or not) and whether it created nothing or the provider confirms the pod gone. A
+    closed-out session whose teardown is unconfirmed is ended but not gone: its pod may still upload."""
+    import json
+    p = Path(run_dir) / "closeout" / "outcome.json"
+    if not p.is_file():
+        return False, False
+    doc = json.loads(p.read_text())
+    return True, (doc.get("provider_resource_created") is False or doc.get("provider_confirms_gone") is True)
+
+
+def end(ck: ConcurrentKind, arm: str, run_id: str, *, held_bytes=None, gone: bool = True) -> dict:
+    """``run_id`` leaves the allocator with what its candidate holds on the relay now; the slot it holds stays unless
+    its pod is ``gone`` (created nothing, or the provider confirms it deleted)."""
     from shared.pod import relay_allocator as RA
     held = arm_held_bytes(ck.relay_prefix(arm)) if held_bytes is None else int(held_bytes)
-    return RA.end(ck.allocator(), arm, run_id, held_bytes=held)
+    return RA.end(ck.allocator(), arm, run_id, held_bytes=held if gone else None)
+
+
+def leave(ck: ConcurrentKind, arm: str, run_id: str, run_dir: Path) -> dict:
+    """The closeout's call (`session.completion`): ends the run in the allocator once its outcome is recorded; never
+    raises (written into ``closeout/allocator_end.json``)."""
+    import json
+    try:
+        _, gone = ended(run_dir)
+        doc = end(ck, arm, run_id, gone=gone)
+        out = {"run_id": run_id, "arm": arm, "pod_gone": gone, "slot_holder": doc.get("slot_holder"),
+               "member": {k: doc["members"][arm].get(k) for k in ("active_run", "reading")}}
+    except Exception as exc:                                 # noqa: BLE001 -- recorded; a closeout never stops here
+        out = {"run_id": run_id, "arm": arm, "error": f"{type(exc).__name__}: {str(exc)[:500]}"}
+    dest = Path(run_dir) / "closeout" / "allocator_end.json"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(out, indent=1, default=str) + "\n")
+    return out

@@ -1,0 +1,8 @@
+{
+ "run_id": "moi_r2_train_20261231_124244",
+ "recorded_utc": "2026-12-31T12:51:53Z",
+ "launched": false,
+ "provider_resource_created": false,
+ "usd": 0.0,
+ "why": "issued 2026-12-31 and never launched: before any launch a $0 fix to the concurrent closeout (depth_merge.session.completion leaves the relay allocator in a finally; a slot is released only once the pod is known gone; an artifact stays open until then) changed the harness this artifact binds, so it is closed out at $0 and the candidate re-issued under the fixed harness"
+}

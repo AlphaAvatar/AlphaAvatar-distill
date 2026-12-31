@@ -1370,3 +1370,56 @@ def test_the_allocated_way_peaks_at_its_capacity_and_fits_the_measured_relay():
     assert P.ways(n)["allocated"]["peak_bytes"] == sum(sp) + max(sp) + max(v["margin"] for v in n.values()) + sum(
         v["archive"] for v in n.values()) + P.RETRY_BUNDLES_BYTES
     assert max(v["final"] for v in n.values()) <= t["slot_bytes"]            #: a final fits the one slot
+
+
+def test_a_run_leaves_the_allocator_at_its_closeout_and_releases_the_slot_only_with_its_pod_gone(tmp_path, monkeypatch):
+    """Every launch writes a closeout (a pod or not): a run that created nothing, or whose pod the provider confirms
+    deleted, ends and may release the slot; an unconfirmed teardown ends the run but keeps the slot and its artifact
+    open (its pod may still upload)."""
+    from shared.pod import relay_allocator as RA
+    from stages.depth_merge import concurrent as CC
+    from stages.multi_operator_initialization import launch as L
+    p = _allocator(tmp_path, monkeypatch)
+    ck = CC.ConcurrentKind(max_pods=3, allocator=lambda: p, relay_prefix=L.r2_unit_prefix)
+    monkeypatch.setattr(CC, "arm_held_bytes", lambda prefix, **k: 10)
+    root = tmp_path / "root"
+    runs = root / C.rel(C.LOGS) / "runs"
+    for run, arm, outcome in (("moi_r2_train_20270101_000001", W24, {"provider_resource_created": True,
+                                                                       "provider_confirms_gone": False}),
+                              ("moi_r2_train_20270101_000002", W16, {"provider_resource_created": False})):
+        (runs / run / "governance").mkdir(parents=True)
+        (runs / run / "governance" / "authorization.json").write_text(json.dumps(
+            {"hard_cap_usd": 20.0, "stage_conditions": {"kind": L.R2TRAIN, "arm": arm}}))
+        (runs / run / "closeout").mkdir()
+        (runs / run / "closeout" / "outcome.json").write_text(json.dumps(outcome))
+        RA.join(p, arm, run, meta={"scr": str(tmp_path / arm)})
+    doc = RA.load(p)
+    doc["slot_holder"] = W24
+    p.write_text(json.dumps(doc))
+    assert CC.ended(runs / "moi_r2_train_20270101_000001") == (True, False)
+    assert CC.ended(runs / "moi_r2_train_20270101_000002") == (True, True)
+    assert CC.ended(runs / "nothing") == (False, False)
+    out = CC.leave(ck, W24, "moi_r2_train_20270101_000001", runs / "moi_r2_train_20270101_000001")
+    assert out["pod_gone"] is False and RA.load(p)["slot_holder"] == W24          #: kept: the pod may still upload
+    assert RA.load(p)["members"][W24]["active_run"] is None
+    assert (runs / "moi_r2_train_20270101_000001" / "closeout" / "allocator_end.json").is_file()
+    assert set(L.r2_open_artifacts(root)) == {"moi_r2_train_20270101_000001"}    #: unconfirmed: still open
+    doc = RA.load(p)
+    doc["slot_holder"] = W16
+    p.write_text(json.dumps(doc))
+    CC.leave(ck, W16, "moi_r2_train_20270101_000002", runs / "moi_r2_train_20270101_000002")
+    assert RA.load(p)["slot_holder"] is None                                     #: nothing created, within base
+    monkeypatch.setattr(CC, "end", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("relay unreadable")))
+    assert "error" in CC.leave(ck, D24, "x", runs / "x")                         #: recorded, never raised
+
+
+def test_the_closeout_leaves_the_allocator_even_when_the_completion_raises(monkeypatch, tmp_path):
+    from stages.depth_merge import concurrent as CC
+    from stages.depth_merge import session as S
+    from stages.multi_operator_initialization import launch as L
+    left = []
+    monkeypatch.setattr(S, "_completion", lambda *a, **k: (_ for _ in ()).throw(FileNotFoundError("no evidence")))
+    monkeypatch.setattr(CC, "leave", lambda ck, arm, run, d: left.append((arm, run)))
+    with pytest.raises(FileNotFoundError):
+        S.completion(L.VARIANT, L.R2TRAIN, W24, "moi_r2_train_20270101_000003", tmp_path)
+    assert left == [(W24, "moi_r2_train_20270101_000003")]
