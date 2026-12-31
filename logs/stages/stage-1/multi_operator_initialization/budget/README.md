@@ -9,6 +9,7 @@ This experiment's money and permission records (`logs/stages/stage-1/multi_opera
 * [`approvals/moi_prep_grant.json`](approvals/moi_prep_grant.json) — granted; project cap $1585.0
 * [`approvals/moi_prep_grant.supplement_attempt2.json`](approvals/moi_prep_grant.supplement_attempt2.json) — granted; project cap $1585.0
 * [`approvals/moi_prep_grant.supplement_attempt3.json`](approvals/moi_prep_grant.supplement_attempt3.json) — granted; project cap $1585.0
+* [`approvals/moi_r2_prep_grant.json`](approvals/moi_r2_prep_grant.json) — granted; project cap $1635.0
 * [`approvals/moi_recal_grant.json`](approvals/moi_recal_grant.json) — granted; kinds closed: moi_recal; project cap $1635.0
 * [`approvals/moi_robust_train_grant.json`](approvals/moi_robust_train_grant.json) — granted; kinds closed: moi_robust_train; project cap $1635.0
 * [`approvals/moi_train_grant.json`](approvals/moi_train_grant.json) — granted; kinds closed: moi_train; project cap $1635.0
@@ -18,7 +19,7 @@ This experiment's money and permission records (`logs/stages/stage-1/multi_opera
 * [`provider/runpod_billing_v2_2026-12-29T1001Z.json`](provider/runpod_billing_v2_2026-12-29T1001Z.json) — account-wide snapshot fetched 2026-12-29T10:01:57+00:00: every pod and volume of the account in its window; held here because this experiment fetched or settled it; rows of other experiments' pods are theirs (`logs/budget.md`)
 * [`provider/runpod_billing_v2_2026-12-30T1330Z.json`](provider/runpod_billing_v2_2026-12-30T1330Z.json) — account-wide snapshot fetched 2026-12-30T13:30:44+00:00: every pod and volume of the account in its window; held here because this experiment fetched or settled it; rows of other experiments' pods are theirs (`logs/budget.md`)
 
-* [`decisions.md`](decisions.md) — decision records: 16 entries, 2026-12-27 .. 2026-12-30
+* [`decisions.md`](decisions.md) — decision records: 17 entries, 2026-12-27 .. 2026-12-31
 
 ## Runs: each cost is its own closeout
 
