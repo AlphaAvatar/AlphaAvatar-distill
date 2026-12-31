@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. MOI round 2's three-pod parallel training STOPPED at the review point on storage: worst case 64.42 GiB vs 45.20 GiB relay free (short 4.13 GiB after relocating MOI's kept objects). Owner: multi_operator_initialization/budget/decisions.md.",
+ "blocker": "BLOCKED NO. MOI round 2's W24 / W16 / D24 train at once on three L40S pods (attempt 2, 2026-12-31T13:56Z), the relay shared through a cross-pod allocator. Owner: multi_operator_initialization/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",
@@ -142,10 +142,10 @@
  "next": "Stage 1 OPEN. The maintainer chooses ROUND2_PREPARATION.md 13.6 option A, B or C; nothing is issued.",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "the maintainer's choice for MOI round 2's storage (13.6: A relocate + other stages' objects + a cross-pod allocator, B paid relay storage, C sequential)",
-  "not_next": "no training session before its grant, no cap change, no top-up, no main merge. Owner: multi_operator_initialization/budget/decisions.md.",
-  "status": "Stage 1 OPEN; MOI round 1 CLOSED; round 2 W24 / W16 / D24: prep COMPLETE, lambda 1.4 / 2.4 / 5.0 frozen, formal plans derived; parallel training stopped on storage.",
-  "then": "nothing follows automatically: every further grant is the maintainer's"
+  "next_work": "monitor moi_r2_train_20261231_135150 / _135239 / _135338 (W24 / W16 / D24) to completion; then the three-pair statistics (Holm m = 3, serial gate), closeouts, the finals moved after every pod ended",
+  "not_next": "no science change, no paid storage, no cap change, no main merge. Owner: multi_operator_initialization/budget/decisions.md.",
+  "status": "Stage 1 OPEN; MOI round 1 CLOSED; round 2: prep COMPLETE, lambda 1.4 / 2.4 / 5.0 frozen; three formal trainings running in parallel (attempt 2).",
+  "then": "nothing follows the analysis automatically: the maintainer reviews the round-2 result"
  },
  "phase_b_result": {
   "authorizes": "nothing",
@@ -169,7 +169,7 @@
    "blocker": "none; see the top-level blocker.",
    "incumbent": "fe9683e6a9c7..., digest c313d1b4081b. NOT recovered.",
    "measured": "replay: MEASURED, 2/2 PASS. treatment + endpoint: measured once by attempt 18, verdict GO -- logs/stages/stage-1/phase_c1/runs/attempt18/evidence/c1_decision.json owns every figure. Attempts 9 and 17: NO DECISION after a pre-treatment infrastructure abort.",
-   "owners": "logs/stages/stage-1/phase_c1/ \u2014 plans, runs, analyses and the attempt-18 closeout own every C1 figure.",
+   "owners": "logs/stages/stage-1/phase_c1/ — plans, runs, analyses and the attempt-18 closeout own every C1 figure.",
    "status": "COMPLETE and CLOSED by a verdict (see measured)."
   },
   "c2": {
