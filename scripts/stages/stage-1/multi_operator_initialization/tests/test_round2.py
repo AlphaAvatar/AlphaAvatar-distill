@@ -75,6 +75,29 @@ def test_the_three_candidates_are_the_maintainer_s_structures_counted_on_the_rea
     assert st["budget"]["finals_spread"] == 11796480
 
 
+def test_every_candidate_loads_as_a_generative_model_and_keeps_its_saved_child(tmp_path):
+    """moi_r2_prep_20261231_074559's smoke check: W24's config declared ``Qwen3Model`` (inherited from R's saved init
+    config), vLLM served it as a pooling model and refused ``generate``. Every candidate's LOADING config declares a
+    generative class (the teacher's for a stock candidate, the recurrent one for D24) and is what `model_dir` writes;
+    the saved child (the built init's own config.json) differs from a stock loading config in that field only."""
+    from stages.multi_operator_initialization import r2_prep_driver as D
+    teacher = R2S.S.teacher_base()                    #: the teacher's own config.json (the local cache)
+    for arm, a in R2.arms().items():
+        cfg = json.loads((C.REPO / a["config"]["path"]).read_text())
+        child = json.loads((C.REPO / a["child_config"]["path"]).read_text())
+        assert a["config"]["path"] != a["child_config"]["path"]
+        assert cfg["architectures"] == (["RecurrentDepthForCausalLM"] if "depth" in a else ["Qwen3ForCausalLM"]), arm
+        if "depth" not in a:
+            assert {k: v for k, v in cfg.items() if k != "architectures"} == {
+                k: v for k, v in child.items() if k != "architectures"}
+        ck = tmp_path / arm / "ckpt"
+        ck.mkdir(parents=True)
+        (ck / "model.safetensors").write_bytes(b"x")
+        md = D.model_dir(arm, ck, tmp_path / arm / "model")
+        assert json.loads((md / "config.json").read_text())["architectures"] == cfg["architectures"]
+    assert teacher["architectures"] == ["Qwen3ForCausalLM"]
+
+
 def test_d24_keeps_round_1_s_uniform_blocks_and_executes_36_positions():
     d = next(x for x in _st()["arms"].values() if x["arm"] == D24)["depth"]
     assert d["equals_round1_hybrid"]["kept"] and d["equals_round1_hybrid"]["layer_to_block"]
@@ -128,11 +151,12 @@ def test_an_expected_plan_carries_no_value_it_does_not_have():
         assert ("engine_validation" in p) == (arm == D24)
 
 
-def test_no_formal_plan_derives_before_the_init_and_the_coefficient():
-    for arm in R2.arm_names():
+def test_no_formal_plan_derives_before_the_init_and_the_coefficient(tmp_path):
+    root = _root(tmp_path)                       #: the prepared state: the records, no adoption, freeze or formal plan
+    for arm in R2.arm_names(root):
         with pytest.raises(C.MOIError, match="no adopted init record"):
-            R2.formal_output(arm)
-        assert "no formal plan" in R2.formal_problems(arm)[0]
+            R2.formal_output(arm, root)
+        assert "no formal plan" in R2.formal_problems(arm, root)[0]
 
 
 def test_the_formal_plan_is_where_the_launcher_reads_it():
@@ -920,10 +944,11 @@ def test_a_launcher_archive_of_this_kind_is_taken_over_and_a_foreign_one_refused
         D.take_over(tgz2, tmp_path / "new2", "r1")
 
 
-def test_every_training_session_is_refused_before_its_init_coefficient_and_plan_exist():
+def test_every_training_session_is_refused_before_its_init_coefficient_and_plan_exist(tmp_path):
     from stages.multi_operator_initialization import launch as L
-    for arm in R2.arm_names():
-        r = L.r2_train_ready(arm, {}, dev={"free_bytes": 10 ** 13, "free_gib": 9999})
+    root = _root(tmp_path)                       #: the prepared state: the records, no adoption, freeze or formal plan
+    for arm in R2.arm_names(root):
+        r = L.r2_train_ready(arm, {}, root, dev={"free_bytes": 10 ** 13, "free_gib": 9999})
         assert not r["ok"]
         assert r["checks"]["init"] and "NOT BUILT" in r["checks"]["init"][0]
         assert any("UNDETERMINED" in x for x in r["checks"]["coefficient"])
@@ -938,10 +963,50 @@ def test_the_prep_session_is_ready_on_this_tree_but_for_the_live_reads(monkeypat
     monkeypatch.setattr(L, "r2_start_on_relay", lambda root=None: [])
     r = L.r2_prep_ready(None, {"position": {"account_pods": [], "account_volumes": []}},
                         dev={"free_bytes": 10 ** 13, "free_gib": 9999})
-    assert r["ok"], r["problems"]
+    #: every check but "owed" stands on this tree; "owed" refuses exactly when every init is adopted and every
+    #: coefficient frozen (a session after both decides nothing)
+    done = all((C.REPO / C.rel(R2.adopted_path(a))).is_file() and (C.REPO / C.rel(R2.coefficient_path(a))).is_file()
+               for a in R2.arm_names())
+    assert {k: v for k, v in r["checks"].items() if k != "owed" and v} == {}, r["problems"]
+    assert bool(r["checks"]["owed"]) == done and r["ok"] == (not done)
     r = L.r2_prep_ready(None, {"position": {"account_pods": ["p1"], "account_volumes": []}},
                         dev={"free_bytes": 10 ** 13, "free_gib": 9999})
     assert not r["ok"] and r["checks"]["account"]
+
+
+def test_a_final_moves_to_the_dev_box_only_after_its_session_evaluated_it(tmp_path):
+    """The decided schedule (2026-12-31, section 6): a candidate's final is relocated (the verified tool) only after its
+    moi_r2_train session closed out COMPLETE for THAT arm, and its relay copy retired only when no staying path shares
+    its LFS objects; the relay peak is then one rotation beside the inits."""
+    from stages.multi_operator_initialization import round2_quote as Q
+    from stages.multi_operator_initialization import round2_relocate as RL
+    root = _root(tmp_path)
+    run = "moi_r2_train_20990101_000000"
+    assert any("no closeout" in x for x in RL.session_problems(W24, run, root))
+    rd = root / C.rel(C.LOGS / "runs" / run)
+    (rd / "closeout").mkdir(parents=True)
+    done = {"kind": "moi_r2_train", "arm": W24, "status": "COMPLETE", "run_id": run}
+    (rd / "closeout" / "session_completion.json").write_text(json.dumps({**done, "status": "INCOMPLETE"}))
+    assert any("not a COMPLETE" in x for x in RL.session_problems(W24, run, root))
+    (rd / "closeout" / "session_completion.json").write_text(json.dumps(done))
+    assert any("no sealed final" in x for x in RL.session_problems(W24, run, root))
+    prefix = f"durable/stage1_multi_operator_initialization_r2/{W24}/{W24}-s20260726/final/abcd"
+    fin = rd / "evidence" / f"{W24}-s20260726" / "final.json"
+    fin.parent.mkdir(parents=True)
+    fin.write_text(json.dumps({"prefix": prefix, "files_sha256": {"model.safetensors": "ab" * 32}}))
+    assert RL.session_problems(W24, run, root) == []
+    assert any("not a COMPLETE" in x for x in RL.session_problems(W16, run, root))     #: another arm's session
+    o = RL.obj(W24, run, root)
+    assert o["retention"] == C.rel(R2.finals_path(W24)) and o["expected"] == {
+        "n_parameters": 1674968576, "dtype": "F32", "num_hidden_layers": 36} and o["tombstone_prefix"].endswith("w24")
+    tree = {f"{prefix}/model.safetensors": {"oid": "o1", "size": 10}, f"{prefix}/config.json": {"oid": None, "size": 1}}
+    assert RL.release_problems(W24, run, tree, root) == []
+    tree["other/kept/model.safetensors"] = {"oid": "o1", "size": 10}
+    assert any("shared" in x for x in RL.release_problems(W24, run, tree, root))
+    st = Q.storage()
+    b = st["bytes"]
+    assert b["relay_peak"] == b["inits_bf16"] + max(b["per_arm_need"].values()) < b["relay_peak_if_finals_stayed"]
+    assert st["schedule"]["order"] == R2.arm_names() == [W24, W16, D24]
 
 
 def test_the_superseded_proposal_is_a_record_not_a_task():

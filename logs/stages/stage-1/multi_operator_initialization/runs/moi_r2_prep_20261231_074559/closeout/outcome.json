@@ -1,0 +1,52 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.authorization_outcome/v1",
+ "run_id": "moi_r2_prep_20261231_074559",
+ "study": "MOI",
+ "recorded_utc": "2026-12-31T08:06:50+00:00",
+ "status": "INCOMPLETE",
+ "validation_passed": null,
+ "validation": "not applicable: this kind defines no verdict (Launch.verdict is None); completion is status, from the secured products or the verified evidence",
+ "products_secured": {
+  "ok": false,
+  "why": "not all finished work is secured (driver done: False, pending: 0, final listing: verified)"
+ },
+ "terminal": "RUN_FAILED",
+ "runner_terminal": "RUN_FAILED",
+ "provider_resource_created": true,
+ "evidence": null,
+ "verdict_rederived": null,
+ "money": {
+  "all_in_usd": 0.3457,
+  "gpu_usd": 0.3414,
+  "disk_usd": 0.0043,
+  "elapsed_minutes": 18.79,
+  "price_per_hour": 1.09,
+  "authorized_usd": 2.8576,
+  "_basis": "GPU actual from runtime/session.json :: cost plus container disk at $0.1/GB-month over the elapsed minutes (100 GB)"
+ },
+ "provider_confirms_gone": true,
+ "provider_reconciliation_after": {
+  "checked": true,
+  "known": true,
+  "pods": [],
+  "network_volumes": [],
+  "error": null,
+  "accounted": [],
+  "unaccounted": [],
+  "ok": true,
+  "why": "the provider account holds only the 0 resource(s) the records account for"
+ },
+ "kind": "moi_r2_prep",
+ "scientific_use": true,
+ "authorizes": "nothing",
+ "study_completion": {
+  "status": "INCOMPLETE",
+  "unfinished": [
+   "moi_r2_ffn1920_q24:init",
+   "moi_r2_ffn2560_q16:init",
+   "moi_r2_ffn3200_q24_u28:init",
+   "report"
+  ],
+  "record": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_prep_20261231_074559/closeout/session_completion.json"
+ }
+}

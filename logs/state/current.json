@@ -42,20 +42,20 @@
   "planning_floor_usd": 13.4401,
   "remaining_is_not_permission": true,
   "terms": "configs/experiments/phase_c1/authorization.json:execution_package",
-  "records_cumulative_spend_usd": 1560.2048,
-  "records_remaining_under_cap_usd": 74.7952,
+  "records_cumulative_spend_usd": 1560.5505,
+  "records_remaining_under_cap_usd": 74.4495,
   "provider_snapshot": {
    "file": "logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2026-12-30T1330Z.json",
    "fetched_utc": "2026-12-30T13:30:44+00:00",
-   "committed_usd": 1611.5961,
-   "remaining_under_cap_usd": 23.4039
+   "committed_usd": 1611.9418,
+   "remaining_under_cap_usd": 23.0582
   },
   "latest_live_read": {
-   "utc": "2026-12-29T15:27:12+00:00",
-   "record": "logs/stages/stage-1/multi_operator_initialization/runs/moi_robust_train_20261229_232138/runtime/session.json :: live_position",
-   "committed_usd": 1588.3763,
-   "remaining_under_cap_usd": 46.6237,
-   "balance_usd": 46.687010283
+   "utc": "2026-12-31T07:47:57+00:00",
+   "record": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_prep_20261231_074559/runtime/session.json :: live_position",
+   "committed_usd": 1611.5961,
+   "remaining_under_cap_usd": 23.4039,
+   "balance_usd": 23.4533952967
   },
   "_three_positions": "records_* = anchor + closeouts, below the bill, NOT headroom; provider_snapshot as of its fetch; latest_live_read newest recorded. A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.",
   "_package_fields": "formal_*, engineering_*, package_*, per_session_*, planning_floor, fundable: C1 package 2026-09, historical"
@@ -120,11 +120,11 @@
   "_derived_by": "scripts/maintenance/consolidation/render_log_navigation.py, from logs/index.json and the run's own closeout",
   "experiment_id": "multi_operator_initialization",
   "index": "logs/index.json",
-  "outcome": "not recorded; COMPLETE, $23.2307",
-  "root": "logs/stages/stage-1/multi_operator_initialization/runs/moi_robust_train_20261229_232138",
-  "run_id": "moi_robust_train_20261229_232138",
-  "state": "no run manifest; its closeout states: COMPLETE",
-  "recorded_utc": "2026-12-30T12:27:30+00:00",
+  "outcome": "not recorded; INCOMPLETE, $0.3457",
+  "root": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_prep_20261231_074559",
+  "run_id": "moi_r2_prep_20261231_074559",
+  "state": "no run manifest; its closeout states: INCOMPLETE",
+  "recorded_utc": "2026-12-31T08:06:50+00:00",
   "_rule": "newest index entry by its own records' latest time (render_log_navigation.RUN_TIME_FIELDS); 69 older state none"
  },
  "latest_verification": {
@@ -217,7 +217,7 @@
   "paid_compute": false,
   "pods": 0,
   "network_volumes": 0,
-  "run": "as recorded, not read live: newest run moi_robust_train_20261229_232138 closed out 2026-12-30T12:27:30+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
+  "run": "as recorded, not read live: newest run moi_r2_prep_20261231_074559 closed out 2026-12-31T08:06:50+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",

@@ -538,14 +538,14 @@
   "w16": {
    "arm": "moi_r2_ffn2560_q16",
    "child_config": {
-    "path": "configs/stages/stage-1/multi_operator_initialization/round2/config_moi_r2_ffn2560_q16.json",
+    "path": "configs/stages/stage-1/multi_operator_initialization/round2/child_config_moi_r2_ffn2560_q16.json",
     "rule": "the config.json saved beside the built weights",
     "sha256": "cc867fc870e9fe2fb7668550c107b9eb4da217fdfe58af64a1aa6ef4d1051fc0"
    },
    "config": {
     "kind": "stock Qwen3",
     "path": "configs/stages/stage-1/multi_operator_initialization/round2/config_moi_r2_ffn2560_q16.json",
-    "sha256": "cc867fc870e9fe2fb7668550c107b9eb4da217fdfe58af64a1aa6ef4d1051fc0"
+    "sha256": "b0ae8c993a87a9d6133c1eb3445b71ca8ca3dbda951acef5edbb0dab0ec54d41"
    },
    "deletions": {
     "attention_share": 0.5161,
@@ -653,14 +653,14 @@
   "w24": {
    "arm": "moi_r2_ffn1920_q24",
    "child_config": {
-    "path": "configs/stages/stage-1/multi_operator_initialization/round2/config_moi_r2_ffn1920_q24.json",
+    "path": "configs/stages/stage-1/multi_operator_initialization/round2/child_config_moi_r2_ffn1920_q24.json",
     "rule": "the config.json saved beside the built weights",
     "sha256": "fe2ed2db0f31bf0038be4cb960e055c1e9375e6ad4f1380604b98a2d940d41f7"
    },
    "config": {
     "kind": "stock Qwen3",
     "path": "configs/stages/stage-1/multi_operator_initialization/round2/config_moi_r2_ffn1920_q24.json",
-    "sha256": "fe2ed2db0f31bf0038be4cb960e055c1e9375e6ad4f1380604b98a2d940d41f7"
+    "sha256": "2b435b5c32f474bdd2d229071914bff490e4aa4104288099d7963a9e5a953322"
    },
    "deletions": {
     "attention_share": 0.0,

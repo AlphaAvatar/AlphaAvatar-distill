@@ -174,6 +174,33 @@ def measured_single(root: Path = C.REPO) -> dict:
     return {"q24_mos": Q1.session_parts("q24_mos", root), "robust_hybrid": train_parts(root)}
 
 
+def measured_step(arm: str, root: Path = C.REPO) -> dict | None:
+    """The candidate's training step from ITS OWN engineering steps (the adopted round-2 calibration's typical case,
+    median step seconds, at its own lambda and set), carried to an all-in training step by round 1's MEASURED ratio
+    for the same kind of session (the robust hybrid's training minutes per step over its prep engineering median,
+    `results/moi_calibration.json`); None before the round-2 session is adopted."""
+    from stages.multi_operator_initialization import round2_calibration as RC
+    p = Path(root) / C.rel(RC.RESULT)
+    if not p.is_file():
+        return None
+    e = (((C.read_json(p).get("arms") or {}).get(arm) or {}).get("engineering") or {})
+    typ, worst = e.get("module_typical") or {}, e.get("module_worst") or {}
+    if typ.get("status") != "OK" or not typ.get("median_step_seconds"):
+        return None
+    r1 = C.read_json(Path(root) / C.rel(C.RESULTS / "moi_calibration.json"))["engineering"]["module_typical"]
+    r1_train = train_parts(root)["training_measured_2b"] * 60 / STEPS
+    ratio = r1_train / float(r1["median_step_seconds"])
+    return {"engineering_typical_median_seconds": float(typ["median_step_seconds"]),
+            "engineering_worst_median_seconds": worst.get("median_step_seconds"),
+            "round1_ratio_all_in_to_engineering": round(ratio, 4),
+            "round1": {"training_all_in_seconds_per_step": round(r1_train, 4),
+                       "engineering_typical_median_seconds": float(r1["median_step_seconds"])},
+            "expected_all_in_seconds": round(float(typ["median_step_seconds"]) * ratio, 4),
+            "peak_allocated_gib": typ.get("peak_allocated_gib"), "peak_reserved_gib": typ.get("peak_reserved_gib"),
+            "source": f"{C.rel(RC.RESULT)} :: arms.{arm}.engineering (MEASURED on the candidate's untrained init); the "
+                      "ratio MEASURED in round 1 (a historical reference, applied, not re-measured)"}
+
+
 def arm_parts(arm: str, root: Path = C.REPO) -> dict:
     from stages.multi_operator_initialization import quote as Q1
     st = structure(root)
@@ -187,6 +214,10 @@ def arm_parts(arm: str, root: Path = C.REPO) -> dict:
     recurrent = "depth" in a
     from stages.multi_operator_initialization import round2_structure as R2S
     rule_step = est["bound_all_in_seconds"] / R2S.BOUND_FACTOR       #: the largest reference prediction
+    meas = measured_step(arm, root)
+    expected_step = est["expected_all_in_seconds"]
+    if meas is not None:                     #: the candidate's own measurement replaces the FLOPs-scaled prediction
+        rule_step = expected_step = meas["expected_all_in_seconds"]
     m = {"setup": max(q["setup"], r["setup"]),
          "setup_to_train_start": (r["setup_to_train_start_with_engine_check"] if recurrent else
                                   max(q["setup_to_train_start"], r["setup_to_train_start_without_engine_check"])),
@@ -196,9 +227,11 @@ def arm_parts(arm: str, root: Path = C.REPO) -> dict:
          "evaluation_non_thinking": max(q["evaluation_non_thinking"], r["evaluation_non_thinking"]),
          "session_end": max(q["session_end"], r["session_end"]),
          "save_point_copy_max": round(q["save_point_copy_max"] * sp, 2), "final_copy": round(q["final_copy"] * fn, 2)}
-    return {"minutes": m, "expected_training_minutes": round(est["expected_all_in_seconds"] * STEPS / 60, 2),
-            "rule_step_seconds": round(rule_step, 4), "expected_step_seconds": est["expected_all_in_seconds"],
-            "bound_step_seconds": est["bound_all_in_seconds"], "recurrent": recurrent,
+    return {"minutes": m, "expected_training_minutes": round(expected_step * STEPS / 60, 2),
+            "rule_step_seconds": round(rule_step, 4), "expected_step_seconds": expected_step,
+            "bound_step_seconds": est["bound_all_in_seconds"], "recurrent": recurrent, "measured_step": meas,
+            "step_basis": ("MEASURED: the candidate's own engineering step x round 1's measured all-in ratio" if meas
+                           else "DERIVED: the structure's FLOPs-scaled prediction (no round-2 measurement yet)"),
             "basis": ("MEASURED: setup, setup-to-train-start" + (" with the engine check (the robust hybrid's)" if
                                                                   recurrent else " without an engine check")
                       + ", both evaluations and the session end, the larger of Q24 + MOS's and the robust hybrid's "

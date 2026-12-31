@@ -1,6 +1,6 @@
 {
   "architectures": [
-    "Qwen3Model"
+    "Qwen3ForCausalLM"
   ],
   "attention_bias": false,
   "attention_dropout": 0.0,

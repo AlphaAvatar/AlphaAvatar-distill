@@ -1,0 +1,23 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "moi_r2_prep_20261231_074559",
+ "kind": "moi_r2_prep",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_r2_prep_20261231_074559",
+ "build_arm": "moi_r2",
+ "report": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_r2_prep_20261231_074559/store/out/report.json",
+ "status": "INCOMPLETE",
+ "unfinished": {
+  "report": "the driver's report is 'FAILED', not COMPLETE",
+  "moi_r2_ffn1920_q24:init": [
+   "the vLLM smoke check did not load and generate"
+  ],
+  "moi_r2_ffn2560_q16:init": [
+   "the vLLM smoke check did not load and generate"
+  ],
+  "moi_r2_ffn3200_q24_u28:init": [
+   "the vLLM smoke check did not load and generate"
+  ]
+ },
+ "checked_utc": "2026-12-31T08:06:50Z"
+}

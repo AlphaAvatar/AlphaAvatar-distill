@@ -89,9 +89,11 @@ def config_path(arm: str) -> Path:
 
 
 def child_config_path(arm: str, recurrent: bool) -> Path:
-    """The config.json saved beside the built weights (a stock Qwen3 of the candidate's parameter blocks): a width
-    candidate's own config; D24's 28-block stock child (its recurrent config replaces it at load, as in round 1)."""
-    return C.CONFIGS / "round2" / f"child_config_{arm}.json" if recurrent else config_path(arm)
+    """The config.json saved beside the built weights (a stock Qwen3 of the candidate's parameter blocks, as built):
+    every candidate's own file. It is never the config a candidate is loaded with (`config_path`): D24's recurrent
+    config replaces it at load (as in round 1), a width candidate's loading config declares the generative class
+    (`config_texts`)."""
+    return C.CONFIGS / "round2" / f"child_config_{arm}.json"
 
 
 def round2(root: Path = C.REPO) -> dict:
@@ -217,9 +219,18 @@ def config_texts(base: dict, q: int, f: int, blocks: int, layer_to_block: list[i
                  root: Path) -> tuple[str, str]:
     """(the training / evaluation config, the saved child's config) as text (HF's saved form: two-space, sorted)."""
     geo = {"num_attention_heads": q, "intermediate_size": f, "blocks": blocks}
-    child = json.dumps(S.base_config(base, geo, root), indent=2, sort_keys=True) + "\n"
+    saved = S.base_config(base, geo, root)
+    child = json.dumps(saved, indent=2, sort_keys=True) + "\n"
     if layer_to_block is None:
-        return child, child
+        #: the config a stock candidate is LOADED with (training, smoke, evaluation) declares the teacher's generative
+        #: class: the saved child's fields come from R's init as saved (`structure.SAVED_CHILD`), whose architectures
+        #: is the base class ``Qwen3Model`` -- vLLM serves that as a pooling model and refuses ``generate``
+        #: (moi_r2_prep_20261231_074559's smoke check). The saved child (the init's own config.json) is kept as
+        #: built; every load composes the candidate's config with the weights (`r2_prep_driver.model_dir`).
+        gen = list(base["architectures"])
+        if len(gen) != 1 or not str(gen[0]).endswith("ForCausalLM"):
+            raise C.MOIError(f"the teacher declares {gen}, not one generative class")
+        return json.dumps({**saved, "architectures": gen}, indent=2, sort_keys=True) + "\n", child
     return S.recurrent_config_text(base, geo, layer_to_block, root), child
 
 

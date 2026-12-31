@@ -188,6 +188,10 @@ def design(arm: str, root: Path = C.REPO) -> dict:
     mo = src_arm["module_output"]
     cfg = module_output_config(mo["config"], arm, root)
     g = a["geometry"]
+    #: the statuses are the records' (derived, never typed): the adopted init record and the frozen coefficient record
+    ip, cp = Path(root) / C.rel(adopted_path(arm)), Path(root) / C.rel(coefficient_path(arm))
+    adopted, frozen = ip.is_file(), cp.is_file()
+    coef = C.read_json(cp) if frozen else None
     label = (f"{key.upper()}: {g['num_attention_heads']} query heads + FFN {g['intermediate_size']:,} on "
              f"{g['num_parameter_blocks']} parameter blocks / 36 logical positions ({a['stages']['final']:,}), one "
              f"slicing step from the untrained Q24 init + CE / KD + robust MOS per logical call")
@@ -196,14 +200,17 @@ def design(arm: str, root: Path = C.REPO) -> dict:
                            f"({a['deletions']['from_start']:,} deleted: attention "
                            f"{a['deletions']['from_start_by_module']['attention']:,}, FFN "
                            f"{a['deletions']['from_start_by_module']['ffn']:,})"),
-             "initialization": {"record": C.rel(adopted_path(arm)), "status": "NOT BUILT", "start": start_ref(root),
+             "initialization": {"record": C.rel(adopted_path(arm)), "status": "ADOPTED" if adopted else "NOT BUILT",
+                                **({"record_sha256": C.sha256_file(ip)} if adopted else {}), "start": start_ref(root),
                                 "rule": "built once from the registered start (FAA's untrained Q24 init, re-hashed) by "
                                         "one slicing step in the round-2 calibration session, adopted at $0; never a "
                                         "trained weight"},
              "module_output": {"config": cfg, "objective_id": mo.get("objective_id"),
-                               "status": "UNDETERMINED: the exclusion set and the coefficient do not exist until the "
-                                         "candidate's untrained init is built and measured; both are frozen by the "
-                                         f"rule in {C.rel(coefficient_path(arm))} before any formal plan",
+                               "status": (f"FROZEN by the rule in {C.rel(coefficient_path(arm))}: excluded "
+                                          f"{coef.get('excluded_terms')}, weight {coef.get('weight')}" if frozen else
+                                          "UNDETERMINED: the exclusion set and the coefficient do not exist until the "
+                                          "candidate's untrained init is built and measured; both are frozen by the "
+                                          f"rule in {C.rel(coefficient_path(arm))} before any formal plan"),
                                "rule": "round2.json :: objective (the robust MOS outlier rule and lambda rule)"},
              "num_parameters": a["final"]["num_parameters"], "seeds": [int(r2["training"]["seed"])],
              "checkpoint_bytes": a["final"]["checkpoint_bytes"]}
@@ -213,8 +220,11 @@ def design(arm: str, root: Path = C.REPO) -> dict:
     else:
         entry["stock_config"] = {"path": a["config"]["path"], "sha256": a["config"]["sha256"]}
     d = copy.deepcopy(src)
-    d.update(status="MOI round 2: PREPARED at $0 (READY_FOR_REVIEW), nothing granted, issued, built, calibrated or "
-                    "trained",
+    d.update(status=("MOI round 2: the candidate's init adopted and its exclusion and coefficient frozen at $0 after the "
+                     "moi_r2_prep session; the formal training READY_FOR_REVIEW, nothing of it granted or trained"
+                     if adopted and frozen else
+                     "MOI round 2: PREPARED at $0 (READY_FOR_REVIEW), nothing granted, issued, built, calibrated or "
+                     "trained"),
              decided={**copy.deepcopy(src["decided"]), "round_2": {"by": DECISION, "round": C.rel(R2S.round2_path())}},
              question=r2["decided"]["question"],
              round={"path": C.rel(R2S.round2_path()), "sha256": C.sha256_file(Path(root) / C.rel(R2S.round2_path()))},
@@ -239,7 +249,8 @@ def design(arm: str, root: Path = C.REPO) -> dict:
               kind=KINDS["train"],
               independence="its own unit run name, relay prefix root, finals record, evidence and closeouts; no "
                            "round-1 checkpoint is a resume source")
-    tr["coefficient"] = {"record": C.rel(coefficient_path(arm)), "status": "UNDETERMINED", "record_sha256": None,
+    tr["coefficient"] = {"record": C.rel(coefficient_path(arm)), "status": "FROZEN" if frozen else "UNDETERMINED",
+                         "record_sha256": C.sha256_file(cp) if frozen else None,
                          "rule": "round2.json :: objective: the candidate's persistent outliers by the robust rule on "
                                  "its eight registered calibration batches, then lambda = round_2sf(0.25 / median_b "
                                  "rho_b^robust); frozen once by the rule before any formal plan",

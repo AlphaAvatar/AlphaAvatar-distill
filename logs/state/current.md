@@ -5118,9 +5118,9 @@ these by hand; run the deriver.**
 | formal sessions | `$98.8304` of `$256.6523` |
 | GPU engineering | `$3.1804` of `$25.0741` |
 | package | `$102.0108` of `$281.7264` |
-| project cap, records basis (run and campaign closeouts) | `$1560.2048` spent of `$1635.0000`, leaving `$74.7952`: misses provider charges no run record owns, so it is NOT the headroom |
-| project cap, newest committed provider snapshot (fetched 2026-12-30T13:30:44+00:00, `logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2026-12-30T1330Z.json`) | committed `$1611.5961`, leaving `$23.4039` |
-| project cap, newest recorded live provider read (2026-12-29T15:27:12+00:00, `logs/stages/stage-1/multi_operator_initialization/runs/moi_robust_train_20261229_232138/runtime/session.json :: live_position`) | committed `$1588.3763`, leaving `$46.6237`, balance `$46.6870` |
+| project cap, records basis (run and campaign closeouts) | `$1560.5505` spent of `$1635.0000`, leaving `$74.4495`: misses provider charges no run record owns, so it is NOT the headroom |
+| project cap, newest committed provider snapshot (fetched 2026-12-30T13:30:44+00:00, `logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2026-12-30T1330Z.json`) | committed `$1611.9418`, leaving `$23.0582` |
+| project cap, newest recorded live provider read (2026-12-31T07:47:57+00:00, `logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_prep_20261231_074559/runtime/session.json :: live_position`) | committed `$1611.5961`, leaving `$23.4039`, balance `$23.4534` |
 
 **A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.**
 

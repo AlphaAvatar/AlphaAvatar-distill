@@ -241,7 +241,7 @@
    },
    "stock_config": {
     "path": "configs/stages/stage-1/multi_operator_initialization/round2/config_moi_r2_ffn1920_q24.json",
-    "sha256": "fe2ed2db0f31bf0038be4cb960e055c1e9375e6ad4f1380604b98a2d940d41f7"
+    "sha256": "2b435b5c32f474bdd2d229071914bff490e4aa4104288099d7963a9e5a953322"
    }
   }
  },
@@ -352,7 +352,7 @@
  },
  "structure": {
   "path": "logs/stages/stage-1/multi_operator_initialization/plans/round2/structure.json",
-  "sha256": "8baf1be3fdbd96d7530cfda0119c170120bd60eba75531d678a309daa6fc0b39"
+  "sha256": "3c042d727579ec9a6054beb3e67092ca7515b87af532e306db6364635712052a"
  },
  "selection": {
   "path": "configs/stages/stage-1/multi_operator_initialization/round2_selection.json",

@@ -22,6 +22,7 @@ template: [`../README.md`](../README.md).
 
 | lesson | date | status |
 | --- | --- | --- |
+| [A config copied from a base-model save loads as a pooling model](pods/a-config-copied-from-a-base-save-loads-as-a-pooling-model.md) | 2026-12-31 | repaired at $0 ($0.3457, one prep attempt; the inits kept durable) |
 | [Pod setup time is a property of the draw](pods/pod-setup-time-is-a-property-of-the-draw.md) | 2026-12-04 | not changed in code; 10-minute checks |
 | [Pin every network install on the paid path](pods/pin-every-network-install-on-the-paid-path.md) | 2026-12-04 | repaired (pinned; four normal setups since, one in the stalled datacenter); cause likely, not proven |
 | [Map the real input file through every loader the session runs](pods/map-the-real-input-through-every-loader.md) | 2026-12-12 | repaired ($0.153, one attempt) |
