@@ -663,3 +663,18 @@ def test_no_markdown_link_points_at_a_file_that_is_not_there():
             if not (md.parent / target).exists():
                 broken.append(f"{md.relative_to(REPO)} -> {target}")
     assert not broken, f"markdown links pointing nowhere: {broken}"
+
+
+def test_no_script_module_is_named_like_a_standard_library_module():
+    """A driver run as a script puts its own directory first on sys.path, so a sibling named like a standard-library
+    module replaces it for the whole process. 2026-12-31: `depth_merge/concurrent.py` hid `concurrent.futures` from
+    asyncio (through huggingface_hub and tqdm) and two paid MOI round-2 sessions died one second into their driver;
+    renamed `concurrent_sessions.py`. Earlier: `teacher_modes/statistics.py` (2026-10-28, caught at $0)."""
+    import subprocess
+    import sys
+    names = set(sys.stdlib_module_names)
+    files = subprocess.run(["git", "ls-files", "scripts"], cwd=REPO, capture_output=True, text=True,
+                           check=True).stdout.split()
+    bad = [f for f in files if f.endswith(".py") and not f.endswith("__init__.py") and
+           f.rsplit("/", 1)[-1][:-3] in names]
+    assert not bad, f"script modules named like standard-library modules: {bad}"

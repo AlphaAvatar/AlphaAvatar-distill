@@ -87,7 +87,7 @@ COMMON_SCRIPTS = (
     #: several arms on one pod (2026-12-14): the pair session's driver, its barrier and the relay lock
     "scripts/stages/stage-1/depth_merge/pair_driver.py", "scripts/shared/pod/parallel_units.py",
     #: concurrent single-arm sessions (2026-12-31): the launcher's terms and the pod-side ledger control
-    "scripts/stages/stage-1/depth_merge/concurrent.py", "scripts/shared/pod/relay_allocator.py",
+    "scripts/stages/stage-1/depth_merge/concurrent_sessions.py", "scripts/shared/pod/relay_allocator.py",
     #: the training driver's record of the container's memory (2026-12-30)
     "scripts/shared/pod/container_memory.py")
 
@@ -154,9 +154,9 @@ class Variant:
     #: ``issue`` refuses before writing any artifact unless it is ok, and records it beside the artifact
     #: (``readiness.json``). Added for FL-Next (maintainer briefs 2026-12-19): checks that no other gate stands in for
     issue_checks: dict = field(default_factory=dict)
-    #: training kind -> `concurrent.ConcurrentKind`: its single-arm sessions may run AT THE SAME TIME on separate pods
-    #: (one per arm, at most ``max_pods``), their relay room shared through one allocator (maintainer brief
-    #: 2026-12-31, third: MOI round 2's three candidates); every other kind keeps one billing resource at a time
+    #: training kind -> `concurrent_sessions.ConcurrentKind`: its single-arm sessions may run AT THE SAME TIME on
+    #: separate pods (one per arm, at most ``max_pods``), their relay room shared through one allocator (maintainer
+    #: brief 2026-12-31, third: MOI round 2's three candidates); every other kind keeps one billing resource at a time
     concurrent: dict = field(default_factory=dict)
 
     @property
@@ -329,6 +329,15 @@ def session_terms(v: Variant, kind: str, arm: str | None, g: dict) -> dict:
     return k
 
 
+def expected_pods(v: Variant, kind: str, arm: str | None) -> tuple:
+    """The pods a concurrent kind's other active sessions hold (`concurrent_sessions.accounted_pods`), which the live
+    position expects beside this session; () for every other kind."""
+    if kind not in v.concurrent or arm is None:
+        return ()
+    from stages.depth_merge import concurrent_sessions as CC
+    return CC.accounted_pods(v.concurrent[kind], v.arm_of(kind, arm))
+
+
 def budget(v: Variant, kind: str, arm: str | None = None, *, snapshot: dict | None = None,
            authorization: type | None = None, resume: str | None = None) -> dict:
     """The kind's cap against what funds it NOW (SOB1's `budget` rule): the grant's cap (its proposal before a grant
@@ -337,7 +346,7 @@ def budget(v: Variant, kind: str, arm: str | None = None, *, snapshot: dict | No
     ``resume``: the ``--resume-from`` archive it would take over)."""
     from stages.reasoning_inheritance.layer_merge_launch import reserve_problems
     st = v.study()
-    pos = SE.live_position(REPO, snapshot=snapshot)
+    pos = SE.live_position(REPO, snapshot=snapshot, expect_pods=expected_pods(v, kind, arm))
     closed = SE.kind_closure(st, kind, REPO)
     if closed:
         return {"kind": kind, "arm": arm, "closed": closed, "position": pos, "fundable": False,
@@ -618,7 +627,8 @@ def gates(v: Variant, arm: str | None) -> tuple:
         try:
             g = kind_grant(v, _kind(ctx), dry_run=getattr(ctx.args, "dry_run", False), arm=_arm(ctx))
             env = SE.envelope(st, g, REPO, _kind(ctx))
-            pos = ctx.evidence.get("live_position") or SE.live_position(REPO)
+            pos = ctx.evidence.get("live_position") or SE.live_position(
+                REPO, expect_pods=expected_pods(v, _kind(ctx), _arm(ctx)))
         except SE.AuthorizationError as exc:
             return False, str(exc)
         bad = reserve_problems(float(ctx.auth.hard_cap_usd), g, env, pos)
@@ -665,7 +675,7 @@ def gates(v: Variant, arm: str | None) -> tuple:
         return relay_room(v, _kind(ctx), _arm(ctx), ctx.evidence, resume_from=getattr(ctx.args, "resume_from", None))
 
     def the_concurrent_sessions_are_bounded(ctx) -> tuple[bool, str]:
-        from stages.depth_merge import concurrent as CC
+        from stages.depth_merge import concurrent_sessions as CC
         if _kind(ctx) not in v.concurrent:
             return True, "not a concurrent kind"
         bad = CC.sessions_problems(v.concurrent[_kind(ctx)], v.arm_of(_kind(ctx), _arm(ctx)), ctx.args.run_id,
@@ -674,10 +684,11 @@ def gates(v: Variant, arm: str | None) -> tuple:
                 f"{_kind(ctx)}, one per arm")
 
     def the_concurrent_budget_holds(ctx) -> tuple[bool, str]:
-        from stages.depth_merge import concurrent as CC
+        from stages.depth_merge import concurrent_sessions as CC
         if _kind(ctx) not in v.concurrent:
             return True, "not a concurrent kind"
-        pos = ctx.evidence.get("live_position") or SE.live_position(REPO)
+        pos = ctx.evidence.get("live_position") or SE.live_position(
+            REPO, expect_pods=expected_pods(v, _kind(ctx), _arm(ctx)))
         bad = CC.budget_problems(v.concurrent[_kind(ctx)], v.arm_of(_kind(ctx), _arm(ctx)),
                                  float(ctx.auth.hard_cap_usd), pos)
         return (not bad, "; ".join(bad) or "the live remainder holds this session beside every other active one")
@@ -1009,9 +1020,9 @@ def reclaim_arm(v: Variant, kind: str, arm: str | None) -> dict:
 
 
 def concurrent_relay_room(v: Variant, kind: str, arm: str | None, ctx) -> tuple[bool, str]:
-    """A concurrent kind's session (`concurrent.relay_room`): first, as for any training session, the superseded save
+    """A concurrent kind's session (`concurrent_sessions.relay_room`): first, as for any training session, the superseded save
     points a lost pod of THIS arm left are removed (`reclaim_arm`), then the session joins the kind's allocator."""
-    from stages.depth_merge import concurrent as CC
+    from stages.depth_merge import concurrent_sessions as CC
     arm = v.arm_of(kind, arm)
     if not getattr(ctx.args, "dry_run", False):
         ctx.evidence["relay_reclaim"] = reclaim_arm(v, kind, arm)
@@ -1306,7 +1317,7 @@ def launch_spec(v: Variant, authorization: type, kind: str, minutes: float = 0.0
     admission = v.custom[kind].host_admission if kind in v.custom else None
     launch = SE.Launch(
         host_admission=admission,
-        accounted_resources=((lambda: __import__("stages.depth_merge.concurrent", fromlist=["x"]).accounted_pods(
+        accounted_resources=((lambda: __import__("stages.depth_merge.concurrent_sessions", fromlist=["x"]).accounted_pods(
             v.concurrent[kind], v.arm_of(kind, arm))) if kind in v.concurrent and arm is not None else None),
         session_kind=v.session_kind, authorization=authorization, teacher_model=teacher[0],
         teacher_revision=teacher[1], kind=kind, local_assets=assets, disk_gb=disk_gb, relay_inputs=relay,
@@ -1325,11 +1336,11 @@ def launch_spec(v: Variant, authorization: type, kind: str, minutes: float = 0.0
 def completion(v: Variant, kind: str, arm: str | None, run_id: str, scr: Path, *, root: Path = REPO,
                lfs_sha=None) -> dict:
     """`_completion`; a concurrent kind's run then leaves the kind's allocator whatever the completion found or
-    raised (`concurrent.end`: its slot released only once the run created nothing or the provider confirms its pod
+    raised (`concurrent_sessions.end`: its slot released only once the run created nothing or the provider confirms its pod
     gone, and the relay shows it within its base)."""
     if kind not in v.concurrent or arm is None:
         return _completion(v, kind, arm, run_id, scr, root=root, lfs_sha=lfs_sha)
-    from stages.depth_merge import concurrent as CC
+    from stages.depth_merge import concurrent_sessions as CC
     try:
         return _completion(v, kind, arm, run_id, scr, root=root, lfs_sha=lfs_sha)
     finally:
@@ -1626,7 +1637,7 @@ def main(v: Variant, authorization: type, argv=None, *, description: str = "") -
                 raise SE.AuthorizationError(f"{g['_source']} names no cap for the {kind} kind")
             if x.hard_cap_usd > float(cap) + 1e-9:
                 raise SE.AuthorizationError(f"${x.hard_cap_usd} exceeds the {kind} cap ${cap}")
-            env_, pos_ = SE.envelope(st, g, REPO, kind), SE.live_position(REPO)
+            env_, pos_ = SE.envelope(st, g, REPO, kind), SE.live_position(REPO, expect_pods=expected_pods(v, kind, a_))
             #: the kind's own pre-issue checks, on THIS attempt: its arm, cap, resume, grant, envelope and position
             ready = (v.issue_checks[kind](a_, {"hard_cap_usd": x.hard_cap_usd, "resume": resume, "grant": g,
                                                "envelope": env_, "position": pos_})
@@ -1641,6 +1652,7 @@ def main(v: Variant, authorization: type, argv=None, *, description: str = "") -
                          pos=pos_)
             path = SE.issue(st, x.run_id, expected_usd=x.expected_usd, hard_cap_usd=x.hard_cap_usd, dry_run=x.dry_run,
                             out=Path(x.out) if x.out else None, note=x.note, kind=kind,
+                            expect_pods=expected_pods(v, kind, a_),
                             conditions={**kind_conditions(v, kind, arm=a_), "resume_from": resume or "",
                                         **({"attempt_terms": json.dumps(at, sort_keys=True, allow_nan=False)}
                                            if at is not None else {})})

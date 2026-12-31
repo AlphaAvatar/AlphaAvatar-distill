@@ -530,11 +530,14 @@ def provider_snapshot() -> dict:
                                  "an unknown position funds nothing") from exc
 
 
-def live_position(root: Path = REPO_ROOT, *, snapshot: dict | None = None) -> dict:
-    """`project_position.position` on the provider now (fail closed; module docstring)."""
+def live_position(root: Path = REPO_ROOT, *, snapshot: dict | None = None, expect_pods: tuple = ()) -> dict:
+    """`project_position.position` on the provider now (fail closed; module docstring). ``expect_pods``: pods the
+    caller expects live beside its own -- a concurrent kind's other ACTIVE sessions' pods (`Launch.
+    accounted_resources`), whose caps and reserves that kind's own gate holds against this remainder; any other
+    live or unposted pod still refuses."""
     from shared import project_position as PP
     snap = snapshot if snapshot is not None else provider_snapshot()
-    pos = PP.position(Path(root), snapshot=snap)
+    pos = PP.position(Path(root), snapshot=snap, expect_pods=tuple(expect_pods))
     keep = ("fetched_utc", "provider_billed_usd", "committed_usd", "project_cap_usd", "project_remaining_usd",
             "account_pods", "account_volumes", "balance_usd", "spend_per_hour", "rule")
     return {**{k: pos.get(k) for k in keep}, "unposted_sessions": len(pos["unposted_sessions"]),
@@ -562,7 +565,7 @@ def funding_problems(hard_cap_usd: float, g: dict, env: dict, pos: dict) -> list
 
 def issue(study: Study, run_id: str, *, expected_usd: float, hard_cap_usd: float, root: Path = REPO_ROOT,
           snapshot: dict | None = None, dry_run: bool = False, out: Path | None = None, note: str = "",
-          kind: str | None = None, conditions: dict | None = None) -> Path:
+          kind: str | None = None, conditions: dict | None = None, expect_pods: tuple = ()) -> Path:
     """Write the one-use authorization for `run_id` after every funding check (module docstring).
     A dry run reads the proposal, writes to `out` only (never the run directory) and marks the artifact.
     ``kind`` names the session kind (a formal study's; an engineering study has one); ``conditions``
@@ -576,7 +579,7 @@ def issue(study: Study, run_id: str, *, expected_usd: float, hard_cap_usd: float
     if g.get("study_identity_sha256") not in (None, ident):
         raise AuthorizationError(f"the grant names study identity {g['study_identity_sha256'][:12]}, not {ident[:12]}")
     env = envelope(study, g, root, kind)
-    pos = live_position(root, snapshot=snapshot)
+    pos = live_position(root, snapshot=snapshot, expect_pods=expect_pods)
     bad = funding_problems(hard_cap_usd, g, env, pos)
     if bad:
         raise AuthorizationError(f"{study.key} at ${hard_cap_usd} is not fundable: {bad}")
@@ -655,7 +658,7 @@ class Launch:
     #: with a ``status``; the record joins the outcome as ``study_completion``. A failure is recorded, never raised.
     completion_check: Callable[[str, Path], dict] | None = None
     #: provider resources the account may hold beside this session's pod and the recorded volumes: () by default; a
-    #: concurrent kind's other ACTIVE sessions' pods (`depth_merge.concurrent.accounted_pods`), read when the runner
+    #: concurrent kind's other ACTIVE sessions' pods (`depth_merge.concurrent_sessions.accounted_pods`), read when the runner
     #: checks the account before its create
     accounted_resources: Callable[[], tuple] | None = None
 
@@ -811,7 +814,8 @@ def prechecks(study: Study, launch: Launch, root: Path = REPO_ROOT) -> tuple:
             g = grant(study, root, dry_run=getattr(ctx.args, "dry_run", False), kind=launch.kind,
                       arm=(ctx.auth.stage_conditions or {}).get("arm") or None)
             env = envelope(study, g, root, launch.kind)
-            pos = live_position(root, snapshot=snapshot)
+            pos = live_position(root, snapshot=snapshot, expect_pods=tuple(
+                launch.accounted_resources() if launch.accounted_resources is not None else ()))
         except AuthorizationError as exc:
             return False, str(exc)
         ctx.evidence["live_position"] = pos

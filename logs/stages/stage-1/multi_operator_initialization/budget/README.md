@@ -10,6 +10,7 @@ This experiment's money and permission records (`logs/stages/stage-1/multi_opera
 * [`approvals/moi_prep_grant.supplement_attempt2.json`](approvals/moi_prep_grant.supplement_attempt2.json) — granted; project cap $1585.0
 * [`approvals/moi_prep_grant.supplement_attempt3.json`](approvals/moi_prep_grant.supplement_attempt3.json) — granted; project cap $1585.0
 * [`approvals/moi_r2_prep_grant.json`](approvals/moi_r2_prep_grant.json) — granted; kinds closed: moi_r2_prep; project cap $1635.0
+* [`approvals/moi_r2_train_grant.json`](approvals/moi_r2_train_grant.json) — granted; project cap $1705.0
 * [`approvals/moi_recal_grant.json`](approvals/moi_recal_grant.json) — granted; kinds closed: moi_recal; project cap $1635.0
 * [`approvals/moi_robust_train_grant.json`](approvals/moi_robust_train_grant.json) — granted; kinds closed: moi_robust_train; project cap $1635.0
 * [`approvals/moi_train_grant.json`](approvals/moi_train_grant.json) — granted; kinds closed: moi_train; project cap $1635.0
@@ -20,7 +21,7 @@ This experiment's money and permission records (`logs/stages/stage-1/multi_opera
 * [`provider/runpod_billing_v2_2026-12-30T1330Z.json`](provider/runpod_billing_v2_2026-12-30T1330Z.json) — account-wide snapshot fetched 2026-12-30T13:30:44+00:00: every pod and volume of the account in its window; held here because this experiment fetched or settled it; rows of other experiments' pods are theirs (`logs/budget.md`)
 * [`provider/runpod_billing_v2_2026-12-31T0926Z.json`](provider/runpod_billing_v2_2026-12-31T0926Z.json) — account-wide snapshot fetched 2026-12-31T09:26:22+00:00: every pod and volume of the account in its window; held here because this experiment fetched or settled it; rows of other experiments' pods are theirs (`logs/budget.md`)
 
-* [`decisions.md`](decisions.md) — decision records: 19 entries, 2026-12-27 .. 2026-12-31
+* [`decisions.md`](decisions.md) — decision records: 20 entries, 2026-12-27 .. 2026-12-31
 
 ## Runs: each cost is its own closeout
 
@@ -31,6 +32,12 @@ This experiment's money and permission records (`logs/stages/stage-1/multi_opera
 | [`moi_prep_20261228_110428`](../runs/moi_prep_20261228_110428/closeout/outcome.json) | $0.3912 | COMPLETE |
 | [`moi_r2_prep_20261231_074559`](../runs/moi_r2_prep_20261231_074559/closeout/outcome.json) | $0.3457 | INCOMPLETE |
 | [`moi_r2_prep_20261231_081716`](../runs/moi_r2_prep_20261231_081716/closeout/outcome.json) | $1.2019 | COMPLETE |
+| [`moi_r2_train_20261231_124149`](../runs/moi_r2_train_20261231_124149/closeout/outcome.json) | $0.0 | INCOMPLETE |
+| [`moi_r2_train_20261231_124244`](../runs/moi_r2_train_20261231_124244/closeout/outcome.json) | $0.0 | INCOMPLETE |
+| [`moi_r2_train_20261231_124344`](../runs/moi_r2_train_20261231_124344/closeout/outcome.json) | $0.0 | INCOMPLETE |
+| [`moi_r2_train_20261231_130559`](../runs/moi_r2_train_20261231_130559/closeout/outcome.json) | $0.4269 | INCOMPLETE |
+| [`moi_r2_train_20261231_130651`](../runs/moi_r2_train_20261231_130651/closeout/outcome.json) | $0.1386 | INCOMPLETE |
+| [`moi_r2_train_20261231_130753`](../runs/moi_r2_train_20261231_130753/closeout/outcome.json) | $0.0 | INCOMPLETE |
 | [`moi_recal_20261229_201109`](../runs/moi_recal_20261229_201109/closeout/outcome.json) | $0.329 | COMPLETE |
 | [`moi_robust_train_20261229_232138`](../runs/moi_robust_train_20261229_232138/closeout/outcome.json) | $23.2307 | COMPLETE |
 | [`moi_train_20261228_135952`](../runs/moi_train_20261228_135952/closeout/outcome.json) | $0.6661 | INCOMPLETE |

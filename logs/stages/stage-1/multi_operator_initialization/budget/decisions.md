@@ -720,3 +720,12 @@
   `finally` (a completion that raises no longer skips it), the slot is released only once the pod is known gone (an
   unconfirmed teardown keeps it and keeps the artifact open), and "ended" is the closeout's `outcome.json`, which
   every launch writes. Each candidate re-issued under the fixed harness.
+- First launches (session commit d5b83b8a), all three FAILED and repaired at $0 (diagnoses in each run's
+  `closeout/diagnosis.md`): W16 `moi_r2_train_20261231_130651` ($0.1386) and W24 `moi_r2_train_20261231_130559`
+  ($0.4269, a first host with no endpoint, then the same failure) died one second into the driver: the new launcher
+  module `depth_merge/concurrent.py` shadowed the standard library's `concurrent` from the driver's directory; renamed
+  `concurrent_sessions.py`, and a repository test now refuses any script module named like a standard-library module.
+  D24 `moi_r2_train_20261231_130753` aborted at $0 before any create: the position refused W16's live, unposted pod;
+  the concurrent kind's position reads now expect the other active sessions' pods (`live_position(expect_pods=)`,
+  `session.expected_pods`), any other pod still refuses. Nothing trained and nothing written to the relay; each
+  candidate re-issued inside its cumulative cap (W24 $28.7668 - $0.4269, W16 $25.8723 - $0.1386, D24 the whole cap).

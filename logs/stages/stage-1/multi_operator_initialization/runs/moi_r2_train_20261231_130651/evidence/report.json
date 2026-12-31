@@ -1,0 +1,43 @@
+{
+ "schema": "aadistill.dmr1.train_units/v1",
+ "started_utc": "2026-12-31T13:16:24Z",
+ "attempt": "moi_r2_train_20261231_130651",
+ "units": {},
+ "vllm_plugin_on_pythonpath": false,
+ "authorization": "stage1.multi_operator_initialization.moi_r2_train_20261231_130651",
+ "authorized_plan": {
+  "problems": [],
+  "plan": "/workspace/aad/logs/stages/stage-1/multi_operator_initialization/plans/training_plan_moi_r2_ffn2560_q16.json",
+  "arm": "moi_r2_ffn2560_q16"
+ },
+ "plan": "/workspace/aad/logs/stages/stage-1/multi_operator_initialization/plans/training_plan_moi_r2_ffn2560_q16.json",
+ "plan_sha256": "4ad46a0a226914dfa65f155cb8d9b075f39d5103243c7f1315527b6bd5d1c7af",
+ "arm": "moi_r2_ffn2560_q16",
+ "prefix_root": "durable/stage1_multi_operator_initialization_r2",
+ "durability": {
+  "listing_attempts": 5,
+  "listing_wait_seconds": 60,
+  "listing_timeout_seconds": 600,
+  "handoff_attempts": 4,
+  "handoff_wait_seconds": 120,
+  "upload_floor_bytes_per_second": 120000000.0,
+  "download_floor_bytes_per_second": 2600000.0,
+  "transfer_margin": 1.25,
+  "closeout_reserve_seconds": 1800,
+  "memory_probe_steps": 4,
+  "basis": "TPI1's 20 save points and finals: uploads 121-161 MB/s; verifying downloads 128-386 MB/s, with an episode of 2.6-4.6 MB/s on the private-repo download path (2026-11-17/18). A 2B save point is 20.9-22.6 GB, so a floor-rate verify takes up to 2.4 h: copies get their time from their bytes, and a session stops training early enough to secure its last save point and the final before its hard deadline",
+  "rules": [
+   "an unreadable relay listing is retried and never read as empty: a unit goes back to step 0 only when a listing that WAS read holds no save point (train_driver.restore_savepoint)",
+   "weights uploaded and verified are never sent again: only their record's publication (the handoff) is retried (SavepointMirror.mirror_once, hand_off_with_retries)",
+   "a save point is retired only after the next one hands off; save points only after the final hands off"
+  ],
+  "final_room_wait_s": 9425.0
+ },
+ "recurrent": false,
+ "error": {
+  "error": "ModuleNotFoundError(\"No module named 'concurrent.futures'; 'concurrent' is not a package\")",
+  "traceback": "Traceback (most recent call last):\n  File \"/workspace/aad/scripts/stages/stage-1/depth_merge/train_driver.py\", line 424, in main\n    snap = Path(local_snapshot(t[\"model_id\"], t[\"revision\"]))\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/aad/scripts/shared/pod/teacher_cache.py\", line 19, in local_snapshot\n    from huggingface_hub import snapshot_download\n  File \"/opt/train/lib/python3.12/site-packages/huggingface_hub/__init__.py\", line 1206, in __getattr__\n    submod = importlib.import_module(submod_path)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/importlib/__init__.py\", line 90, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/train/lib/python3.12/site-packages/huggingface_hub/_snapshot_download.py\", line 6, in <module>\n    from tqdm.auto import tqdm as base_tqdm\n  File \"/opt/train/lib/python3.12/site-packages/tqdm/auto.py\", line 23, in <module>\n    from .asyncio import tqdm as asyncio_tqdm\n  File \"/opt/train/lib/python3.12/site-packages/tqdm/asyncio.py\", line 10, in <module>\n    import asyncio\n  File \"/usr/lib/python3.12/asyncio/__init__.py\", line 8, in <module>\n    from .base_events import *\n  File \"/usr/lib/python3.12/asyncio/base_events.py\", line 18, in <module>\n    import concurrent.futures\nModuleNotFoundError: No module named 'concurrent.futures'; 'concurrent' is not a package\n"
+ },
+ "finished_utc": "2026-12-31T13:16:25Z",
+ "terminal": "RUN_FAILED"
+}

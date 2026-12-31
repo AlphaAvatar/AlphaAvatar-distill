@@ -1271,7 +1271,7 @@ def test_the_concurrent_sessions_check_before_the_allocator_joins_and_only_for_t
 
 def test_one_session_per_candidate_each_its_own_directory_and_the_budget_net_of_the_others(tmp_path, monkeypatch):
     from shared.pod import relay_allocator as RA
-    from stages.depth_merge import concurrent as CC
+    from stages.depth_merge import concurrent_sessions as CC
     from stages.multi_operator_initialization import launch as L
     p = _allocator(tmp_path, monkeypatch)
     ck = CC.ConcurrentKind(max_pods=3, allocator=lambda: p, relay_prefix=L.r2_unit_prefix)
@@ -1289,7 +1289,7 @@ def test_one_session_per_candidate_each_its_own_directory_and_the_budget_net_of_
 
 def test_a_session_joins_with_its_limit_less_what_the_relay_holds_and_a_dry_run_joins_nothing(tmp_path, monkeypatch):
     from shared.pod import relay_allocator as RA
-    from stages.depth_merge import concurrent as CC
+    from stages.depth_merge import concurrent_sessions as CC
     from stages.multi_operator_initialization import launch as L
     p = _allocator(tmp_path, monkeypatch)
     ck = CC.ConcurrentKind(max_pods=3, allocator=lambda: p, relay_prefix=L.r2_unit_prefix)
@@ -1377,7 +1377,7 @@ def test_a_run_leaves_the_allocator_at_its_closeout_and_releases_the_slot_only_w
     deleted, ends and may release the slot; an unconfirmed teardown ends the run but keeps the slot and its artifact
     open (its pod may still upload)."""
     from shared.pod import relay_allocator as RA
-    from stages.depth_merge import concurrent as CC
+    from stages.depth_merge import concurrent_sessions as CC
     from stages.multi_operator_initialization import launch as L
     p = _allocator(tmp_path, monkeypatch)
     ck = CC.ConcurrentKind(max_pods=3, allocator=lambda: p, relay_prefix=L.r2_unit_prefix)
@@ -1414,7 +1414,7 @@ def test_a_run_leaves_the_allocator_at_its_closeout_and_releases_the_slot_only_w
 
 
 def test_the_closeout_leaves_the_allocator_even_when_the_completion_raises(monkeypatch, tmp_path):
-    from stages.depth_merge import concurrent as CC
+    from stages.depth_merge import concurrent_sessions as CC
     from stages.depth_merge import session as S
     from stages.multi_operator_initialization import launch as L
     left = []
@@ -1423,3 +1423,25 @@ def test_the_closeout_leaves_the_allocator_even_when_the_completion_raises(monke
     with pytest.raises(FileNotFoundError):
         S.completion(L.VARIANT, L.R2TRAIN, W24, "moi_r2_train_20270101_000003", tmp_path)
     assert left == [(W24, "moi_r2_train_20270101_000003")]
+
+
+def test_the_live_position_expects_only_the_other_active_sessions_pods(tmp_path, monkeypatch):
+    """D24's first launch (2026-12-31) stopped at $0: the position refused W16's live, unposted pod. A concurrent
+    kind's reads now expect the other active sessions' pods (their caps held by the kind's own gate); any other pod
+    still refuses, and every other kind expects none."""
+    from shared import project_position as PP
+    from shared import study_engineering as SE
+    from stages.depth_merge import concurrent_sessions as CC
+    from stages.depth_merge import session as S
+    from stages.multi_operator_initialization import launch as L
+    seen = []
+    monkeypatch.setattr(PP, "position", lambda root, *, snapshot, expect_pods=(): seen.append(expect_pods) or {
+        "unposted_sessions": [], "campaign_subruns": {"unposted": []}})
+    SE.live_position(tmp_path, snapshot={}, expect_pods=("podw16",))
+    assert seen[-1] == ("podw16",)
+    monkeypatch.setattr(CC, "accounted_pods", lambda ck, arm: ("podw16",) if arm != W16 else ())
+    assert S.expected_pods(L.VARIANT, L.R2TRAIN, D24) == ("podw16",)
+    assert S.expected_pods(L.VARIANT, L.R2PREP, None) == () and S.expected_pods(L.VARIANT, L.R2TRAIN, None) == ()
+    import inspect
+    assert "expect_pods=expected_pods(v, kind, a_)" in inspect.getsource(S.main)
+    assert "launch.accounted_resources()" in inspect.getsource(SE.session_spec)

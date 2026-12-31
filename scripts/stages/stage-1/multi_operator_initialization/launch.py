@@ -608,7 +608,7 @@ def r2_open_artifacts(root: Path = REPO) -> dict[str, dict]:
     is recorded with its pod known gone (created nothing, or the provider confirms it deleted); an unconfirmed teardown
     keeps it open (an unknown resource state funds nothing). Each holds its cap and reserve against the live remainder
     until then."""
-    from stages.depth_merge import concurrent as CC
+    from stages.depth_merge import concurrent_sessions as CC
     out = {}
     runs = Path(root) / C.rel(C.LOGS) / "runs"
     for d in sorted(runs.glob(f"{R2TRAIN}_*")) if runs.is_dir() else []:
@@ -623,9 +623,9 @@ def r2_open_artifacts(root: Path = REPO) -> dict[str, dict]:
 
 
 def r2_allowed_pods(arm: str) -> tuple:
-    """The pods of the other candidates' active sessions (`depth_merge.concurrent.accounted_pods`); none without an
+    """The pods of the other candidates' active sessions (`depth_merge.concurrent_sessions.accounted_pods`); none without an
     allocator."""
-    from stages.depth_merge import concurrent as CC
+    from stages.depth_merge import concurrent_sessions as CC
     try:
         return CC.accounted_pods(VARIANT.concurrent[R2TRAIN], arm)
     except (OSError, ValueError, KeyError):
@@ -769,7 +769,7 @@ def r2_final_room_wait_s(root: Path = REPO) -> float:
 
 
 def _r2_concurrent():
-    from stages.depth_merge.concurrent import ConcurrentKind
+    from stages.depth_merge.concurrent_sessions import ConcurrentKind
     return ConcurrentKind(max_pods=3, allocator=r2_allocator_path, relay_prefix=r2_unit_prefix, reserve_usd=1.0,
                           final_room_wait_s=r2_final_room_wait_s)
 

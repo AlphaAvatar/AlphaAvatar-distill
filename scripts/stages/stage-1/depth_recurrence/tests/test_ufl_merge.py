@@ -800,7 +800,7 @@ def final_world(tmp_path, monkeypatch):
     monkeypatch.setattr(RL, "reserve_bytes", lambda: 0)
     monkeypatch.setattr(R, "get", get)
     monkeypatch.setattr(R, "run_online", run_online)
-    monkeypatch.setattr(SE, "live_position", lambda repo: {"account_pods": []})
+    monkeypatch.setattr(SE, "live_position", lambda repo, **k: {"account_pods": []})
     objects = {"ufl_merge_final": RL.ufl_merge("final", PRODUCER)}
     assert set(RL.fetch(objects)) == {"ufl_merge_final"}                  #: the backup needs no evaluation
     ret = json.loads((root / objects["ufl_merge_final"]["retention"]).read_text())

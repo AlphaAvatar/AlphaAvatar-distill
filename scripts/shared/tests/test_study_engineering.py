@@ -46,7 +46,7 @@ def _proposal(root: Path, study: SE.Study, **over) -> dict:
 @pytest.fixture
 def live(monkeypatch):
     state = dict(POS)
-    monkeypatch.setattr(SE, "live_position", lambda root=None, snapshot=None: dict(state))
+    monkeypatch.setattr(SE, "live_position", lambda root=None, snapshot=None, expect_pods=(): dict(state))
     return state
 
 

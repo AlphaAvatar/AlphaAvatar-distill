@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-18 (UTC), twice in U-FL-Merge's first build; a third time 2026-12-26 (MOS's first diagnostic); a
   fourth and a fifth 2026-12-28 (MOI's first two prep attempts); a sixth 2026-12-28 (MOI's first pair
-  training attempt)
+  training attempt); a seventh 2026-12-31 (MOI round 2's first concurrent trainings)
 - **Status:** repaired (`ufl_merge_build.main` creates `--work`; `ufl_merge.py`'s `__main__` runs the package
   module's `main`; `prep_driver.main` fills the adapter registry), each with a regression test and a mutation that
   reproduces the real failure
@@ -23,7 +23,13 @@
   6. `moi_train_20261228_135952`: the Q24 + MOS arm's training driver picked the authorization's loader by its ARM
      (MOS) before reading the kind; MOS's loader refused `moi_train` 5 s in, and the pair aborted
      (`logs/stages/stage-1/multi_operator_initialization/budget/decisions.md`).
-- **Applies to:** every new pod driver and every dev-box CLI that computes or compares an identity.
+  7. `moi_r2_train_20261231_130651` (W16) and `moi_r2_train_20261231_130559` (W24): a new LAUNCHER module,
+     `depth_merge/concurrent.py`, sat in the training driver's directory; the driver runs as a script, so that
+     directory is `sys.path[0]`, and `import concurrent.futures` (asyncio, through huggingface_hub's tqdm) loaded it:
+     "No module named 'concurrent.futures'; 'concurrent' is not a package", one second into the driver
+     (`runs/moi_r2_train_20261231_130651/` secured `report.json`). Renamed `concurrent_sessions.py`.
+- **Applies to:** every new pod driver and every dev-box CLI that computes or compares an identity; every new module
+  in a directory a driver runs from.
 - **Cost:**
   1. $0.9927 and one attempt. Nothing was lost: the statistics, every pair and the takeover were reused, and
      attempt 2 cost $0.2247.
@@ -35,6 +41,9 @@
      ($0.1513).
   6. $0.6661 (18.1 min, 5 s after the driver started, after a 5 h wait for stock at $0); the kind's envelope then
      funded one more full window only at the provider's list price.
+
+  7. W16 $0.1386 (7.5 min, nothing trained); W24 its draws' setups (its closeout records the figure); D24's first
+     artifact consumed at $0 by an unrelated gate. Each candidate's next attempt stays inside its cumulative cap.
 
 ## What happened
 
@@ -80,6 +89,12 @@ checked the function the driver should call (`launcher_of(arm, kind)`), not the 
 loader up by the arm first and asked for the kind only after loading. A new session shape (an arm under a kind
 its own study does not have) reached a line that every earlier shape passed by coincidence.
 
+## Cause, the seventh time
+
+The new module was imported by every test as a package module (`stages.depth_merge.concurrent`), where its name is
+harmless; no test ran the training driver as the script it is after the file was added beside it. The rule was
+already known (2026-10-28, `teacher_modes/statistics.py`) and lived only in memory, with no check.
+
 ## Lesson
 
 A test of a new driver or CLI runs its entry point as the session invokes it: through `main`, on directories that
@@ -102,6 +117,9 @@ script it is when it computes an identity.
   pod (`read_authorization` and every gate after it run real).
 - Run the driver's `main` with fresh `--out` / `--work` paths to the end of each phase. A relay stand-in uses
   `scratch` and `dest` as `relay.put` / `get` / `verify` do.
+- No module under `scripts/` is named like a standard-library module: enforced by
+  `tests/docs/test_repository_structure.py::test_no_script_module_is_named_like_a_standard_library_module`
+  (2026-12-31). A rule that lives only in a note is not a check.
 - A CLI that computes, stamps or compares a code identity runs the package module (`__main__` delegates to the
   package's `main`), and a test runs it with `runpy.run_path(..., run_name="__main__")`.
 

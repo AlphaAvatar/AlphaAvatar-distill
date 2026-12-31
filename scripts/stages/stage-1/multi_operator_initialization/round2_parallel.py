@@ -201,7 +201,7 @@ def coordinate_round(root: Path = C.REPO) -> dict:
     from aadistill.infrastructure.remote import SSHTarget
     from shared import study_engineering as SE
     from shared.pod import relay_allocator as RA
-    from stages.depth_merge import concurrent as CC
+    from stages.depth_merge import concurrent_sessions as CC
     from stages.multi_operator_initialization import launch as L
     path = L.r2_allocator_path()
     doc = RA.load(path)
