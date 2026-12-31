@@ -1,0 +1,124 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.round2_coefficient/v1",
+ "status": "FROZEN",
+ "arm": "moi_r2_ffn1920_q24",
+ "run_id": "moi_r2_prep_20261231_081716",
+ "attempt_chain": [],
+ "frozen_utc": "2026-12-31T09:25:25Z",
+ "by": "the registered rules (round2.json :: objective), no discretion",
+ "excluded_terms": {
+  "ffn": [
+   2,
+   3,
+   4
+  ]
+ },
+ "weight": 1.4,
+ "lambda": {
+  "raw": 1.350566471597195,
+  "value": 1.4,
+  "rule": "round_2sf(0.25 / median_b rho_b) (robust_calibration.json :: lambda_rule)"
+ },
+ "rho": {
+  "source": "robust",
+  "per_batch": [
+   0.18797857283090824,
+   0.18223645213464887,
+   0.1932291619541518,
+   0.09785518430919125,
+   0.1440889280503559,
+   0.3688079447820066,
+   0.19328376731714764,
+   0.1816947287439253
+  ],
+  "median": 0.18510751248277857,
+  "min": 0.09785518430919125,
+  "max": 0.3688079447820066
+ },
+ "persistent": {
+  "attention": [],
+  "ffn": [
+   2,
+   3,
+   4
+  ]
+ },
+ "counts": {
+  "attention": {},
+  "ffn": {
+   "2": 5,
+   "3": 8,
+   "4": 6
+  }
+ },
+ "excluded_blocks": {
+  "ffn": [
+   {
+    "logical_position": 2,
+    "parameter_block": 2
+   },
+   {
+    "logical_position": 3,
+    "parameter_block": 3
+   },
+   {
+    "logical_position": 4,
+    "parameter_block": 4
+   }
+  ]
+ },
+ "retained_counts": {
+  "attention": 36,
+  "ffn": 33
+ },
+ "rule": {
+  "id": "persistent_upper_outliers/log1p_modified_z_v1",
+  "threshold": 3.5,
+  "min_samples": 5,
+  "min_batches": 5
+ },
+ "rule_sha256": "2f6777ea702a1601da1042564ffd6d568470bcbf9dc03ef6fdee4eeb852bb2ce",
+ "evidence": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_r2_prep_20261231_081716/store/out",
+ "records": {
+  "full": {
+   "moi_r2_ffn1920_q24/calibration/full/step_00000.json": "8e3c41d8f66a427fb34eff0dc960081a6fa4398adf0cc95e2c9d5441dabf093d",
+   "moi_r2_ffn1920_q24/calibration/full/step_01212.json": "2e177648e4e26c6b402a0440593d611fa5ca3bc50a5473770ea798f22b628cdd",
+   "moi_r2_ffn1920_q24/calibration/full/step_02425.json": "f1bd83642b29831366b718a92314e8803a4e57310cc915baee04fdae391fce94",
+   "moi_r2_ffn1920_q24/calibration/full/step_03637.json": "976076c4cb5e3b158c140c66ce55b66d14b7154d21406d00554dd6832e46d703",
+   "moi_r2_ffn1920_q24/calibration/full/step_04850.json": "24c08e404b28dc41ee47387359e4ea61cc3ed68af263148edd0976485475cf23",
+   "moi_r2_ffn1920_q24/calibration/full/step_06063.json": "a476ad17238a3353cf0e9226f2b0c82320acd20df6c28ed1bc96de426e0f13f4",
+   "moi_r2_ffn1920_q24/calibration/full/step_07275.json": "e2e1f70d5c72fd6a77bf9f39c3fc8afb95b38e3690bfa4322cdc6c742b709e9c",
+   "moi_r2_ffn1920_q24/calibration/full/step_08488.json": "64b6aab2c5a8814860feaf6e9b573a11d8d2491d6d00e2217a426e31ab8908b2"
+  },
+  "robust": {
+   "moi_r2_ffn1920_q24/calibration/robust/step_00000.json": "9078a61ca2e2a20b490327bf080b33a38871466b548f30e399c4cf97d86ec61b",
+   "moi_r2_ffn1920_q24/calibration/robust/step_01212.json": "d6e438244b7b16a1cff8fdb952291030b45372c892e305452caef124fbef469a",
+   "moi_r2_ffn1920_q24/calibration/robust/step_02425.json": "271811894bc60efe0e9dee303e8bec7f627ee38afbc53db151f9785277e3d401",
+   "moi_r2_ffn1920_q24/calibration/robust/step_03637.json": "19c181f2d86a51e3cae11ec872156d69f9449e0c8d106a3f73f532a8186b2d54",
+   "moi_r2_ffn1920_q24/calibration/robust/step_04850.json": "ddbd8b96c3f333a38477713a39510c36204a64a2d7f241a36be347c48040f54b",
+   "moi_r2_ffn1920_q24/calibration/robust/step_06063.json": "f089f9d25c9197324b9a366cf5ee094aee388b12fc2a1d92946a29fb51b58f7b",
+   "moi_r2_ffn1920_q24/calibration/robust/step_07275.json": "a4a9fd2ec248b8cc5a3f49ab2b2c1b3b3610706df3694befdfd29b9c478ddf0d",
+   "moi_r2_ffn1920_q24/calibration/robust/step_08488.json": "ae365c9853e5dd9569bb7b2381b7d7b8a9c4f159818768fda87aba3704fe5619"
+  }
+ },
+ "report_sha256": "d81752eee105d70921b81a44f8958a93a2aa390e6de6f4fb3d415142c83c8494",
+ "init_record": {
+  "path": "logs/stages/stage-1/multi_operator_initialization/inits/moi_r2_ffn1920_q24/init_record.json",
+  "sha256": "20e8b313417ffd85707101d1ff0fbf42a5f89d63486eeadaed84c9f11801cc79"
+ },
+ "bound": {
+  "design": {
+   "path": "configs/stages/stage-1/multi_operator_initialization/round2/design_moi_r2_ffn1920_q24.json",
+   "sha256_at_freeze": "9ee7ab96797ca72e27bd250db974c7fb73731662b2463eb50087abd3f22aa002"
+  },
+  "structure": {
+   "path": "logs/stages/stage-1/multi_operator_initialization/plans/round2/structure.json",
+   "sha256": "3c042d727579ec9a6054beb3e67092ca7515b87af532e306db6364635712052a"
+  },
+  "calibration_design": {
+   "path": "configs/stages/stage-1/multi_operator_initialization/robust_calibration.json",
+   "sha256": "aaa48b232de5538794e76843f18d4e08e205512e95c68a53b74350031d67db13"
+  }
+ },
+ "role": "the arm's training objective for all 9,701 steps: 0.25 CE + KD + weight x L_MOS^robust over the terms not excluded; the excluded terms diagnosed without gradient"
+}

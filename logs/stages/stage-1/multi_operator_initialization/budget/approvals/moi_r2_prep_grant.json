@@ -26,7 +26,21 @@
    "driver_minutes": 94.6,
    "expected_usd": 1.45,
    "per_session_hard_cap_usd": 2.8576,
-   "max_price_per_pod_hour": 1.11
+   "max_price_per_pod_hour": 1.11,
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2026-12-31T09:30:56Z",
+    "by": "the maintainer's 2026-12-31 review (moi_r2_prep $2.8576 per session and cumulative, $1.00 reserve): its scope, the three candidates' inits built, gated, durable and smoke-checked, their eight-batch full and robust MOS passes and their engineering steps, reached its terminal state; adopted, frozen and the formal plans derived at $0; closed by the existing rule (the unused allowance void, never an authorization of new work); recorded by the agent",
+    "record": "attempt 1 moi_r2_prep_20261231_074559 FAILED at W24's vLLM smoke check (its loading config declared Qwen3Model; repaired at $0), the three inits durable; attempt 2 moi_r2_prep_20261231_081716 COMPLETE (the same bytes rebuilt, nothing re-uploaded; every smoke, calibration and engineering step done); both pods deleted, the provider confirms them gone",
+    "spent_usd": 1.5476,
+    "by_run_usd": {
+     "moi_r2_prep_20261231_074559": 0.3457,
+     "moi_r2_prep_20261231_081716": 1.2019
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $1.3100 the $2.8576 cap left and the $1.00 reserve fund nothing, in this kind or any other",
+    "provider_settlement": "attempt 1 billed $0.3416 (posted) against $0.3457 recorded; attempt 2 posting ($0.1381 read 2026-12-31T09:26:24Z) against $1.2019 recorded; the position counts the larger per pod, once (runs/<run>/closeout/billing.json)"
+   }
   }
  },
  "need_usd": 3.8576,

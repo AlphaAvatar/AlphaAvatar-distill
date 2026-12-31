@@ -1,6 +1,6 @@
 {
  "schema": "aadistill.stage1.multi_operator_initialization.round2_quote/v2",
- "computed_utc": "2026-12-31T07:40:28Z",
+ "computed_utc": "2026-12-31T09:32:16Z",
  "price_bound_usd_per_hour": 1.11,
  "prep": {
   "kind": "moi_r2_prep",
@@ -78,6 +78,20 @@
   "source": {
    "prep": "logs/stages/stage-1/multi_operator_initialization/runs/moi_prep_20261228_110428/evidence/driver.status + runtime/session.json :: start",
    "robust": "logs/stages/stage-1/multi_operator_initialization/runs/moi_recal_20261229_201109/evidence/driver.status (INPUTS_FETCHED -> RECALIBRATION_DONE: the student's load and the eight robust batches)"
+  },
+  "done": {
+   "run_id": "moi_r2_prep_20261231_081716",
+   "attempts": {
+    "moi_r2_prep_20261231_074559": {
+     "terminal": "RUN_FAILED",
+     "gpu_usd": 0.3414
+    },
+    "moi_r2_prep_20261231_081716": {
+     "terminal": "ALL_DONE",
+     "gpu_usd": 1.1869
+    }
+   },
+   "rule": "the prep kind's sessions are spent: their recorded cost is in the live position's committed figure; nothing more is owed"
   }
  },
  "train": {
@@ -92,7 +106,7 @@
     "minutes": {
      "setup": 6.1,
      "setup_to_train_start": 0.62,
-     "training": 990.18,
+     "training": 1073.16,
      "final_durable": 1.3,
      "evaluation_thinking": 74.47,
      "evaluation_non_thinking": 9.82,
@@ -100,18 +114,32 @@
      "save_point_copy_max": 2.89,
      "final_copy": 0.95
     },
-    "expected_training_minutes": 990.18,
-    "rule_step_seconds": 6.1242,
-    "expected_step_seconds": 6.1242,
+    "expected_training_minutes": 1073.16,
+    "rule_step_seconds": 6.6374,
+    "expected_step_seconds": 6.6374,
     "bound_step_seconds": 7.0428,
     "recurrent": false,
-    "basis": "MEASURED: setup, setup-to-train-start without an engine check, both evaluations and the session end, the larger of Q24 + MOS's and the robust hybrid's single-arm sessions; DERIVED: the training (the structure's step: the rule's the largest reference prediction, the expected Q24 + MOS's reference) and the copies by bytes"
+    "measured_step": {
+     "engineering_typical_median_seconds": 6.255944013595581,
+     "engineering_worst_median_seconds": 8.92105770111084,
+     "round1_ratio_all_in_to_engineering": 1.061,
+     "round1": {
+      "training_all_in_seconds_per_step": 7.1341,
+      "engineering_typical_median_seconds": 6.724140524864197
+     },
+     "expected_all_in_seconds": 6.6374,
+     "peak_allocated_gib": 33.889,
+     "peak_reserved_gib": 37.16,
+     "source": "logs/stages/stage-1/multi_operator_initialization/results/moi_round2_calibration.json :: arms.moi_r2_ffn1920_q24.engineering (MEASURED on the candidate's untrained init); the ratio MEASURED in round 1 (a historical reference, applied, not re-measured)"
+    },
+    "step_basis": "MEASURED: the candidate's own engineering step x round 1's measured all-in ratio",
+    "basis": "MEASURED: setup, setup-to-train-start without an engine check, both evaluations and the session end, the larger of Q24 + MOS's and the robust hybrid's single-arm sessions; MEASURED: the training step, the candidate's own engineering step (its untrained init, its lambda and set) x round 1's measured all-in / engineering ratio (a historical reference); DERIVED: the copies by bytes"
    },
    "parts_minutes_expected": {
     "setup": 6.1,
     "setup_to_train_start": 0.62,
     "init_fetch_assumed": 5.0,
-    "training_expected": 990.18,
+    "training_expected": 1073.16,
     "final_copy_and_durable": 2.25,
     "evaluation_thinking": 74.47,
     "evaluation_non_thinking": 9.82,
@@ -130,7 +158,7 @@
     "closeout_minutes": 10.0,
     "training": {
      "total_steps": 9701,
-     "step_seconds_expected": 6.1242,
+     "step_seconds_expected": 6.6374,
      "monitor_steps": [],
      "monitor_node_seconds": 0.0
     },
@@ -139,7 +167,7 @@
      "robust_hybrid_session": "moi_robust_train_20261229_232138",
      "scaled_to": "moi_r2_ffn1920_q24"
     },
-    "basis": "measured: Q24 + MOS's and the robust hybrid's single-arm L40S sessions (setup-to-train-start, both evaluations, the final's copy, the larger per part); the training the structure's derived step (the largest reference prediction); assumed: 30 min for the init's fetch, 10 min closeout",
+    "basis": "measured: Q24 + MOS's and the robust hybrid's single-arm L40S sessions (setup-to-train-start, both evaluations, the final's copy, the larger per part); the training the candidate's measured engineering step x round 1's measured all-in ratio; assumed: 30 min for the init's fetch, 10 min closeout",
     "price_usd_per_hour": 1.11,
     "setup_to_train_start_minutes_measured": 0.62
    },
@@ -150,28 +178,28 @@
      "final_copies_minutes": 1.9,
      "post_training_minutes": 138.3
     },
-    "training_need_minutes": 990.18,
-    "training_window_minutes": 1138.7,
-    "driver_minutes": 1307.9,
-    "unit_deadline_hours": 18.98
+    "training_need_minutes": 1073.16,
+    "training_window_minutes": 1234.1,
+    "driver_minutes": 1403.3,
+    "unit_deadline_hours": 20.57
    },
-   "driver_minutes": 1307.9,
-   "expected_minutes_billed": 1098.6,
-   "expected_hours": 18.31,
-   "expected_usd": 20.7,
+   "driver_minutes": 1403.3,
+   "expected_minutes_billed": 1181.6,
+   "expected_hours": 19.69,
+   "expected_usd": 22.26,
    "cap": {
-    "hard_terminate_minutes": 1425.3,
+    "hard_terminate_minutes": 1525.5,
     "disk_gb": 150,
-    "billable_minutes": 1426.545,
+    "billable_minutes": 1526.715,
     "price_per_hour": 1.11,
     "container_disk_gb": 150,
-    "gpu_usd": 26.3911,
-    "disk_usd": 0.4882,
-    "all_in_usd": 26.8793
+    "gpu_usd": 28.2442,
+    "disk_usd": 0.5225,
+    "all_in_usd": 28.7668
    },
-   "bound_hours": 23.75,
+   "bound_hours": 25.42,
    "labels": {
-    "measured": "MEASURED: setup, setup-to-train-start without an engine check, both evaluations and the session end, the larger of Q24 + MOS's and the robust hybrid's single-arm sessions; DERIVED: the training (the structure's step: the rule's the largest reference prediction, the expected Q24 + MOS's reference) and the copies by bytes",
+    "measured": "MEASURED: setup, setup-to-train-start without an engine check, both evaluations and the session end, the larger of Q24 + MOS's and the robust hybrid's single-arm sessions; MEASURED: the training step, the candidate's own engineering step (its untrained init, its lambda and set) x round 1's measured all-in / engineering ratio (a historical reference); DERIVED: the copies by bytes",
     "assumed": [
      "5 min for the init's fetch in the expected time (30 min inside the rule's bound)",
      "a ~1.66B candidate's evaluations take no longer than the larger measured ~2B one's (the same protocol; degeneration stops may differ)",
@@ -190,7 +218,7 @@
     "minutes": {
      "setup": 6.1,
      "setup_to_train_start": 0.62,
-     "training": 906.06,
+     "training": 945.88,
      "final_durable": 1.3,
      "evaluation_thinking": 74.47,
      "evaluation_non_thinking": 9.82,
@@ -198,18 +226,32 @@
      "save_point_copy_max": 2.86,
      "final_copy": 0.94
     },
-    "expected_training_minutes": 906.06,
-    "rule_step_seconds": 5.6039,
-    "expected_step_seconds": 5.6039,
+    "expected_training_minutes": 945.88,
+    "rule_step_seconds": 5.8502,
+    "expected_step_seconds": 5.8502,
     "bound_step_seconds": 6.4445,
     "recurrent": false,
-    "basis": "MEASURED: setup, setup-to-train-start without an engine check, both evaluations and the session end, the larger of Q24 + MOS's and the robust hybrid's single-arm sessions; DERIVED: the training (the structure's step: the rule's the largest reference prediction, the expected Q24 + MOS's reference) and the copies by bytes"
+    "measured_step": {
+     "engineering_typical_median_seconds": 5.5139641761779785,
+     "engineering_worst_median_seconds": 8.141712665557861,
+     "round1_ratio_all_in_to_engineering": 1.061,
+     "round1": {
+      "training_all_in_seconds_per_step": 7.1341,
+      "engineering_typical_median_seconds": 6.724140524864197
+     },
+     "expected_all_in_seconds": 5.8502,
+     "peak_allocated_gib": 33.782,
+     "peak_reserved_gib": 37.199,
+     "source": "logs/stages/stage-1/multi_operator_initialization/results/moi_round2_calibration.json :: arms.moi_r2_ffn2560_q16.engineering (MEASURED on the candidate's untrained init); the ratio MEASURED in round 1 (a historical reference, applied, not re-measured)"
+    },
+    "step_basis": "MEASURED: the candidate's own engineering step x round 1's measured all-in ratio",
+    "basis": "MEASURED: setup, setup-to-train-start without an engine check, both evaluations and the session end, the larger of Q24 + MOS's and the robust hybrid's single-arm sessions; MEASURED: the training step, the candidate's own engineering step (its untrained init, its lambda and set) x round 1's measured all-in / engineering ratio (a historical reference); DERIVED: the copies by bytes"
    },
    "parts_minutes_expected": {
     "setup": 6.1,
     "setup_to_train_start": 0.62,
     "init_fetch_assumed": 5.0,
-    "training_expected": 906.06,
+    "training_expected": 945.88,
     "final_copy_and_durable": 2.24,
     "evaluation_thinking": 74.47,
     "evaluation_non_thinking": 9.82,
@@ -228,7 +270,7 @@
     "closeout_minutes": 10.0,
     "training": {
      "total_steps": 9701,
-     "step_seconds_expected": 5.6039,
+     "step_seconds_expected": 5.8502,
      "monitor_steps": [],
      "monitor_node_seconds": 0.0
     },
@@ -237,7 +279,7 @@
      "robust_hybrid_session": "moi_robust_train_20261229_232138",
      "scaled_to": "moi_r2_ffn2560_q16"
     },
-    "basis": "measured: Q24 + MOS's and the robust hybrid's single-arm L40S sessions (setup-to-train-start, both evaluations, the final's copy, the larger per part); the training the structure's derived step (the largest reference prediction); assumed: 30 min for the init's fetch, 10 min closeout",
+    "basis": "measured: Q24 + MOS's and the robust hybrid's single-arm L40S sessions (setup-to-train-start, both evaluations, the final's copy, the larger per part); the training the candidate's measured engineering step x round 1's measured all-in ratio; assumed: 30 min for the init's fetch, 10 min closeout",
     "price_usd_per_hour": 1.11,
     "setup_to_train_start_minutes_measured": 0.62
    },
@@ -248,28 +290,28 @@
      "final_copies_minutes": 1.88,
      "post_training_minutes": 138.3
     },
-    "training_need_minutes": 906.06,
-    "training_window_minutes": 1042.0,
-    "driver_minutes": 1211.2,
-    "unit_deadline_hours": 17.37
+    "training_need_minutes": 945.88,
+    "training_window_minutes": 1087.8,
+    "driver_minutes": 1257.0,
+    "unit_deadline_hours": 18.13
    },
-   "driver_minutes": 1211.2,
-   "expected_minutes_billed": 1014.4,
-   "expected_hours": 16.91,
-   "expected_usd": 19.11,
+   "driver_minutes": 1257.0,
+   "expected_minutes_billed": 1054.3,
+   "expected_hours": 17.57,
+   "expected_usd": 19.87,
    "cap": {
-    "hard_terminate_minutes": 1323.8,
+    "hard_terminate_minutes": 1371.9,
     "disk_gb": 150,
-    "billable_minutes": 1325.01,
+    "billable_minutes": 1373.1,
     "price_per_hour": 1.11,
     "container_disk_gb": 150,
-    "gpu_usd": 24.5127,
-    "disk_usd": 0.4535,
-    "all_in_usd": 24.9662
+    "gpu_usd": 25.4024,
+    "disk_usd": 0.4699,
+    "all_in_usd": 25.8723
    },
-   "bound_hours": 22.06,
+   "bound_hours": 22.86,
    "labels": {
-    "measured": "MEASURED: setup, setup-to-train-start without an engine check, both evaluations and the session end, the larger of Q24 + MOS's and the robust hybrid's single-arm sessions; DERIVED: the training (the structure's step: the rule's the largest reference prediction, the expected Q24 + MOS's reference) and the copies by bytes",
+    "measured": "MEASURED: setup, setup-to-train-start without an engine check, both evaluations and the session end, the larger of Q24 + MOS's and the robust hybrid's single-arm sessions; MEASURED: the training step, the candidate's own engineering step (its untrained init, its lambda and set) x round 1's measured all-in / engineering ratio (a historical reference); DERIVED: the copies by bytes",
     "assumed": [
      "5 min for the init's fetch in the expected time (30 min inside the rule's bound)",
      "a ~1.66B candidate's evaluations take no longer than the larger measured ~2B one's (the same protocol; degeneration stops may differ)",
@@ -288,7 +330,7 @@
     "minutes": {
      "setup": 6.1,
      "setup_to_train_start": 6.12,
-     "training": 1085.04,
+     "training": 1113.51,
      "final_durable": 1.3,
      "evaluation_thinking": 74.47,
      "evaluation_non_thinking": 9.82,
@@ -296,18 +338,32 @@
      "save_point_copy_max": 2.87,
      "final_copy": 0.94
     },
-    "expected_training_minutes": 1085.04,
-    "rule_step_seconds": 6.7109,
-    "expected_step_seconds": 6.7109,
+    "expected_training_minutes": 1113.51,
+    "rule_step_seconds": 6.887,
+    "expected_step_seconds": 6.887,
     "bound_step_seconds": 7.7175,
     "recurrent": true,
-    "basis": "MEASURED: setup, setup-to-train-start with the engine check (the robust hybrid's), both evaluations and the session end, the larger of Q24 + MOS's and the robust hybrid's single-arm sessions; DERIVED: the training (the structure's step: the rule's the largest reference prediction, the expected Q24 + MOS's reference) and the copies by bytes"
+    "measured_step": {
+     "engineering_typical_median_seconds": 6.491242051124573,
+     "engineering_worst_median_seconds": 9.080594539642334,
+     "round1_ratio_all_in_to_engineering": 1.061,
+     "round1": {
+      "training_all_in_seconds_per_step": 7.1341,
+      "engineering_typical_median_seconds": 6.724140524864197
+     },
+     "expected_all_in_seconds": 6.887,
+     "peak_allocated_gib": 33.836,
+     "peak_reserved_gib": 38.777,
+     "source": "logs/stages/stage-1/multi_operator_initialization/results/moi_round2_calibration.json :: arms.moi_r2_ffn3200_q24_u28.engineering (MEASURED on the candidate's untrained init); the ratio MEASURED in round 1 (a historical reference, applied, not re-measured)"
+    },
+    "step_basis": "MEASURED: the candidate's own engineering step x round 1's measured all-in ratio",
+    "basis": "MEASURED: setup, setup-to-train-start with the engine check (the robust hybrid's), both evaluations and the session end, the larger of Q24 + MOS's and the robust hybrid's single-arm sessions; MEASURED: the training step, the candidate's own engineering step (its untrained init, its lambda and set) x round 1's measured all-in / engineering ratio (a historical reference); DERIVED: the copies by bytes"
    },
    "parts_minutes_expected": {
     "setup": 6.1,
     "setup_to_train_start": 6.12,
     "init_fetch_assumed": 5.0,
-    "training_expected": 1085.04,
+    "training_expected": 1113.51,
     "final_copy_and_durable": 2.24,
     "evaluation_thinking": 74.47,
     "evaluation_non_thinking": 9.82,
@@ -326,7 +382,7 @@
     "closeout_minutes": 10.0,
     "training": {
      "total_steps": 9701,
-     "step_seconds_expected": 6.7109,
+     "step_seconds_expected": 6.887,
      "monitor_steps": [],
      "monitor_node_seconds": 0.0
     },
@@ -335,7 +391,7 @@
      "robust_hybrid_session": "moi_robust_train_20261229_232138",
      "scaled_to": "moi_r2_ffn3200_q24_u28"
     },
-    "basis": "measured: Q24 + MOS's and the robust hybrid's single-arm L40S sessions (setup-to-train-start, both evaluations, the final's copy, the larger per part); the training the structure's derived step (the largest reference prediction); assumed: 30 min for the init's fetch, 10 min closeout",
+    "basis": "measured: Q24 + MOS's and the robust hybrid's single-arm L40S sessions (setup-to-train-start, both evaluations, the final's copy, the larger per part); the training the candidate's measured engineering step x round 1's measured all-in ratio; assumed: 30 min for the init's fetch, 10 min closeout",
     "price_usd_per_hour": 1.11,
     "setup_to_train_start_minutes_measured": 6.12
    },
@@ -346,28 +402,28 @@
      "final_copies_minutes": 1.88,
      "post_training_minutes": 138.3
     },
-    "training_need_minutes": 1085.04,
-    "training_window_minutes": 1247.8,
-    "driver_minutes": 1425.3,
-    "unit_deadline_hours": 20.8
+    "training_need_minutes": 1113.51,
+    "training_window_minutes": 1280.5,
+    "driver_minutes": 1458.0,
+    "unit_deadline_hours": 21.34
    },
-   "driver_minutes": 1425.3,
-   "expected_minutes_billed": 1198.9,
-   "expected_hours": 19.98,
-   "expected_usd": 22.59,
+   "driver_minutes": 1458.0,
+   "expected_minutes_billed": 1227.4,
+   "expected_hours": 20.46,
+   "expected_usd": 23.13,
    "cap": {
-    "hard_terminate_minutes": 1548.6,
+    "hard_terminate_minutes": 1582.9,
     "disk_gb": 150,
-    "billable_minutes": 1549.815,
+    "billable_minutes": 1584.15,
     "price_per_hour": 1.11,
     "container_disk_gb": 150,
-    "gpu_usd": 28.6716,
-    "disk_usd": 0.5304,
-    "all_in_usd": 29.202
+    "gpu_usd": 29.3068,
+    "disk_usd": 0.5421,
+    "all_in_usd": 29.849
    },
-   "bound_hours": 25.81,
+   "bound_hours": 26.38,
    "labels": {
-    "measured": "MEASURED: setup, setup-to-train-start with the engine check (the robust hybrid's), both evaluations and the session end, the larger of Q24 + MOS's and the robust hybrid's single-arm sessions; DERIVED: the training (the structure's step: the rule's the largest reference prediction, the expected Q24 + MOS's reference) and the copies by bytes",
+    "measured": "MEASURED: setup, setup-to-train-start with the engine check (the robust hybrid's), both evaluations and the session end, the larger of Q24 + MOS's and the robust hybrid's single-arm sessions; MEASURED: the training step, the candidate's own engineering step (its untrained init, its lambda and set) x round 1's measured all-in / engineering ratio (a historical reference); DERIVED: the copies by bytes",
     "assumed": [
      "5 min for the init's fetch in the expected time (30 min inside the rule's bound)",
      "a ~1.66B candidate's evaluations take no longer than the larger measured ~2B one's (the same protocol; degeneration stops may differ)",
@@ -377,32 +433,32 @@
   }
  },
  "funding": {
-  "expected_usd": 63.85,
-  "need_prep_usd": 3.8576,
-  "need_train_usd": 84.0475,
-  "need_total_usd": 87.9051,
+  "expected_usd": 65.26,
+  "need_prep_usd": 0.0,
+  "need_train_usd": 87.4881,
+  "need_total_usd": 87.4881,
   "kind_ceilings_usd": {
    "moi_r2_prep": 2.8576,
-   "moi_r2_train": 81.0475
+   "moi_r2_train": 84.4881
   },
   "rule": "per session its cap (the launcher's all-in at its driver-minute bound) + the $1.00 teardown reserve; each kind its own grant, never a closed kind's remainder; a retry is a new attempt inside the same kind's ceiling",
   "live": {
-   "fetched_utc": "2026-12-31T07:39:49+00:00",
-   "provider_billed_usd": 1611.5461,
-   "committed_usd": 1611.5961,
+   "fetched_utc": "2026-12-31T09:31:38+00:00",
+   "provider_billed_usd": 1612.1194,
+   "committed_usd": 1613.1438,
    "project_cap_usd": 1635.0,
-   "project_remaining_usd": 23.4039,
-   "balance_usd": 23.4533952967,
+   "project_remaining_usd": 21.8562,
+   "balance_usd": 21.9130932614,
    "account_pods": [],
    "account_volumes": []
   },
   "prep_fits": true,
   "total_fits": false,
-  "shortfall_total_usd": 64.5012,
-  "shortfall_after_prep_usd": 64.5012,
-  "project_cap_needed_usd": 1699.5012,
-  "balance_needed_usd": 87.9051,
-  "balance_topup_needed_usd": 64.4517
+  "shortfall_total_usd": 65.6319,
+  "shortfall_after_prep_usd": 65.6319,
+  "project_cap_needed_usd": 1700.6319,
+  "balance_needed_usd": 87.4881,
+  "balance_topup_needed_usd": 65.575
  },
  "storage": {
   "bytes": {
@@ -431,9 +487,10 @@
     "moi_r2_ffn2560_q16": 13352562688,
     "moi_r2_ffn3200_q24_u28": 20010321920
    },
-   "dev_box_need": 25701153587,
-   "dev_box_evidence_bound": 5690831667,
-   "kept_on_relay_if_never_moved": 30015482880
+   "dev_box_need": 24842160128,
+   "dev_box_evidence_bound": 4831838208,
+   "kept_on_relay_if_never_moved": 30015482880,
+   "relay_pending_peak": 35053883392
   },
   "gib": {
    "prep_need": 10.32,
@@ -445,8 +502,9 @@
    "relay_peak": 41.96,
    "relay_after_round": 9.32,
    "relay_peak_if_finals_stayed": 54.16,
-   "dev_box_need": 23.94,
-   "dev_box_finals": 18.64
+   "dev_box_need": 23.14,
+   "dev_box_finals": 18.64,
+   "relay_pending_peak": 32.65
   },
   "schedule": {
    "order": [
@@ -457,25 +515,26 @@
    "relocation": "after each candidate's COMPLETE closeout (trained and evaluated in both modes): its final fetched to the dev box, re-hashed and read back, registered, then the relay copy retired (round2_relocate.py); before the next candidate's session"
   },
   "rule": "relay bytes at their admission sizes (formula + the design's object allowance) with each session's margin; the inits kept (each candidate's training reads its own); no network volume, no storage purchase",
+  "inits_on_relay": true,
   "relay_live": {
-   "headroom_gib": 54.672,
-   "used_gib": 32.841,
-   "utc": "2026-12-31T07:40:28Z"
+   "headroom_gib": 45.203,
+   "used_gib": 42.307,
+   "utc": "2026-12-31T09:32:16Z"
   },
   "fits": {
    "prep": true,
    "sequential_relocated": true
   },
-  "relay_spare_gib": 12.71,
+  "relay_spare_gib": 12.56,
   "shortfall_gib": {
    "sequential_relocated": 0.0
   },
   "dev_box_live": {
    "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-   "free_gib": 29.84,
-   "utc": "2026-12-31T07:40:28Z",
+   "free_gib": 29.67,
+   "utc": "2026-12-31T09:32:16Z",
    "reserve_gib": 3.5,
-   "spare_after_round_gib": 2.4,
+   "spare_after_round_gib": 3.03,
    "fits": true
   }
  },
@@ -486,7 +545,7 @@
     "moi_r2_ffn2560_q16",
     "moi_r2_ffn3200_q24_u28"
    ],
-   "wall_clock_hours_expected": 56.5,
+   "wall_clock_hours_expected": 57.7,
    "sessions": 4,
    "idle_gpu_hours": 0.0,
    "extra_usd": 0.0,

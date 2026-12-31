@@ -3,7 +3,7 @@
  "study_id": "MOI",
  "experiment": "multi_operator_initialization",
  "stage": "stage-1",
- "status": "MOI round 2: PREPARED at $0 (READY_FOR_REVIEW), nothing granted, issued, built, calibrated or trained",
+ "status": "MOI round 2: the candidate's init adopted and its exclusion and coefficient frozen at $0 after the moi_r2_prep session; the formal training READY_FOR_REVIEW, nothing of it granted or trained",
  "question": "from the verified ~2B width-only structure (FAA's Q24, the untrained init 1d37d5f9...), deleting a near-equal number of parameters: is a further width compression still better than depth sharing, and does the relative advantage start to reverse as the compression grows? Studied: the allocation of an incremental deletion -- never a prescribed integer compression factor",
  "decided": {
   "by": "maintainer brief (2026-12-27 UTC), revised by the maintainer's brief of 2026-12-28 UTC",
@@ -200,7 +200,8 @@
    "structure": "depth only: U-FL's uniform selection of 28 of the start's 36 blocks, each deleted logical position executed by the previous kept block (recurrent sharing); the kept blocks copied verbatim; no layer search, no merge, the start's attention and FFN untouched: 2,028,862,976 -> 1,664,439,808 (364,423,168 deleted: attention 167,774,208, FFN 196,608,000)",
    "initialization": {
     "record": "logs/stages/stage-1/multi_operator_initialization/inits/moi_r2_ffn3200_q24_u28/init_record.json",
-    "status": "NOT BUILT",
+    "status": "ADOPTED",
+    "record_sha256": "1df473ca025a799b924cc7130f020d415c0253faddbd1f4aece03e628075a41c",
     "start": {
      "arm": "faa_ffn3200_q24",
      "init_record": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json",
@@ -222,11 +223,21 @@
      "rows": "kd",
      "error": "relative_squared_error_v1",
      "combine": "point_mean_of_layer_means",
-     "excluded_terms": null,
-     "diagnose_excluded": null
+     "excluded_terms": {
+      "ffn": [
+       3,
+       4,
+       5,
+       7,
+       13,
+       15,
+       16
+      ]
+     },
+     "diagnose_excluded": true
     },
     "objective_id": "module_output_relative_squared_error/v1",
-    "status": "UNDETERMINED: the exclusion set and the coefficient do not exist until the candidate's untrained init is built and measured; both are frozen by the rule in configs/stages/stage-1/multi_operator_initialization/round2/coefficient_moi_r2_ffn3200_q24_u28.json before any formal plan",
+    "status": "FROZEN by the rule in configs/stages/stage-1/multi_operator_initialization/round2/coefficient_moi_r2_ffn3200_q24_u28.json: excluded {'ffn': [3, 4, 5, 7, 13, 15, 16]}, weight 5.0",
     "rule": "round2.json :: objective (the robust MOS outlier rule and lambda rule)"
    },
    "num_parameters": 1664439808,
@@ -381,8 +392,8 @@
   },
   "coefficient": {
    "record": "configs/stages/stage-1/multi_operator_initialization/round2/coefficient_moi_r2_ffn3200_q24_u28.json",
-   "status": "UNDETERMINED",
-   "record_sha256": null,
+   "status": "FROZEN",
+   "record_sha256": "efc9659b493ba50133f2c871004d3fa8588e9acd2ae3a6562a603480d2d073c0",
    "rule": "round2.json :: objective: the candidate's persistent outliers by the robust rule on its eight registered calibration batches, then lambda = round_2sf(0.25 / median_b rho_b^robust); frozen once by the rule before any formal plan",
    "binding": "the candidate's frozen record by sha256; its standing is round2.coefficient_problems"
   },

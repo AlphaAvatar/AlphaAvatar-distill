@@ -616,3 +616,32 @@
   no A100 for stock or host memory; stop and report if the repaired session's need exceeds it. After the session at
   $0: adopt, freeze, the designs re-derived, the formal plans. Not authorized: any moi_r2_train grant or session, a
   top-up, a project-cap raise, a main merge. Stop at the formal training's READY_FOR_REVIEW.
+
+## 2026-12-31 (UTC) -- moi_r2_prep COMPLETE in two attempts ($1.5476 of $2.8576); the three candidates adopted, frozen and their formal plans derived at $0; kind closed; the formal training READY_FOR_REVIEW
+
+- Attempt 1 `moi_r2_prep_20261231_074559` (pod `9k1grucldzajv6`, US-MO-1, $1.09/h, container 125 GB, 18.8 min,
+  $0.3457 recorded / $0.3416 billed): W24, W16, D24 each built by one slice, all five gates equal bit for bit on every
+  tensor, durable on the relay before the next was built; then W24's vLLM smoke check refused `generate()` -- the stock
+  candidates' loading config declared `architectures: ["Qwen3Model"]` (inherited from R's saved init config through
+  `structure.base_config`). Repaired at $0 (the loading config declares the teacher's `Qwen3ForCausalLM`; the durable
+  inits' own config.json kept as built; regression test; experience record). Retry inside the kind's cumulative cap
+  ($2.5119 left): 76 driver minutes, cap $2.4918 -- an attempt inside the grant, not a new authorization.
+- Attempt 2 `moi_r2_prep_20261231_081716` (pod `dykhgmai578ow3`, EU-NL-1, $1.09/h, container 125 GB, 65.3 min,
+  $1.2019 recorded, the bill posting): COMPLETE. The same bytes rebuilt at the same content-addressed prefixes (the
+  relay held them: nothing uploaded); smoke checks pass (D24 with the recurrent plugin); per candidate the eight full
+  batches, the rule, the robust batches (every candidate had persistent outliers), lambda, and the engineering steps at
+  its own lambda. Both pods deleted, the provider confirms them gone. The kind's $1.3100 remainder and the reserve void;
+  kind CLOSED in its grant.
+- Adopted at $0 (`round2_calibration.py adopt`; every record checked under the session context) and frozen
+  (`coefficient_<arm>.json`, from the adoption only): W24 lambda 1.4 (raw 1.3506, median rho_robust 0.1851), FFN
+  {2, 3, 4}; W16 lambda 2.4 (2.3630, 0.1058), FFN {1-5}; D24 lambda 5.0 (4.9952, 0.0500), FFN {3, 4, 5, 7, 13, 15, 16}
+  (D24's FFN 7 at 2,431.5 mean relative error; lambda x rho_full median 73.3, robust 0.250). The designs re-derived;
+  the formal plans `plans/training_plan_<arm>.json` derived and standing (`formal_problems` empty).
+- Measured: engineering steps 6.256 / 5.514 / 6.491 s typical (median), 8.921 / 8.142 / 9.081 s worst; CUDA allocated
+  33.9 GiB, reserved <= 38.78 GiB, least free 5.08 GiB; cgroup peak 99.47 GiB with 65.7 GiB page cache (rss + shmem
+  40.2 GiB), failcnt 0.
+- Re-quote (live 2026-12-31T09:31Z): trainings W24 $28.7668, W16 $25.8723, D24 $29.8490 caps (expected $65.26 over
+  57.7 h), need $87.4881 with the reserves; committed $1,613.1437, $21.8563 under the $1,635 cap, balance $21.9131:
+  short $65.6319 (project cap >= $1,700.6319, balance + $65.575). Relay 12.56 GiB spare with the finals relocated;
+  dev box 3.03 GiB spare after the three finals and the tool's reserve.
+- Not authorized and not done: any moi_r2_train grant or session, a top-up, a cap raise, a main merge.

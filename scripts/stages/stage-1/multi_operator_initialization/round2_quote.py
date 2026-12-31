@@ -235,8 +235,12 @@ def arm_parts(arm: str, root: Path = C.REPO) -> dict:
             "basis": ("MEASURED: setup, setup-to-train-start" + (" with the engine check (the robust hybrid's)" if
                                                                   recurrent else " without an engine check")
                       + ", both evaluations and the session end, the larger of Q24 + MOS's and the robust hybrid's "
-                        "single-arm sessions; DERIVED: the training (the structure's step: the rule's the largest "
-                        "reference prediction, the expected Q24 + MOS's reference) and the copies by bytes")}
+                        "single-arm sessions; "
+                      + ("MEASURED: the training step, the candidate's own engineering step (its untrained init, its "
+                         "lambda and set) x round 1's measured all-in / engineering ratio (a historical reference); "
+                         "DERIVED: the copies by bytes" if meas else
+                         "DERIVED: the training (the structure's step: the rule's the largest reference prediction, "
+                         "the expected Q24 + MOS's reference) and the copies by bytes"))}
 
 
 def train_terms(arm: str, p: float, root: Path = C.REPO) -> dict:
@@ -251,8 +255,10 @@ def train_terms(arm: str, p: float, root: Path = C.REPO) -> dict:
     rule["measured_in"] = {"q24_mos_session": "mos_train_20261226_185111", "robust_hybrid_session": TRAIN_RUN,
                            "scaled_to": arm}
     rule["basis"] = ("measured: Q24 + MOS's and the robust hybrid's single-arm L40S sessions (setup-to-train-start, both "
-                     "evaluations, the final's copy, the larger per part); the training the structure's derived step "
-                     "(the largest reference prediction); assumed: 30 min for the init's fetch, 10 min closeout")
+                     "evaluations, the final's copy, the larger per part); the training "
+                     + ("the candidate's measured engineering step x round 1's measured all-in ratio"
+                        if ap.get("measured_step") else "the structure's derived step (the largest reference prediction)")
+                     + "; assumed: 30 min for the init's fetch, 10 min closeout")
     one = FQ.driver_minutes_for(rule, training_bound=FQ.TRAINING_BOUND)
     got = S.launcher_pricing(L.VARIANT, L.Authorization, L.R2TRAIN, arm, p)(one["driver_minutes"])
     disk = int(got["launch"].disk_gb)
@@ -311,7 +317,9 @@ def storage(root: Path = C.REPO, relay_live: dict | None = None, dev: dict | Non
     relocated = {a: init + need[a] for a in names}                    #: each session with the earlier finals moved
     seq = max(relocated.values())
     kept_on_relay = init + sum(fin.values())
-    evid = int((EVIDENCE_BOUND_GIB["prep"] + EVIDENCE_BOUND_GIB["train"] * len(names)) * GIB)
+    #: the prep session's evidence, once adopted, is on the dev box already (in its live free space)
+    prep_written = all((Path(root) / C.rel(R2.adopted_path(a))).is_file() for a in names)
+    evid = int(((0.0 if prep_written else EVIDENCE_BOUND_GIB["prep"]) + EVIDENCE_BOUND_GIB["train"] * len(names)) * GIB)
     dev_need = sum(fin.values()) + evid
     dev_after = {a: sum(fin[b] for b in names[:i + 1]) for i, a in enumerate(names)}
     out = {"bytes": {"inits_bf16": init, "prep_need": prep_need, "per_arm_need": need, "finals_fp32": fin,
@@ -333,12 +341,18 @@ def storage(root: Path = C.REPO, relay_live: dict | None = None, dev: dict | Non
            "rule": "relay bytes at their admission sizes (formula + the design's object allowance) with each session's "
                    "margin; the inits kept (each candidate's training reads its own); no network volume, no storage "
                    "purchase"}
+    held = all((Path(root) / C.rel(R2.adopted_path(a))).is_file() for a in names)
+    #: the inits once adopted are durable on the relay: in the live used bytes, never deducted from the headroom again
+    pending = max(need.values()) + (0 if held else prep_need)
+    out["bytes"]["relay_pending_peak"] = pending
+    out["gib"]["relay_pending_peak"] = round(pending / GIB, 2)
+    out["inits_on_relay"] = held
     if relay_live is not None:
         h = int(relay_live["headroom_bytes"])
         out["relay_live"] = {k: relay_live[k] for k in ("headroom_gib", "used_gib", "utc")}
-        out["fits"] = {"prep": prep_need <= h, "sequential_relocated": seq <= h}
-        out["relay_spare_gib"] = round((h - seq) / GIB, 2)
-        out["shortfall_gib"] = {"sequential_relocated": round(max(0, seq - h) / GIB, 2)}
+        out["fits"] = {"prep": held or prep_need <= h, "sequential_relocated": pending <= h}
+        out["relay_spare_gib"] = round((h - pending) / GIB, 2)
+        out["shortfall_gib"] = {"sequential_relocated": round(max(0, pending - h) / GIB, 2)}
     if dev is not None:
         tool = None
         try:
@@ -358,7 +372,7 @@ def storage(root: Path = C.REPO, relay_live: dict | None = None, dev: dict | Non
 def schedules(prep: dict, train: dict[str, dict], stg: dict) -> dict:
     tr = list(train.values())
     seq_h = sum(t["expected_hours"] for t in tr)
-    prep_h = prep["expected_minutes_billed"] / 60
+    prep_h = 0.0 if prep.get("done") else prep["expected_minutes_billed"] / 60     #: a finished prep owes no time
     return {"sequential_one_gpu": {"order": [t["arm"] for t in tr],
                                    "wall_clock_hours_expected": round(prep_h + seq_h, 1),
                                    "sessions": 1 + len(tr), "idle_gpu_hours": 0.0, "extra_usd": 0.0,
@@ -373,6 +387,24 @@ def schedules(prep: dict, train: dict[str, dict], stg: dict) -> dict:
                         "not_registered": ["a two-GPU pair kind", "two pods at once", "DDP", "paid storage"]}}
 
 
+def prep_done(root: Path = C.REPO) -> dict | None:
+    """The prep kind's COMPLETE session once its evidence is adopted (`round2_calibration.RESULT`), with every attempt
+    of the kind and its recorded cost (in the live position already); None before."""
+    from stages.multi_operator_initialization import round2_calibration as RC
+    p = Path(root) / C.rel(RC.RESULT)
+    if not p.is_file():
+        return None
+    run = C.read_json(p)["run_id"]
+    runs = {}
+    for rd in sorted((Path(root) / RUNS).glob("moi_r2_prep_*")):
+        sess = rd / "runtime" / "session.json"
+        if sess.is_file():
+            c = C.read_json(sess).get("cost") or {}
+            runs[rd.name] = {"terminal": C.read_json(sess).get("terminal"), "gpu_usd": c.get("actual_usd")}
+    return {"run_id": run, "attempts": runs, "rule": "the prep kind's sessions are spent: their recorded cost is in "
+                                                     "the live position's committed figure; nothing more is owed"}
+
+
 def quote(live: bool = False, root: Path = C.REPO) -> dict:
     from stages.multi_operator_initialization import r2_prep_driver as D
     from stages.multi_operator_initialization import round2 as R2
@@ -385,9 +417,13 @@ def quote(live: bool = False, root: Path = C.REPO) -> dict:
                          "source": "r2_prep_driver.resource_plan (DERIVED from round 1's measured setup footprint and "
                                    "MOS's registered host terms, with round 2's sizes)"}
     train = {a: train_terms(a, p, root) for a in R2.arm_names(root)}
-    need_prep = round(float(prep["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD, 4)
+    done = prep_done(root)
+    if done is not None:
+        prep["done"] = done                 #: spent and in the live position already: owed nothing, never re-deducted
+    need_prep = 0.0 if done is not None else round(float(prep["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD, 4)
     need_train = round(sum(float(t["cap"]["all_in_usd"]) + TEARDOWN_RESERVE_USD for t in train.values()), 4)
-    exp_total = round(prep["expected_usd"] + sum(t["expected_usd"] for t in train.values()), 2)
+    exp_total = round((0.0 if done is not None else prep["expected_usd"]) + sum(t["expected_usd"]
+                                                                                for t in train.values()), 2)
     funding = {"expected_usd": exp_total, "need_prep_usd": need_prep, "need_train_usd": need_train,
                "need_total_usd": round(need_prep + need_train, 4),
                "kind_ceilings_usd": {"moi_r2_prep": prep["cap"]["all_in_usd"],
@@ -478,9 +514,14 @@ def main(argv=None) -> int:
     if a.write:
         from stages.multi_operator_initialization import round2 as R2
         C.write_json(OUT, q)
+        kept = []
         for k, doc in proposals(q).items():
+            #: a proposal is rewritten only while no grant of its kind exists: a grant names its proposal by sha256
+            if (C.LOGS / "budget" / "approvals" / f"{k}_grant.json").is_file():
+                kept.append(k)
+                continue
             C.write_json(R2.proposal_path(k), doc)
-        print(f"wrote {C.rel(OUT)} and the two proposals")
+        print(f"wrote {C.rel(OUT)} and the proposals" + (f" (kept as granted: {kept})" if kept else ""))
     print(json.dumps({"funding": q["funding"],
                       "prep": {k: q["prep"][k] for k in ("driver_minutes", "expected_minutes_billed", "expected_usd")}
                       | {"cap": q["prep"]["cap"]["all_in_usd"], "resources": q["prep"]["resources"]},

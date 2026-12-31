@@ -1,0 +1,29 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.billing_reconciliation/v1",
+ "run_id": "moi_r2_prep_20261231_081716",
+ "pods": [
+  "dykhgmai578ow3"
+ ],
+ "recorded_all_in_usd": 1.2019,
+ "recorded_basis": "closeout/outcome.json :: money (GPU at $1.09/h over the runner's clock plus Container Disk at 100 GB)",
+ "provider_billing_row": {
+  "read_utc": "2026-12-31T09:26:22+00:00",
+  "snapshot": "logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2026-12-31T0926Z.json",
+  "usd": 0.1381,
+  "time_billed_minutes": 7.47,
+  "posted": "partial",
+  "note": "the day's row was still posting when read (7.5 of 65.3 min billed); the record stands until the row is complete"
+ },
+ "position_rule": "mixed_governance.position: per pod the larger of the provider's posted rows and the record inside the posting window, once",
+ "provider_balance": {
+  "before_usd": 23.4533952967,
+  "before_utc": "2026-12-31T07:47:57+00:00",
+  "before_source": "the first attempt's runtime/session.json :: live_position",
+  "after_usd": 21.9616339892,
+  "after_utc": "2026-12-31T09:26:24+00:00",
+  "fall_usd_both_attempts": 1.4918,
+  "other_resources_in_window": "none: no pod and no volume before either create or after either teardown"
+ },
+ "status": "PROVISIONAL_UNTIL_POSTED",
+ "reading": "both attempts recorded $1.5476; the balance fell $1.4918 by 09:26Z while the second row posts; the record is counted"
+}

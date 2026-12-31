@@ -1046,8 +1046,11 @@ def test_the_quote_prices_every_session_by_the_launcher_and_the_proposals_are_th
     assert set(q["train"]) == set(R2.arm_names())
     for t in [q["prep"], *q["train"].values()]:
         assert float(t["cap"]["all_in_usd"]) >= t["expected_usd"] > 0
-    assert math.isclose(q["funding"]["need_total_usd"], float(q["prep"]["cap"]["all_in_usd"]) + sum(
-        float(t["cap"]["all_in_usd"]) for t in q["train"].values()) + 4 * 1.0, abs_tol=1e-3)
+    #: a COMPLETE prep (adopted) is spent and in the live position: it owes nothing more and is never re-deducted
+    prep_need = 0.0 if q["prep"].get("done") else float(q["prep"]["cap"]["all_in_usd"]) + 1.0
+    assert math.isclose(q["funding"]["need_prep_usd"], prep_need, abs_tol=1e-3)
+    assert math.isclose(q["funding"]["need_total_usd"], prep_need + sum(
+        float(t["cap"]["all_in_usd"]) for t in q["train"].values()) + 3 * 1.0, abs_tol=1e-3)
     assert q["schedules"]["recommended"] == "sequential_one_gpu"
     prep = C.read_json(C.REPO / C.rel(R2.proposal_path(L.R2PREP)))
     train = C.read_json(C.REPO / C.rel(R2.proposal_path(L.R2TRAIN)))
