@@ -3,7 +3,7 @@
  "store": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation",
  "products": {
   "faa_ffn4480_q8/init": {
-   "kept_on": "dev_box",
+   "kept_on": "retired",
    "path": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b",
    "files_sha256": {
     "init/model.safetensors": "b1476de574432a85ba63c197fd147a09f0e72f972841718ab6374b03c20860b0",
@@ -68,7 +68,7 @@
    },
    "relocated": {
     "from": "relay",
-    "decision": "maintainer brief 2026-12-28 (UTC), the moi_train authorization: \u300c\u540c\u610f\u5c06\u4ee5\u4e0b\u56db\u4e2a\u5bf9\u8c61\u7ecf\u6838\u9a8c\u8fc1\u5230\u5f00\u53d1\u673a\uff0c\u4fdd\u7559\u5168\u90e8\u6a21\u578b\u6743\u91cd\u5b57\u8282\uff0c\u53ea\u6539\u53d8\u5b58\u653e\u4f4d\u7f6e\uff1a1. FAA Q8 final\uff1b2. FAA Q8 \u672a\u8bad\u7ec3\u521d\u59cb\u5316\uff1b3. FAA Q24 final\uff1b4. Q24\uff0bMOS seed 1 final\u3002\u6267\u884c\u987a\u5e8f\u6cbf\u7528\u5df2\u9a8c\u8bc1\u7684\u8fc1\u79fb\u6d41\u7a0b\uff1a\u4e0b\u8f7d\u5b8c\u6574\u6587\u4ef6 \u2192 \u9010\u6587\u4ef6\u91cd\u65b0\u54c8\u5e0c\u53ca\u7ed3\u6784\u6838\u9a8c \u2192 \u66f4\u65b0\u7559\u5b58\u4f4d\u7f6e\u5e76\u5199\u8fc1\u79fb\u8bb0\u5f55 \u2192 \u5199 tombstone \u2192 \u5220\u9664\u5bf9\u5e94 relay \u526f\u672c \u2192 \u590d\u67e5\u526f\u672c\u786e\u5b9e\u4e0d\u5b58\u5728\u548c\u5b9e\u9645\u91ca\u653e\u7a7a\u95f4\u3002\u300d",
+    "decision": "maintainer brief 2026-12-28 (UTC), the moi_train authorization: 「同意将以下四个对象经核验迁到开发机，保留全部模型权重字节，只改变存放位置：1. FAA Q8 final；2. FAA Q8 未训练初始化；3. FAA Q24 final；4. Q24＋MOS seed 1 final。执行顺序沿用已验证的迁移流程：下载完整文件 → 逐文件重新哈希及结构核验 → 更新留存位置并写迁移记录 → 写 tombstone → 删除对应 relay 副本 → 复查副本确实不存在和实际释放空间。」",
     "relay_check_before": {
      "paths": 2,
      "present": 2,
@@ -84,7 +84,14 @@
      "utc": "2026-12-28T13:52:36Z"
     }
    },
-   "checked": "every file of the sealed manifest re-hashed on the dev box's disk; the safetensors header and one tensor read back; the config parsed"
+   "checked": "every file of the sealed manifest re-hashed on the dev box's disk; the safetensors header and one tensor read back; the config parsed",
+   "retired": {
+    "tombstone": "devbox_20270101_faa_q8_init_b1476de5",
+    "utc": "2027-01-01T10:45:56Z",
+    "decision": "maintainer 2027-01-01: 「解除开发机上 FAA Q8 臂（11.2 GiB）」",
+    "verified_absent": true,
+    "rehashed_before_deletion_sha256": "b1476de574432a85ba63c197fd147a09f0e72f972841718ab6374b03c20860b0"
+   }
   }
  },
  "status": "COMPLETE",

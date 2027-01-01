@@ -765,3 +765,7 @@
   behind its tombstone (`relay_moi_r2_final_{w16,d24,w24}_*`, KEPT on the dev box); relay used 23.01 GiB after (the
   round's start plus three code bundles). Dev box: 15 staged code bundles of pushed commits removed (own re-derivable
   scratch, 1.1 GiB); `/` 8.3 GiB free of 197 GiB (shared with another project).
+- 2027-01-01, after the result report: the maintainer lifted the keep on FAA's Q8 arm (「解除开发机上 FAA Q8 臂（11.2
+  GiB）」); its final `269b8f18...` and untrained init `b1476de5...` re-hashed and retired from the dev box behind
+  tombstones `devbox_20270101_faa_q8_final_269b8f18` / `devbox_20270101_faa_q8_init_b1476de5` (FAA
+  `budget/decisions.md`); `/` 20 GiB free.

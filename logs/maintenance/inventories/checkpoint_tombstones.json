@@ -55,10 +55,10 @@
  "note": "A tombstone is the precondition for deletion. Every entry carries the hash, the reason, whether reconstruction is possible, the recipe and its cost, and where the frozen results live. A scientific conclusion must never depend on a file still happening to exist at some path.",
  "totals": {
   "_owner": "the active-tombstone accounting. Derive counts and bytes from here, not by summing the list and hoping the caller remembered to skip withdrawals.",
-  "tombstones_total": 229,
-  "active": 226,
-  "active_retired_bytes": 1093841628783,
-  "active_retired_human": "1018.719 GiB",
+  "tombstones_total": 231,
+  "active": 228,
+  "active_retired_bytes": 1105873346838,
+  "active_retired_human": "1029.925 GiB",
   "withdrawn": 3,
   "withdrawn_ids": [
    "devbox_20261201_sob1_depth_only_init_copy",
@@ -16360,6 +16360,150 @@
      "freed_bytes": 6699919816,
      "error": null
     }
+   }
+  },
+  {
+   "canonical_id": "devbox_20270101_faa_q8_final_269b8f18",
+   "historical_paths": [
+    "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn4480_q8-s20260726/final/269b8f184eef9820"
+   ],
+   "store": "repo_artifacts",
+   "relay_path": null,
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "ffn_attention_allocation",
+   "seed": null,
+   "scientific_role": "FAA Q8 arm final (faa_ffn4480_q8-s20260726; fp32): the round's lowest arm, trained and evaluated in both modes",
+   "weights_sha256": "269b8f184eef98203184cafd06bebea54d49fed6196bf99ffc29aef873d81dd8",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 8021130566,
+   "size_human": "7.47 GiB",
+   "n_files": 4,
+   "members": [
+    {
+     "path": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/config.json",
+     "size_bytes": 1592,
+     "sha256": "c88cd3029521c9b881d75f5e6156655beac36e24098495e6c735146a8afa2ffa"
+    },
+    {
+     "path": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/generation_config.json",
+     "size_bytes": 143,
+     "sha256": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0"
+    },
+    {
+     "path": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/model.safetensors",
+     "size_bytes": 8021125576,
+     "sha256": "269b8f184eef98203184cafd06bebea54d49fed6196bf99ffc29aef873d81dd8"
+    },
+    {
+     "path": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn4480_q8-s20260726/final/269b8f184eef9820/run_completion.json",
+     "size_bytes": 3255,
+     "sha256": "472577653075204bb366d983f280e00bd29e1439169f60cca20ae8c29ed6cd3f"
+    }
+   ],
+   "references_at_deletion": [
+    "docs/stages/stage-1/ffn_attention_allocation/RESULT.md",
+    "logs/maintenance/inventories/checkpoint_tombstones.json",
+    "logs/stages/stage-1/ffn_attention_allocation/results/faa_quote.json",
+    "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329/closeout/session_completion.json",
+    "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329/evidence/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/evaluation_non_thinking/completion.json",
+    "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329/evidence/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/evaluation_non_thinking/packages.json",
+    "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329/evidence/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/evaluation_thinking/completion.json",
+    "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329/evidence/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/evaluation_thinking/packages.json",
+    "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329/evidence/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final.json",
+    "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329/evidence/faa_ffn4480_q8/report.json",
+    "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329/evidence/faa_ffn4480_q8/units.json",
+    "logs/stages/stage-1/ffn_attention_allocation/storage/finals_faa_ffn4480_q8.json",
+    "logs/stages/stage-1/multi_operator_initialization/budget/approvals/moi_train_grant.json",
+    "logs/stages/stage-1/multi_operator_initialization/plans/proposal_moi_train.json",
+    "logs/stages/stage-1/multi_operator_initialization/results/moi_quote.json",
+    "logs/stages/stage-1/multi_operator_initialization/storage/relocation_option_a.json"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "the maintainer lifted the 2026-12-28 keep (「解除开发机上 FAA Q8 臂（11.2 GiB）」, 2027-01-01): FAA is complete, its result and both modes' evaluations are recorded, and no code reads these weights; re-hashed before deletion: model.safetensors 269b8f184eef98203184cafd06bebea54d49fed6196bf99ffc29aef873d81dd8 = the sealed final record",
+   "canonical_surviving_evidence": "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329/evidence/faa_ffn4480_q8/faa_ffn4480_q8-s20260726/final.json",
+   "relay_hash_verified": false,
+   "reconstruction_recipe": "faa_train for the Q8 arm from its init (a new training run)",
+   "reconstruction_kind": "retrain",
+   "byte_identical_reconstruction": "not_expected",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": "one single-L40S training session (about $20)",
+   "frozen_results_location": "logs/stages/stage-1/ffn_attention_allocation/results/faa_analysis.json",
+   "maintainer_decision": "logs/stages/stage-1/ffn_attention_allocation/budget/decisions.md 2027-01-01: 「解除开发机上 FAA Q8 臂（11.2 GiB）」",
+   "deleted_utc": "2027-01-01T10:45:12+00:00",
+   "tombstone_written_utc": "2027-01-01T10:45:12+00:00",
+   "deletion": {
+    "status": "DELETED"
+   }
+  },
+  {
+   "canonical_id": "devbox_20270101_faa_q8_init_b1476de5",
+   "historical_paths": [
+    "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b"
+   ],
+   "store": "repo_artifacts",
+   "relay_path": null,
+   "retention_tier": "TIER_4_DISPOSABLE",
+   "experiment": "ffn_attention_allocation",
+   "seed": null,
+   "scientific_role": "FAA Q8 arm untrained init (faa_ffn4480_q8; bf16): the start of the Q8 training",
+   "weights_sha256": "b1476de574432a85ba63c197fd147a09f0e72f972841718ab6374b03c20860b0",
+   "config_sha256": null,
+   "architecture": null,
+   "size_bytes": 4010587489,
+   "size_human": "3.74 GiB",
+   "n_files": 2,
+   "members": [
+    {
+     "path": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b/init/config.json",
+     "size_bytes": 1593,
+     "sha256": "7ffb523fca1b7d77e399a6c8352b9bae8f5644a95354327fbed561d471d03960"
+    },
+    {
+     "path": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b/init/model.safetensors",
+     "size_bytes": 4010585896,
+     "sha256": "b1476de574432a85ba63c197fd147a09f0e72f972841718ab6374b03c20860b0"
+    }
+   ],
+   "references_at_deletion": [
+    "docs/stages/stage-1/ffn_attention_allocation/BUILD.md",
+    "logs/maintenance/inventories/checkpoint_tombstones.json",
+    "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn4480_q8/init_record.json",
+    "logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn4480_q8.json",
+    "logs/stages/stage-1/ffn_attention_allocation/results/faa_formal_plan_check.json",
+    "logs/stages/stage-1/ffn_attention_allocation/results/faa_quote.json",
+    "logs/stages/stage-1/ffn_attention_allocation/runs/faa_build_20261223_160231/evidence/faa_ffn4480_q8/init_record.json",
+    "logs/stages/stage-1/ffn_attention_allocation/runs/faa_build_20261223_160231/evidence/faa_ffn4480_q8/records/build.json",
+    "logs/stages/stage-1/ffn_attention_allocation/runs/faa_build_20261223_160231/evidence/faa_ffn4480_q8/records/relay.json",
+    "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329/evidence/faa_ffn4480_q8/report.json",
+    "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329/evidence/faa_ffn4480_q8/units.json",
+    "logs/stages/stage-1/ffn_attention_allocation/storage/init_faa_ffn4480_q8.json",
+    "logs/stages/stage-1/multi_operator_initialization/budget/approvals/moi_train_grant.json",
+    "logs/stages/stage-1/multi_operator_initialization/plans/proposal_moi_train.json",
+    "logs/stages/stage-1/multi_operator_initialization/results/moi_quote.json",
+    "logs/stages/stage-1/multi_operator_initialization/storage/relocation_option_a.json"
+   ],
+   "deletion_criterion": "agents_2_5_standing_retirement",
+   "deletion_criterion_meaning": "a terminal historical checkpoint whose evidence and hashes are durable and that no consumer or anchor needs (AGENTS.md 2.5)",
+   "reason_physical_weights_deleted": "the maintainer lifted the 2026-12-28 keep (「解除开发机上 FAA Q8 臂（11.2 GiB）」, 2027-01-01): its training is complete and recorded, and no code reads these weights; the open untrained-init evaluation can no longer use these bytes; re-hashed before deletion: init/model.safetensors b1476de574432a85ba63c197fd147a09f0e72f972841718ab6374b03c20860b0 = the retention record",
+   "canonical_surviving_evidence": "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn4480_q8/init_record.json",
+   "relay_hash_verified": false,
+   "reconstruction_recipe": "faa_build for the Q8 arm from the teacher and the recorded selection (configs/stages/stage-1/ffn_attention_allocation/selection.json)",
+   "reconstruction_kind": "rebuild",
+   "byte_identical_reconstruction": "not_verified",
+   "byte_identical_evidence": null,
+   "same_hash_copies": [],
+   "deterministic_reconstruction_possible": false,
+   "expected_reconstruction_cost": "one single-L40S build session (about $0.6)",
+   "frozen_results_location": "logs/stages/stage-1/ffn_attention_allocation/results/faa_analysis.json",
+   "maintainer_decision": "logs/stages/stage-1/ffn_attention_allocation/budget/decisions.md 2027-01-01: 「解除开发机上 FAA Q8 臂（11.2 GiB）」",
+   "deleted_utc": "2027-01-01T10:45:31+00:00",
+   "tombstone_written_utc": "2027-01-01T10:45:30+00:00",
+   "deletion": {
+    "status": "DELETED"
    }
   }
  ],

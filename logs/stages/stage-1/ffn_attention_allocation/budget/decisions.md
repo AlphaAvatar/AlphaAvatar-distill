@@ -178,3 +178,19 @@ Records here follow AGENTS.md 3.2 (budget records live with the experiment).
   original quotes and retention are untouched; no GPU work, $0.
 - Revisit when: the maintainer decides the next research step (including whether to evaluate the untrained
   initializations).
+
+## 2027-01-01 (UTC) -- the FAA Q8 arm's weights retired from the dev box (the maintainer lifts the 2026-12-28 keep)
+
+- Decided by the maintainer (2027-01-01, after MOI round 2's result report): 「解除开发机上 FAA Q8 臂（11.2 GiB）」. This
+  lifts the 2026-12-28 decision that kept every byte of the Q8 final and the Q8 untrained init (relocated to the dev
+  box, not retired).
+- Objects: the Q8 final `faa_ffn4480_q8-s20260726` (model.safetensors `269b8f18...`, fp32, 8,021,125,576 B) and the
+  Q8 untrained init `faa_ffn4480_q8` (init/model.safetensors `b1476de5...`, bf16, 4,010,585,896 B); the dev-box copies
+  are the only copies of these weights (the relay keeps only the init's mapping.json); link count 1 (no shared inode).
+- Consumer audit: no code reads these weights -- `depth_merge.common` / `plan` name the arm, `round2_structure` reads
+  its `units.json` record, MOI's `quote.py` describes the completed 2026-12-28 relocation; FAA's trained result, both
+  modes' evaluations and the registered analysis are in `results/faa_analysis.json` and the runs' evidence. The open
+  question of evaluating the untrained initializations (2026-12-24 entry) can no longer use the Q8 init's bytes: a
+  rebuild (faa_build, byte identity not verified) or a new decision would be needed.
+- Kept: every config, selection, mapping, hash, init record, sealed final record, training log, generation and score;
+  tombstones `devbox_20270101_faa_q8_final_269b8f18` and `devbox_20270101_faa_q8_init_b1476de5`.
