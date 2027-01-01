@@ -76,6 +76,9 @@ MOI_LOGS = REPO / "logs/stages/stage-1/multi_operator_initialization"
 #: D24 recurrent (MOI-R), W24 and W16
 #: stock Qwen3 models of 36 blocks (MOI-W)
 MOI_R2_DESIGNS = REPO / "configs/stages/stage-1/multi_operator_initialization/round2"
+#: MOI round 3 (~1.39B, maintainer brief 2027-01-01): each candidate's own design from round 2's UNTRAINED W24 init;
+#: R3-D24 recurrent (MOI-R), R3-W24 and R3-W16 stock Qwen3 models of 36 blocks (MOI-W)
+MOI_R3_DESIGNS = REPO / "configs/stages/stage-1/multi_operator_initialization/round3"
 
 #: arm -> (variant, its design, its logs)
 ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
@@ -102,7 +105,10 @@ ARMS = {"depth_merge": ("DMR1-M", DESIGN, LOGS),
         "moi_ffn4864_q24_u28": ("MOI-R", MOI_DESIGN, MOI_LOGS),
         "moi_r2_ffn1920_q24": ("MOI-W", MOI_R2_DESIGNS / "design_moi_r2_ffn1920_q24.json", MOI_LOGS),
         "moi_r2_ffn2560_q16": ("MOI-W", MOI_R2_DESIGNS / "design_moi_r2_ffn2560_q16.json", MOI_LOGS),
-        "moi_r2_ffn3200_q24_u28": ("MOI-R", MOI_R2_DESIGNS / "design_moi_r2_ffn3200_q24_u28.json", MOI_LOGS)}
+        "moi_r2_ffn3200_q24_u28": ("MOI-R", MOI_R2_DESIGNS / "design_moi_r2_ffn3200_q24_u28.json", MOI_LOGS),
+        "moi_r3_ffn896_q24": ("MOI-W", MOI_R3_DESIGNS / "design_moi_r3_ffn896_q24.json", MOI_LOGS),
+        "moi_r3_ffn1568_q16": ("MOI-W", MOI_R3_DESIGNS / "design_moi_r3_ffn1568_q16.json", MOI_LOGS),
+        "moi_r3_ffn1920_q24_u28": ("MOI-R", MOI_R3_DESIGNS / "design_moi_r3_ffn1920_q24_u28.json", MOI_LOGS)}
 #: training designs registered for an arm BESIDE its own (``ARMS``): a later decision's session of that arm on the same
 #: chain under a design of its own (its seeds, its plan path, its storage); the arm's own design and committed plans
 #: stay exactly as they were. design path -> the arms it may bind. depth_margin_selection's second training seed of the

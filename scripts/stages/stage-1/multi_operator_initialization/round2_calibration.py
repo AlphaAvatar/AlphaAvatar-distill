@@ -63,8 +63,14 @@ for _p in ("src", "scripts", "scripts/stages/stage-1"):
 from aadistill.training import module_outliers as MOUT  # noqa: E402
 from stages.multi_operator_initialization import common as C  # noqa: E402
 from stages.multi_operator_initialization import robust_calibration as RCAL  # noqa: E402
+from stages.multi_operator_initialization import rounds as R  # noqa: E402
 
 RESULT = C.RESULTS / "moi_round2_calibration.json"
+
+
+def result_path(rnd: R.Round = R.ROUND2) -> Path:
+    """The round's adoption record (``results/moi_round<n>_calibration.json``)."""
+    return C.RESULTS / f"moi_round{rnd.n}_calibration.json"
 RESULT_SCHEMA = "aadistill.stage1.multi_operator_initialization.round2_calibration/v2"
 STEP_SCHEMA = "aadistill.stage1.multi_operator_initialization.r2_calibration_step/v1"
 POINTS = RCAL.POINTS
@@ -95,7 +101,7 @@ def layout_of(arm: str, root: Path = C.REPO) -> dict:
     """The candidate's supervised layout, derived: the expected plan's points, the structure's logical positions and
     the block each executes (D24's shared-block schedule; a width candidate's 36 blocks once each)."""
     from stages.multi_operator_initialization import round2 as R2
-    a = R2.arms(root)[arm]
+    a = R2.arm_entry(arm, root)
     u = C.read_json(Path(root) / C.rel(R2.expected_plan_path(arm)))["units"][0]["config"]
     n = int(a["geometry"]["num_hidden_layers"])
     sched = [int(b) for b in a["depth"]["layer_to_block"]] if "depth" in a else list(range(n))
@@ -120,7 +126,7 @@ def trainable(arm: str, root: Path = C.REPO) -> dict:
     """The unique trainable parameters and tensors the structure derives (the embedding frozen: every block tensor and
     the final norm)."""
     from stages.multi_operator_initialization import round2 as R2
-    a = R2.arms(root)[arm]
+    a = R2.arm_entry(arm, root)
     return {"parameters": int(a["final"]["trainable_parameters"]),
             "tensors": int(a["geometry"]["num_parameter_blocks"]) * BLOCK_TENSOR_COUNT + 1}
 
@@ -128,7 +134,7 @@ def trainable(arm: str, root: Path = C.REPO) -> dict:
 def init_tensor_count(arm: str, root: Path = C.REPO) -> int:
     """The tensors of the candidate's saved init (every block's, the embedding and the final norm)."""
     from stages.multi_operator_initialization import round2 as R2
-    return int(R2.arms(root)[arm]["geometry"]["num_parameter_blocks"]) * BLOCK_TENSOR_COUNT + 2
+    return int(R2.arm_entry(arm, root)["geometry"]["num_parameter_blocks"]) * BLOCK_TENSOR_COUNT + 2
 
 
 def gram_rho(doc: dict) -> float | None:
@@ -147,7 +153,7 @@ def expected_inputs(arm: str, init_rec: dict, root: Path = C.REPO) -> dict:
     u = C.read_json(Path(root) / C.rel(R2.expected_plan_path(arm)))["units"][0]["config"]
     return {"init_model_safetensors_sha256": ((init_rec.get("checkpoint") or {}).get("files_sha256") or {}).get(
                 "model.safetensors"),
-            "config_sha256": R2.arms(root)[arm]["config"]["sha256"],
+            "config_sha256": R2.arm_entry(arm, root)["config"]["sha256"],
             "pack_files_sha256": dict(u["lineage"]["data"][0]["files_sha256"]),
             "teacher_weights_sha256": dict(u["lineage"]["teacher"]["weights_sha256"])}
 
@@ -369,9 +375,8 @@ def issued_implementation(run_id: str, root: Path = C.REPO) -> dict:
     return out
 
 
-def chain_problems(chain: list, root: Path = C.REPO) -> list[str]:
-    """Every run of a session's chain is an issued ``moi_r2_prep`` run: its authorization is this kind's."""
-    from stages.multi_operator_initialization import round2 as R2
+def chain_problems(chain: list, root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> list[str]:
+    """Every run of a session's chain is an issued run of the round's prep kind (``moi_r<n>_prep``)."""
     bad = []
     for r in chain:
         p = run_dir(str(r), root) / "governance" / "authorization.json"
@@ -379,8 +384,8 @@ def chain_problems(chain: list, root: Path = C.REPO) -> list[str]:
             bad.append(f"run {r!r} of the chain has no authorization")
             continue
         k = (C.read_json(p).get("stage_conditions") or {}).get("kind")
-        if k != R2.KINDS["prep"]:
-            bad.append(f"run {r} was issued for {k!r}, not {R2.KINDS['prep']}")
+        if k != rnd.kinds["prep"]:
+            bad.append(f"run {r} was issued for {k!r}, not {rnd.kinds['prep']}")
     return bad
 
 
@@ -391,7 +396,7 @@ def session_context(arm: str, out: Path, init_rec: dict, root: Path = C.REPO) ->
     rep = C.read_json(p) if p.is_file() else {}
     bad = [] if rep.get("status") == "COMPLETE" else [f"the session's report is {rep.get('status')!r}, not COMPLETE"]
     chain = [rep.get("run_id"), *(rep.get("attempt_chain") or [])]
-    bad += chain_problems(chain, root)
+    bad += chain_problems(chain, root, R.of_arm(arm))
     impl = ((rep.get("contract") or {}).get("implementation_sha256")) or {}
     try:
         issued = issued_implementation(str(rep.get("run_id")), root)
@@ -407,16 +412,16 @@ def session_context(arm: str, out: Path, init_rec: dict, root: Path = C.REPO) ->
     return {"identity": ident, "allowed": {x for x in chain if isinstance(x, str) and x}, "fingerprint": fp}, bad
 
 
-def evidence_of(run_id: str, root: Path = C.REPO) -> Path:
-    """A COMPLETE moi_r2_prep session's secured evidence on the dev box (its closeout's ``scr``/store/out)."""
-    from stages.multi_operator_initialization import round2 as R2
+def evidence_of(run_id: str, root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> Path:
+    """A COMPLETE prep session's (the round's ``moi_r<n>_prep``) secured evidence on the dev box (its closeout's
+    ``scr``/store/out)."""
     p = run_dir(run_id, root) / "closeout" / "session_completion.json"
     if not p.is_file():
         raise CalibrationError(f"{run_id} has no closeout session_completion.json")
     doc = C.read_json(p)
-    if doc.get("kind") != R2.KINDS["prep"] or doc.get("status") != "COMPLETE" or doc.get("run_id") != run_id:
+    if doc.get("kind") != rnd.kinds["prep"] or doc.get("status") != "COMPLETE" or doc.get("run_id") != run_id:
         raise CalibrationError(f"{run_id} is a {doc.get('kind')!r} session closed {doc.get('status')!r}, not a "
-                               "COMPLETE moi_r2_prep")
+                               f"COMPLETE {rnd.kinds['prep']}")
     return Path(doc["scr"]) / "store" / "out"
 
 
@@ -435,20 +440,20 @@ def _readout(a: dict) -> dict:
     return {k: a[k] for k in keep if k in a}
 
 
-def adopt(run_id: str, root: Path = C.REPO) -> dict:
+def adopt(run_id: str, root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> dict:
     """Step 0 (module docstring): never replaces an adopted record; refused unless the closeout is COMPLETE and the
     evidence complete on every check."""
     from stages.multi_operator_initialization import r2_prep_driver as D
     from stages.multi_operator_initialization import round2 as R2
-    out = evidence_of(run_id, root)
+    out = evidence_of(run_id, root, rnd)
     rep = C.read_json(out / "report.json")
     if rep.get("run_id") != run_id:
         raise CalibrationError(f"the evidence's report is run {rep.get('run_id')!r}'s, not {run_id}")
-    bad = D.completion_problems(out, root)
+    bad = D.completion_problems(out, root, rnd)
     if bad:
         raise CalibrationError(f"{run_id}: the session's evidence is not complete: {dict(list(bad.items())[:4])}")
     arms = {}
-    for arm in R2.arm_names(root):
+    for arm in R2.arm_names(root, rnd):
         rec = _session_record(out, arm)
         probs = R2.record_problems(arm, rec, root)
         if probs:
@@ -473,9 +478,9 @@ def adopt(run_id: str, root: Path = C.REPO) -> dict:
     doc = {"schema": RESULT_SCHEMA, "run_id": run_id, "attempt_chain": rep.get("attempt_chain") or [],
            "evidence": str(out), "report_sha256": C.sha256_file(out / "report.json"), "computed_utc": C.utc(),
            "arms": arms, "memory_trace": rep.get("memory_trace"), "host": rep.get("host"),
-           "next": "round2_calibration.py freeze --arm <arm> per candidate, then round2.py write, then round2.py formal "
-                   "--arm <arm>", "authorizes": "nothing"}
-    C.write_json(Path(root) / C.rel(RESULT), doc)
+           "next": f"round2_calibration.py freeze --arm <arm> per candidate, then {R2.cli(rnd)} write, then "
+                   f"{R2.cli(rnd)} formal --arm <arm>", "authorizes": "nothing"}
+    C.write_json(Path(root) / C.rel(result_path(rnd)), doc)
     return doc
 
 
@@ -483,16 +488,17 @@ def adopted(arm: str, root: Path = C.REPO) -> tuple[dict, dict, Path, dict, list
     """``(adoption, adopted init record, evidence, ctx, problems)``: the adoption's entry for ``arm`` with the adopted
     record it names (by sha256, legal, the session's own) and the session context of its evidence (its closeout's)."""
     from stages.multi_operator_initialization import round2 as R2
-    p = Path(root) / C.rel(RESULT)
+    rnd = R.of_arm(arm)
+    p = Path(root) / C.rel(result_path(rnd))
     if not p.is_file():
-        return {}, {}, Path(), {}, [f"no {C.rel(RESULT)}: the prep session has not been adopted"]
+        return {}, {}, Path(), {}, [f"no {C.rel(result_path(rnd))}: the prep session has not been adopted"]
     res = C.read_json(p)
     entry = (res.get("arms") or {}).get(arm)
     if res.get("schema") != RESULT_SCHEMA or not entry:
-        return res, {}, Path(), {}, [f"{C.rel(RESULT)} is not an adoption of {arm}"]
+        return res, {}, Path(), {}, [f"{C.rel(result_path(rnd))} is not an adoption of {arm}"]
     bad = []
     try:
-        ev = evidence_of(str(res.get("run_id")), root)
+        ev = evidence_of(str(res.get("run_id")), root, rnd)
     except CalibrationError as exc:
         return res, {}, Path(), {}, [str(exc)]
     if str(ev) != str(res.get("evidence")):
@@ -519,8 +525,8 @@ def _bound(arm: str, root: Path) -> dict:
     from stages.multi_operator_initialization import round2_structure as R2S
     return {"design": {"path": C.rel(R2.design_path(arm)), "sha256_at_freeze": C.sha256_file(Path(root) / C.rel(
                 R2.design_path(arm)))},
-            "structure": {"path": C.rel(R2S.structure_path()),
-                          "sha256": C.sha256_file(Path(root) / C.rel(R2S.structure_path()))},
+            "structure": {"path": C.rel(R2S.structure_path(R.of_arm(arm))),
+                          "sha256": C.sha256_file(Path(root) / C.rel(R2S.structure_path(R.of_arm(arm))))},
             "calibration_design": {"path": C.rel(RCAL.DESIGN), "sha256": C.sha256_file(Path(root) / C.rel(RCAL.DESIGN))}}
 
 
@@ -545,7 +551,7 @@ def freeze(arm: str, root: Path = C.REPO) -> dict:
     ex = {k: v for k, v in a["persistent"].items() if v} or None
     doc = {"schema": R2.COEFFICIENT_SCHEMA, "status": "FROZEN", "arm": arm, "run_id": res["run_id"],
            "attempt_chain": res.get("attempt_chain") or [], "frozen_utc": C.utc(),
-           "by": "the registered rules (round2.json :: objective), no discretion",
+           "by": f"the registered rules (round{R.of_arm(arm).n}.json :: objective), no discretion",
            "excluded_terms": ex, "weight": a["lambda"]["value"], "lambda": a["lambda"], "rho": a["rho"],
            "persistent": a["persistent"], "counts": a["counts"], "excluded_blocks": a["excluded_blocks"],
            "retained_counts": a["retained_counts"], "rule": a["rule"], "rule_sha256": a["rule_sha256"],
@@ -579,7 +585,7 @@ def standing_problems(rec: dict, root: Path = C.REPO) -> list[str]:
         bad.append("the records re-derive another set or weight than the frozen one")
     st = rec.get("bound", {}).get("structure", {})
     if st.get("sha256") != C.sha256_file(Path(root) / st.get("path", "")):
-        bad.append("the round-2 structure changed since the freeze")
+        bad.append(f"the round-{R.of_arm(arm).n} structure changed since the freeze")
     return bad
 
 
@@ -588,11 +594,12 @@ def main(argv=None) -> int:
     ap.add_argument("cmd", choices=("adopt", "analyze", "freeze", "check"))
     ap.add_argument("--arm", default=None)
     ap.add_argument("--run-id", default=None)
+    ap.add_argument("--round", type=int, default=2, help="the numbered round of the session to adopt (default 2)")
     a = ap.parse_args(argv)
     if a.cmd == "adopt":
         if not a.run_id:
             ap.error("adopt needs --run-id")
-        d = adopt(a.run_id)
+        d = adopt(a.run_id, rnd=R.get(a.round))
         print(json.dumps({k: {x: v.get(x) for x in ("persistent", "lambda", "engineering_problems")}
                           for k, v in d["arms"].items()}, indent=1, default=str))
         return 0

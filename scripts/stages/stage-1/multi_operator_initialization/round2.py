@@ -37,6 +37,7 @@ for _p in ("src", "scripts", "scripts/stages/stage-1"):
 
 from stages.multi_operator_initialization import common as C  # noqa: E402
 from stages.multi_operator_initialization import round2_structure as R2S  # noqa: E402
+from stages.multi_operator_initialization import rounds as R  # noqa: E402
 
 SCHEMA = "aadistill.stage1.multi_operator_initialization.design/v1"
 COEFFICIENT_SCHEMA = "aadistill.stage1.multi_operator_initialization.round2_coefficient/v1"
@@ -49,47 +50,88 @@ EXECUTION_KEYS = ("layer_to_block", "root_layer_of_layer", "n_logical_layers", "
 DECISION = ("maintainer briefs of 2026-12-30 (UTC), the sixth MOI brief and its supplement: round 2 = three ~1.66B "
             "candidates (W24, W16, D24) from the sealed untrained Q24 init, one seed 20260726, prepared at $0 and "
             "stopped at READY_FOR_REVIEW; the ~1B proposal of d679bcef superseded")
-KINDS = {"prep": "moi_r2_prep", "train": "moi_r2_train"}
+KINDS = R.ROUND2.kinds
+#: round 2's wording of its designs (kept byte for byte: its designs are committed records); a later round registers
+#: its own in ``round<n>.json :: design_texts``
+TEXTS_ROUND2 = {
+    "start_short": "the untrained Q24 init",
+    "start_desc": "FAA's untrained Q24 init",
+    "prepared_status": "MOI round 2: PREPARED at $0 (READY_FOR_REVIEW), nothing granted, issued, built, calibrated or "
+                       "trained",
+    "frozen_status": "MOI round 2: the candidate's init adopted and its exclusion and coefficient frozen at $0 after the "
+                     "moi_r2_prep session; the formal training READY_FOR_REVIEW, nothing of it granted or trained",
+    "baseline_rule": "round 2 compares its own three candidates (round2.json :: comparisons); the ~2B models are "
+                     "descriptive references only, never a comparator or a starting point",
+    "independence": "its own unit run name, relay prefix root, finals record, evidence and closeouts; no round-1 "
+                    "checkpoint is a resume source",
+    "registered_before": "any round-2 initialization is built, calibrated, trained or evaluated (2026-12-30 UTC)",
+    "decision": DECISION}
+
+
+def texts(rnd: R.Round, root: Path = C.REPO) -> dict:
+    """The round's design wording: round 2's `TEXTS_ROUND2`, a later round's ``design_texts`` (every key required)."""
+    if rnd.n == 2:
+        return TEXTS_ROUND2
+    t = R2S.round2(root, rnd).get("design_texts") or {}
+    miss = sorted(set(TEXTS_ROUND2) - set(t))
+    if miss:
+        raise C.MOIError(f"round{rnd.n}.json :: design_texts lacks {miss}")
+    return t
+
+
+def cli(rnd: R.Round) -> str:
+    """How the round's chain is invoked (round 2: the bare script, a later round with ``--round``)."""
+    return "round2.py" if rnd.n == 2 else f"round2.py --round {rnd.n}"
 
 
 # ---- paths ---------------------------------------------------------------------------------------------------------
 
-def structure(root: Path = C.REPO) -> dict:
-    return C.read_json(Path(root) / C.rel(R2S.structure_path()))
+def structure(root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> dict:
+    return C.read_json(Path(root) / C.rel(R2S.structure_path(rnd)))
 
 
-def arms(root: Path = C.REPO) -> dict[str, dict]:
+def arms(root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> dict[str, dict]:
     """arm name -> its structure record entry (with its key)."""
-    return {a["arm"]: a for a in structure(root)["arms"].values()}
+    return {a["arm"]: a for a in structure(root, rnd)["arms"].values()}
 
 
-def arm_names(root: Path = C.REPO) -> list[str]:
+def arm_entry(arm: str, root: Path = C.REPO) -> dict:
+    """``arm``'s structure record entry, in the structure of the round its name names."""
+    return arms(root, R.of_arm(arm))[arm]
+
+
+def arm_names(root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> list[str]:
     """The candidates' arm names in the round's registered order (W24, W16, D24)."""
-    st = structure(root)
-    return [st["arms"][k]["arm"] for k in R2S.keys(root)]
+    st = structure(root, rnd)
+    return [st["arms"][k]["arm"] for k in R2S.keys(root, rnd)]
 
 
-def key_of(root: Path = C.REPO) -> dict[str, str]:
+def key_of(root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> dict[str, str]:
     """registered key (w24 / w16 / d24) -> arm name."""
-    st = structure(root)
-    return {k: st["arms"][k]["arm"] for k in R2S.keys(root)}
+    st = structure(root, rnd)
+    return {k: st["arms"][k]["arm"] for k in R2S.keys(root, rnd)}
 
 
 def is_arm(arm: str, root: Path = C.REPO) -> bool:
-    p = Path(root) / C.rel(R2S.structure_path())
-    return p.is_file() and arm in arms(root)
+    """``arm`` is a candidate of a numbered round whose structure record exists (round 2's or a later one's)."""
+    try:
+        rnd = R.of_arm(arm)
+    except C.MOIError:
+        return False
+    p = Path(root) / C.rel(R2S.structure_path(rnd))
+    return p.is_file() and arm in arms(root, rnd)
 
 
 def design_path(arm: str) -> Path:
-    return C.CONFIGS / "round2" / f"design_{arm}.json"
+    return R.of_arm(arm).configs_dir / f"design_{arm}.json"
 
 
 def coefficient_path(arm: str) -> Path:
-    return C.CONFIGS / "round2" / f"coefficient_{arm}.json"
+    return R.of_arm(arm).configs_dir / f"coefficient_{arm}.json"
 
 
 def expected_plan_path(arm: str) -> Path:
-    return C.PLANS / "round2" / "expected" / f"training_plan_{arm}.json"
+    return R.of_arm(arm).plans_dir / "expected" / f"training_plan_{arm}.json"
 
 
 def formal_plan_path(arm: str) -> Path:
@@ -125,11 +167,11 @@ def module_output_config(src_cfg: dict, arm: str, root: Path = C.REPO) -> dict:
     return {**cfg, "excluded_terms": ex, "diagnose_excluded": True} if ex else cfg
 
 
-def analysis_block(src: dict, st: dict, root: Path = C.REPO) -> dict:
-    """Round 2's registered reading: SOB1's three-pair rule (`single_operator_budget.analysis.decide`) at one seed, on
-    the verbatim items, groups, statistic, test and interval of the robust design."""
-    r2 = R2S.round2(root)
-    keys = key_of(root)
+def analysis_block(src: dict, st: dict, root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> dict:
+    """The round's registered reading: SOB1's three-pair rule (`single_operator_budget.analysis.decide`) at one seed,
+    on the verbatim items, groups, statistic, test and interval of the robust design."""
+    r2 = R2S.round2(root, rnd)
+    keys = key_of(root, rnd)
     pairs = [[keys[a], keys[b]] for a, b in r2["comparisons"]["pairs"]]
     roles = {}
     for (a, b), q in zip(r2["comparisons"]["pairs"], r2["comparisons"]["questions"]):
@@ -141,8 +183,7 @@ def analysis_block(src: dict, st: dict, root: Path = C.REPO) -> dict:
             f"{y['flops_per_token']['training_ratio_to_start']:.3f} x the start's")
     keep = {k: copy.deepcopy(src["analysis"][k]) for k in ("primary_items", "units_of_independence", "exposure",
                                                             "statistic", "test", "effect_interval")}
-    return {**keep, "registered_before": "any round-2 initialization is built, calibrated, trained or evaluated "
-                                         "(2026-12-30 UTC)",
+    return {**keep, "registered_before": texts(rnd, root)["registered_before"],
             "comparisons": pairs, "comparison_roles": roles,
             "all_three_required": r2["comparisons"]["all_three_required"],
             "primary": "thinking mode (H-T), the static fluid formal core (570 items), after the full recovery: the "
@@ -166,8 +207,8 @@ def analysis_block(src: dict, st: dict, root: Path = C.REPO) -> dict:
             "question": r2["decided"]["question"]}
 
 
-def start_ref(root: Path = C.REPO) -> dict:
-    s = R2S.round2(root)["start"]
+def start_ref(root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> dict:
+    s = R2S.round2(root, rnd)["start"]
     return {"arm": s["arm"], "init_record": s["init_record"],
             "init_record_sha256": C.sha256_file(Path(root) / s["init_record"]),
             "model_safetensors_sha256": s["model_safetensors_sha256"], "config_sha256": s["config_sha256"],
@@ -178,10 +219,12 @@ def design(arm: str, root: Path = C.REPO) -> dict:
     """``arm``'s design (module docstring)."""
     src_p = Path(root) / C.rel(C.ROBUST_RECIPE)
     src = C.read_json(src_p)
-    st = structure(root)
-    a = arms(root)[arm]
+    rnd = R.of_arm(arm)
+    T = texts(rnd, root)
+    st = structure(root, rnd)
+    a = arms(root, rnd)[arm]
     key = a["key"]
-    r2 = R2S.round2(root)
+    r2 = R2S.round2(root, rnd)
     cand = r2["candidates"][key]
     recurrent = "depth" in a
     src_arm = copy.deepcopy(next(iter(src["arms"].values())))
@@ -194,24 +237,26 @@ def design(arm: str, root: Path = C.REPO) -> dict:
     coef = C.read_json(cp) if frozen else None
     label = (f"{key.upper()}: {g['num_attention_heads']} query heads + FFN {g['intermediate_size']:,} on "
              f"{g['num_parameter_blocks']} parameter blocks / 36 logical positions ({a['stages']['final']:,}), one "
-             f"slicing step from the untrained Q24 init + CE / KD + robust MOS per logical call")
+             f"slicing step from {T['start_short']} + CE / KD + robust MOS per logical call")
     entry = {"label": label, "label_zh": cand["label_zh"], "key": key,
              "structure": (f"{cand['operation']}: {a['stages']['start']:,} -> {a['stages']['final']:,} "
                            f"({a['deletions']['from_start']:,} deleted: attention "
                            f"{a['deletions']['from_start_by_module']['attention']:,}, FFN "
                            f"{a['deletions']['from_start_by_module']['ffn']:,})"),
              "initialization": {"record": C.rel(adopted_path(arm)), "status": "ADOPTED" if adopted else "NOT BUILT",
-                                **({"record_sha256": C.sha256_file(ip)} if adopted else {}), "start": start_ref(root),
-                                "rule": "built once from the registered start (FAA's untrained Q24 init, re-hashed) by "
-                                        "one slicing step in the round-2 calibration session, adopted at $0; never a "
-                                        "trained weight"},
+                                **({"record_sha256": C.sha256_file(ip)} if adopted else {}),
+                                "start": start_ref(root, rnd),
+                                "rule": f"built once from the registered start ({T['start_desc']}, re-hashed) by "
+                                        f"one slicing step in the round-{rnd.n} calibration session, adopted at $0; "
+                                        "never a trained weight"},
              "module_output": {"config": cfg, "objective_id": mo.get("objective_id"),
                                "status": (f"FROZEN by the rule in {C.rel(coefficient_path(arm))}: excluded "
                                           f"{coef.get('excluded_terms')}, weight {coef.get('weight')}" if frozen else
                                           "UNDETERMINED: the exclusion set and the coefficient do not exist until the "
                                           "candidate's untrained init is built and measured; both are frozen by the "
                                           f"rule in {C.rel(coefficient_path(arm))} before any formal plan"),
-                               "rule": "round2.json :: objective (the robust MOS outlier rule and lambda rule)"},
+                               "rule": f"round{rnd.n}.json :: objective (the robust MOS outlier rule and lambda "
+                                       "rule)"},
              "num_parameters": a["final"]["num_parameters"], "seeds": [int(r2["training"]["seed"])],
              "checkpoint_bytes": a["final"]["checkpoint_bytes"]}
     if recurrent:
@@ -220,40 +265,35 @@ def design(arm: str, root: Path = C.REPO) -> dict:
     else:
         entry["stock_config"] = {"path": a["config"]["path"], "sha256": a["config"]["sha256"]}
     d = copy.deepcopy(src)
-    d.update(status=("MOI round 2: the candidate's init adopted and its exclusion and coefficient frozen at $0 after the "
-                     "moi_r2_prep session; the formal training READY_FOR_REVIEW, nothing of it granted or trained"
-                     if adopted and frozen else
-                     "MOI round 2: PREPARED at $0 (READY_FOR_REVIEW), nothing granted, issued, built, calibrated or "
-                     "trained"),
-             decided={**copy.deepcopy(src["decided"]), "round_2": {"by": DECISION, "round": C.rel(R2S.round2_path())}},
+    d.update(status=T["frozen_status"] if adopted and frozen else T["prepared_status"],
+             decided={**copy.deepcopy(src["decided"]),
+                      f"round_{rnd.n}": {"by": T["decision"], "round": C.rel(R2S.round2_path(rnd))}},
              question=r2["decided"]["question"],
-             round={"path": C.rel(R2S.round2_path()), "sha256": C.sha256_file(Path(root) / C.rel(R2S.round2_path()))},
+             round={"path": C.rel(R2S.round2_path(rnd)),
+                    "sha256": C.sha256_file(Path(root) / C.rel(R2S.round2_path(rnd)))},
              derived_from={"path": C.rel(C.ROBUST_RECIPE), "sha256": C.sha256_file(src_p),
                            "rule": "the robust MOS recipe's design with ONLY the arm, coefficient record, finals / "
                                    "relay roots, run names, kind, engine validation, baseline and analysis replaced"},
-             structure={"path": C.rel(R2S.structure_path()),
-                        "sha256": C.sha256_file(Path(root) / C.rel(R2S.structure_path()))},
-             selection={"path": C.rel(R2S.selection_path()),
-                        "sha256": C.sha256_file(Path(root) / C.rel(R2S.selection_path()))},
-             arms={arm: entry}, analysis=analysis_block(src, st, root))
+             structure={"path": C.rel(R2S.structure_path(rnd)),
+                        "sha256": C.sha256_file(Path(root) / C.rel(R2S.structure_path(rnd)))},
+             selection={"path": C.rel(R2S.selection_path(rnd)),
+                        "sha256": C.sha256_file(Path(root) / C.rel(R2S.selection_path(rnd)))},
+             arms={arm: entry}, analysis=analysis_block(src, st, root, rnd))
     d.pop("design_history", None)
-    d["baseline"] = {"comparator": None, "rule": "round 2 compares its own three candidates (round2.json :: "
-                                                 "comparisons); the ~2B models are descriptive references only, never "
-                                                 "a comparator or a starting point"}
+    d["baseline"] = {"comparator": None, "rule": T["baseline_rule"]}
     tr = d["training"]
     tr.update(run_name_prefix="stage1_", seeds=[int(r2["training"]["seed"])],
               unit_order={"arms": [arm], "seeds": [int(r2["training"]["seed"])]},
               plan=C.rel(formal_plan_path(arm)),
-              plans=f"{C.rel(expected_plan_path(arm))} (EXPECTED, round2.py write); the formal plan at "
+              plans=f"{C.rel(expected_plan_path(arm))} (EXPECTED, {cli(rnd)} write); the formal plan at "
                     f"{C.rel(formal_plan_path(arm))} only from the adopted init and the frozen coefficient",
-              kind=KINDS["train"],
-              independence="its own unit run name, relay prefix root, finals record, evidence and closeouts; no "
-                           "round-1 checkpoint is a resume source")
+              kind=rnd.kinds["train"],
+              independence=T["independence"])
     tr["coefficient"] = {"record": C.rel(coefficient_path(arm)), "status": "FROZEN" if frozen else "UNDETERMINED",
                          "record_sha256": C.sha256_file(cp) if frozen else None,
-                         "rule": "round2.json :: objective: the candidate's persistent outliers by the robust rule on "
-                                 "its eight registered calibration batches, then lambda = round_2sf(0.25 / median_b "
-                                 "rho_b^robust); frozen once by the rule before any formal plan",
+                         "rule": f"round{rnd.n}.json :: objective: the candidate's persistent outliers by the robust "
+                                 "rule on its eight registered calibration batches, then lambda = round_2sf(0.25 / "
+                                 "median_b rho_b^robust); frozen once by the rule before any formal plan",
                          "binding": "the candidate's frozen record by sha256; its standing is "
                                     "round2.coefficient_problems"}
     d["storage"] = {**d["storage"], "relay_prefix_root": r2["storage"]["relay_prefix_root"],
@@ -268,7 +308,7 @@ def design(arm: str, root: Path = C.REPO) -> dict:
     else:
         d.pop("engine_validation", None)
         d.pop("engine_validation_rule", None)
-    d["budget"] = {"proposals": {k: C.rel(proposal_path(k)) for k in KINDS.values()}, "grants": None}
+    d["budget"] = {"proposals": {k: C.rel(proposal_path(k)) for k in rnd.kinds.values()}, "grants": None}
     return d
 
 
@@ -282,9 +322,10 @@ def design_execution(d: dict, arm: str, root: Path = C.REPO) -> tuple[dict, dict
     p = Path(root) / str(ref.get("path"))
     if not p.is_file() or C.sha256_file(p) != ref.get("sha256"):
         raise C.MOIError(f"{arm}: {ref.get('path')} is not the recurrent config the design binds")
-    dep = arms(root)[arm]["depth"]
+    rnd = R.of_arm(arm)
+    dep = arms(root, rnd)[arm]["depth"]
     if list(ex.get("layer_to_block") or []) != list(dep["layer_to_block"]):
-        raise C.MOIError(f"{arm}: the design's schedule is not the round-2 structure's")
+        raise C.MOIError(f"{arm}: the design's schedule is not the round-{rnd.n} structure's")
     return {"path": ref["path"], "sha256": ref["sha256"]}, {k: dep[k] for k in EXECUTION_KEYS}
 
 
@@ -300,19 +341,20 @@ def record_problems(arm: str, rec: dict, root: Path = C.REPO, *, smoke: dict | N
     if rec.get("schema") != INIT_SCHEMA or rec.get("status") != "COMPLETE" or rec.get("arm") != arm:
         return [f"not a COMPLETE {INIT_SCHEMA} record of {arm}"]
     bad = []
+    rnd = R.of_arm(arm)
     d = C.read_json(Path(root) / C.rel(design_path(arm)))
-    a = arms(root)[arm]
+    a = arms(root, rnd)[arm]
     t = d["teacher"]
     if (rec.get("root_teacher") or {}).get("root_teacher_id") != t["root_teacher_id"] or \
             (rec.get("root_teacher") or {}).get("root_teacher_sha256") != t["root_teacher_sha256"]:
         bad.append("another root teacher")
-    want_start = start_ref(root)
+    want_start = start_ref(root, rnd)
     got_start = {k: (rec.get("start") or {}).get(k) for k in want_start}
     if got_start != want_start or (rec.get("start") or {}).get("verified") is not True:
         bad.append(f"not built from the registered start (its record, weights and config re-hashed on the pod): "
                    f"{got_start}")
-    for k, path in (("selection_sha256", R2S.selection_path()), ("structure_sha256", R2S.structure_path()),
-                    ("round2_sha256", R2S.round2_path())):
+    for k, path in (("selection_sha256", R2S.selection_path(rnd)), ("structure_sha256", R2S.structure_path(rnd)),
+                    (f"round{rnd.n}_sha256", R2S.round2_path(rnd))):
         if rec.get(k) != C.sha256_file(Path(root) / C.rel(path)):
             bad.append(f"built under another {C.rel(path)}")
     ck = rec.get("checkpoint") or {}
@@ -393,8 +435,8 @@ def formal_problems(arm: str, root: Path = C.REPO) -> list[str]:
     from stages.teacher_parent_initialization.plan import differences
     fp, ep = Path(root) / C.rel(formal_plan_path(arm)), Path(root) / C.rel(expected_plan_path(arm))
     if not fp.is_file():
-        return [f"no formal plan {C.rel(formal_plan_path(arm))} (round2.py formal --arm {arm}, after the adoption and "
-                "the freeze)"]
+        return [f"no formal plan {C.rel(formal_plan_path(arm))} ({cli(R.of_arm(arm))} formal --arm {arm}, after the "
+                "adoption and the freeze)"]
     try:
         again = PL.render(PL.derive(arm, Path(root) / C.rel(adopted_path(arm)), root))
     except Exception as exc:                                       # noqa: BLE001
@@ -419,7 +461,7 @@ def run_config_problems(arm: str, plan: dict, root: Path = C.REPO) -> list[str]:
     ``recurrent_config``, a stock arm's ``run_config``) is the candidate's registered config -- the structure's, and
     the one its adopted calibration measured with (the session's identity, ``inputs.config_sha256``)."""
     from stages.multi_operator_initialization import round2_calibration as RC
-    want = arms(root)[arm]["config"]
+    want = arms(root, R.of_arm(arm))[arm]["config"]
     bad = []
     for u in plan.get("units") or []:
         ini = u.get("initialization") or {}
@@ -440,17 +482,17 @@ def run_config_problems(arm: str, plan: dict, root: Path = C.REPO) -> list[str]:
 
 # ---- outputs -------------------------------------------------------------------------------------------------------
 
-def outputs(root: Path = C.REPO) -> dict[Path, str]:
+def outputs(root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> dict[Path, str]:
     return {design_path(arm): json.dumps(design(arm, root), indent=1, ensure_ascii=False) + "\n"
-            for arm in arm_names(root)}
+            for arm in arm_names(root, rnd)}
 
 
-def plan_outputs(root: Path = C.REPO) -> dict[Path, str]:
+def plan_outputs(root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> dict[Path, str]:
     """The expected plans (after the designs are written: the chain reads the design files). Once a candidate's
     coefficient is frozen its expected plan is a record (kept as written) and its formal plan derives instead."""
     from stages.depth_merge import plan as PL
     out = {}
-    for arm in arm_names(root):
+    for arm in arm_names(root, rnd):
         if (Path(root) / C.rel(coefficient_path(arm))).is_file():
             out[expected_plan_path(arm)] = (Path(root) / C.rel(expected_plan_path(arm))).read_text()
         else:
@@ -467,8 +509,8 @@ def formal_output(arm: str, root: Path = C.REPO) -> tuple[Path, str]:
     bad = record_problems(arm, C.read_json(ap), root)
     dp = Path(root) / C.rel(design_path(arm))
     if dp.read_text() != json.dumps(design(arm, root), indent=1, ensure_ascii=False) + "\n":
-        bad.append(f"{C.rel(design_path(arm))} is not the derivation: after the freeze, `round2.py write` re-derives "
-                   "the design with the frozen exclusion before the formal plan")
+        bad.append(f"{C.rel(design_path(arm))} is not the derivation: after the freeze, `{cli(R.of_arm(arm))} write` "
+                   "re-derives the design with the frozen exclusion before the formal plan")
     bad += coefficient_problems(C.read_json(dp), arm, root)
     if bad:
         raise C.MOIError(f"{arm}: no formal plan: {bad[:4]}")
@@ -479,7 +521,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("cmd", choices=("write", "check", "formal"))
     ap.add_argument("--arm", default=None)
+    ap.add_argument("--round", type=int, default=2, help="the numbered round (rounds.py; default 2)")
     a = ap.parse_args(argv)
+    rnd = R.get(a.round)
     if a.cmd == "formal":
         if not a.arm:
             ap.error("formal needs --arm")
@@ -488,16 +532,16 @@ def main(argv=None) -> int:
         print(f"wrote {C.rel(p)}")
         return 0
     if a.cmd == "check":
-        files = {**outputs(), **plan_outputs()}
+        files = {**outputs(rnd=rnd), **plan_outputs(rnd=rnd)}
         bad = [C.rel(p) for p, t in files.items() if not p.is_file() or p.read_text() != t]
-        print("REFUSED: not the derivation: " + ", ".join(bad) if bad else "round 2's designs and expected plans are "
-              "the derivation")
+        print("REFUSED: not the derivation: " + ", ".join(bad) if bad else f"round {rnd.n}'s designs and expected plans "
+              "are the derivation")
         return 1 if bad else 0
-    for p, t in outputs().items():
+    for p, t in outputs(rnd=rnd).items():
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(t)
         print(f"wrote {C.rel(p)}")
-    for p, t in plan_outputs().items():
+    for p, t in plan_outputs(rnd=rnd).items():
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(t)
         print(f"wrote {C.rel(p)}")

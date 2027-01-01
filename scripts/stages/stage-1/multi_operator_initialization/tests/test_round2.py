@@ -809,9 +809,9 @@ def test_each_candidate_is_durable_before_the_next_is_built(tmp_path, monkeypatc
     from stages.multi_operator_initialization import recal_driver as RD
     from stages.teacher_modes import full_search as FS
     order = []
-    monkeypatch.setattr(D, "host", lambda work, root=None: {})
+    monkeypatch.setattr(D, "host", lambda work, root=None, **k: {})
     monkeypatch.setattr(RD, "fetch_pack", lambda work: {"seconds": 0.0, "inputs": {}, "pack_dir": work})
-    monkeypatch.setattr(D, "fetch_start", lambda work, root=None: {"seconds": 0.0, "identity": {}})
+    monkeypatch.setattr(D, "fetch_start", lambda work, root=None, **k: {"seconds": 0.0, "identity": {}})
     monkeypatch.setattr(FS, "load_root", lambda device: (object(), {"root_teacher_sha256": R2S.round2()["teacher"][
         "root_teacher_sha256"]}))
 
@@ -913,7 +913,7 @@ except KeyError:
 seen = {{}}
 def fake_run(*a, **k):
     seen["family"] = get_adapter("qwen3").family
-D.contract = lambda root=D.C.REPO: {{"arms": D.R2.arm_names()}}
+D.contract = lambda root=D.C.REPO, **k: {{"arms": D.R2.arm_names()}}
 D.run = fake_run
 rc = D.main(["--run-id", "t", "--out", "{tmp_path}/o", "--work", "{tmp_path}/w", "--status", "{tmp_path}/s",
              "--device", "cuda", "--vllm-python", "/opt/vllm/bin/python"])

@@ -86,6 +86,7 @@ from stages.multi_operator_initialization import common as C  # noqa: E402
 from stages.multi_operator_initialization import round2 as R2  # noqa: E402
 from stages.multi_operator_initialization import round2_calibration as RC  # noqa: E402
 from stages.multi_operator_initialization import round2_structure as R2S  # noqa: E402
+from stages.multi_operator_initialization import rounds as R  # noqa: E402
 
 KIND = R2.KINDS["prep"]
 #: the custom kind's arm label (`depth_merge.session.CustomKind.arm`): the session serves all three candidates
@@ -116,32 +117,33 @@ class DriverError(RuntimeError):
 
 # ---- 1. contract ---------------------------------------------------------------------------------------------------
 
-def contract(root: Path = C.REPO) -> dict:
+def contract(root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> dict:
     """The derivations this run builds from, re-derived in-process (portable); refused when any differs."""
     bad = []
-    files = R2S.outputs(root, None, portable=True)
+    files = R2S.outputs(root, None, portable=True, rnd=rnd)
     bad += [f"{C.rel(p)} is not the derivation" for p, t in files.items()
             if not (Path(root) / C.rel(p)).is_file() or (Path(root) / C.rel(p)).read_text() != t]
-    files = {**R2.outputs(root), **R2.plan_outputs(root)}
+    files = {**R2.outputs(root, rnd), **R2.plan_outputs(root, rnd)}
     bad += [f"{C.rel(p)} is not the derivation" for p, t in files.items()
             if not (Path(root) / C.rel(p)).is_file() or (Path(root) / C.rel(p)).read_text() != t]
-    sel = C.read_json(Path(root) / C.rel(R2S.selection_path()))
-    for arm in R2.arm_names(root):
+    sel = C.read_json(Path(root) / C.rel(R2S.selection_path(rnd)))
+    for arm in R2.arm_names(root, rnd):
         try:
             slice_plan(arm, root, sel)
         except C.MOIError as exc:
             bad.append(str(exc))
     if bad:
         raise DriverError(f"the contract does not hold: {bad[:6]}")
-    return {"arms": R2.arm_names(root), "structure_sha256": C.sha256_file(Path(root) / C.rel(R2S.structure_path())),
-            "selection_sha256": C.sha256_file(Path(root) / C.rel(R2S.selection_path())),
-            "start": R2.start_ref(root),
+    return {**({} if rnd.n == 2 else {"round": rnd.n}), "arms": R2.arm_names(root, rnd),
+            "structure_sha256": C.sha256_file(Path(root) / C.rel(R2S.structure_path(rnd))),
+            "selection_sha256": C.sha256_file(Path(root) / C.rel(R2S.selection_path(rnd))),
+            "start": R2.start_ref(root, rnd),
             "implementation_sha256": {f: C.sha256_file(Path(root) / f) for f in IMPLEMENTATION_FILES}}
 
 
 # ---- host and disk ------------------------------------------------------------------------------------------------
 
-def resource_plan(root: Path = C.REPO) -> dict:
+def resource_plan(root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> dict:
     """Round 1's prep accounting (`prep_driver.resource_inputs`: setup's measured footprint, the teacher's shard bytes,
     the fetched start and pack, MOS's registered host terms) with round 2's sizes: the largest candidate's init, fp32
     student and trainable parameters, and EVERY saved init's page cache counted as held from its save to the session's
@@ -151,7 +153,7 @@ def resource_plan(root: Path = C.REPO) -> dict:
     from stages.multi_operator_initialization import prep_driver as PD
     x = PD.resource_inputs(root)
     v = {k: int(i["value"]) for k, i in x.items()}
-    fins = [a["final"] for a in R2.arms(root).values()]
+    fins = [a["final"] for a in R2.arms(root, rnd).values()]
     init = max(int(f["checkpoint_bytes"]["init_bf16"]) for f in fins)
     inits = sum(int(f["checkpoint_bytes"]["init_bf16"]) for f in fins)
     student = max(int(f["checkpoint_bytes"]["final_fp32"]) for f in fins)
@@ -198,10 +200,10 @@ def resource_plan(root: Path = C.REPO) -> dict:
                     "kind's Container Disk is at least disk.quota_need_bytes"}
 
 
-def host(work: Path, root: Path = C.REPO) -> dict:
+def host(work: Path, root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> dict:
     """The container's memory (its cgroup) and the work disk against `resource_plan`, before anything is fetched."""
     from stages.module_output_supervision import numerics_resources as NR
-    plan = resource_plan(root)
+    plan = resource_plan(root, rnd)
     mem = NR.container_memory()
     disk = NR.disk_state(work)
     bad = NR.memory_problems(mem, plan["host_need_bytes"]) + NR.disk_problems(disk, plan["disk"]["need_free_bytes"])
@@ -214,12 +216,12 @@ def host(work: Path, root: Path = C.REPO) -> dict:
 
 # ---- 2. the start --------------------------------------------------------------------------------------------------
 
-def fetch_start(work: Path, root: Path = C.REPO, get=None, timeout_s: float = 3600) -> dict:
+def fetch_start(work: Path, root: Path = C.REPO, get=None, timeout_s: float = 3600, rnd: R.Round = R.ROUND2) -> dict:
     """The registered start from its verified relay copy (the start record's ``relay.init``), each file re-hashed
     against the record; ``get`` for a test. Returns its directory and its identity."""
     from stages.teacher_parent_initialization import relay as R
     get = get or (lambda payload, t: R.run_online("get", payload, timeout_s=t))
-    s = R2S.round2(root)["start"]
+    s = R2S.round2(root, rnd)["start"]
     rec = C.read_json(Path(root) / s["init_record"])
     r = rec["relay"]["init"]
     want = {"init/model.safetensors": s["model_safetensors_sha256"], "init/config.json": s["config_sha256"]}
@@ -236,7 +238,7 @@ def fetch_start(work: Path, root: Path = C.REPO, get=None, timeout_s: float = 36
     if got != want:
         raise DriverError(f"the fetched start hashes to {got}, not {want}")
     return {"dir": dest / "init", "seconds": round(time.time() - t0, 1),
-            "identity": {**R2.start_ref(root), "verified": True, "relay_prefix": r["prefix"],
+            "identity": {**R2.start_ref(root, rnd), "verified": True, "relay_prefix": r["prefix"],
                          "files_sha256": got}}
 
 
@@ -246,8 +248,9 @@ def slice_plan(arm: str, root: Path = C.REPO, sel: dict | None = None) -> dict:
     """``arm``'s slicing: (new block, source block) pairs, and each source block's selection in the START's coordinates
     (what is sliced) and in the TEACHER's (what it is gated against), with the start's own teacher-coordinate selection;
     every list read from the committed selection against its sha256 (`round2_structure`)."""
-    sel = sel or C.read_json(Path(root) / C.rel(R2S.selection_path()))
-    a = R2.arms(root)[arm]
+    rnd = R.of_arm(arm)
+    sel = sel or C.read_json(Path(root) / C.rel(R2S.selection_path(rnd)))
+    a = R2.arm_entry(arm, root)
     n = int(sel["n_root_blocks"])
     src = list(a["depth"]["kept"]) if "depth" in a else list(range(n))
     plan = {"schema": SLICING_SCHEMA, "arm": arm, "blocks": [[j, r] for j, r in enumerate(src)],
@@ -258,8 +261,8 @@ def slice_plan(arm: str, root: Path = C.REPO, sel: dict | None = None) -> dict:
             "teacher_ffn": {str(b): v for b, v in enumerate(R2S.kept_lists(sel, arm))},
             "start_teacher_heads": {str(b): v for b, v in R2S.start_teacher_heads(sel).items()},
             "start_teacher_ffn": {str(b): v for b, v in enumerate(R2S.start_kept_lists(sel))},
-            "selection_sha256": C.sha256_file(Path(root) / C.rel(R2S.selection_path())),
-            "start": R2.start_ref(root)}
+            "selection_sha256": C.sha256_file(Path(root) / C.rel(R2S.selection_path(rnd))),
+            "start": R2.start_ref(root, rnd)}
     q, f = int(a["geometry"]["num_attention_heads"]), int(a["geometry"]["intermediate_size"])
     for b in map(str, src):
         if len(plan["start_heads"][b]) != q or len(plan["start_ffn"][b]) != f or \
@@ -383,7 +386,7 @@ def save_child(tensors: dict, ckpt: Path, config_text: str) -> None:
 def model_dir(arm: str, ckpt: Path, dest: Path, root: Path = C.REPO) -> Path:
     """The saved weights (linked, never copied) under the candidate's config: D24's recurrent config, a width
     candidate's stock config (its saved child config)."""
-    a = R2.arms(root)[arm]
+    a = R2.arm_entry(arm, root)
     cfg = Path(root) / a["config"]["path"]
     dest = Path(dest)
     if dest.exists():
@@ -404,7 +407,7 @@ def build(arm: str, start: dict, teacher, root_rec: dict, work: Path, out: Path,
     from aadistill.training import module_output as MO
     from stages.reasoning_inheritance.driver import _gpu_peak, _identify, _ident_record
     from stages.single_operator_budget import phase1_driver as P1
-    a = R2.arms(root)[arm]
+    a = R2.arm_entry(arm, root)
     rec = {"arm": arm, "run_id": run_id, "started_utc": C.utc(), "root_teacher": root_rec, "start": start["identity"]}
     plan = slice_plan(arm, root)
     prod = work / arm / "products"
@@ -412,8 +415,8 @@ def build(arm: str, start: dict, teacher, root_rec: dict, work: Path, out: Path,
     C.write_json(prod / "mapping" / "slicing.json", plan)
     sha = C.sha256_file(prod / "mapping" / "slicing.json")
     rec["mapping"] = {"sha256": sha, "content_digest": sha, "files_sha256": {"slicing.json": sha},
-                      "rule": "the candidate's slicing of the start (round2_selection.json's start- and "
-                              "teacher-coordinate lists, sha256-checked)"}
+                      "rule": f"the candidate's slicing of the start (round{R.of_arm(arm).n}_selection.json's start- "
+                              "and teacher-coordinate lists, sha256-checked)"}
     child_text = (Path(root) / a["child_config"]["path"]).read_text()
     if C.sha256_text(child_text) != a["child_config"]["sha256"]:
         raise DriverError(f"{arm}: {a['child_config']['path']} is not the structure's child config")
@@ -429,7 +432,7 @@ def build(arm: str, start: dict, teacher, root_rec: dict, work: Path, out: Path,
                 raise DriverError(f"the start holds no tensor {name}")
             return fs.get_tensor(name)
         built = slice_tensors(get_start, plan, "start")
-        extra = sorted(names - {f"model.layers.{r}.{t}" for r in range(int(R2S.round2(root)["start"]["geometry"][
+        extra = sorted(names - {f"model.layers.{r}.{t}" for r in range(int(R2S.round2(root, R.of_arm(arm))["start"]["geometry"][
             "num_hidden_layers"])) for t in (*BLOCK_TENSORS, *(x for x, _ in HEAD_TENSORS), *(x for x, _ in FFN_TENSORS))}
             - set(OUTSIDE_TENSORS))
         if extra:
@@ -495,7 +498,8 @@ def build(arm: str, start: dict, teacher, root_rec: dict, work: Path, out: Path,
 def relay_prefix(arm: str, b: dict, root: Path = C.REPO) -> str:
     """The candidate's init prefix: content-addressed by its slicing record (a rebuild of the same candidate is the same
     prefix and the same bytes)."""
-    return f"{R2S.round2(root)['storage']['relay_prefix_root']}/{arm}/init/{b['mapping']['content_digest'][:16]}"
+    return (f"{R2S.round2(root, R.of_arm(arm))['storage']['relay_prefix_root']}/{arm}/init/"
+            f"{b['mapping']['content_digest'][:16]}")
 
 
 def persist(b: dict, out: Path, work: Path, run_id: str, status, root: Path = C.REPO, copy_fn=None,
@@ -507,7 +511,7 @@ def persist(b: dict, out: Path, work: Path, run_id: str, status, root: Path = C.
     from stages.teacher_parent_initialization import train_driver as TD
     copy_fn = copy_fn or TD.secure_copy
     arm = b["arm"]
-    a = R2.arms(root)[arm]
+    a = R2.arm_entry(arm, root)
     prod = work / arm / "products"
     groups = {"init": {f"init/{k}": v for k, v in b["checkpoint"]["files_sha256"].items()},
               "mapping": {f"mapping/{k}": v for k, v in b["mapping"]["files_sha256"].items()}}
@@ -520,7 +524,7 @@ def persist(b: dict, out: Path, work: Path, run_id: str, status, root: Path = C.
             raise DriverError(f"{arm}: the local {name} files hash to {got}, not the build's {files}")
         nbytes = sum(q.stat().st_size for q in local.values())
         res = copy_fn(local, prefix, dict(files), nbytes=nbytes, d=TD.DURABILITY, scratch=work,
-                      message=f"MOI round 2 {arm} {run_id}: {name}", end_by=deadline)
+                      message=f"MOI round {R.of_arm(arm).n} {arm} {run_id}: {name}", end_by=deadline)
         relay[name] = {**{k: res.get(k) for k in ("relay", "prefix", "files_sha256", "bytes", "uploaded", "present",
                                                   "downloaded_sha256", "verify_tries", "upload_seconds",
                                                   "verify_seconds", "outcome", "error", "refused", "foreign")
@@ -534,9 +538,9 @@ def persist(b: dict, out: Path, work: Path, run_id: str, status, root: Path = C.
     rec = {"schema": R2.INIT_SCHEMA, "status": "COMPLETE", "arm": arm, "run_id": run_id,
            "root_teacher": b["root_teacher"], "start": b["start"], "checkpoint": b["checkpoint"],
            "mapping": b["mapping"], "gates": b["gates"], "reload": b["reload"], "relay": relay,
-           "round2_sha256": C.sha256_file(Path(root) / C.rel(R2S.round2_path())),
-           "selection_sha256": C.sha256_file(Path(root) / C.rel(R2S.selection_path())),
-           "structure_sha256": C.sha256_file(Path(root) / C.rel(R2S.structure_path())),
+           f"round{R.of_arm(arm).n}_sha256": C.sha256_file(Path(root) / C.rel(R2S.round2_path(R.of_arm(arm)))),
+           "selection_sha256": C.sha256_file(Path(root) / C.rel(R2S.selection_path(R.of_arm(arm)))),
+           "structure_sha256": C.sha256_file(Path(root) / C.rel(R2S.structure_path(R.of_arm(arm)))),
            "checks": {"vllm_smoke": f"{arm}/checks/vllm_smoke.json (bound to these weights)"},
            "finished_utc": C.utc()}
     if "depth" in a:
@@ -624,7 +628,7 @@ def load_env(arm: str, rec: dict, fetched: dict, work: Path, device: str, teache
     train, _val, _stats = ladder_blocks(fetched["pack_dir"], u["config"]["rung"], n_val=u["config"].get("val_blocks", 16))
     ident = MD.student_identity(make_student(), mdir)
     inputs = {"init_model_safetensors_sha256": rec["checkpoint"]["files_sha256"]["model.safetensors"],
-              "config_sha256": R2.arms(root)[arm]["config"]["sha256"],
+              "config_sha256": R2.arm_entry(arm, root)["config"]["sha256"],
               "pack_files_sha256": dict(fetched["inputs"]["pack_files_sha256"]),
               "teacher_weights_sha256": dict(u["config"]["lineage"]["teacher"]["weights_sha256"])}
     return SimpleNamespace(arm=arm, teacher=teacher, train=train, rdir=mdir, init_ckpt=ckpt, make_student=make_student,
@@ -896,23 +900,24 @@ def engineering_summary(eng: dict) -> dict:
 
 # ---- resume --------------------------------------------------------------------------------------------------------
 
-def takeover_spec(root: Path = C.REPO):
-    """This driver's takeover (`takeover.Spec`): its kind, its label, each candidate's directory as the reusable
-    evidence; the earlier attempt's report and takeover record left behind."""
+def takeover_spec(root: Path = C.REPO, rnd: R.Round = R.ROUND2):
+    """This driver's takeover (`takeover.Spec`): the round's kind, its label, each candidate's directory as the
+    reusable evidence; the earlier attempt's report and takeover record left behind."""
     from stages.multi_operator_initialization import takeover as T
-    return T.Spec(kind=KIND, arm=LABEL, restored_schema=RESTORED_SCHEMA, report_schema=REPORT_SCHEMA,
-                  evidence=tuple(f"{a}/" for a in R2.arm_names(root)))
+    return T.Spec(kind=rnd.kinds["prep"], arm=rnd.label, restored_schema=RESTORED_SCHEMA, report_schema=REPORT_SCHEMA,
+                  evidence=tuple(f"{a}/" for a in R2.arm_names(root, rnd)))
 
 
-def take_over(resume: Path, out: Path, run_id: str | None = None, root: Path = C.REPO) -> dict:
+def take_over(resume: Path, out: Path, run_id: str | None = None, root: Path = C.REPO,
+              rnd: R.Round = R.ROUND2) -> dict:
     from stages.multi_operator_initialization import takeover as T
-    return T.take_over(resume, out, run_id, takeover_spec(root), error=DriverError)
+    return T.take_over(resume, out, run_id, takeover_spec(root, rnd), error=DriverError)
 
 
 # ---- the run -------------------------------------------------------------------------------------------------------
 
 def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float | None, vllm_python: str,
-        report: dict, arms: list[str], root: Path = C.REPO) -> None:
+        report: dict, arms: list[str], root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> None:
     import torch
     from aadistill.models.teacher import load_teacher
     from stages.ffn_attention_allocation import build_driver as FB
@@ -928,7 +933,7 @@ def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float
         trace.append(NR.snapshot(label, work))           #: the container's cgroup at each stage: a record, never a gate
         status.mark(label)
     Path(work).mkdir(parents=True, exist_ok=True)
-    report["host"] = host(work, root)
+    report["host"] = host(work, root, rnd=rnd)
     mark("HOST_OK")
     fetched = RD.fetch_pack(work)
     report["inputs"] = {"seconds": round(fetched["seconds"], 1), "pack_files_sha256": fetched["inputs"]}
@@ -945,11 +950,11 @@ def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float
         else:
             recs[arm] = rec
     if todo:
-        start = fetch_start(work, root)
+        start = fetch_start(work, root, rnd=rnd)
         report["start"] = {"seconds": start["seconds"], **start["identity"]}
         mark("INPUTS_FETCHED")
         teacher, root_rec = FS.load_root(device)
-        if root_rec["root_teacher_sha256"] != R2S.round2(root)["teacher"]["root_teacher_sha256"]:
+        if root_rec["root_teacher_sha256"] != R2S.round2(root, rnd)["teacher"]["root_teacher_sha256"]:
             raise DriverError("the loaded teacher is not the registered root")
         mark("TEACHER_LOADED")
         for arm in todo:                                 #: each candidate durable before the next is built
@@ -1035,7 +1040,7 @@ def run(out: Path, work: Path, device: str, status, run_id: str, deadline: float
         gc.collect()
 
 
-def completion_problems(out: Path, root: Path = C.REPO) -> dict:
+def completion_problems(out: Path, root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> dict:
     """Why the session is not complete on its secured files (empty when it is), every check the dev box's: the report
     COMPLETE; per candidate its init record legal with its smoke record and made by a run of the report's chain; its
     calibration standing under the session context (`round2_calibration.session_context`: the chain issued, the
@@ -1048,7 +1053,7 @@ def completion_problems(out: Path, root: Path = C.REPO) -> dict:
     if rep.get("status") != "COMPLETE":
         bad["report"] = f"the driver's report is {rep.get('status')!r}, not COMPLETE"
     allowed = {rep.get("run_id"), *(rep.get("attempt_chain") or [])} - {None}
-    for arm in R2.arm_names(root):
+    for arm in R2.arm_names(root, rnd):
         rp, sp = out / arm / "init_record.json", out / arm / "checks" / "vllm_smoke.json"
         if not rp.is_file():
             bad[f"{arm}:init"] = "no init record"
@@ -1096,11 +1101,13 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--session-deadline-utc", default=None)
     ap.add_argument("--resume", default=None, help="an earlier attempt's secured evidence (the launcher's .tgz)")
     ap.add_argument("--check-only", action="store_true", help="the contract alone ($0, any machine)")
+    ap.add_argument("--round", type=int, default=2, help="the numbered round (rounds.py; the kind's driver_args)")
     return ap
 
 
 def main(argv=None) -> int:
     a = parser().parse_args(argv)
+    rnd = R.get(a.round)
     from aadistill.initialization.adapters import register_builtin_adapters
     #: a fresh process's adapter registry is empty (registration is explicit): the teacher's load (`full_search.
     #: load_root` -> `get_adapter("qwen3")`) and the checkpoint identity resolve through it (round 1's
@@ -1120,7 +1127,7 @@ def main(argv=None) -> int:
     status = _Status()
     ok = True
     try:
-        report["contract"] = contract()
+        report["contract"] = contract(rnd=rnd)
         status.mark("CONTRACT_OK")
         if a.check_only:
             report["status"] = "CONTRACT_OK"
@@ -1129,7 +1136,7 @@ def main(argv=None) -> int:
         if not a.work:
             raise DriverError("--work is required for a run")
         if a.resume:
-            got = take_over(Path(a.resume), out, a.run_id)
+            got = take_over(Path(a.resume), out, a.run_id, rnd=rnd)
             report.update(resumed_from={k: got[k] for k in ("from", "archive_sha256", "source_run", "taken",
                                                             "reusable")},
                           attempt_chain=got["source_runs"])
@@ -1139,7 +1146,7 @@ def main(argv=None) -> int:
             raise DriverError(f"--arms {arms} names a candidate outside the round {report['contract']['arms']}")
         report["arms"] = arms
         run(out, Path(a.work), a.device, status, a.run_id, _deadline(a.session_deadline_utc), a.vllm_python, report,
-            arms)
+            arms, rnd=rnd)
         report["status"] = "COMPLETE"
     except BaseException as exc:  # noqa: BLE001
         ok = False

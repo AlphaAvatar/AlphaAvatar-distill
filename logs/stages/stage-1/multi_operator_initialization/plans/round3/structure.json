@@ -961,7 +961,7 @@
  },
  "implementation": "transformers.Qwen3ForCausalLM (teacher, start, width models) and aadistill RecurrentDepthForCausalLM (D24's final) on the meta device from the teacher's pinned config.json; unique parameters (the tied head once, a shared block once)",
  "mean_attention_context": 4096.5,
- "round3_sha256": "24b2689238c7c7731337bcb126b9a9bf15a1095ee7962128cad06d8965e8d92b",
+ "round3_sha256": "f840efced15c93ec2fe085d84a97c79ebe0777a093a27271da6237668d00d42d",
  "schema": "aadistill.stage1.multi_operator_initialization.round2_structure/v2",
  "sequence_length": 8192,
  "start": {

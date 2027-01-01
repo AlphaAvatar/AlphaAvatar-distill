@@ -54,6 +54,7 @@ EXECUTION_RECURRENT = REPO / "configs/stages/stage-1/depth_recurrence/execution.
 #: an arm's own execution file, when a later measured out-of-memory error moved it past its variant's entry (the
 #: variant's file stays as the completed plans that bind it by sha256 derived it): V2-M from its attempt 2 on
 MOI_R2_EXECUTION = REPO / "configs/stages/stage-1/multi_operator_initialization/round2/execution.json"
+MOI_R3_EXECUTION = REPO / "configs/stages/stage-1/multi_operator_initialization/round3/execution.json"
 EXECUTION_BY_ARM = {"depth_loop_split": REPO / "configs/stages/stage-1/depth_recurrence/execution_depth_loop_split.json",
                     "depth_loop_real_mse": REPO / "configs/stages/stage-1/depth_recurrence/execution_v3_mse.json",
                     "depth_loop_rfl_mse": REPO / "configs/stages/stage-1/depth_recurrence/execution_v3_mse_fl.json",
@@ -70,7 +71,10 @@ EXECUTION_BY_ARM = {"depth_loop_split": REPO / "configs/stages/stage-1/depth_rec
                     "moi_ffn4864_q24_u28": REPO / "configs/stages/stage-1/multi_operator_initialization/execution.json",
                     #: MOI round 2 (maintainer briefs 2026-12-30): the three candidates alike, the same setting
                     "moi_r2_ffn1920_q24": MOI_R2_EXECUTION, "moi_r2_ffn2560_q16": MOI_R2_EXECUTION,
-                    "moi_r2_ffn3200_q24_u28": MOI_R2_EXECUTION}
+                    "moi_r2_ffn3200_q24_u28": MOI_R2_EXECUTION,
+                    #: MOI round 3 (maintainer brief 2027-01-01): round 2's setting, its own file
+                    "moi_r3_ffn896_q24": MOI_R3_EXECUTION, "moi_r3_ffn1568_q16": MOI_R3_EXECUTION,
+                    "moi_r3_ffn1920_q24_u28": MOI_R3_EXECUTION}
 #: the unit-config fields an execution entry may set (`loss`), each a protocol-neutral step of the design's
 #: training.memory.on_oom, recorded as a deviation in the unit's config and its hash
 EXECUTION_LOSS_KEYS = ("kd_chunk",)

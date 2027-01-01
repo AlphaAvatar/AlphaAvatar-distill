@@ -317,5 +317,15 @@
   "local_store": "~/aad-artifacts/stage1_multi_operator_initialization_r3",
   "rule": "no network volume, no storage purchase; the dev box first when it holds the bytes, else a completed final stays on the relay inside the allocator's capacity; SOB1's two-copy save-point rotation; the inits and finals kept; round 2's inits and finals not retired"
  },
- "authorizes": "nothing"
+ "authorizes": "nothing",
+ "design_texts": {
+  "start_short": "round 2's untrained W24 init",
+  "start_desc": "round 2's untrained W24 init moi_r2_ffn1920_q24, 396d070b...",
+  "prepared_status": "MOI round 3: PREPARED at $0 (READY_FOR_REVIEW), nothing granted, issued, built, calibrated or trained",
+  "frozen_status": "MOI round 3: the candidate's init adopted and its exclusion and coefficient frozen at $0 after the moi_r3_prep session; the formal training READY_FOR_REVIEW, nothing of it granted or trained",
+  "baseline_rule": "round 3 compares its own three candidates (round3.json :: comparisons); the ~2B and ~1.66B models are descriptive references only, never a comparator; the start is round 2's UNTRAINED W24 init, never a trained model",
+  "independence": "its own unit run name, relay prefix root, finals record, evidence and closeouts; no checkpoint of an earlier round is a resume source",
+  "registered_before": "any round-3 initialization is built, calibrated, trained or evaluated (2027-01-01 UTC)",
+  "decision": "the maintainer's brief of 2027-01-01 (UTC): MOI round 3 = three ~1.39B candidates (R3-W24, R3-W16, R3-D24) from round 2's untrained W24 init, one seed 20260726, prepared at $0 and stopped at READY_FOR_REVIEW"
+ }
 }
