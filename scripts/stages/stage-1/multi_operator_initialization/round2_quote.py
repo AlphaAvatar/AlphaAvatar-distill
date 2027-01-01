@@ -640,7 +640,8 @@ def prep_done(root: Path = C.REPO, rnd=None) -> dict | None:
 def prep_memory_basis(rp: dict, root: Path = C.REPO, rnd=None) -> dict | None:
     """The prep admission beside the reference prep session's MEASURED container memory (a later round's
     ``quote_sources.prep_run``: its driver's memory trace, cgroup v1 ``memory.stat`` at every marker), each reading split
-    into what reclaim cannot free -- ``rss`` (anonymous) + ``shmem`` (tmpfs and the pinned host buffers) +
+    into what reclaim cannot free -- anonymous memory (v1 ``rss``, v2 ``anon``) + ``shmem`` (tmpfs and the pinned host
+    buffers) +
     ``unevictable`` -- and the file page cache (``active_file`` + ``inactive_file``) the kernel reclaims under the limit.
     The derived admission (`r2_prep_driver.resource_plan`: setup's usage and the stages' page cache counted as USED)
     must hold the largest non-reclaimable reading with the plan's margin to spare; page cache is never read as
@@ -655,7 +656,10 @@ def prep_memory_basis(rp: dict, root: Path = C.REPO, rnd=None) -> dict | None:
         rows = C.read_json(scr / "store/out/report.json")["memory_trace"]
     except (OSError, KeyError, ValueError):
         return None
-    nonrec = lambda r: int(r["stat"]["rss"]) + int(r["stat"]["shmem"]) + int(r["stat"].get("unevictable", 0))  # noqa: E731
+    #: cgroup v1 names anonymous memory ``rss``, v2 ``anon`` (shmem apart in both; v2's ``file`` includes shmem, its
+    #: active/inactive_file do not)
+    anon = lambda r: int(r["stat"]["rss"] if "rss" in r["stat"] else r["stat"]["anon"])  # noqa: E731
+    nonrec = lambda r: anon(r) + int(r["stat"]["shmem"]) + int(r["stat"].get("unevictable", 0))  # noqa: E731
     files = lambda r: int(r["stat"]["active_file"]) + int(r["stat"]["inactive_file"])  # noqa: E731
     top = max(rows, key=nonrec)
     big = max(rows, key=lambda r: int(r["peak_bytes"]))
@@ -665,7 +669,8 @@ def prep_memory_basis(rp: dict, root: Path = C.REPO, rnd=None) -> dict | None:
                                                         "memory_trace (cgroup v1 memory.stat per marker)",
             "container_limit_gb": round(int(top["limit_bytes"]) / 1e9, 2),
             "non_reclaimable_peak_gb": round(nonrec(top) / 1e9, 2), "non_reclaimable_peak_at": top["label"],
-            "non_reclaimable_parts_gb": {k: round(int(top["stat"][k]) / 1e9, 2) for k in ("rss", "shmem")},
+            "non_reclaimable_parts_gb": {"anonymous": round(anon(top) / 1e9, 2),
+                                         "shmem": round(int(top["stat"]["shmem"]) / 1e9, 2)},
             "usage_peak_gb": round(int(big["peak_bytes"]) / 1e9, 2), "usage_peak_at": big["label"],
             "file_cache_at_usage_peak_gb": round(files(big) / 1e9, 2),
             "admission_container_min_gb": round(int(rp["container_min_bytes"]) / 1e9, 2),

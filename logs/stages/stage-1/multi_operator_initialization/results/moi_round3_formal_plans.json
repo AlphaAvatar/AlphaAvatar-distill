@@ -1,0 +1,205 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.formal_plans/v1",
+ "round": 3,
+ "computed_utc": "2027-01-01T21:11:17Z",
+ "arms": {
+  "moi_r3_ffn896_q24": {
+   "formal_plan": {
+    "path": "logs/stages/stage-1/multi_operator_initialization/plans/training_plan_moi_r3_ffn896_q24.json",
+    "sha256": "d7acfaeadb7395feeefce4e9b77962c7c59f882ae65bd06ddd8868ed80688203"
+   },
+   "init_record": {
+    "path": "logs/stages/stage-1/multi_operator_initialization/inits/moi_r3_ffn896_q24/init_record.json",
+    "sha256": "fb6ecc39238c6bfc9ded4a77de015d345a89c70731c28a856b53ff22818baaec"
+   },
+   "weights_sha256": "7576f44ac68b37c768f5df2bf6abb2e281f5e93f57c35a42ac0d86c142227aeb",
+   "num_parameters": 1391853056,
+   "loading_config": {
+    "key": "run_config",
+    "sha256": "8fd35cb3385674ccda10389b1a0eec14a6c968e50a758e22c60333073f362d6c",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ],
+    "intermediate_size": 896,
+    "num_attention_heads": 24,
+    "num_hidden_layers": 36
+   },
+   "coefficient": {
+    "path": "configs/stages/stage-1/multi_operator_initialization/round3/coefficient_moi_r3_ffn896_q24.json",
+    "sha256": "0b44f37c947e42b545039e6698f96be30d34de15dab10f908d6c1b9b82669e10"
+   },
+   "design_sha256": "2b4109ef37e241c3b98150cb6085b5113dc2c058d09312351f4a7fe2f99a85c0",
+   "module_output": {
+    "weight": 1.8,
+    "excluded_terms": {
+     "ffn": [
+      2,
+      3,
+      4,
+      16
+     ]
+    },
+    "diagnose_excluded": true
+   },
+   "seed": 20260726,
+   "differs_from_expected_in": [
+    "coefficient.sha256",
+    "coefficient.status",
+    "coefficient.weight",
+    "design_sha256",
+    "init_record.artifact_digest",
+    "init_record.model_safetensors_sha256",
+    "init_record.sha256",
+    "status",
+    "units[0].config.lineage.initialization.model_safetensors_sha256",
+    "units[0].config.lineage.initialization.provenance.record_sha256",
+    "units[0].config.loss.module_output.diagnose_excluded",
+    "units[0].config.loss.module_output.excluded_terms",
+    "units[0].config.loss.module_output.weight",
+    "units[0].initialization.artifact_digest",
+    "units[0].initialization.relay"
+   ],
+   "checks": {
+    "record": [],
+    "formal": [],
+    "run_config": []
+   }
+  },
+  "moi_r3_ffn1568_q16": {
+   "formal_plan": {
+    "path": "logs/stages/stage-1/multi_operator_initialization/plans/training_plan_moi_r3_ffn1568_q16.json",
+    "sha256": "e0d8db80d656815333aa712141e3157585dedfb4e652c463686a70deb1f620f9"
+   },
+   "init_record": {
+    "path": "logs/stages/stage-1/multi_operator_initialization/inits/moi_r3_ffn1568_q16/init_record.json",
+    "sha256": "962a1723e37f010aa823bf43b53b41663314dd36f35c6a841a94aafb537fc2e1"
+   },
+   "weights_sha256": "d7155851c86384656e0d406122a6a2e7b809f707787625ca19d61fe8afe691cb",
+   "num_parameters": 1388903936,
+   "loading_config": {
+    "key": "run_config",
+    "sha256": "3ef3f58643500bb33953bed557cffc05559528e2a303f6e0c9358e82b4d8880c",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ],
+    "intermediate_size": 1568,
+    "num_attention_heads": 16,
+    "num_hidden_layers": 36
+   },
+   "coefficient": {
+    "path": "configs/stages/stage-1/multi_operator_initialization/round3/coefficient_moi_r3_ffn1568_q16.json",
+    "sha256": "4e46ab2c379ec69514d39de5f5024f620ad30819fa1b3af9c54389409156dcca"
+   },
+   "design_sha256": "844096edd3b46581f9eee40614cdecd06bcf91ead4fd2f8532834a07ee885de6",
+   "module_output": {
+    "weight": 2.0,
+    "excluded_terms": {
+     "ffn": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      16
+     ]
+    },
+    "diagnose_excluded": true
+   },
+   "seed": 20260726,
+   "differs_from_expected_in": [
+    "coefficient.sha256",
+    "coefficient.status",
+    "coefficient.weight",
+    "design_sha256",
+    "init_record.artifact_digest",
+    "init_record.model_safetensors_sha256",
+    "init_record.sha256",
+    "status",
+    "units[0].config.lineage.initialization.model_safetensors_sha256",
+    "units[0].config.lineage.initialization.provenance.record_sha256",
+    "units[0].config.loss.module_output.diagnose_excluded",
+    "units[0].config.loss.module_output.excluded_terms",
+    "units[0].config.loss.module_output.weight",
+    "units[0].initialization.artifact_digest",
+    "units[0].initialization.relay"
+   ],
+   "checks": {
+    "record": [],
+    "formal": [],
+    "run_config": []
+   }
+  },
+  "moi_r3_ffn1920_q24_u28": {
+   "formal_plan": {
+    "path": "logs/stages/stage-1/multi_operator_initialization/plans/training_plan_moi_r3_ffn1920_q24_u28.json",
+    "sha256": "8e568ca208b7b5d098cc10d9e8e158ebafcccf9eb08bbd77be5759c990b7d4bc"
+   },
+   "init_record": {
+    "path": "logs/stages/stage-1/multi_operator_initialization/inits/moi_r3_ffn1920_q24_u28/init_record.json",
+    "sha256": "e8d34ef3b50663a68cbb67945b00f3f337ff3bdaca58df12167756e0d7d58e1b"
+   },
+   "weights_sha256": "922e9f123a514479f4ca97aca511b3014cc8fdcbe3426288cc754e4d0c9af96f",
+   "num_parameters": 1389188608,
+   "loading_config": {
+    "key": "recurrent_config",
+    "sha256": "97b9e7eadd85e8c333a6ca91532a7891ec1a409c1ee301844a98786cf6d93b50",
+    "architectures": [
+     "RecurrentDepthForCausalLM"
+    ],
+    "intermediate_size": 1920,
+    "num_attention_heads": 24,
+    "num_hidden_layers": 36
+   },
+   "coefficient": {
+    "path": "configs/stages/stage-1/multi_operator_initialization/round3/coefficient_moi_r3_ffn1920_q24_u28.json",
+    "sha256": "28d10acaac7d41679cdc4f98ba7911654927dd934e24e59b993cfa48bf296074"
+   },
+   "design_sha256": "5cfbbb06c605912d40b0057f99332957e7dc7d1d9a5cca55985ca7c2a796255f",
+   "module_output": {
+    "weight": 4.4,
+    "excluded_terms": {
+     "attention": [
+      31
+     ],
+     "ffn": [
+      2,
+      3,
+      4,
+      5,
+      7,
+      13,
+      15,
+      16,
+      35
+     ]
+    },
+    "diagnose_excluded": true
+   },
+   "seed": 20260726,
+   "differs_from_expected_in": [
+    "coefficient.sha256",
+    "coefficient.status",
+    "coefficient.weight",
+    "design_sha256",
+    "init_record.artifact_digest",
+    "init_record.model_safetensors_sha256",
+    "init_record.sha256",
+    "status",
+    "units[0].config.lineage.initialization.model_safetensors_sha256",
+    "units[0].config.lineage.initialization.provenance.record_sha256",
+    "units[0].config.loss.module_output.diagnose_excluded",
+    "units[0].config.loss.module_output.excluded_terms",
+    "units[0].config.loss.module_output.weight",
+    "units[0].initialization.artifact_digest",
+    "units[0].initialization.relay"
+   ],
+   "checks": {
+    "record": [],
+    "formal": [],
+    "run_config": []
+   }
+  }
+ },
+ "standing": true,
+ "authorizes": "nothing"
+}

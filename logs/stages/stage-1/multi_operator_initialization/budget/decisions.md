@@ -885,3 +885,35 @@
   designs re-derived, the three formal plans, the allocator's $0 preparation, a new quote. Not authorized: any
   `moi_r3_train` grant or session, a top-up, a project-cap raise (kept at $1,705), a main merge. Live at the grant
   (19:27Z): committed $1,676.1032, remaining $28.8968 under the cap, balance $38.9137, no pod or volume.
+
+## 2027-01-01 (UTC) -- moi_r3_prep COMPLETE in one attempt ($0.8644 of $2.777); the three candidates adopted, frozen and their formal plans derived at $0; the round's allocator created at $0; kind closed; the formal training READY_FOR_REVIEW
+
+- Attempt 1 `moi_r3_prep_20270101_192835` (session commit 1463bf69; 8 capacity refusals at $0, then pod
+  `rww9te941izd42` at $1.09/h, container 188 GB, cgroup v2, 100 GB disk, 46.99 min, $0.8644 recorded; the balance fell
+  $0.8608, the provider's row not yet posted): COMPLETE. Each candidate built by one slice of round 2's untrained W24
+  init `396d070b...` (fetched and re-hashed on the pod), all five gates equal on every tensor (W24 / W16 398, D24 310),
+  durable and re-downloaded before the next build, smoke-loaded in vLLM (W16's FFN 1,568 with Qwen3ForCausalLM; D24
+  with the recurrent plugin), eight full batches, the registered outlier rule, eight robust batches (every candidate
+  had persistent outliers) and the engineering steps at its own lambda. Pod deleted, the provider confirms it gone.
+  The kind's $1.9126 remainder and the reserve void; kind CLOSED in its grant.
+- Adopted (`round2_calibration.py adopt --round 3`) and frozen from the adoption only: R3-W24 lambda 1.8 (raw 1.786,
+  median rho_robust 0.1400), FFN {2, 3, 4, 16}; R3-W16 lambda 2.0 (2.033, 0.1230), FFN {1-5, 16}; R3-D24 lambda 4.4
+  (4.378, 0.0571), attention {31}, FFN {2, 3, 4, 5, 7, 13, 15, 16, 35} (FFN 7 = block 5's second execution, mean
+  relative error 3,306; lambda x rho_full median 38.9). Designs re-derived; formal plans `plans/training_plan_<arm>.json`
+  standing (`results/moi_round3_formal_plans.json`): they equal round 2's formal plans but for the init, the frozen term
+  and the names.
+- Measured: engineering typical / worst medians 5.834 / 8.310 s (W24), 5.138 / 7.599 s (W16: no kernel penalty for
+  1,568; ratio to W24 0.88 against FLOPs 0.87), 5.992 / 8.409 s (D24); CUDA peak 29.4 GiB allocated, 33.1 GiB reserved;
+  host non-reclaimable (anon + shmem) peak 33.4 GB, usage peak 93.0 GB of which 55.3 GB file cache; disk least free
+  39.2 GB of 100. Descriptive init errors against round 2 in `results/moi_round3_init_errors.json` (W24's FFN errors
+  higher at positions 2-4 and its attention errors higher late, 18.1 at position 31; D24's second execution worse for
+  FFN in 8/8 shared blocks): no structure, calibration or promotion rule changes for them.
+- Storage after prep (live 21:03Z): relay headroom 62.58 GiB (the inits listed, never deducted again); the allocator
+  needs 52.70 GiB (9.88 spare); created at $0 21:04:51Z, capacity 61.58 GiB
+  (`storage/relay_allocator_round3.json`); W16's final can go to the dev box (19.89 GiB free), W24's and D24's stay on
+  the relay (51.09 GiB left after the round). Nothing of round 2 retired or moved.
+- Quote (live 21:02Z; each candidate's MEASURED engineering step x round 2's same-kind measured ratio; the cap's step the
+  structural bound): R3-W24 $27.2632, R3-W16 $24.4973, R3-D24 $26.6716 (each + $1.00; expected $21.08 / $18.79 /
+  $20.57, parallel ~18.6 h); need $81.4321 against $28.0324 left under the $1,705 cap and a $38.0823 balance: short
+  $53.3997; cap needed >= $1,758.3997, top-up >= $43.3498. Not authorized: any moi_r3_train grant or pod, a top-up, a
+  cap raise. Report `docs/stages/stage-1/multi_operator_initialization/ROUND3_PREP_RESULT.md`.

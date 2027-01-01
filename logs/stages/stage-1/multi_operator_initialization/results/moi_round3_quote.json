@@ -1,7 +1,7 @@
 {
  "schema": "aadistill.stage1.multi_operator_initialization.round2_quote/v2",
  "round": 3,
- "computed_utc": "2027-01-01T19:23:50Z",
+ "computed_utc": "2027-01-01T21:02:23Z",
  "price_bound_usd_per_hour": 1.11,
  "prep": {
   "kind": "moi_r3_prep",
@@ -82,7 +82,7 @@
     "non_reclaimable_peak_gb": 43.18,
     "non_reclaimable_peak_at": "ENGINEERING_DONE:moi_r2_ffn3200_q24_u28",
     "non_reclaimable_parts_gb": {
-     "rss": 30.28,
+     "anonymous": 30.28,
      "shmem": 12.9
     },
     "usage_peak_gb": 106.81,
@@ -97,6 +97,16 @@
   "source": {
    "prep": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_prep_20261231_081716 (runtime/session.json :: start) and its secured driver.status (the closeout's scr)",
    "rule": "per part the largest of the reference session's candidates; the init's durable copy normalized to the largest reference init's bytes"
+  },
+  "done": {
+   "run_id": "moi_r3_prep_20270101_192835",
+   "attempts": {
+    "moi_r3_prep_20270101_192835": {
+     "terminal": "ALL_DONE",
+     "gpu_usd": 0.8536
+    }
+   },
+   "rule": "the prep kind's sessions are spent: their recorded cost is in the live position's committed figure; nothing more is owed"
   }
  },
  "train": {
@@ -111,7 +121,7 @@
     "minutes": {
      "setup": 6.21,
      "setup_to_train_start": 0.67,
-     "training": 1002.84,
+     "training": 1012.82,
      "final_durable": 3.34,
      "evaluation_thinking": 71.78,
      "evaluation_non_thinking": 7.68,
@@ -119,26 +129,38 @@
      "save_point_copy_max": 2.46,
      "final_copy": 1.22
     },
-    "expected_training_minutes": 1002.84,
-    "rule_step_seconds": 6.2025,
-    "expected_step_seconds": 6.2025,
+    "expected_training_minutes": 1012.82,
+    "rule_step_seconds": 6.2642,
+    "expected_step_seconds": 6.2642,
     "bound_step_seconds": 7.1329,
     "recurrent": false,
-    "measured_step": null,
+    "measured_step": {
+     "engineering_typical_median_seconds": 5.833957076072693,
+     "engineering_worst_median_seconds": 8.309598445892334,
+     "round1_ratio_all_in_to_engineering": 1.0737,
+     "round1": {
+      "training_all_in_seconds_per_step": 6.7173,
+      "engineering_typical_median_seconds": 6.255944013595581
+     },
+     "expected_all_in_seconds": 6.2642,
+     "peak_allocated_gib": 29.172,
+     "peak_reserved_gib": 32.109,
+     "source": "logs/stages/stage-1/multi_operator_initialization/results/moi_round3_calibration.json :: arms.moi_r3_ffn896_q24.engineering (MEASURED on the candidate's untrained init); the ratio MEASURED in an earlier round (a historical reference, applied, not re-measured)"
+    },
     "reference_sessions": {
      "r2_w24": "moi_r2_train_20261231_135150",
      "r2_w16": "moi_r2_train_20261231_135239",
      "r2_d24": "moi_r2_train_20261231_135338"
     },
     "same_kind_session": "moi_r2_train_20261231_135150",
-    "step_basis": "DERIVED: the structure's FLOPs-scaled prediction of round 2's measured sessions (no round-3 measurement yet): the rule step the largest prediction, the expected the largest of the candidate's listed references",
+    "step_basis": "MEASURED: the candidate's own engineering step x the earlier round's measured all-in ratio",
     "basis": "MEASURED (round 2's three single-arm L40S sessions): setup, both evaluations and the session end the largest of them; setup-to-train-start the same kind's (moi_r2_train_20261231_135150); DERIVED: the copies by bytes from the same kind's session; the training the rule step x 9,701"
    },
    "parts_minutes_expected": {
     "setup": 6.21,
     "setup_to_train_start": 0.67,
     "init_fetch_assumed": 5.0,
-    "training_expected": 1002.84,
+    "training_expected": 1012.82,
     "final_copy_and_durable": 4.56,
     "evaluation_thinking": 71.78,
     "evaluation_non_thinking": 7.68,
@@ -157,7 +179,7 @@
     "closeout_minutes": 10.0,
     "training": {
      "total_steps": 9701,
-     "step_seconds_expected": 6.2025,
+     "step_seconds_expected": 6.2642,
      "monitor_steps": [],
      "monitor_node_seconds": 0.0
     },
@@ -170,7 +192,7 @@
      "same_kind_session": "moi_r2_train_20261231_135150",
      "scaled_to": "moi_r3_ffn896_q24"
     },
-    "basis": "measured: round 2's three single-arm L40S sessions (the setup, both evaluations and the session end the largest; setup-to-train-start and the copies the same kind's); the training the structure's derived step (the largest reference prediction); assumed: 30 min for the init's fetch, 10 min closeout",
+    "basis": "measured: round 2's three single-arm L40S sessions (the setup, both evaluations and the session end the largest; setup-to-train-start and the copies the same kind's); the training the candidate's measured engineering step x round 1's measured all-in ratio; assumed: 30 min for the init's fetch, 10 min closeout",
     "price_usd_per_hour": 1.11,
     "setup_to_train_start_minutes_measured": 0.67
    },
@@ -181,26 +203,26 @@
      "final_copies_minutes": 2.44,
      "post_training_minutes": 131.6
     },
-    "training_need_minutes": 1002.84,
-    "training_window_minutes": 1153.3,
-    "driver_minutes": 1315.9,
-    "unit_deadline_hours": 19.22
+    "training_need_minutes": 1012.82,
+    "training_window_minutes": 1164.7,
+    "driver_minutes": 1327.3,
+    "unit_deadline_hours": 19.41
    },
-   "driver_minutes": 1315.9,
-   "expected_minutes_billed": 1108.9,
-   "expected_hours": 18.48,
-   "expected_usd": 20.89,
+   "driver_minutes": 1327.3,
+   "expected_minutes_billed": 1118.9,
+   "expected_hours": 18.65,
+   "expected_usd": 21.08,
    "cap": {
-    "hard_terminate_minutes": 1433.7,
+    "hard_terminate_minutes": 1445.7,
     "disk_gb": 150,
-    "billable_minutes": 1434.945,
+    "billable_minutes": 1446.915,
     "price_per_hour": 1.11,
     "container_disk_gb": 150,
-    "gpu_usd": 26.5465,
-    "disk_usd": 0.4911,
-    "all_in_usd": 27.0376
+    "gpu_usd": 26.7679,
+    "disk_usd": 0.4952,
+    "all_in_usd": 27.2632
    },
-   "bound_hours": 23.89,
+   "bound_hours": 24.09,
    "labels": {
     "measured": "MEASURED (round 2's three single-arm L40S sessions): setup, both evaluations and the session end the largest of them; setup-to-train-start the same kind's (moi_r2_train_20261231_135150); DERIVED: the copies by bytes from the same kind's session; the training the rule step x 9,701",
     "assumed": [
@@ -221,7 +243,7 @@
     "minutes": {
      "setup": 6.21,
      "setup_to_train_start": 0.72,
-     "training": 913.17,
+     "training": 891.46,
      "final_durable": 3.36,
      "evaluation_thinking": 71.78,
      "evaluation_non_thinking": 7.68,
@@ -229,26 +251,38 @@
      "save_point_copy_max": 2.36,
      "final_copy": 1.02
     },
-    "expected_training_minutes": 879.09,
-    "rule_step_seconds": 5.6479,
-    "expected_step_seconds": 5.4371,
+    "expected_training_minutes": 891.46,
+    "rule_step_seconds": 5.5136,
+    "expected_step_seconds": 5.5136,
     "bound_step_seconds": 6.4951,
     "recurrent": false,
-    "measured_step": null,
+    "measured_step": {
+     "engineering_typical_median_seconds": 5.137866139411926,
+     "engineering_worst_median_seconds": 7.599292755126953,
+     "round1_ratio_all_in_to_engineering": 1.0731,
+     "round1": {
+      "training_all_in_seconds_per_step": 5.9172,
+      "engineering_typical_median_seconds": 5.5139641761779785
+     },
+     "expected_all_in_seconds": 5.5136,
+     "peak_allocated_gib": 29.275,
+     "peak_reserved_gib": 32.453,
+     "source": "logs/stages/stage-1/multi_operator_initialization/results/moi_round3_calibration.json :: arms.moi_r3_ffn1568_q16.engineering (MEASURED on the candidate's untrained init); the ratio MEASURED in an earlier round (a historical reference, applied, not re-measured)"
+    },
     "reference_sessions": {
      "r2_w24": "moi_r2_train_20261231_135150",
      "r2_w16": "moi_r2_train_20261231_135239",
      "r2_d24": "moi_r2_train_20261231_135338"
     },
     "same_kind_session": "moi_r2_train_20261231_135239",
-    "step_basis": "DERIVED: the structure's FLOPs-scaled prediction of round 2's measured sessions (no round-3 measurement yet): the rule step the largest prediction, the expected the largest of the candidate's listed references",
+    "step_basis": "MEASURED: the candidate's own engineering step x the earlier round's measured all-in ratio",
     "basis": "MEASURED (round 2's three single-arm L40S sessions): setup, both evaluations and the session end the largest of them; setup-to-train-start the same kind's (moi_r2_train_20261231_135239); DERIVED: the copies by bytes from the same kind's session; the training the rule step x 9,701"
    },
    "parts_minutes_expected": {
     "setup": 6.21,
     "setup_to_train_start": 0.72,
     "init_fetch_assumed": 5.0,
-    "training_expected": 879.09,
+    "training_expected": 891.46,
     "final_copy_and_durable": 4.38,
     "evaluation_thinking": 71.78,
     "evaluation_non_thinking": 7.68,
@@ -267,7 +301,7 @@
     "closeout_minutes": 10.0,
     "training": {
      "total_steps": 9701,
-     "step_seconds_expected": 5.6479,
+     "step_seconds_expected": 5.5136,
      "monitor_steps": [],
      "monitor_node_seconds": 0.0
     },
@@ -280,7 +314,7 @@
      "same_kind_session": "moi_r2_train_20261231_135239",
      "scaled_to": "moi_r3_ffn1568_q16"
     },
-    "basis": "measured: round 2's three single-arm L40S sessions (the setup, both evaluations and the session end the largest; setup-to-train-start and the copies the same kind's); the training the structure's derived step (the largest reference prediction); assumed: 30 min for the init's fetch, 10 min closeout",
+    "basis": "measured: round 2's three single-arm L40S sessions (the setup, both evaluations and the session end the largest; setup-to-train-start and the copies the same kind's); the training the candidate's measured engineering step x round 1's measured all-in ratio; assumed: 30 min for the init's fetch, 10 min closeout",
     "price_usd_per_hour": 1.11,
     "setup_to_train_start_minutes_measured": 0.72
    },
@@ -291,26 +325,26 @@
      "final_copies_minutes": 2.04,
      "post_training_minutes": 131.2
     },
-    "training_need_minutes": 913.17,
-    "training_window_minutes": 1050.1,
-    "driver_minutes": 1212.4,
-    "unit_deadline_hours": 17.5
+    "training_need_minutes": 891.46,
+    "training_window_minutes": 1025.2,
+    "driver_minutes": 1187.5,
+    "unit_deadline_hours": 17.09
    },
-   "driver_minutes": 1212.4,
-   "expected_minutes_billed": 985.0,
-   "expected_hours": 16.42,
-   "expected_usd": 18.56,
+   "driver_minutes": 1187.5,
+   "expected_minutes_billed": 997.4,
+   "expected_hours": 16.62,
+   "expected_usd": 18.79,
    "cap": {
-    "hard_terminate_minutes": 1325.0,
+    "hard_terminate_minutes": 1298.9,
     "disk_gb": 150,
-    "billable_minutes": 1326.27,
+    "billable_minutes": 1300.125,
     "price_per_hour": 1.11,
     "container_disk_gb": 150,
-    "gpu_usd": 24.536,
-    "disk_usd": 0.4539,
-    "all_in_usd": 24.9899
+    "gpu_usd": 24.0523,
+    "disk_usd": 0.4449,
+    "all_in_usd": 24.4973
    },
-   "bound_hours": 22.08,
+   "bound_hours": 21.65,
    "labels": {
     "measured": "MEASURED (round 2's three single-arm L40S sessions): setup, both evaluations and the session end the largest of them; setup-to-train-start the same kind's (moi_r2_train_20261231_135239); DERIVED: the copies by bytes from the same kind's session; the training the rule step x 9,701",
     "assumed": [
@@ -331,7 +365,7 @@
     "minutes": {
      "setup": 6.21,
      "setup_to_train_start": 4.28,
-     "training": 1086.08,
+     "training": 982.78,
      "final_durable": 2.88,
      "evaluation_thinking": 71.78,
      "evaluation_non_thinking": 7.68,
@@ -339,26 +373,38 @@
      "save_point_copy_max": 3.06,
      "final_copy": 0.79
     },
-    "expected_training_minutes": 1086.08,
-    "rule_step_seconds": 6.7173,
-    "expected_step_seconds": 6.7173,
+    "expected_training_minutes": 982.78,
+    "rule_step_seconds": 6.0784,
+    "expected_step_seconds": 6.0784,
     "bound_step_seconds": 7.7249,
     "recurrent": true,
-    "measured_step": null,
+    "measured_step": {
+     "engineering_typical_median_seconds": 5.991507172584534,
+     "engineering_worst_median_seconds": 8.408974170684814,
+     "round1_ratio_all_in_to_engineering": 1.0145,
+     "round1": {
+      "training_all_in_seconds_per_step": 6.5854,
+      "engineering_typical_median_seconds": 6.491242051124573
+     },
+     "expected_all_in_seconds": 6.0784,
+     "peak_allocated_gib": 29.127,
+     "peak_reserved_gib": 33.064,
+     "source": "logs/stages/stage-1/multi_operator_initialization/results/moi_round3_calibration.json :: arms.moi_r3_ffn1920_q24_u28.engineering (MEASURED on the candidate's untrained init); the ratio MEASURED in an earlier round (a historical reference, applied, not re-measured)"
+    },
     "reference_sessions": {
      "r2_w24": "moi_r2_train_20261231_135150",
      "r2_w16": "moi_r2_train_20261231_135239",
      "r2_d24": "moi_r2_train_20261231_135338"
     },
     "same_kind_session": "moi_r2_train_20261231_135338",
-    "step_basis": "DERIVED: the structure's FLOPs-scaled prediction of round 2's measured sessions (no round-3 measurement yet): the rule step the largest prediction, the expected the largest of the candidate's listed references",
+    "step_basis": "MEASURED: the candidate's own engineering step x the earlier round's measured all-in ratio",
     "basis": "MEASURED (round 2's three single-arm L40S sessions): setup, both evaluations and the session end the largest of them; setup-to-train-start the same kind's (moi_r2_train_20261231_135338, with the engine check); DERIVED: the copies by bytes from the same kind's session; the training the rule step x 9,701"
    },
    "parts_minutes_expected": {
     "setup": 6.21,
     "setup_to_train_start": 4.28,
     "init_fetch_assumed": 5.0,
-    "training_expected": 1086.08,
+    "training_expected": 982.78,
     "final_copy_and_durable": 3.67,
     "evaluation_thinking": 71.78,
     "evaluation_non_thinking": 7.68,
@@ -377,7 +423,7 @@
     "closeout_minutes": 10.0,
     "training": {
      "total_steps": 9701,
-     "step_seconds_expected": 6.7173,
+     "step_seconds_expected": 6.0784,
      "monitor_steps": [],
      "monitor_node_seconds": 0.0
     },
@@ -390,7 +436,7 @@
      "same_kind_session": "moi_r2_train_20261231_135338",
      "scaled_to": "moi_r3_ffn1920_q24_u28"
     },
-    "basis": "measured: round 2's three single-arm L40S sessions (the setup, both evaluations and the session end the largest; setup-to-train-start and the copies the same kind's); the training the structure's derived step (the largest reference prediction); assumed: 30 min for the init's fetch, 10 min closeout",
+    "basis": "measured: round 2's three single-arm L40S sessions (the setup, both evaluations and the session end the largest; setup-to-train-start and the copies the same kind's); the training the candidate's measured engineering step x round 1's measured all-in ratio; assumed: 30 min for the init's fetch, 10 min closeout",
     "price_usd_per_hour": 1.11,
     "setup_to_train_start_minutes_measured": 4.28
    },
@@ -401,26 +447,26 @@
      "final_copies_minutes": 1.58,
      "post_training_minutes": 130.8
     },
-    "training_need_minutes": 1086.08,
-    "training_window_minutes": 1249.0,
-    "driver_minutes": 1416.2,
-    "unit_deadline_hours": 20.82
+    "training_need_minutes": 982.78,
+    "training_window_minutes": 1130.2,
+    "driver_minutes": 1297.4,
+    "unit_deadline_hours": 18.84
    },
-   "driver_minutes": 1416.2,
-   "expected_minutes_billed": 1194.8,
-   "expected_hours": 19.91,
-   "expected_usd": 22.51,
+   "driver_minutes": 1297.4,
+   "expected_minutes_billed": 1091.5,
+   "expected_hours": 18.19,
+   "expected_usd": 20.57,
    "cap": {
-    "hard_terminate_minutes": 1539.0,
+    "hard_terminate_minutes": 1414.3,
     "disk_gb": 150,
-    "billable_minutes": 1540.26,
+    "billable_minutes": 1415.52,
     "price_per_hour": 1.11,
     "container_disk_gb": 150,
-    "gpu_usd": 28.4948,
-    "disk_usd": 0.5271,
-    "all_in_usd": 29.022
+    "gpu_usd": 26.1871,
+    "disk_usd": 0.4844,
+    "all_in_usd": 26.6716
    },
-   "bound_hours": 25.65,
+   "bound_hours": 23.57,
    "labels": {
     "measured": "MEASURED (round 2's three single-arm L40S sessions): setup, both evaluations and the session end the largest of them; setup-to-train-start the same kind's (moi_r2_train_20261231_135338, with the engine check); DERIVED: the copies by bytes from the same kind's session; the training the rule step x 9,701",
     "assumed": [
@@ -432,32 +478,32 @@
   }
  },
  "funding": {
-  "expected_usd": 63.4,
-  "need_prep_usd": 3.777,
-  "need_train_usd": 84.0495,
-  "need_total_usd": 87.8265,
+  "expected_usd": 60.44,
+  "need_prep_usd": 0.0,
+  "need_train_usd": 81.4321,
+  "need_total_usd": 81.4321,
   "kind_ceilings_usd": {
    "moi_r3_prep": 2.777,
-   "moi_r3_train": 81.0495
+   "moi_r3_train": 78.4321
   },
   "rule": "per session its cap (the launcher's all-in at its driver-minute bound) + the $1.00 teardown reserve; each kind its own grant, never a closed kind's remainder; a retry is a new attempt inside the same kind's ceiling",
   "live": {
-   "fetched_utc": "2027-01-01T19:23:02+00:00",
+   "fetched_utc": "2027-01-01T21:01:38+00:00",
    "provider_billed_usd": 1676.0858,
-   "committed_usd": 1676.1032,
+   "committed_usd": 1676.9676,
    "project_cap_usd": 1705.0,
-   "project_remaining_usd": 28.8968,
-   "balance_usd": 38.9137115112,
+   "project_remaining_usd": 28.0324,
+   "balance_usd": 38.0822889806,
    "account_pods": [],
    "account_volumes": []
   },
   "prep_fits": true,
   "total_fits": false,
-  "shortfall_total_usd": 58.9297,
-  "shortfall_after_prep_usd": 58.9297,
-  "project_cap_needed_usd": 1763.9297,
-  "balance_needed_usd": 87.8265,
-  "balance_topup_needed_usd": 48.9128
+  "shortfall_total_usd": 53.3997,
+  "shortfall_after_prep_usd": 53.3997,
+  "project_cap_needed_usd": 1758.3997,
+  "balance_needed_usd": 81.4321,
+  "balance_topup_needed_usd": 43.3498
  },
  "storage": {
   "bytes": {
@@ -486,11 +532,11 @@
     "moi_r3_ffn1568_q16": 11123027968,
     "moi_r3_ffn1920_q24_u28": 16679782400
    },
-   "dev_box_need": 27938026291,
-   "dev_box_evidence_bound": 5690831667,
+   "dev_box_need": 27079032832,
+   "dev_box_evidence_bound": 4831838208,
    "dev_box_migration_temp": 5567412224,
    "kept_on_relay_if_never_moved": 25019673600,
-   "relay_pending_peak": 37819544576
+   "relay_pending_peak": 28259110912
   },
   "gib": {
    "prep_need": 8.9,
@@ -502,9 +548,9 @@
    "relay_peak": 34.09,
    "relay_after_round": 7.77,
    "relay_peak_if_finals_stayed": 44.39,
-   "dev_box_need": 26.02,
+   "dev_box_need": 25.22,
    "dev_box_finals": 15.53,
-   "relay_pending_peak": 35.22
+   "relay_pending_peak": 26.32
   },
   "schedule": {
    "order": [
@@ -515,26 +561,26 @@
    "relocation": "after each candidate's COMPLETE closeout (trained and evaluated in both modes): its final fetched to the dev box, re-hashed and read back, registered, then the relay copy retired (round2_relocate.py); before the next candidate's session"
   },
   "rule": "relay bytes at their admission sizes (formula + the design's object allowance) with each session's margin; the inits kept (each candidate's training reads its own); no network volume, no storage purchase",
-  "inits_on_relay": false,
+  "inits_on_relay": true,
   "relay_live": {
-   "headroom_gib": 70.422,
-   "used_gib": 22.639,
-   "utc": "2027-01-01T19:23:50Z"
+   "headroom_gib": 62.578,
+   "used_gib": 30.484,
+   "utc": "2027-01-01T21:02:23Z"
   },
   "fits": {
    "prep": true,
    "sequential_relocated": true
   },
-  "relay_spare_gib": 35.2,
+  "relay_spare_gib": 36.26,
   "shortfall_gib": {
    "sequential_relocated": 0.0
   },
   "dev_box_live": {
    "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-   "free_gib": 19.84,
-   "utc": "2027-01-01T19:23:50Z",
+   "free_gib": 19.89,
+   "utc": "2027-01-01T21:02:23Z",
    "reserve_gib": 3.5,
-   "spare_after_round_gib": -9.68,
+   "spare_after_round_gib": -8.83,
    "fits": false
   }
  },
@@ -545,7 +591,7 @@
     "moi_r3_ffn1568_q16",
     "moi_r3_ffn1920_q24_u28"
    ],
-   "wall_clock_hours_expected": 56.1,
+   "wall_clock_hours_expected": 53.5,
    "sessions": 4,
    "idle_gpu_hours": 0.0,
    "extra_usd": 0.0,
@@ -561,7 +607,7 @@
    ],
    "pods": 3,
    "gpus_per_pod": 1,
-   "wall_clock_hours_expected": 19.9,
+   "wall_clock_hours_expected": 18.6,
    "relay_peak_gib": 52.699,
    "allocator": {
     "bases_gib": {
@@ -576,56 +622,56 @@
    "final_room_wait_s": 7757.0,
    "arms": {
     "moi_r3_ffn896_q24": {
-     "expected_minutes_billed": 1108.9,
+     "expected_minutes_billed": 1118.9,
      "final_slot_wait_minutes_max": 129.3,
-     "expected_plus_wait_minutes": 1238.2,
-     "hard_terminate_minutes": 1433.7,
+     "expected_plus_wait_minutes": 1248.2,
+     "hard_terminate_minutes": 1445.7,
      "wait_fits_the_window": true,
      "wait_usd_max": 2.3917,
-     "cap_usd": 27.0376,
-     "expected_usd": 20.89,
+     "cap_usd": 27.2632,
+     "expected_usd": 21.08,
      "recovery": {
       "save_every_steps": 1104,
       "staleness_minutes_max_without_waits": 131.2,
       "retry_minutes_bound": 256.9,
       "retry_usd_bound": 4.7529,
-      "cap_left_after_expected_usd": 6.1476,
+      "cap_left_after_expected_usd": 6.1832,
       "rule": "a retry is a new attempt inside the candidate's cumulative cap (= its session cap): funded only by what its earlier sessions leave; one that does not fit stops at review"
      }
     },
     "moi_r3_ffn1568_q16": {
-     "expected_minutes_billed": 985.0,
+     "expected_minutes_billed": 997.4,
      "final_slot_wait_minutes_max": 129.3,
-     "expected_plus_wait_minutes": 1114.3,
-     "hard_terminate_minutes": 1325.0,
+     "expected_plus_wait_minutes": 1126.7,
+     "hard_terminate_minutes": 1298.9,
      "wait_fits_the_window": true,
      "wait_usd_max": 2.3917,
-     "cap_usd": 24.9899,
-     "expected_usd": 18.56,
+     "cap_usd": 24.4973,
+     "expected_usd": 18.79,
      "recovery": {
       "save_every_steps": 1104,
       "staleness_minutes_max_without_waits": 119.5,
       "retry_minutes_bound": 245.2,
       "retry_usd_bound": 4.5358,
-      "cap_left_after_expected_usd": 6.4299,
+      "cap_left_after_expected_usd": 5.7073,
       "rule": "a retry is a new attempt inside the candidate's cumulative cap (= its session cap): funded only by what its earlier sessions leave; one that does not fit stops at review"
      }
     },
     "moi_r3_ffn1920_q24_u28": {
-     "expected_minutes_billed": 1194.8,
+     "expected_minutes_billed": 1091.5,
      "final_slot_wait_minutes_max": 129.3,
-     "expected_plus_wait_minutes": 1324.1,
-     "hard_terminate_minutes": 1539.0,
+     "expected_plus_wait_minutes": 1220.8,
+     "hard_terminate_minutes": 1414.3,
      "wait_fits_the_window": true,
      "wait_usd_max": 2.3917,
-     "cap_usd": 29.022,
-     "expected_usd": 22.51,
+     "cap_usd": 26.6716,
+     "expected_usd": 20.57,
      "recovery": {
       "save_every_steps": 1104,
       "staleness_minutes_max_without_waits": 142.1,
       "retry_minutes_bound": 267.8,
       "retry_usd_bound": 4.9545,
-      "cap_left_after_expected_usd": 6.512,
+      "cap_left_after_expected_usd": 6.1016,
       "rule": "a retry is a new attempt inside the candidate's cumulative cap (= its session cap): funded only by what its earlier sessions leave; one that does not fit stops at review"
      }
     }

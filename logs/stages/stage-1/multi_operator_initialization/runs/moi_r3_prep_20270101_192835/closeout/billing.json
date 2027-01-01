@@ -1,0 +1,29 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.billing_reconciliation/v1",
+ "run_id": "moi_r3_prep_20270101_192835",
+ "pods": [
+  "rww9te941izd42"
+ ],
+ "recorded_all_in_usd": 0.8644,
+ "recorded_basis": "closeout/outcome.json :: money (GPU at $1.09/h over the runner's clock, 46.99 min, plus Container Disk at 100 GB)",
+ "provider_billing_row": {
+  "read_utc": "2027-01-01T21:06:51+00:00",
+  "snapshot": "logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2027-01-01T2106Z.json",
+  "usd": null,
+  "time_billed_minutes": null,
+  "posted": "not yet",
+  "note": "no row for the pod in the day's buckets when read (8 min after the pod's deletion); the record stands until the row is posted"
+ },
+ "position_rule": "mixed_governance.position: per pod the larger of the provider's posted rows and the record inside the posting window, once",
+ "provider_balance": {
+  "before_usd": 38.9137115112,
+  "before_utc": "2027-01-01T19:27:29+00:00",
+  "before_source": "launch.py budget --kind moi_r3_prep :: position (the grant's reading; the dry run at 19:31Z read the same)",
+  "after_usd": 38.0529068195,
+  "after_utc": "2027-01-01T21:06:51+00:00",
+  "fall_usd": 0.8608,
+  "other_resources_in_window": "none: no pod and no volume on the account before the create and after the deletion (the session's account reads and this snapshot)"
+ },
+ "status": "PROVISIONAL_UNTIL_POSTED",
+ "reading": "the balance fell by the recorded cost within 0.4 cents; the posted row settles it"
+}

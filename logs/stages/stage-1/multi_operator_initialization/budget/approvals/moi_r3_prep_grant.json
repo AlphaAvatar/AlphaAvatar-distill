@@ -26,7 +26,20 @@
    "driver_minutes": 90.5,
    "expected_usd": 1.44,
    "per_session_hard_cap_usd": 2.777,
-   "max_price_per_pod_hour": 1.11
+   "max_price_per_pod_hour": 1.11,
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2027-01-01T21:08:00Z",
+    "by": "the maintainer's review of round 3's preparation, 2027-01-01 (moi_r3_prep $2.777 per session and cumulative, $1.00 reserve): its scope -- the three candidates' inits built, gated, durable and smoke-checked, their eight-batch full and robust MOS passes and their engineering steps -- reached its terminal state; adopted, frozen and the formal plans derived at $0; closed by the existing rule (the unused allowance void, never an authorization of new work); recorded by the agent",
+    "record": "attempt 1 moi_r3_prep_20270101_192835 COMPLETE (pod rww9te941izd42, $1.09/h, 188 GB container, 46.99 min): every gate equal, every smoke check passed, every calibration and engineering record legal; the pod deleted, the provider confirms it gone",
+    "spent_usd": 0.8644,
+    "by_run_usd": {
+     "moi_r3_prep_20270101_192835": 0.8644
+    },
+    "remainder_usd": 0.0,
+    "remainder": "void: the $1.9126 the $2.777 cap left and the $1.00 reserve fund nothing, in this kind or any other",
+    "provider_settlement": "the pod's row not yet posted at 2027-01-01T21:06:51Z; the balance fell $0.8608 against $0.8644 recorded; the position counts the larger per pod, once (runs/moi_r3_prep_20270101_192835/closeout/billing.json)"
+   }
   }
  },
  "need_usd": 3.777,

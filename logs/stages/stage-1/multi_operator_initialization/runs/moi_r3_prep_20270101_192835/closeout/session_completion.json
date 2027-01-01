@@ -1,0 +1,12 @@
+{
+ "schema": "aadistill.dmr1.session_completion/v1",
+ "run_id": "moi_r3_prep_20270101_192835",
+ "kind": "moi_r3_prep",
+ "arm": null,
+ "scr": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_r3_prep_20270101_192835",
+ "build_arm": "moi_r3",
+ "report": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_r3_prep_20270101_192835/store/out/report.json",
+ "status": "COMPLETE",
+ "unfinished": {},
+ "checked_utc": "2027-01-01T20:58:34Z"
+}

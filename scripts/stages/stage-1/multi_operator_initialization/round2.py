@@ -517,9 +517,46 @@ def formal_output(arm: str, root: Path = C.REPO) -> tuple[Path, str]:
     return formal_plan_path(arm), PL.render(PL.derive(arm, ap, root))
 
 
+def formal_record(root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> dict:
+    """The round's formal plans as the launcher reads them, each with what it binds (the adopted init record, the
+    weights, the loading config, the frozen coefficient and the design, by sha256), its loss term, every field in
+    which it differs from the expected plan, and the checks that make it standing (`record_problems`,
+    `formal_problems`, `run_config_problems`). Derived from the records; it authorizes nothing."""
+    from stages.teacher_parent_initialization.plan import differences
+    out = {}
+    for arm in arm_names(root, rnd):
+        fp, ep, ip = (Path(root) / C.rel(x) for x in (formal_plan_path(arm), expected_plan_path(arm), adopted_path(arm)))
+        f, e, rec = C.read_json(fp), C.read_json(ep), C.read_json(ip)
+        u = f["units"][0]
+        ini = u["initialization"]
+        key = "recurrent_config" if "recurrent_config" in ini else "run_config"
+        cfg = json.loads(ini[key]["text"])
+        mo = u["config"]["loss"]["module_output"]
+        out[arm] = {"formal_plan": {"path": C.rel(formal_plan_path(arm)), "sha256": C.sha256_file(fp)},
+                    "init_record": {"path": C.rel(adopted_path(arm)), "sha256": C.sha256_file(ip)},
+                    "weights_sha256": rec["checkpoint"]["files_sha256"]["model.safetensors"],
+                    "num_parameters": rec["checkpoint"]["num_parameters"],
+                    "loading_config": {"key": key, "sha256": ini[key]["sha256"], "architectures": cfg["architectures"],
+                                       "intermediate_size": cfg.get("intermediate_size"),
+                                       "num_attention_heads": cfg.get("num_attention_heads"),
+                                       "num_hidden_layers": cfg.get("num_hidden_layers")},
+                    "coefficient": {"path": C.rel(coefficient_path(arm)),
+                                    "sha256": C.sha256_file(Path(root) / C.rel(coefficient_path(arm)))},
+                    "design_sha256": f.get("design_sha256"),
+                    "module_output": {"weight": mo["weight"], "excluded_terms": mo.get("excluded_terms"),
+                                      "diagnose_excluded": mo.get("diagnose_excluded")},
+                    "seed": u["config"]["seed"],
+                    "differs_from_expected_in": differences(e, f),
+                    "checks": {"record": record_problems(arm, rec, root), "formal": formal_problems(arm, root),
+                               "run_config": run_config_problems(arm, f, root)}}
+    return {"schema": "aadistill.stage1.multi_operator_initialization.formal_plans/v1", "round": rnd.n,
+            "computed_utc": C.utc(), "arms": out, "standing": all(not any(v["checks"].values()) for v in out.values()),
+            "authorizes": "nothing"}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=("write", "check", "formal"))
+    ap.add_argument("cmd", choices=("write", "check", "formal", "formal-record"))
     ap.add_argument("--arm", default=None)
     ap.add_argument("--round", type=int, default=2, help="the numbered round (rounds.py; default 2)")
     a = ap.parse_args(argv)
@@ -531,6 +568,12 @@ def main(argv=None) -> int:
         p.write_text(t)
         print(f"wrote {C.rel(p)}")
         return 0
+    if a.cmd == "formal-record":
+        doc = formal_record(rnd=rnd)
+        dest = C.RESULTS / f"moi_round{rnd.n}_formal_plans.json"
+        C.write_json(dest, doc)
+        print(f"wrote {C.rel(dest)}: standing {doc['standing']}")
+        return 0 if doc["standing"] else 1
     if a.cmd == "check":
         files = {**outputs(rnd=rnd), **plan_outputs(rnd=rnd)}
         bad = [C.rel(p) for p, t in files.items() if not p.is_file() or p.read_text() != t]

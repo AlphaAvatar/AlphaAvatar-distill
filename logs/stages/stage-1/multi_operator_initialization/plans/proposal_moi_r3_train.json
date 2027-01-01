@@ -3,7 +3,7 @@
  "study": "MOI",
  "round": 3,
  "status": "proposed",
- "recorded_utc": "2027-01-01T19:23:50Z",
+ "recorded_utc": "2027-01-01T21:02:23Z",
  "decision": "PENDING",
  "granted_by": "nobody",
  "teardown_reserve_usd": 1.0,
@@ -19,17 +19,17 @@
  },
  "kind": "moi_r3_train",
  "scope": "the three candidates' formal trainings, one single-GPU session each (--arm), 9,701 steps of 0.25 CE + KD + its frozen lambda x its robust MOS from its adopted init, its final durable and evaluated in both modes; issued per candidate only after its formal plan exists (adopted init, frozen exclusion and coefficient)",
- "ceiling_usd": 81.0495,
- "per_session_hard_cap_usd": 29.022,
+ "ceiling_usd": 78.4321,
+ "per_session_hard_cap_usd": 27.2632,
  "ceiling_rule": "the kind's ceiling is the sum of the three sessions' caps; each candidate's attempts inside its own per-arm cap",
  "kinds": {
   "moi_r3_train": {
    "per_arm": {
     "moi_r3_ffn896_q24": {
-     "driver_minutes": 1315.9,
-     "unit_deadline_hours": 19.22,
-     "expected_usd": 20.89,
-     "per_session_hard_cap_usd": 27.0376,
+     "driver_minutes": 1327.3,
+     "unit_deadline_hours": 19.41,
+     "expected_usd": 21.08,
+     "per_session_hard_cap_usd": 27.2632,
      "max_price_per_pod_hour": 1.11,
      "attempt_rule": {
       "schema": "aadistill.dmr1.attempt_rule/v1",
@@ -43,7 +43,7 @@
       "closeout_minutes": 10.0,
       "training": {
        "total_steps": 9701,
-       "step_seconds_expected": 6.2025,
+       "step_seconds_expected": 6.2642,
        "monitor_steps": [],
        "monitor_node_seconds": 0.0
       },
@@ -56,16 +56,16 @@
        "same_kind_session": "moi_r2_train_20261231_135150",
        "scaled_to": "moi_r3_ffn896_q24"
       },
-      "basis": "measured: round 2's three single-arm L40S sessions (the setup, both evaluations and the session end the largest; setup-to-train-start and the copies the same kind's); the training the structure's derived step (the largest reference prediction); assumed: 30 min for the init's fetch, 10 min closeout",
+      "basis": "measured: round 2's three single-arm L40S sessions (the setup, both evaluations and the session end the largest; setup-to-train-start and the copies the same kind's); the training the candidate's measured engineering step x round 1's measured all-in ratio; assumed: 30 min for the init's fetch, 10 min closeout",
       "price_usd_per_hour": 1.11,
       "setup_to_train_start_minutes_measured": 0.67
      }
     },
     "moi_r3_ffn1568_q16": {
-     "driver_minutes": 1212.4,
-     "unit_deadline_hours": 17.5,
-     "expected_usd": 18.56,
-     "per_session_hard_cap_usd": 24.9899,
+     "driver_minutes": 1187.5,
+     "unit_deadline_hours": 17.09,
+     "expected_usd": 18.79,
+     "per_session_hard_cap_usd": 24.4973,
      "max_price_per_pod_hour": 1.11,
      "attempt_rule": {
       "schema": "aadistill.dmr1.attempt_rule/v1",
@@ -79,7 +79,7 @@
       "closeout_minutes": 10.0,
       "training": {
        "total_steps": 9701,
-       "step_seconds_expected": 5.6479,
+       "step_seconds_expected": 5.5136,
        "monitor_steps": [],
        "monitor_node_seconds": 0.0
       },
@@ -92,16 +92,16 @@
        "same_kind_session": "moi_r2_train_20261231_135239",
        "scaled_to": "moi_r3_ffn1568_q16"
       },
-      "basis": "measured: round 2's three single-arm L40S sessions (the setup, both evaluations and the session end the largest; setup-to-train-start and the copies the same kind's); the training the structure's derived step (the largest reference prediction); assumed: 30 min for the init's fetch, 10 min closeout",
+      "basis": "measured: round 2's three single-arm L40S sessions (the setup, both evaluations and the session end the largest; setup-to-train-start and the copies the same kind's); the training the candidate's measured engineering step x round 1's measured all-in ratio; assumed: 30 min for the init's fetch, 10 min closeout",
       "price_usd_per_hour": 1.11,
       "setup_to_train_start_minutes_measured": 0.72
      }
     },
     "moi_r3_ffn1920_q24_u28": {
-     "driver_minutes": 1416.2,
-     "unit_deadline_hours": 20.82,
-     "expected_usd": 22.51,
-     "per_session_hard_cap_usd": 29.022,
+     "driver_minutes": 1297.4,
+     "unit_deadline_hours": 18.84,
+     "expected_usd": 20.57,
+     "per_session_hard_cap_usd": 26.6716,
      "max_price_per_pod_hour": 1.11,
      "attempt_rule": {
       "schema": "aadistill.dmr1.attempt_rule/v1",
@@ -115,7 +115,7 @@
       "closeout_minutes": 10.0,
       "training": {
        "total_steps": 9701,
-       "step_seconds_expected": 6.7173,
+       "step_seconds_expected": 6.0784,
        "monitor_steps": [],
        "monitor_node_seconds": 0.0
       },
@@ -128,7 +128,7 @@
        "same_kind_session": "moi_r2_train_20261231_135338",
        "scaled_to": "moi_r3_ffn1920_q24_u28"
       },
-      "basis": "measured: round 2's three single-arm L40S sessions (the setup, both evaluations and the session end the largest; setup-to-train-start and the copies the same kind's); the training the structure's derived step (the largest reference prediction); assumed: 30 min for the init's fetch, 10 min closeout",
+      "basis": "measured: round 2's three single-arm L40S sessions (the setup, both evaluations and the session end the largest; setup-to-train-start and the copies the same kind's); the training the candidate's measured engineering step x round 1's measured all-in ratio; assumed: 30 min for the init's fetch, 10 min closeout",
       "price_usd_per_hour": 1.11,
       "setup_to_train_start_minutes_measured": 4.28
      }
@@ -136,6 +136,6 @@
    }
   }
  },
- "need_usd": 84.0495,
+ "need_usd": 81.4321,
  "schedule": "parallel_three_pods"
 }

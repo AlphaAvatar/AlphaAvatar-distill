@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. MOI round 3 PREPARED at $0, READY_FOR_REVIEW 2027-01-01 (need $87.8265, short $58.9336): the next step is the maintainer's review and the prep session's authorization. Owner: multi_operator_initialization/budget/decisions.md.",
+ "blocker": "BLOCKED NO. MOI round 3 prep COMPLETE 2027-01-01 ($0.8644); formal training READY_FOR_REVIEW (need $81.4321, short $53.3997). Owner: multi_operator_initialization/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",
@@ -42,20 +42,20 @@
   "planning_floor_usd": 13.4401,
   "remaining_is_not_permission": true,
   "terms": "configs/experiments/phase_c1/authorization.json:execution_package",
-  "records_cumulative_spend_usd": 1624.7561,
-  "records_remaining_under_cap_usd": 80.2439,
+  "records_cumulative_spend_usd": 1625.6205,
+  "records_remaining_under_cap_usd": 79.3795,
   "provider_snapshot": {
-   "file": "logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2027-01-01T1113Z.json",
-   "fetched_utc": "2027-01-01T11:13:41+00:00",
-   "committed_usd": 1676.1071,
-   "remaining_under_cap_usd": 28.8929
+   "file": "logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2027-01-01T2106Z.json",
+   "fetched_utc": "2027-01-01T21:06:51+00:00",
+   "committed_usd": 1676.9676,
+   "remaining_under_cap_usd": 28.0324
   },
   "latest_live_read": {
-   "utc": "2026-12-31T13:57:10+00:00",
-   "record": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135338/runtime/session.json :: live_position",
-   "committed_usd": 1613.7012,
-   "remaining_under_cap_usd": 91.2988,
-   "balance_usd": 101.3474048752
+   "utc": "2027-01-01T19:31:25+00:00",
+   "record": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r3_prep_20270101_192835/runtime/session.json :: live_position",
+   "committed_usd": 1676.1032,
+   "remaining_under_cap_usd": 28.8968,
+   "balance_usd": 38.9137115112
   },
   "_three_positions": "records_* = anchor + closeouts, below the bill, NOT headroom; provider_snapshot as of its fetch; latest_live_read newest recorded. A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.",
   "_package_fields": "formal_*, engineering_*, package_*, per_session_*, planning_floor, fundable: C1 package 2026-09, historical"
@@ -120,11 +120,11 @@
   "_derived_by": "scripts/maintenance/consolidation/render_log_navigation.py, from logs/index.json and the run's own closeout",
   "experiment_id": "multi_operator_initialization",
   "index": "logs/index.json",
-  "outcome": "not recorded; COMPLETE, $21.6498",
-  "root": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135150",
-  "run_id": "moi_r2_train_20261231_135150",
+  "outcome": "not recorded; COMPLETE, $0.8644",
+  "root": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r3_prep_20270101_192835",
+  "run_id": "moi_r3_prep_20270101_192835",
   "state": "no run manifest; its closeout states: COMPLETE",
-  "recorded_utc": "2027-01-01T09:26:01+00:00",
+  "recorded_utc": "2027-01-01T20:58:34+00:00",
   "_rule": "newest index entry by its own records' latest time (render_log_navigation.RUN_TIME_FIELDS); 69 older state none"
  },
  "latest_verification": {
@@ -142,9 +142,9 @@
  "next": "Stage 1 OPEN. The maintainer chooses ROUND2_PREPARATION.md 13.6 option A, B or C; nothing is issued.",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "the maintainer's review of MOI round 3 (ROUND3_PREPARATION.md section 13: the design, the 32 alignment, moi_r3_prep's authorization, the trainings' caps, cap raise and top-up)",
+  "next_work": "the maintainer's review of MOI round 3's formal training (ROUND3_PREP_RESULT.md section 12: caps, three pods, cap >= $1,758.3997, top-up >= $43.3498)",
   "not_next": "no session, grant, top-up, cap change or main merge before that review. Owner: multi_operator_initialization/budget/decisions.md.",
-  "status": "Stage 1 OPEN; MOI round 1 CLOSED; round 2 CLOSED -- INCONCLUSIVE; round 3 PREPARED at $0, READY_FOR_REVIEW; baseline Q24 + MOS (lambda 3.8).",
+  "status": "Stage 1 OPEN; MOI round 1 CLOSED; round 2 CLOSED -- INCONCLUSIVE; round 3 prep COMPLETE, training READY_FOR_REVIEW; baseline Q24 + MOS (lambda 3.8).",
   "then": "nothing follows automatically"
  },
  "phase_b_result": {
@@ -217,7 +217,7 @@
   "paid_compute": false,
   "pods": 0,
   "network_volumes": 0,
-  "run": "as recorded, not read live: newest run moi_r2_train_20261231_135150 closed out 2027-01-01T09:26:01+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
+  "run": "as recorded, not read live: newest run moi_r3_prep_20270101_192835 closed out 2027-01-01T20:58:34+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",

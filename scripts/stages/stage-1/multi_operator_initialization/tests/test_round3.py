@@ -174,18 +174,26 @@ def test_the_training_config_is_round_2_s_but_for_the_structure_and_the_names():
         assert u["loss"]["ce_weight"] == 0.25 and u["loss"]["kd_weight"] == 1.0
 
 
-def test_no_exclusion_or_coefficient_exists_before_the_candidates_are_built():
+def test_each_candidate_s_exclusion_and_lambda_are_frozen_from_its_own_calibration_only():
+    """After round 3's prep session (moi_r3_prep_20270101_192835): each candidate's coefficient is its adopted
+    calibration's -- the persistent set and the lambda the rule computed -- frozen once and standing; no earlier
+    candidate's lambda is reused; the expected plans stay the registered ones."""
+    from stages.multi_operator_initialization import coefficients as K
+    res = C.read_json(C.REPO / C.rel(RC.result_path(R3)))
+    assert res["run_id"] == "moi_r3_prep_20270101_192835"
+    historic = {3.8, 7.2, 0.019, 1.4, 2.4, 5.0}
     for arm in (W24, W16, D24):
-        assert not (C.REPO / C.rel(R2.coefficient_path(arm))).exists()
-        assert not (C.REPO / C.rel(R2.adopted_path(arm))).exists()
-        assert not (C.REPO / C.rel(R2.formal_plan_path(arm))).exists()
+        coef = C.read_json(C.REPO / C.rel(R2.coefficient_path(arm)))
+        a = res["arms"][arm]
+        assert coef["weight"] == a["lambda"]["value"] > 0 and coef["weight"] not in historic
+        assert coef["excluded_terms"] == {p: v for p, v in a["persistent"].items() if v}
+        assert RC.adopted(arm)[4] == []
         d = C.read_json(C.REPO / C.rel(R2.design_path(arm)))
-        mo = d["arms"][arm]["module_output"]
-        assert mo["status"].startswith("UNDETERMINED") and mo["config"]["weight"] is None
-        assert mo["config"]["excluded_terms"] is None
-        assert d["training"]["coefficient"]["status"] == "UNDETERMINED"
-    assert all(v == {"excluded_terms": "UNDETERMINED (no init exists)", "lambda": "UNDETERMINED (no gradient measured)"}
-               for v in R2S.round2(rnd=R3)["objective"]["per_candidate"].values())
+        assert K.problems(d, arm, C.REPO) == [] and d["training"]["coefficient"]["status"] == "FROZEN"
+        e = C.read_json(C.REPO / C.rel(R2.expected_plan_path(arm)))
+        assert e["units"][0]["config"]["loss"]["module_output"]["weight"] is None
+    assert [R2S.round2(rnd=R3)["objective"]["per_candidate"][k]["lambda"].startswith("UNDETERMINED")
+            for k in ("w24", "w16", "d24")] == [True] * 3       #: the registered design is unchanged; the freeze records it
 
 
 @pytest.mark.parametrize("arm", [W24, D24])
@@ -279,7 +287,8 @@ def test_r3_w16_s_ffn_1568_runs_the_whole_chain_from_the_adoption_to_the_trainin
     for k in ("init", "coefficient", "formal_plan", "engineering", "account", "dev_box"):
         assert r["checks"][k] == [], (k, r["checks"][k])
     assert not any(x in p.lower() for p in r["problems"] for x in ("128", "align", "sub-structure", "multiple of"))
-    assert any("allocator" in x for x in r["checks"]["relay_and_concurrency"])       #: not created yet
+    #: what may still refuse is the allocator (the dev box's live file) and the money, never the structure
+    assert all("allocator" in x or "live less" in x for x in r["checks"]["relay_and_concurrency"])
 
 
 def test_every_other_study_keeps_the_128_alignment():
@@ -332,22 +341,27 @@ def test_the_round_3_prep_command_is_the_driver_s_command_line_for_round_3():
     assert D.takeover_spec(rnd=R3).kind == "moi_r3_prep" and D.takeover_spec(rnd=R3).arm == "moi_r3"
 
 
-def test_every_round_3_training_session_is_refused_before_its_init_coefficient_and_plan_exist():
+def test_every_round_3_training_session_stands_on_its_init_coefficient_plan_and_engineering():
+    """After the prep session and the $0 chain: each candidate's adopted init, frozen coefficient, formal plan and
+    engineering steps stand in the training issue's checks; a round-2 candidate is not one of round 3's."""
     from stages.multi_operator_initialization import launch as L
     for arm in (W24, W16, D24):
         r = L.VARIANT.issue_checks[L.R3TRAIN](arm, {}, C.REPO, dev={"free_bytes": 10 ** 13, "free_gib": 9999})
-        assert not r["ok"] and r["kind"] == "moi_r3_train"
-        assert r["checks"]["init"] and r["checks"]["coefficient"] and r["checks"]["formal_plan"]
+        assert r["kind"] == "moi_r3_train"
+        assert {k: r["checks"][k] for k in ("derivations", "init", "coefficient", "formal_plan", "engineering")} == {
+            k: [] for k in ("derivations", "init", "coefficient", "formal_plan", "engineering")}, r["problems"]
     r = L.VARIANT.issue_checks[L.R3TRAIN]("moi_r2_ffn1920_q24", {}, C.REPO)
     assert not r["ok"] and "not one of the round's candidates" in r["problems"][0]
 
 
-def test_the_round_3_prep_session_is_ready_on_this_tree_but_for_the_live_reads(monkeypatch):
+def test_the_round_3_prep_session_owes_nothing_once_its_candidates_are_adopted_and_frozen(monkeypatch):
     from stages.multi_operator_initialization import launch as L
     monkeypatch.setattr(L, "r2_start_on_relay", lambda root=None, rnd=None: [])
     r = L.VARIANT.issue_checks[L.R3PREP](None, {"position": {"account_pods": [], "account_volumes": []}}, C.REPO,
                                          dev={"free_bytes": 10 ** 13, "free_gib": 9999})
-    assert r["ok"] and r["kind"] == "moi_r3_prep", r["problems"]
+    done = all((C.REPO / C.rel(R2.coefficient_path(a))).is_file() for a in (W24, W16, D24))
+    assert r["kind"] == "moi_r3_prep" and {k: v for k, v in r["checks"].items() if k != "owed" and v} == {}
+    assert bool(r["checks"]["owed"]) == done and r["ok"] == (not done)
 
 
 def test_the_driver_s_contract_holds_for_round_3(tmp_path):
@@ -514,3 +528,37 @@ def test_a_round_3_final_is_relocated_under_round_3_s_records_only(tmp_path):
     p.write_text(json.dumps(d))
     with pytest.raises(C.MOIError, match="registers no finals relocation"):
         RL.obj(W16, run, root)
+
+
+# ---- 7. the prep session's readings ---------------------------------------------------------------------------------
+
+def test_the_init_error_reading_is_the_adopted_calibration_s_and_reads_d24_s_map():
+    from stages.multi_operator_initialization import round2_analysis as A
+    doc = A.init_errors(rnd=R3)
+    res = C.read_json(C.REPO / C.rel(RC.result_path(R3)))
+    assert doc["run_id"] == res["run_id"] and set(doc["arms"]) == {W24, W16, D24}
+    for arm, r in doc["arms"].items():
+        assert {p: v["persistent"] for p, v in r["points"].items()} == res["arms"][arm]["persistent"]
+        assert r["lambda"] == C.read_json(C.REPO / C.rel(R2.coefficient_path(arm)))["weight"]
+        assert ("shared_blocks" in r) == (arm == D24)
+    d = doc["arms"][D24]
+    assert sorted(int(b) for b in d["shared_blocks"]) == [2, 5, 9, 12, 15, 18, 22, 25]
+    assert d["position_7"]["ffn"]["block"] == 5 and d["position_7"]["ffn"]["role"] == "second"
+    assert A.layer_map(W16) == list(range(36))                       #: a non-sharing arm of round 3, its own structure
+
+
+def test_the_memory_basis_reads_cgroup_v1_and_v2_reports(monkeypatch):
+    """Round 2's prep pod reported cgroup v1 (``rss``), round 3's v2 (``anon``): both split into non-reclaimable
+    memory and file page cache."""
+    from stages.multi_operator_initialization import r2_prep_driver as D
+    from stages.multi_operator_initialization import round2_quote as Q
+    rp = D.resource_plan(rnd=R3)
+    runs = {"moi_r2_prep_20261231_081716": "v1", "moi_r3_prep_20270101_192835": "v2"}
+    for run, v in runs.items():
+        sc = C.REPO / C.rel(C.LOGS / "runs" / run / "closeout" / "session_completion.json")
+        if not (Path(C.read_json(sc)["scr"]) / "store/out/report.json").is_file():
+            pytest.skip("the secured prep reports are on the dev box only")
+        monkeypatch.setattr(Q, "sources", lambda rnd=None, root=None, r=run: {"prep_run": r})
+        b = Q.prep_memory_basis(rp, rnd=R3)
+        assert b["reference_run"] == run and b["admission_holds_the_measured_non_reclaimable_peak"]
+        assert b["non_reclaimable_peak_gb"] < b["usage_peak_gb"] and b["file_cache_at_usage_peak_gb"] > 0

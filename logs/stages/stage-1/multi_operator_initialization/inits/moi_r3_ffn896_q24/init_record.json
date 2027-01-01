@@ -1,0 +1,212 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.init_record/v1",
+ "status": "COMPLETE",
+ "arm": "moi_r3_ffn896_q24",
+ "run_id": "moi_r3_prep_20270101_192835",
+ "root_teacher": {
+  "verified": [
+   "model-00001-of-00003.safetensors",
+   "model-00002-of-00003.safetensors",
+   "model-00003-of-00003.safetensors"
+  ],
+  "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_sha256": "a8b9dec375a8f2c5238cac67e7542b3cbaed02d02385e08b05806a75be911192"
+ },
+ "start": {
+  "arm": "moi_r2_ffn1920_q24",
+  "init_record": "logs/stages/stage-1/multi_operator_initialization/inits/moi_r2_ffn1920_q24/init_record.json",
+  "init_record_sha256": "20e8b313417ffd85707101d1ff0fbf42a5f89d63486eeadaed84c9f11801cc79",
+  "model_safetensors_sha256": "396d070b0cb86417562daad623827ab920db3182c5c35a8e746cc3da29966165",
+  "config_sha256": "fe2ed2db0f31bf0038be4cb960e055c1e9375e6ad4f1380604b98a2d940d41f7",
+  "num_parameters": 1674968576,
+  "verified": true,
+  "relay_prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/init/99935bbef48fc54a",
+  "files_sha256": {
+   "init/model.safetensors": "396d070b0cb86417562daad623827ab920db3182c5c35a8e746cc3da29966165",
+   "init/config.json": "fe2ed2db0f31bf0038be4cb960e055c1e9375e6ad4f1380604b98a2d940d41f7"
+  }
+ },
+ "checkpoint": {
+  "artifact_digest": "09ae4079835196d87ae6102da64ed1d0373e692623994ef6e98e087fa3e914f3",
+  "config_sha256": "7891d75d2670abbf2ba9edd4cdc538a545c74a22d16e68c3e3918555bc8765e6",
+  "shards": [
+   {
+    "filename": "model.safetensors",
+    "sha256": "7576f44ac68b37c768f5df2bf6abb2e281f5e93f57c35a42ac0d86c142227aeb",
+    "size_bytes": 2783751832
+   }
+  ],
+  "num_parameters": 1391853056,
+  "arch_signature": "8adf525c47eaf38fcc847a0f3dc707bf8e477378377059a14124a771de6bee08",
+  "geometry": {
+   "head_dim": 128,
+   "hidden_size": 2560,
+   "intermediate_size": 896,
+   "num_attention_heads": 24,
+   "num_hidden_layers": 36,
+   "num_key_value_heads": 8,
+   "tie_word_embeddings": true,
+   "vocab_size": 151936
+  },
+  "files_sha256": {
+   "model.safetensors": "7576f44ac68b37c768f5df2bf6abb2e281f5e93f57c35a42ac0d86c142227aeb",
+   "config.json": "c2b36f05ffbe4062fa792aff73fc13be6ac12cf13fdec6a66adf2a89ba7ffebd"
+  },
+  "root_blocks": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35
+  ]
+ },
+ "mapping": {
+  "sha256": "6faeb47019e72cab3d84d3e9f54cd628737f9c1dfbc9ebd0f5b569b5ab6da6f8",
+  "content_digest": "6faeb47019e72cab3d84d3e9f54cd628737f9c1dfbc9ebd0f5b569b5ab6da6f8",
+  "files_sha256": {
+   "slicing.json": "6faeb47019e72cab3d84d3e9f54cd628737f9c1dfbc9ebd0f5b569b5ab6da6f8"
+  },
+  "rule": "the candidate's slicing of the start (round3_selection.json's start- and teacher-coordinate lists, sha256-checked)"
+ },
+ "gates": {
+  "attention_equals_teacher_slices": {
+   "equal": true,
+   "tensors": 288,
+   "differing": []
+  },
+  "ffn_neurons_equal_teacher_slices": {
+   "equal": true,
+   "tensors": 108,
+   "differing": []
+  },
+  "outside_blocks_equal_teacher": {
+   "equal": true,
+   "tensors": 2,
+   "differing": []
+  },
+  "start_equals_teacher_slices": {
+   "equal": true,
+   "tensors": 398,
+   "blocks": 36,
+   "differing": []
+  },
+  "built_equals_start_slices": {
+   "equal": true,
+   "tensors": 398,
+   "differing": []
+  }
+ },
+ "reload": {
+  "forward_finite": true,
+  "parameters_once": true,
+  "num_parameters": 1391853056,
+  "logical_layers": 36,
+  "module_output_layout": {
+   "terms": 72,
+   "logical_layers": 36
+  }
+ },
+ "relay": {
+  "init": {
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_multi_operator_initialization_r3/moi_r3_ffn896_q24/init/6faeb47019e72cab",
+   "files_sha256": {
+    "init/model.safetensors": "7576f44ac68b37c768f5df2bf6abb2e281f5e93f57c35a42ac0d86c142227aeb",
+    "init/config.json": "c2b36f05ffbe4062fa792aff73fc13be6ac12cf13fdec6a66adf2a89ba7ffebd"
+   },
+   "bytes": {
+    "init/model.safetensors": 2783751832,
+    "init/config.json": 1587
+   },
+   "uploaded": [
+    "init/config.json",
+    "init/model.safetensors"
+   ],
+   "present": [],
+   "downloaded_sha256": {
+    "init/config.json": "c2b36f05ffbe4062fa792aff73fc13be6ac12cf13fdec6a66adf2a89ba7ffebd",
+    "init/model.safetensors": "7576f44ac68b37c768f5df2bf6abb2e281f5e93f57c35a42ac0d86c142227aeb"
+   },
+   "upload_seconds": 18.8,
+   "verify_seconds": 12.4,
+   "verified": true
+  },
+  "mapping": {
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_multi_operator_initialization_r3/moi_r3_ffn896_q24/init/6faeb47019e72cab",
+   "files_sha256": {
+    "mapping/slicing.json": "6faeb47019e72cab3d84d3e9f54cd628737f9c1dfbc9ebd0f5b569b5ab6da6f8"
+   },
+   "bytes": {
+    "mapping/slicing.json": 1141724
+   },
+   "uploaded": [
+    "mapping/slicing.json"
+   ],
+   "present": [],
+   "downloaded_sha256": {
+    "mapping/slicing.json": "6faeb47019e72cab3d84d3e9f54cd628737f9c1dfbc9ebd0f5b569b5ab6da6f8"
+   },
+   "upload_seconds": 1.2,
+   "verify_seconds": 0.4,
+   "verified": true
+  }
+ },
+ "round3_sha256": "299b345b6c5a1299a5e9aad1106906790c791832f1e513c42b21cec7f73fb823",
+ "selection_sha256": "852d4e3816903907d25897e2cc1cd6f59a50c3fd3a07428c74052afd7b2e2a4d",
+ "structure_sha256": "d619823450379ec0c6e305718e4e8ed117c3e43c982be7515d8d08b0c9660993",
+ "checks": {
+  "vllm_smoke": "moi_r3_ffn896_q24/checks/vllm_smoke.json (bound to these weights)"
+ },
+ "finished_utc": "2027-01-01T20:18:35Z",
+ "vllm_smoke": {
+  "rows": [
+   {
+    "tokens": 24,
+    "finite": true
+   },
+   {
+    "tokens": 32,
+    "finite": true
+   }
+  ],
+  "returncode": 0,
+  "context": 8192,
+  "seconds": 117.3,
+  "stderr_tail": "ds: 100% Completed | 1/1 [00:00<00:00,  1.09it/s]\n(EngineCore pid=3522) \nLoading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.09it/s]\n(EngineCore pid=3522) \n(EngineCore pid=3522) \nCapturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]\nCapturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:03, 15.65it/s]\nCapturing CUDA graphs (PIECEWISE):  10%|▉         | 5/51 [00:00<00:02, 19.84it/s]\nCapturing CUDA graphs (PIECEWISE):  16%|█▌        | 8/51 [00:00<00:02, 21.27it/s]\nCapturing CUDA graphs (PIECEWISE):  22%|██▏       | 11/51 [00:00<00:01, 22.11it/s]\nCapturing CUDA graphs (PIECEWISE):  27%|██▋       | 14/51 [00:00<00:01, 21.64it/s]\nCapturing CUDA graphs (PIECEWISE):  33%|███▎      | 17/51 [00:00<00:01, 21.98it/s]\nCapturing CUDA graphs (PIECEWISE):  39%|███▉      | 20/51 [00:00<00:01, 22.62it/s]\nCapturing CUDA graphs (PIECEWISE):  45%|████▌     | 23/51 [00:01<00:01, 22.33it/s]\nCapturing CUDA graphs (PIECEWISE):  51%|█████     | 26/51 [00:01<00:01, 23.06it/s]\nCapturing CUDA graphs (PIECEWISE):  57%|█████▋    | 29/51 [00:01<00:00, 23.55it/s]\nCapturing CUDA graphs (PIECEWISE):  63%|██████▎   | 32/51 [00:01<00:00, 24.12it/s]\nCapturing CUDA graphs (PIECEWISE):  69%|██████▊   | 35/51 [00:01<00:00, 23.27it/s]\nCapturing CUDA graphs (PIECEWISE):  75%|███████▍  | 38/51 [00:01<00:00, 24.01it/s]\nCapturing CUDA graphs (PIECEWISE):  80%|████████  | 41/51 [00:01<00:00, 24.73it/s]\nCapturing CUDA graphs (PIECEWISE):  86%|████████▋ | 44/51 [00:01<00:00, 25.08it/s]\nCapturing CUDA graphs (PIECEWISE):  92%|█████████▏| 47/51 [00:02<00:00, 24.89it/s]\nCapturing CUDA graphs (PIECEWISE):  98%|█████████▊| 50/51 [00:02<00:00, 24.76it/s]\nCapturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 23.26it/s]\n(EngineCore pid=3522) \nCapturing CUDA graphs (FULL):   0%|          | 0/35 [00:00<?, ?it/s]\nCapturing CUDA graphs (FULL):  14%|█▍        | 5/35 [00:00<00:00, 46.87it/s]\nCapturing CUDA graphs (FULL):  29%|██▊       | 10/35 [00:00<00:00, 47.39it/s]\nCapturing CUDA graphs (FULL):  43%|████▎     | 15/35 [00:00<00:00, 47.60it/s]\nCapturing CUDA graphs (FULL):  57%|█████▋    | 20/35 [00:00<00:00, 47.50it/s]\nCapturing CUDA graphs (FULL):  74%|███████▍  | 26/35 [00:00<00:00, 49.29it/s]\nCapturing CUDA graphs (FULL):  89%|████████▊ | 31/35 [00:00<00:00, 47.83it/s]\nCapturing CUDA graphs (FULL): 100%|██████████| 35/35 [00:00<00:00, 48.31it/s]\n\nRendering prompts:   0%|          | 0/2 [00:00<?, ?it/s]\nRendering prompts: 100%|██████████| 2/2 [00:00<00:00, 190.48it/s]\n\nProcessed prompts:   0%|          | 0/2 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]\nProcessed prompts:  50%|█████     | 1/2 [00:00<00:00,  7.25it/s, est. speed input: 36.26 toks/s, output: 174.04 toks/s]\nProcessed prompts: 100%|██████████| 2/2 [00:00<00:00,  7.25it/s, est. speed input: 52.60 toks/s, output: 327.29 toks/s]\nProcessed prompts: 100%|██████████| 2/2 [00:00<00:00, 11.68it/s, est. speed input: 52.60 toks/s, output: 327.29 toks/s]\n",
+  "weights_sha256": "7576f44ac68b37c768f5df2bf6abb2e281f5e93f57c35a42ac0d86c142227aeb",
+  "plugin": false,
+  "utc": "2027-01-01T20:22:50Z"
+ }
+}

@@ -3,7 +3,7 @@
  "study_id": "MOI",
  "experiment": "multi_operator_initialization",
  "stage": "stage-1",
- "status": "MOI round 3: PREPARED at $0 (READY_FOR_REVIEW), nothing granted, issued, built, calibrated or trained",
+ "status": "MOI round 3: the candidate's init adopted and its exclusion and coefficient frozen at $0 after the moi_r3_prep session; the formal training READY_FOR_REVIEW, nothing of it granted or trained",
  "question": "below the ~1.66B point, continuing the best width-only path: from round 2's untrained W24 init (Q24, FFN 1,920, 36 blocks), deleting a near-equal number of parameters (~285M) to ~1.39B -- does keeping attention heads still pay as the FFN shrinks further, does depth sharing start to beat a further width compression, and does the width-only / hybrid ordering reverse? No reversal point and no permanent width advantage is presumed",
  "decided": {
   "by": "maintainer brief (2026-12-27 UTC), revised by the maintainer's brief of 2026-12-28 UTC",
@@ -200,7 +200,8 @@
    "structure": "FFN only: each block keeps 896 of the start's 1,920 neurons; attention, blocks unchanged: 1,674,968,576 -> 1,391,853,056 (283,115,520 deleted: attention 0, FFN 283,115,520)",
    "initialization": {
     "record": "logs/stages/stage-1/multi_operator_initialization/inits/moi_r3_ffn896_q24/init_record.json",
-    "status": "NOT BUILT",
+    "status": "ADOPTED",
+    "record_sha256": "fb6ecc39238c6bfc9ded4a77de015d345a89c70731c28a856b53ff22818baaec",
     "start": {
      "arm": "moi_r2_ffn1920_q24",
      "init_record": "logs/stages/stage-1/multi_operator_initialization/inits/moi_r2_ffn1920_q24/init_record.json",
@@ -222,11 +223,18 @@
      "rows": "kd",
      "error": "relative_squared_error_v1",
      "combine": "point_mean_of_layer_means",
-     "excluded_terms": null,
-     "diagnose_excluded": null
+     "excluded_terms": {
+      "ffn": [
+       2,
+       3,
+       4,
+       16
+      ]
+     },
+     "diagnose_excluded": true
     },
     "objective_id": "module_output_relative_squared_error/v1",
-    "status": "UNDETERMINED: the exclusion set and the coefficient do not exist until the candidate's untrained init is built and measured; both are frozen by the rule in configs/stages/stage-1/multi_operator_initialization/round3/coefficient_moi_r3_ffn896_q24.json before any formal plan",
+    "status": "FROZEN by the rule in configs/stages/stage-1/multi_operator_initialization/round3/coefficient_moi_r3_ffn896_q24.json: excluded {'ffn': [2, 3, 4, 16]}, weight 1.8",
     "rule": "round3.json :: objective (the robust MOS outlier rule and lambda rule)"
    },
    "num_parameters": 1391853056,
@@ -341,8 +349,8 @@
   },
   "coefficient": {
    "record": "configs/stages/stage-1/multi_operator_initialization/round3/coefficient_moi_r3_ffn896_q24.json",
-   "status": "UNDETERMINED",
-   "record_sha256": null,
+   "status": "FROZEN",
+   "record_sha256": "0b44f37c947e42b545039e6698f96be30d34de15dab10f908d6c1b9b82669e10",
    "rule": "round3.json :: objective: the candidate's persistent outliers by the robust rule on its eight registered calibration batches, then lambda = round_2sf(0.25 / median_b rho_b^robust); frozen once by the rule before any formal plan",
    "binding": "the candidate's frozen record by sha256; its standing is round2.coefficient_problems"
   },

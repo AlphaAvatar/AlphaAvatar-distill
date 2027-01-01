@@ -1,0 +1,70 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.relay_allocator_record/v1",
+ "recorded_utc": "2027-01-01T21:04:51Z",
+ "live_path": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r3/relay_allocator.json",
+ "state": {
+  "schema": "aadistill.relay_allocator/v1",
+  "created_utc": "2027-01-01T21:04:51Z",
+  "capacity_bytes": 66119008256,
+  "slot_bytes": 13592684544,
+  "static_reserved_bytes": 1207959552,
+  "slot_holder": null,
+  "slot_since": null,
+  "basis": {
+   "relay_live": {
+    "headroom_bytes": 67192750080,
+    "headroom_gib": 62.578,
+    "used_gib": 30.484,
+    "utc": "2027-01-01T21:04:51Z"
+   },
+   "margin_bytes": 1073741824,
+   "need_bytes": 56585076736,
+   "bundles_bytes": 805306368,
+   "headroom_read_at_creation": {
+    "headroom_bytes": 67192750080,
+    "used_gib": 30.484,
+    "utc": "2027-01-01T21:04:51Z"
+   },
+   "rule": "capacity = the live headroom less one margin; every member's base, the slot and the static reserve must fit it"
+  },
+  "members": {
+   "moi_r3_ffn896_q24": {
+    "base_bytes": 13592684544,
+    "runs": [],
+    "active_run": null,
+    "waiting_since": null,
+    "reading": null
+   },
+   "moi_r3_ffn1568_q16": {
+    "base_bytes": 13557295104,
+    "runs": [],
+    "active_run": null,
+    "waiting_since": null,
+    "reading": null
+   },
+   "moi_r3_ffn1920_q24_u28": {
+    "base_bytes": 13560711168,
+    "runs": [],
+    "active_run": null,
+    "waiting_since": null,
+    "reading": null
+   }
+  }
+ },
+ "log_rows": 1,
+ "log": [
+  {
+   "utc": "2027-01-01T21:04:51Z",
+   "event": "created",
+   "capacity_bytes": 66119008256,
+   "slot_bytes": 13592684544,
+   "bases": {
+    "moi_r3_ffn896_q24": 13592684544,
+    "moi_r3_ffn1568_q16": 13557295104,
+    "moi_r3_ffn1920_q24_u28": 13560711168
+   },
+   "static_reserved_bytes": 1207959552
+  }
+ ],
+ "reading": "the cross-pod relay allocator of MOI round 3's three concurrent trainings (shared.pod.relay_allocator)"
+}

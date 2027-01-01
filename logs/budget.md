@@ -20,15 +20,15 @@ Rules every issuer applies: the hard cap must fit what the grant's envelope leav
 
 ## Project position (rendered)
 
-From `logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2027-01-01T1113Z.json` (fetched 2027-01-01T11:13:41+00:00), by `shared.project_position`:
+From `logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2027-01-01T2106Z.json` (fetched 2027-01-01T21:06:51+00:00), by `shared.project_position`:
 
 | | USD |
 | --- | ---: |
 | provider billed | 1676.0858 |
-| committed | 1676.1071 |
+| committed | 1676.9676 |
 | project cap (logs/stages/stage-1/multi_operator_initialization/budget/approvals/moi_r3_prep_grant.json) | 1705.0 |
-| remaining under the cap | 28.8929 |
-| account balance at the fetch | 38.9137115112 |
+| remaining under the cap | 28.0324 |
+| account balance at the fetch | 38.0529068195 |
 
 Re-render after committing a new snapshot. A paid launch reads the provider live, never this table.
 
@@ -99,7 +99,7 @@ Pods no run record created stay listed as such (`provider_billing.py report` sep
 | [`stages/stage-1/ffn_attention_allocation`](stages/stage-1/ffn_attention_allocation/budget/README.md) | 2 | 6 | 0 | 0 |  |
 | [`stages/stage-1/measurement`](stages/stage-1/measurement/budget/README.md) | 4 | 5 | 0 | 0 |  |
 | [`stages/stage-1/module_output_supervision`](stages/stage-1/module_output_supervision/budget/README.md) | 4 | 16 | 0 | 0 |  |
-| [`stages/stage-1/multi_operator_initialization`](stages/stage-1/multi_operator_initialization/budget/README.md) | 9 | 23 | 0 | 5 |  |
+| [`stages/stage-1/multi_operator_initialization`](stages/stage-1/multi_operator_initialization/budget/README.md) | 9 | 25 | 0 | 6 |  |
 | [`stages/stage-1/phase_a`](stages/stage-1/phase_a/budget/README.md) | 6 | 32 | 1 | 0 |  |
 | [`stages/stage-1/phase_a3`](stages/stage-1/phase_a3/budget/README.md) | 1 | 2 | 6 | 0 |  |
 | [`stages/stage-1/phase_b`](stages/stage-1/phase_b/budget/README.md) | 0 | 20 | 12 | 0 |  |

@@ -149,11 +149,94 @@ def layer_map(arm: str, root: Path = C.REPO) -> list[int]:
     rec = C.read_json(Path(root) / C.rel(R2.adopted_path(arm)))
     m = (rec.get("execution") or {}).get("layer_to_block")
     if m is None:
-        g = next(a for a in C.read_json(Path(root) / C.rel(__import__(
-            "stages.multi_operator_initialization.round2_structure", fromlist=["x"]).structure_path()))["arms"].values()
-            if a["arm"] == arm)["geometry"]
-        m = list(range(int(g["num_hidden_layers"])))
+        #: the arm's own round's structure (its name names the round)
+        m = list(range(int(R2.arm_entry(arm, root)["geometry"]["num_hidden_layers"])))
     return [int(b) for b in m]
+
+
+#: the first logical positions, where the earlier rounds' persistent FFN outliers sat (round 2: FFN 1-5, 7)
+EARLY_POSITIONS = 8
+
+
+def _spread(vals: list[float]) -> dict:
+    import statistics
+    v = sorted(float(x) for x in vals)
+    return {"median": round(statistics.median(v), 4), "min": round(v[0], 4), "max": round(v[-1], 4)}
+
+
+def init_errors(root: Path = C.REPO, rnd=None) -> dict:
+    """DESCRIPTIVE reading of each candidate's initialization error from its round's ADOPTED calibration
+    (``results/moi_round<n>_calibration.json``: the eight registered batches' full-term records): per point (attention,
+    FFN) and logical position the mean relative module-output error, where the errors sit (the first
+    `EARLY_POSITIONS` positions against the rest), the persistent set with each position's trigger count, the full and
+    robust gradient ratios and the lambda; for an arm that runs a block twice, each shared block's first and second
+    execution, whether each stays under direct MOS supervision, and the error at logical position 7. Nothing here
+    changes a structure, a calibration or a promotion rule: the ratios compare different teacher layers and inputs."""
+    from stages.multi_operator_initialization import round2 as R2
+    from stages.multi_operator_initialization import round2_calibration as RC
+    rnd = _r(rnd)
+    cal = C.read_json(Path(root) / C.rel(RC.result_path(rnd)))
+    out = {}
+    for arm in R2.arm_names(root, rnd):
+        a = cal["arms"][arm]
+        ent = R2.arm_entry(arm, root)
+        terr = a["term_errors_mean_full"]
+        ex = {pt: [int(x) for x in v] for pt, v in a["persistent"].items()}
+        pts = {}
+        for pt, e in terr.items():
+            vals = {int(k): float(v) for k, v in e.items()}
+            early = [v for k, v in vals.items() if k < EARLY_POSITIONS]
+            late = [v for k, v in vals.items() if k >= EARLY_POSITIONS]
+            top = sorted(vals.items(), key=lambda kv: -kv[1])[:5]
+            pts[pt] = {"by_position": {str(k): round(v, 4) for k, v in sorted(vals.items())},
+                       "all": _spread(list(vals.values())),
+                       f"first_{EARLY_POSITIONS}": _spread(early), f"from_{EARLY_POSITIONS}": _spread(late),
+                       "largest": [{"position": k, "error": round(v, 4)} for k, v in top],
+                       "persistent": ex.get(pt, []),
+                       "persistent_from_position_8": [x for x in ex.get(pt, []) if x >= EARLY_POSITIONS],
+                       "trigger_counts": a["counts"].get(pt, {}),
+                       "supervised_positions": a["retained_counts"].get(pt)}
+        rob = a.get("rho_robust")
+        row = {"key": ent["key"], "geometry": {k: ent["geometry"][k] for k in ("num_attention_heads",
+                                                                               "intermediate_size",
+                                                                               "num_parameter_blocks",
+                                                                               "num_hidden_layers")},
+               "points": pts, "rho_full": _spread(a["rho_full"]), "rho_robust": _spread(rob) if rob else None,
+               "full_over_robust_median": round(_spread(a["rho_full"])["median"] / _spread(rob)["median"], 2)
+               if rob else None,
+               "lambda": a["lambda"]["value"], "lambda_raw": round(float(a["lambda"]["raw"]), 4),
+               "lambda_x_rho_full": a["weighted"]["lambda_x_rho_full"]}
+        m = layer_map(arm, root)
+        roles = position_roles(m)
+        shared = {}
+        for r in roles:
+            if r["executions_of_block"] > 1:
+                shared.setdefault(r["block"], []).append(r)
+        if shared:
+            blocks = {}
+            for b, rs in sorted(shared.items()):
+                one = {}
+                for pt in ("attention", "ffn"):
+                    e = [float(terr[pt][str(r["position"])]) for r in rs]
+                    one[pt] = {"positions": [r["position"] for r in rs], "errors": [round(x, 4) for x in e],
+                               "second_over_first": round(e[1] / e[0], 3) if e[0] else None,
+                               "directly_supervised": [r["position"] not in set(ex.get(pt, [])) for r in rs]}
+                blocks[str(b)] = one
+            row["shared_blocks"] = blocks
+            row["shared_summary"] = {pt: {"second_worse": sum(1 for v in blocks.values()
+                                                              if (v[pt]["second_over_first"] or 0) > 1),
+                                          "blocks": len(blocks),
+                                          "second_over_first": _spread([v[pt]["second_over_first"] for v in
+                                                                        blocks.values()])}
+                                     for pt in ("attention", "ffn")}
+            row["position_7"] = {pt: {"error": round(float(terr[pt]["7"]), 4), "block": m[7],
+                                      "role": roles[7]["kind"], "excluded": 7 in set(ex.get(pt, []))}
+                                 for pt in ("attention", "ffn")}
+        out[arm] = row
+    return {"schema": "aadistill.stage1.multi_operator_initialization.init_errors/v1", "round": rnd.n,
+            "computed_utc": C.utc(), "source": C.rel(RC.result_path(rnd)), "run_id": cal["run_id"],
+            "arms": out, "reading": "descriptive; never a reason to change a structure, the calibration or a "
+                                    "candidate's promotion (maintainer 2027-01-01)"}
 
 
 def position_roles(layer_to_block: list[int]) -> list[dict]:
@@ -413,7 +496,7 @@ def questions(evidence: dict[str, Path], root: Path = C.REPO, rnd=None) -> dict:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=("run", "check", "settle"))
+    ap.add_argument("cmd", choices=("run", "check", "settle", "init-errors"))
     ap.add_argument("--evidence", action="append", default=[], help="<arm>=<secured out dir> (one per arm)")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--round", type=int, default=2)
@@ -423,6 +506,22 @@ def main(argv=None) -> int:
     if a.cmd == "check":
         reg = registered(rnd=rnd)
         print(json.dumps({"pairs": reg["pairs"], "seed": reg["seed"]}, indent=1))
+        return 0
+    if a.cmd == "init-errors":
+        doc = init_errors(rnd=rnd)
+        if rnd.n > 2:
+            #: the previous round's readings of the same keys beside (descriptive: another start and other widths)
+            prev = init_errors(rnd=RR.get(rnd.n - 1))
+            doc["reference"] = {"round": rnd.n - 1, "source": prev["source"],
+                                "arms": {r["key"]: {"arm": a, **{k: r[k] for k in r if k != "key"}}
+                                         for a, r in prev["arms"].items()}}
+        dest = C.RESULTS / f"moi_round{rnd.n}_init_errors.json"
+        if a.write:
+            C.write_json(dest, doc)
+            print(f"wrote {C.rel(dest)}")
+        print(json.dumps({arm: {"lambda": r["lambda"], "persistent": {p: v["persistent"] for p, v in r["points"].items()},
+                                "rho_full_median": r["rho_full"]["median"]} for arm, r in doc["arms"].items()},
+                         indent=1))
         return 0
     if a.cmd == "settle":
         doc = settle(C.read_json(result_path(rnd)))
