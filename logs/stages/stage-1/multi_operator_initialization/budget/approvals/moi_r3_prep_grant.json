@@ -1,0 +1,137 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "MOI",
+ "round": 3,
+ "status": "granted",
+ "recorded_utc": "2027-01-01T19:23:50Z",
+ "decision": "maintainer review of round 3's preparation, 2027-01-01 (UTC), section 4: \u300c\u4e0a\u8ff0\u4fee\u590d\u548c\u5fc5\u8981\u7684 $0 \u5b9a\u5411\u9a8c\u8bc1\u901a\u8fc7\u540e\uff0c\u6388\u6743\u76f4\u63a5\u6267\u884c `moi_r3_prep`\u3002\u5355\u6b21\u4f1a\u8bdd\u4e0a\u9650 $2.7770\uff1bKind \u7d2f\u8ba1\u4e0a\u9650 $2.7770\uff1b\u62c6\u9664\u4e0e\u6536\u5c3e\u9884\u7559 $1.0000\uff1b\u603b\u6388\u6743\u9700\u6c42 $3.7770\u3002\u9884\u8ba1\u8d39\u7528\u7ea6 $1.44\u3002\u672c\u6b21\u660e\u786e\u5141\u8bb8\u5728\u540c\u4e00\u4e2a\u7d2f\u8ba1\u6388\u6743\u8303\u56f4\u5185\u8fdb\u884c\u5408\u6cd5\u7684\u5931\u8d25\u63a5\u7eed\u5c1d\u8bd5\u3002\u6bcf\u6b21\u5c1d\u8bd5\u4ecd\u9700\u72ec\u7acb\u7684\u4e00\u6b21\u6027 authorization\uff0c\u4e0d\u80fd\u91cd\u590d\u4f7f\u7528\u5df2\u6d88\u8017\u7684 authorization\uff0c\u4e0d\u5f97\u8d85\u51fa $2.7770 \u7684\u7d2f\u8ba1\u6267\u884c\u4e0a\u9650\uff0c\u4e5f\u4e0d\u5f97\u5c06\u6536\u5c3e\u9884\u7559\u632a\u7528\u4e8e\u666e\u901a\u8bad\u7ec3\u6216\u5b9a\u6807\u3002\u2026\u2026\u7ee7\u7eed\u4f7f\u7528\u4e00\u5f20 L40S\uff0cContainer Disk 100 GB\uff0c\u4e0d\u4f7f\u7528 Network Volume\u3002\u4e0d\u9650\u5236\u6570\u636e\u4e2d\u5fc3\uff0c\u4e0d\u56e0\u5e93\u5b58\u4e0d\u8db3\u6216\u4e3b\u673a\u5185\u5b58\u4e0d\u8db3\u800c\u6362\u7528 A100\u3002\u2026\u2026\u5982\u679c\u4fee\u590d\u540e\u7684\u51c6\u5907\u9700\u6c42\u8d85\u51fa\u6388\u6743\u989d\u5ea6\uff0c\u5fc5\u987b\u505c\u6b62\u5e76\u62a5\u544a\uff0c\u4e0d\u81ea\u884c\u6269\u5927\u6388\u6743\u3002\u300d kind moi_r3_prep: expected $1.44, per-session cap $2.777, the kind's cumulative cap $2.777 over every attempt, $1.00 teardown reserve, one secure L40S at <= $1.11/h, 100 GB container disk, no network volume, any datacenter; project cap kept at $1,705; no moi_r3_train grant, no top-up, no cap raise (section 9)",
+ "granted_by": "maintainer",
+ "teardown_reserve_usd": 1.0,
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "project_cumulative_cap_usd": 1705.0,
+ "hardware": "NVIDIA L40S, secure cloud, at most the round's price bound per hour, any datacenter with stock, no network volume; an A100 only after a measured L40S out-of-memory (AGENTS.md P8.2)",
+ "quote": {
+  "path": "logs/stages/stage-1/multi_operator_initialization/results/moi_round3_quote.json"
+ },
+ "kind": "moi_r3_prep",
+ "scope": "ONE session on one L40S: round 2's sealed untrained W24 init fetched and re-hashed; each round-3 candidate (R3-W24, R3-W16, R3-D24) built by one slicing step, gated bit for bit, durable and smoke-checked; on its eight registered batches the full-term passes, its persistent outliers by the registered rule and (when it has any) the robust passes; the engineering steps (step time, memory); nothing trained. The exclusion sets and coefficients are frozen afterwards on the dev box by the rule ($0)",
+ "ceiling_usd": 2.777,
+ "per_session_hard_cap_usd": 2.777,
+ "ceiling_rule": "every attempt inside the one ceiling; a durable init and a recorded batch are never rebuilt or re-measured (the driver's takeover)",
+ "kinds": {
+  "moi_r3_prep": {
+   "driver_minutes": 90.5,
+   "expected_usd": 1.44,
+   "per_session_hard_cap_usd": 2.777,
+   "max_price_per_pod_hour": 1.11
+  }
+ },
+ "need_usd": 3.777,
+ "terms": {
+  "kind": "moi_r3_prep",
+  "gpus": 1,
+  "container_disk_gb": 100,
+  "price_per_hour": 1.11,
+  "parts_minutes": {
+   "once": {
+    "setup": 6.71,
+    "contract_host_inputs": 0.88,
+    "teacher_load": 0.2,
+    "session_end": 0.0
+   },
+   "per_arm": {
+    "moi_r3_ffn896_q24": {
+     "build_and_gates": 0.42,
+     "vllm_smoke": 3.18,
+     "full_term_passes": 7.4,
+     "robust_passes": 6.45,
+     "engineering": 1.43,
+     "init_durable": 0.88
+    },
+    "moi_r3_ffn1568_q16": {
+     "build_and_gates": 0.42,
+     "vllm_smoke": 3.18,
+     "full_term_passes": 7.4,
+     "robust_passes": 6.45,
+     "engineering": 1.43,
+     "init_durable": 0.88
+    },
+    "moi_r3_ffn1920_q24_u28": {
+     "build_and_gates": 0.42,
+     "vllm_smoke": 3.18,
+     "full_term_passes": 7.4,
+     "robust_passes": 6.45,
+     "engineering": 1.43,
+     "init_durable": 0.88
+    }
+   }
+  },
+  "closeout_minutes": 10.0,
+  "driver_minutes_expected": 60.4,
+  "driver_minutes": 90.5,
+  "expected_minutes_billed": 77.1,
+  "expected_usd": 1.44,
+  "cap": {
+   "hard_terminate_minutes": 147.0,
+   "disk_gb": 100,
+   "billable_minutes": 148.275,
+   "price_per_hour": 1.11,
+   "container_disk_gb": 100,
+   "gpu_usd": 2.7431,
+   "disk_usd": 0.0338,
+   "all_in_usd": 2.777
+  },
+  "labels": {
+   "measured": "every part (round 2's COMPLETE prep session, the largest of its three candidates per part)",
+   "derived": [
+    "the init's durable copy scaled by its bf16 bytes",
+    "driver minutes 1.5 x the measured driver parts; the cap the launcher's all-in at those minutes (its setup allowance and contingency included)"
+   ],
+   "assumed": [
+    "robust passes counted for every candidate (one without persistent outliers skips them)",
+    "a ~1.39B candidate's build, smoke check and passes no slower than round 2's largest (the same teacher, batches and gates; smaller students)",
+    "10 min closeout"
+   ]
+  },
+  "resources": {
+   "container_min_gb": 86.07,
+   "host_need_gb": 38.47,
+   "host_peak_stage": "calibration_passes",
+   "disk_quota_need_gb": 76.32,
+   "source": "r2_prep_driver.resource_plan (DERIVED from round 1's measured setup footprint and MOS's registered host terms, with round 3's sizes)",
+   "measured_basis": {
+    "reference_run": "moi_r2_prep_20261231_081716",
+    "source": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_prep_20261231_081716 :: closeout scr store/out/report.json :: memory_trace (cgroup v1 memory.stat per marker)",
+    "container_limit_gb": 125.0,
+    "non_reclaimable_peak_gb": 43.18,
+    "non_reclaimable_peak_at": "ENGINEERING_DONE:moi_r2_ffn3200_q24_u28",
+    "non_reclaimable_parts_gb": {
+     "rss": 30.28,
+     "shmem": 12.9
+    },
+    "usage_peak_gb": 106.81,
+    "usage_peak_at": "ENGINEERING_DONE:moi_r2_ffn3200_q24_u28",
+    "file_cache_at_usage_peak_gb": 57.6,
+    "admission_container_min_gb": 86.07,
+    "admission_holds_the_measured_non_reclaimable_peak": true,
+    "room_for_page_cache_at_admission_gb": 42.88,
+    "reading": "the reference session's candidates are larger than this round's (the same teacher, pack and pinned buffers): its non-reclaimable peak bounds this round's; the usage peak beyond it was file page cache the kernel reclaims at the limit, not memory the driver holds"
+   }
+  },
+  "source": {
+   "prep": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_prep_20261231_081716 (runtime/session.json :: start) and its secured driver.status (the closeout's scr)",
+   "rule": "per part the largest of the reference session's candidates; the init's durable copy normalized to the largest reference init's bytes"
+  }
+ },
+ "authorizes": "MOI's phase only (scope): its session kinds ['moi_r3_prep'], inside ceiling_usd cumulatively, per_session_hard_cap_usd per session and the project cap; one-use artifacts from `issue`; no other study and no follow-up",
+ "granted_utc": "2027-01-01",
+ "proposal": {
+  "path": "logs/stages/stage-1/multi_operator_initialization/plans/proposal_moi_r3_prep.json",
+  "sha256": "1ad0f93210d7fb12b1508e20451933521d03c604e317d42627a3a0d23d3221f5"
+ },
+ "study_identity_sha256": "c2f5fead9827c5b7375b869d5c17d30e562a2c990780cb05f3fc69c932392b24",
+ "granted_at_commit": "56299bc770b16df50653bb03b4e1d4889cff4966"
+}

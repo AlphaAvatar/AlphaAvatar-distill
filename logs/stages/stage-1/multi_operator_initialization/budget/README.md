@@ -11,6 +11,7 @@ This experiment's money and permission records (`logs/stages/stage-1/multi_opera
 * [`approvals/moi_prep_grant.supplement_attempt3.json`](approvals/moi_prep_grant.supplement_attempt3.json) — granted; project cap $1585.0
 * [`approvals/moi_r2_prep_grant.json`](approvals/moi_r2_prep_grant.json) — granted; kinds closed: moi_r2_prep; project cap $1635.0
 * [`approvals/moi_r2_train_grant.json`](approvals/moi_r2_train_grant.json) — granted; kinds closed: moi_r2_train; project cap $1705.0
+* [`approvals/moi_r3_prep_grant.json`](approvals/moi_r3_prep_grant.json) — granted; project cap $1705.0
 * [`approvals/moi_recal_grant.json`](approvals/moi_recal_grant.json) — granted; kinds closed: moi_recal; project cap $1635.0
 * [`approvals/moi_robust_train_grant.json`](approvals/moi_robust_train_grant.json) — granted; kinds closed: moi_robust_train; project cap $1635.0
 * [`approvals/moi_train_grant.json`](approvals/moi_train_grant.json) — granted; kinds closed: moi_train; project cap $1635.0

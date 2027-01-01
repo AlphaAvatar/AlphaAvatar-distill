@@ -858,3 +858,30 @@
 - Round 2 record sync: `moi_round2_analysis.json` carries each arm's settlement ($63.0095 in all) beside the
   closeouts' $63.0037 (`round2_analysis.py settle`); statistics and computed_utc untouched.
 - Next: the maintainer's review of round 3 and the prep session's authorization; nothing follows automatically.
+
+## 2027-01-01 (UTC) -- MOI round 3 design ACCEPTED after an independent review; three $0 fixes; moi_r3_prep granted ($2.777 per session and cumulative + $1.00)
+
+- Decided by the maintainer (review of round 3's preparation, 2027-01-01 UTC): the three candidates' structures, the
+  init lineage, the nested selections, the robust MOS calibration and the registered statistics ACCEPTED; round 3's FFN
+  alignment 32 ACCEPTED (FFN 1,568 unchanged; the 128 rule of earlier experiments unchanged). Frozen: R3-W24 Q24 / KV8
+  / FFN 896 / 36 blocks (1,391,853,056); R3-W16 Q16 / KV8 / FFN 1,568 / 36 (1,388,903,936); R3-D24 Q24 / KV8 / FFN
+  1,920 / 28 blocks on 36 positions (1,389,188,608); lambdas by calibration. No structure change, no new importance
+  ranking, no further candidate or scientific variable.
+- $0 fixes before the session (56299bc7): R3-W16's whole chain adopt -> freeze -> write -> formal -> readiness
+  tested (the width from the structure to the bound loading config; readiness refuses nothing for it; other studies'
+  128 unchanged); the round's relay peak counted once from the live state (`round2_parallel.round_accounting`: the
+  unbuilt inits, slicing records, configs and every session's code bundle beside the allocator's capacity; a listed
+  object never deducted twice; the allocator created only after every prep product is listed, at the headroom read
+  then). Live before prep: 60.73 GiB peak of 70.42 GiB headroom (9.69 spare; allocator need 52.70 GiB, the training
+  bundles now in its static reserve). `round2_relocate` derives kind, seed, unit, store, records, tombstone prefix
+  and decision from the candidate's own round (round3.json :: storage.finals_relocation); round 2's unchanged.
+- Container memory admission: the derived 86.07 GB (setup's usage and the stages' page cache counted as used) against
+  round 2's MEASURED prep: non-reclaimable (rss + shmem) peak 43.18 GB, usage peak 106.81 GB of which 57.6 GB file page
+  cache (`results/moi_round3_quote.json :: prep.resources.measured_basis`).
+- Authorized: `moi_r3_prep` -- per-session cap $2.777, the kind's cumulative cap $2.777 over every attempt (legal
+  failure-and-resume attempts inside it, each with its own one-use artifact), $1.00 teardown reserve never used for
+  calibration, total $3.777; one secure L40S at <= $1.11/h, 100 GB container disk, no network volume, any datacenter;
+  no A100 for stock or host memory; stop and report if the need exceeds it. After the session at $0: adopt, freeze,
+  designs re-derived, the three formal plans, the allocator's $0 preparation, a new quote. Not authorized: any
+  `moi_r3_train` grant or session, a top-up, a project-cap raise (kept at $1,705), a main merge. Live at the grant
+  (19:27Z): committed $1,676.1032, remaining $28.8968 under the cap, balance $38.9137, no pod or volume.
