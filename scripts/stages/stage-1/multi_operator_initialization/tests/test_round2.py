@@ -1473,22 +1473,38 @@ def test_the_question_readings_come_from_each_arm_s_log_closeouts_and_structure(
     from stages.multi_operator_initialization import launch as L
     from stages.multi_operator_initialization import round2_analysis as A
     reg = A.registered()
+    seen = []
+    #: the training scale's own reader (`shared.training_exposure`) has its tests; here only that questions() takes it
+    monkeypatch.setattr(A, "training", lambda unit, arm, steps, root=None: seen.append(arm) or {
+        "steps": 9701, "exposure": {"cumulative": {"executed_positions": 1000}}})
+    second = {3, 7, 12, 16, 20, 24, 29, 33}                     #: D24's second executions (its init record's map)
     ev = {}
     for i, arm in enumerate(reg["arms"]):
         unit = tmp_path / arm / f"{arm}-s{reg['seed']}" / "train"
         unit.mkdir(parents=True)
-        rows = [{"event": "train_step", "step": 10, "seconds": 6.0, "tokens_seen": 100},
-                {"event": "train_step", "step": 9701, "seconds": 7.0, "tokens_seen": 900}]
+        rows = [{"event": "train_step", "step": 10, "seconds": 6.0,
+                 "module_by_point_layer": {"ffn": {"3": 9.0}, "attention": {}}},
+                {"event": "train_step", "step": 9700, "seconds": 7.0,
+                 "module_by_point_layer": {"ffn": {"3": 0.5}, "attention": {}}}]
         for step, ce, v in ((0, 9.0 + i, 50.0), (9701, 0.48, 0.3)):
+            layer = {pt: {str(p): (0.4 if arm == D24 and p in second and step else 0.2) for p in range(36)}
+                     for pt in ("attention", "ffn")}
+            layer["ffn"]["3"] = v
             rows.append({"event": "eval_result", "step": step, "val_ce": ce, "val_kd": ce - 0.1,
-                         "val_module_by_point_layer": {"ffn": {"3": v}},
+                         "val_module_by_point_layer": layer,
                          "val_module_diagnostic": {"mos_full": 1.0, "mos_robust": 0.5, "diagnosed_terms": {"ffn": [3]},
                                                    "by_point": {"ffn": {"excluded": v}}}})
         (unit / "train_log.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+        (unit / "run_completion.json").write_text(json.dumps(
+            {"execution": {"module_output_objective": {"excluded_terms": {"ffn": [3]}}}}))
         ev[arm] = tmp_path / arm
     root = tmp_path / "root"
     shutil.copytree(C.REPO / "configs", root / "configs")
     shutil.copytree(C.REPO / C.rel(C.LOGS) / "plans", root / C.rel(C.LOGS) / "plans")
+    for arm in reg["arms"]:
+        ip = C.REPO / C.rel(R2.adopted_path(arm))
+        (root / C.rel(R2.adopted_path(arm))).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ip, root / C.rel(R2.adopted_path(arm)))
     st = C.REPO / C.rel(__import__("stages.multi_operator_initialization.round2_structure",
                                    fromlist=["x"]).structure_path())
     (root / st.relative_to(C.REPO)).parent.mkdir(parents=True, exist_ok=True)
@@ -1503,8 +1519,41 @@ def test_the_question_readings_come_from_each_arm_s_log_closeouts_and_structure(
                                                                                                "arm": arm}}))
         (d / "closeout" / "outcome.json").write_text(json.dumps({"status": status, "money": {"all_in_usd": usd,
                                                                                             "elapsed_minutes": 1.0}}))
-    q = A.questions(ev, root)["arms"]
+    doc = A.questions(ev, root)
+    q = doc["arms"]
+    assert seen == reg["arms"] and q[arm]["training"]["steps"] == 9701
     assert q[arm]["money"]["all_in_usd"] == 20.42 and q[arm]["training"]["formal_session"]["all_in_usd"] == 20.0
     assert q[arm]["initialization"]["val_ce"] == 9.0 and q[arm]["after_recovery"]["val_ce"] == 0.48
     assert q[arm]["excluded_ffn_terms"]["by_validation_step"] == {"3": {"0": 50.0, "9701": 0.3}}
-    assert q[arm]["compute"]["parameters"] > 1_600_000_000 and q[arm]["training"]["step_seconds_mean"] == 6.5
+    #: the training batches' no-graph diagnostic, beside the validation's (the last tenth of the two rows: step 9,700)
+    assert q[arm]["excluded_ffn_terms"]["training_batches_last_tenth"]["3"] == {"mean": 0.5, "rows": 1,
+                                                                                "steps": [9700, 9700]}
+    assert q[arm]["compute"]["parameters"] > 1_600_000_000
+    fl = q[arm]["training"]["training_flops_estimate"]["flops"]
+    assert fl == 1000 * q[arm]["compute"]["forward_flops_per_token"]["training_flops_per_token"]["with_attention"]
+    #: D24's roles come from its init record's layer_to_block: position 3 is block 2's second execution, 13 block 10's
+    #: only one (right after block 9's second execution at 12)
+    assert q[D24]["excluded_ffn_terms"]["roles"]["3"] == {"position": 3, "block": 2, "execution": 2,
+                                                         "executions_of_block": 2, "kind": "second",
+                                                         "after_repeat": False}
+    sb = doc["shared_blocks"]["arms"]
+    assert set(sb) == {D24}
+    roles = {r["position"]: r for r in sb[D24]["roles"]}
+    assert roles[13]["kind"] == "independent" and roles[13]["block"] == 10 and roles[13]["after_repeat"]
+    assert [(b["block"], b["first_position"], b["second_position"]) for b in sb[D24]["blocks"]] == [
+        (2, 2, 3), (5, 6, 7), (9, 11, 12), (12, 15, 16), (15, 19, 20), (18, 23, 24), (22, 28, 29), (25, 32, 33)]
+    assert sb[D24]["second_excluded_blocks"] == [2] and len(sb[D24]["second_supervised_blocks"]) == 7
+    att = sb[D24]["summary"]["all"]["attention"]["after_recovery"]
+    assert att["ratio_of_means"] == 2.0 and att["second_higher"] == 8 and att["blocks"] == 8
+    assert sb[D24]["summary"]["second_supervised"]["ffn"]["after_recovery"]["mean_of_ratios"] == 2.0
+    assert sb[D24]["blocks"][0]["ffn"]["supervised"] == {"first": True, "second": False}
+    ref = sb[D24]["reference_same_positions_unshared"]
+    assert set(ref) == {W24, W16} and ref[W24]["attention"]["ratio_of_means"] == 1.0
+
+
+def test_position_roles_derive_every_execution_from_the_map_alone():
+    from stages.multi_operator_initialization import round2_analysis as A
+    r = A.position_roles([0, 1, 1, 2, 3, 3, 3])
+    assert [(x["kind"], x["after_repeat"]) for x in r] == [
+        ("independent", False), ("first", False), ("second", False), ("independent", True), ("first", False),
+        ("second", False), ("execution_3", False)]

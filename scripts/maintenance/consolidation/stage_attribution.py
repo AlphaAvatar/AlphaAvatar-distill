@@ -2180,7 +2180,9 @@ STAGE_1 = [
                 "training COMPLETE 2027-01-01 (moi_r2_train closed, $63.0037 in all; a cross-pod relay allocator): "
                 "thinking W24 217, W16 195, D24 205 of 570, every pair NOT_DISTINGUISHED (Holm m = 3; W24 - W16 "
                 "+3.86 pp, p 0.057, Holm 0.170), the non-thinking family descriptive only (serial gate); all three "
-                "below the ~2B Q24 + MOS reference (294)"),
+                "below the ~2.029B Q24 + MOS baseline (294); round 2 CLOSED -- INCONCLUSIVE by the maintainer "
+                "2027-01-01 after an independent review ($63.0095 settled; W24 the ~1.66B exploratory first choice, "
+                "not a baseline; Q24 + MOS lambda 3.8 stays the baseline)"),
         title="Multi-operator initialization: how width and depth share the parameter deletion at a fixed budget",
         question=("With the final parameter budget fixed, how should width (the existing attention + FFN initialization) "
                   "and depth (U-FL's uniform selection, previous-kept fill and recurrent sharing) share the deletion?"),
@@ -2225,6 +2227,8 @@ STAGE_1 = [
             "2026-12-30 corrections",
             "docs/stages/stage-1/multi_operator_initialization/ROUND2_PREPARATION.md -- round 2's $0 preparation "
             "(W24 / W16 / D24 from the untrained Q24 init)",
+            "docs/stages/stage-1/multi_operator_initialization/ROUND2_RESULT.md -- round 2's result, its 2027-01-01 "
+            "corrections, D24's shared blocks, the frozen conclusions and the closure",
         ],
         decisions=["the maintainer's brief of 2026-12-27 (round 1: one hybrid at ~2B and Q24 + MOS seed 20260801 in "
                    "parallel; round 2 registered; $0 preparation only; deletions approximate, query heads >= 24)",
@@ -2244,7 +2248,10 @@ STAGE_1 = [
                    "$1,705, conditional on a worst-case storage fit at $0: the condition fails; stopped at review)",
                    "the maintainer's third review of 2026-12-31 (three independent pods kept; historical relay weights "
                    "retired under 2.5; a cross-pod allocator with unified admission; launch directly once every "
-                   "condition holds): built at $0, trained, evaluated and closed out 2027-01-01"],
+                   "condition holds): built at $0, trained, evaluated and closed out 2027-01-01",
+                   "the maintainer's acceptance of 2027-01-01 after an independent review (the $0 corrections of the "
+                   "training-scale readings, D24's position map and the causal wording; D24's eight shared blocks; "
+                   "FAA Q8 retired; round 2 CLOSED -- INCONCLUSIVE, no second seed, no new test)"],
         canonical_log_destination="logs/stages/stage-1/multi_operator_initialization",
         classification_reason=(
             "Stage 1 by subject: a structural initialization composed of the width and depth operators (AGENTS.md "

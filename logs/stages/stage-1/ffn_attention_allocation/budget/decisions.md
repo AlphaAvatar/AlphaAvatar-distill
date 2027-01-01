@@ -194,3 +194,7 @@ Records here follow AGENTS.md 3.2 (budget records live with the experiment).
   rebuild (faa_build, byte identity not verified) or a new decision would be needed.
 - Kept: every config, selection, mapping, hash, init record, sealed final record, training log, generation and score;
   tombstones `devbox_20270101_faa_q8_final_269b8f18` and `devbox_20270101_faa_q8_init_b1476de5`.
+- 2027-01-01, the maintainer's acceptance of MOI round 2: the 2026-12-28 keep on the Q8 final and Q8 untrained init is
+  formally lifted (the retirement above) and the pending evaluation of the Q8 untrained initialization is CANCELLED;
+  FAA Q24's final and untrained init stay KEPT (the common start of later structure studies; the CE + KD recovery
+  control). Dev box `/` 20 GiB free after the retirement (df, from 8.3 GiB).

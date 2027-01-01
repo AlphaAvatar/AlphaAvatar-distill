@@ -769,3 +769,58 @@
   GiB）」); its final `269b8f18...` and untrained init `b1476de5...` re-hashed and retired from the dev box behind
   tombstones `devbox_20270101_faa_q8_final_269b8f18` / `devbox_20270101_faa_q8_init_b1476de5` (FAA
   `budget/decisions.md`); `/` 20 GiB free.
+
+## 2027-01-01 (UTC) -- MOI round 2 CLOSED -- INCONCLUSIVE: the maintainer accepts the result after an independent review; $0 corrections, D24's shared blocks, final verification and settlement
+
+- Decided by the maintainer (2027-01-01, after an independent review): the round's formal result accepted; no second
+  seed, no retraining, no re-evaluation, no further change of the MOS lambdas or exclusion sets; $0 corrections and
+  the closeout only. Round 1 stays CLOSED, round 2 CLOSED -- INCONCLUSIVE, `moi_r2_train` stays CLOSED, Stage 1 stays
+  OPEN; the baseline stays Q24 + MOS (~2.029B, lambda 3.8); W24 is the ~1.66B exploratory first choice, not a
+  baseline. Possible next topics named (non-uniform per-layer width, the recovery data volume): not started.
+- Corrections (from their statistics' source, not only the report):
+  - Training scale: `round2_analysis.py` read the last periodic `train_step` row (step 9,700, `tokens_seen`
+    158,924,800). Now `shared/training_exposure.py` reconstructs the run exactly: the terminal record
+    (`run_completion.json`: 9,701 steps, 19,402 sequences = 3 epochs + 1), the frozen pack's masks (sha256 bound by the
+    config's lineage) and the trainer's own block order, equal to all 970 logged steps of each arm field by field.
+    Logical token capacity 158,941,184; executed positions 158,941,184 (padding not truncated); non-padding tokens
+    158,940,587; cumulative CE supervised positions = KD target positions 39,462,683 (3 x 13,153,399 + 2,486); unique
+    supervised tokens 11,862,564, supervised positions after packing 13,153,399. The step time is labelled a sample
+    (970 logged rows); the run's wall clock per step is reported beside it. The same reading in round 1's
+    `robust_analysis.py` (which called the logical capacity "executed positions") fixed the same way;
+    `ROBUST_RESULT.md` corrected.
+  - D24's position map: every role is derived from `layer_to_block` (`round2_analysis.position_roles`). Position 13 is
+    block 10, an independent execution right after block 9's second execution at 12, not a second execution (the
+    entry above listed 3, 7, 13, 16 as second executions: wrong for 13; 15 is block 12's first execution).
+  - The causal wording: an excluded term is never in the loss, but its position's parameters still receive CE, KD,
+    the other MOS terms' and the later layers' gradients; its recovery happens without that position's direct MOS
+    supervision, not "under CE + KD" alone (the entry above). It is measured without a graph on each logged training
+    step and at each validation.
+  - The references: the ~2.029B Q24 + MOS and FAA's Q24 are not same-scale references; the three candidates differ in
+    lambda and exclusions, so the round compares whole compression-and-recovery recipes at a near-equal parameter
+    budget, not one isolated variable. Statistics, counts, p-values, intervals and the formal conclusions unchanged.
+- D24's eight shared blocks (`results/moi_round2_analysis.json :: questions.shared_blocks`, $0, existing records only):
+  after recovery every block's second execution has the higher error, FFN and attention alike (8/8); mean ratio second
+  / first 1.94 (FFN) and 2.33 (attention); the five second executions still directly supervised 1.58 (FFN), the three
+  excluded 2.58; at initialization the supervised group's FFN ratio was 1.03. The unshared W24 / W16 at the same
+  position pairs: 0.997 / 0.998 (FFN), 1.025 / 1.014 (attention). Descriptive: the two executions face different
+  teacher layers and inputs; sharing is not claimed as the only cause.
+- Re-verification ($0): the registered analysis recomputed from the sealed sets and scorer: decision and every
+  descriptive reading identical; each final's identity in both modes' evaluation packages and completions equals its
+  retention record; all files of the three finals on the dev box re-hashed equal, no extra file.
+- Storage: FAA Q8 retired (FAA `budget/decisions.md`; 12,031,711,472 B, `/` 8.3 -> 20 GiB free), its untrained-init
+  evaluation cancelled. Relay: the round's five session code bundles (two prep, three train attempts; commits pushed,
+  no pod) retired under the 2026-11-26 rule (`logs/maintenance/inventories/relay_bundle_tombstones_20270101.json`,
+  396,769,355 B); the relay holds only the three candidates' inits for this round (9.33 GiB; used 22.64 GiB, 70.42
+  GiB headroom); no save point, final, uncertain or partial object; the allocator has no member active and no slot
+  holder. Transport: 3 small files of another stage. Kept: Q24 + MOS final, FAA Q24 init and final, the three
+  candidates' inits (relay) and finals (dev box).
+- Settlement (`budget/provider/runpod_billing_v2_2027-01-01T1113Z.json`; grant `kinds.moi_r2_train.closed.
+  settlement`): the three formal pods fully posted, $0.0006-$0.0026 above their records, counted as posted (W24
+  $21.6524, W16 $19.3208, D24 $21.4708); the attempt-1 and prep pods posted $0.003-$0.006 below their records, counted
+  as recorded. Per candidate W24 $22.0793, W16 $19.4594, D24 $21.4708 ($63.0095; void $6.6875 / $6.4129 / $8.3782).
+  Project committed $1,676.1071 of $1,705, $28.8929 left; balance $38.9137; no pod, no volume, $0/h.
+- Concurrency mechanism: the issue check, open artifacts, the allocator's creation and the coordinator moved from MOI's
+  scripts into `depth_merge/concurrent_sessions.py` (config-driven by `Variant.concurrent`; MOI keeps the binding);
+  an unregistered kind is refused. What the round verified in the real environment and what it did not:
+  ROUND2_RESULT.md 4.2.
+- Not done: no authorization, no GPU session, no new experiment; the next stage awaits the maintainer.

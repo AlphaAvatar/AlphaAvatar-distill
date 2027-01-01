@@ -479,6 +479,38 @@ CLASSIFY: dict[str, dict] = {
         reconstruction="scripts/stages/stage-1/families/d_series/build_batteries.py "
                        "over the frozen pools, then verify_batteries.py",
         reconstruction_cost="$0 (CPU)", disposition="keep"),
+    #: the maintainer's retention decisions of 2027-01-01 (MOI round 2 CLOSED -- INCONCLUSIVE;
+    #: logs/stages/stage-1/multi_operator_initialization/budget/decisions.md); each record under its experiment's
+    #: storage/ is the owner of the place and the hashes (finals_<arm>.json / init_<arm>.json)
+    "aad-artifacts/stage1_module_output_supervision/mos_q24-s20260726/final": dict(
+        experiment="MOS", role="Q24 + MOS final (~2.029B, fp32; lambda 3.8; A-MIX-6cat-sr, step 9701)",
+        retention="behavioral_anchor", status="active",
+        why="the current best baseline (maintainer 2027-01-01: kept long term; 294 / 243 of 570)",
+        never_delete="the only copy; the current baseline every later structure is read against",
+        reconstruction="retrain: mos_train from FAA's untrained Q24 init (new weights, not these bytes)",
+        reconstruction_cost="one L40S, about 20 h", disposition="keep"),
+    "aad-artifacts/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/": dict(
+        experiment="FAA", role="FAA's untrained Q24 init (bf16; 24 query heads, FFN 3,200, 36 blocks)",
+        retention="reproducibility_required", status="active",
+        why="the common start of later structure studies (maintainer 2027-01-01): MOS and MOI round 2 start from it",
+        never_delete="the only copy of these bytes; the start the kept finals were trained or sliced from",
+        reconstruction="rebuild: faa_build from the teacher and the frozen selection (byte identity not verified)",
+        reconstruction_cost="one L40S build session, about $0.6", disposition="keep"),
+    "aad-artifacts/stage1_ffn_attention_allocation/faa_ffn3200_q24-s20260726/final": dict(
+        experiment="FAA", role="FAA's Q24 final after CE + KD recovery (fp32, step 9701)",
+        retention="control", status="active",
+        why="the existing recovery recipe's control (CE + KD without MOS; maintainer 2027-01-01: kept)",
+        never_delete="the only copy; MOS's registered comparison was measured against it",
+        reconstruction="retrain: faa_train from the Q24 init (new weights)",
+        reconstruction_cost="one L40S, about 18 h", disposition="keep"),
+    "aad-artifacts/stage1_multi_operator_initialization_r2/moi_r2_": dict(
+        experiment="MOI round 2", role="a ~1.66B candidate's final (W24 / W16 / D24; fp32, step 9701)",
+        retention="canonical", status="active",
+        why="a measured endpoint of MOI round 2 (CLOSED -- INCONCLUSIVE 2027-01-01; W24 the ~1.66B exploratory first "
+            "choice); maintainer 2027-01-01: kept with its init (on the relay)",
+        never_delete="the only copy of the final; the endpoint both modes' evaluations measured",
+        reconstruction="retrain: moi_r2_train from the candidate's init (new weights, not these bytes)",
+        reconstruction_cost="one L40S, about 16-18 h ($20-22)", disposition="keep"),
     "aad-artifacts/e5/": dict(
         experiment="E5", role="per-attempt side artifacts",
         retention="diagnostic", status="closed",

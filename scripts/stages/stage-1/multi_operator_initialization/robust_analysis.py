@@ -230,20 +230,22 @@ def losses(robust_log: Path, ref_log: Path) -> dict:
                        "quantity on the same model"}
 
 
-def _train_resources(log: Path) -> dict:
+def _train_resources(log: Path, root: Path = C.REPO) -> dict:
+    """The run's resources from its log; its training scale exact (`shared.training_exposure`: the terminal record's
+    consumed count on the frozen pack, equal to every logged step), never the last periodic row's counter."""
+    from shared import training_exposure as TX
     rows = _log(log)
     steps = [r for r in rows if r["event"] == "train_step"]
     probes = [p for r in rows if r["event"] == "memory_probe" for p in r.get("phases", [])]
     end = next((r for r in rows if r["event"] == "run_end"), None)
     sec = [r["seconds"] for r in steps if r.get("seconds") is not None]
     return {"steps_logged": len(steps), "run_end": end and {"steps": end.get("steps"), "seconds": end.get("seconds")},
-            #: the trainer logs every 10th step: this is the LAST LOGGED node's cumulative count, never the run's total
-            #: (the final step has no train_step row unless the step count is a multiple of the logging interval)
-            "executed_positions_at_last_logged_step": steps[-1].get("tokens_seen") if steps else None,
+            "exposure": TX.from_train_dir(Path(log).parent, root),
             "last_logged_step": steps[-1].get("step") if steps else None,
             "step_seconds": {"mean": round(statistics.fmean(sec), 3) if sec else None,
                              "median": round(statistics.median(sec), 3) if sec else None,
-                             "note": "the logged rows' per-step seconds (every 10th step)"},
+                             "note": "a sample: the logged rows' own step seconds (every 10th step, the optimizer step "
+                                     "alone), not the exact mean of every step"},
             "cuda_memory_gib": {"max_allocated_logged": max((r.get("gpu_mem_gb") or 0) for r in steps) if steps else None,
                                 "max_reserved_logged": max((r.get("gpu_mem_reserved_gb") or 0) for r in steps)
                                 if steps else None,
@@ -279,7 +281,7 @@ def resources(robust_log: Path, robust_run: Path, root: Path = C.REPO) -> dict:
                 "training_flops_per_token": m["training_flops_per_token"]["with_attention"]}
 
     ref = comparator(root)
-    rt, ft = _train_resources(robust_log), _train_resources(ref["evidence"] / "train" / "train_log.jsonl")
+    rt, ft = _train_resources(robust_log, root), _train_resources(ref["evidence"] / "train" / "train_log.jsonl", root)
     ha, ca = alloc(hy), alloc(cp)
     return {"robust": {**ha, **rt, "money": _money(robust_run)},
             "comparator": {**ca, **ft, "money": _money(ref["run_dir"]), "run": ref["run"]},

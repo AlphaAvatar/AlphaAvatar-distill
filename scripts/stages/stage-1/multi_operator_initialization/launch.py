@@ -604,22 +604,9 @@ def r2_relay_problems(arm: str, root: Path = REPO, live: dict | None = None) -> 
 
 
 def r2_open_artifacts(root: Path = REPO) -> dict[str, dict]:
-    """Every issued moi_r2_train artifact still open: run -> its arm and hard cap. Open until its closeout's outcome
-    is recorded with its pod known gone (created nothing, or the provider confirms it deleted); an unconfirmed teardown
-    keeps it open (an unknown resource state funds nothing). Each holds its cap and reserve against the live remainder
-    until then."""
+    """Every issued moi_r2_train artifact still open (`depth_merge.concurrent_sessions.open_artifacts`)."""
     from stages.depth_merge import concurrent_sessions as CC
-    out = {}
-    runs = Path(root) / C.rel(C.LOGS) / "runs"
-    for d in sorted(runs.glob(f"{R2TRAIN}_*")) if runs.is_dir() else []:
-        a = d / "governance" / "authorization.json"
-        if not a.is_file() or all(CC.ended(d)):
-            continue
-        doc = C.read_json(a)
-        sc = doc.get("stage_conditions") or {}
-        if sc.get("kind") == R2TRAIN and sc.get("dry_run") != "true":
-            out[d.name] = {"arm": sc.get("arm"), "hard_cap_usd": float(doc.get("hard_cap_usd") or 0.0)}
-    return out
+    return CC.open_artifacts(Path(root) / C.rel(C.LOGS) / "runs", R2TRAIN)
 
 
 def r2_allowed_pods(arm: str) -> tuple:
@@ -633,38 +620,11 @@ def r2_allowed_pods(arm: str) -> tuple:
 
 
 def r2_concurrency_problems(arm: str, request: dict, root: Path = REPO, relay: dict | None = None) -> list[str]:
-    """The issue's share of the concurrent sessions: the allocator stands and holds the candidate; the live relay
-    holds every member's limit not yet held and the static reserve (``relay``, when read); no other open artifact of
-    the candidate; and the live remainder (project cap and balance) less every other open artifact's cap and reserve
-    holds this one's."""
-    from shared.pod import relay_allocator as RA
-    bad = []
-    p = r2_allocator_path()
-    if not p.is_file():
-        bad.append(f"no relay allocator at {p}: round2_parallel.py allocator-create (before any pod)")
-    else:
-        doc = RA.load(p)
-        bad += RA.invariant_problems(doc)
-        if arm not in doc["members"]:
-            bad.append(f"{arm} is not a member of the allocator")
-        if relay is not None:
-            need = RA.unheld_bytes(doc) + int(doc["static_reserved_bytes"])
-            if int(relay["headroom_bytes"]) < need:
-                bad.append(f"the relay holds {relay['headroom_bytes'] / GIB:.2f} GiB free, the allocator's members "
-                           f"may still add {need / GIB:.2f} GiB: something outside the allocator took room")
-    opn = r2_open_artifacts(root)
-    same = [r for r, x in opn.items() if x["arm"] == arm]
-    if same:
-        bad.append(f"{arm} already has an open artifact {same}: one session per candidate")
-    pos = request.get("position") or {}
-    if pos:
-        avail = min(float(pos.get("project_remaining_usd") or 0.0), float(pos.get("balance_usd") or 0.0))
-        others = sum(x["hard_cap_usd"] + 1.0 for x in opn.values() if x["arm"] != arm)
-        need = float(request.get("hard_cap_usd") or 0.0) + 1.0
-        if avail - others < need:
-            bad.append(f"${avail:.4f} live less the other open artifacts' ${others:.4f} leaves less than this one's "
-                       f"${need:.4f}")
-    return bad
+    """The issue's share of the concurrent sessions (`depth_merge.concurrent_sessions.issue_problems` on the round's
+    concurrent kind)."""
+    from stages.depth_merge import concurrent_sessions as CC
+    return CC.issue_problems(VARIANT.concurrent[R2TRAIN], arm, request, Path(root) / C.rel(C.LOGS) / "runs", R2TRAIN,
+                             relay, create_hint="round2_parallel.py allocator-create (before any pod)")
 
 
 def r2_train_ready(arm: str | None, request: dict | None = None, root: Path = REPO, *, dev: dict | None = None,
@@ -770,8 +730,10 @@ def r2_final_room_wait_s(root: Path = REPO) -> float:
 
 def _r2_concurrent():
     from stages.depth_merge.concurrent_sessions import ConcurrentKind
-    return ConcurrentKind(max_pods=3, allocator=r2_allocator_path, relay_prefix=r2_unit_prefix, reserve_usd=1.0,
-                          final_room_wait_s=r2_final_room_wait_s)
+    #: late-bound: each call reads the module's current functions (a function bound here would ignore a later
+    #: rebinding, and every reader of the kind must see the same allocator)
+    return ConcurrentKind(max_pods=3, allocator=lambda: r2_allocator_path(), relay_prefix=lambda a: r2_unit_prefix(a),
+                          reserve_usd=1.0, final_room_wait_s=lambda: r2_final_room_wait_s())
 
 
 VARIANT = S.Variant(

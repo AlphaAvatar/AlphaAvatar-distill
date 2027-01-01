@@ -1,13 +1,17 @@
 # A reported number carries its scope: what it identifies, where it was observed, what it is divided by
 
 - **Date:** 2026-12-08 (UTC); again 2026-12-13 (V3-MSE-R's result, found by the maintainer's review), and a third
-  time the same day (its closeout review)
+  time the same day (its closeout review); a fourth time 2027-01-01 (MOI round 2's result, the maintainer's
+  independent review)
 - **Status:** corrected in the reports (`docs/stages/stage-1/depth_margin_selection/REPORT_SEED2.md` sections 1, 2 and 4;
   the paired units also in `docs/stages/stage-1/depth_end_residual_selection/REPORT.md` section 4); 2026-12-13: repaired
   in code (`v3_mse_result.decoding` reads one scope per statistic, `layers` counts improved layers, `structure`
   compares the executed schedules), regressions in `depth_recurrence/tests/test_v3_mse_result.py`, report section 0;
   the third time: `v3_mse_result._total`, `derive_budget.latest_live_read` / `snapshot_position`, regressions in
-  `test_v3_mse_result.py`, `test_v3_mse_posthoc.py` and `tests/docs/test_log_organisation.py`.
+  `test_v3_mse_result.py`, `test_v3_mse_posthoc.py` and `tests/docs/test_log_organisation.py`. The fourth time:
+  `scripts/shared/training_exposure.py` (the exact exposure, checked against every logged step) read by
+  `round2_analysis.training` and `robust_analysis._train_resources`; `round2_analysis.position_roles` derives
+  every depth-map role; regressions in `scripts/shared/tests/test_training_exposure.py` and `test_round2.py`.
 - **Where:** the real-margin second seed's report, found by the maintainer's review.
 - **Applies to:** every report that states an identity check, a memory or timing reading, or a rate of a unit whose
   scored rows are not its prompts.
@@ -48,6 +52,18 @@ The third occurrence (2026-12-13, the closeout review), four more:
 11. The state snapshot printed the RECORDS' remainder under the cap as `remaining_usd` ($63.7209) while the provider's
     own positions left $11.8425 (the newest committed snapshot) and $12.285 (the newest live read).
 
+The fourth occurrence (2027-01-01, MOI round 2's result and round 1's robust result), three more:
+
+12. The training scale was read from the LAST periodic `train_step` row: 9,700 steps and `tokens_seen` 158,924,800.
+    The trainer logs every 10th step, so step 9,701 had no row; the terminal record (`run_completion.json`) says
+    9,701 steps and 19,402 sequences. `tokens_seen` is also the logical capacity (sequences x 8,192, padding
+    included): round 1's report had called it "executed positions", and it is not the supervised-token exposure
+    (39,462,683 CE positions, exact).
+13. A depth-map role was written by hand: position 13 was called a shared block's second execution; `layer_to_block`
+    runs block 10 there, once, right after block 9's second execution at 12.
+14. "Recovered under CE + KD" credited two losses with what every remaining objective did: an excluded term is out
+    of the loss, but its parameters still receive CE, KD, the other MOS terms' and later layers' gradients.
+
 ## Cause
 
 Each number was copied from a summary field without reading which record and which window produced it. The
@@ -81,6 +97,14 @@ peak, a prompt count) reads as the same fact and is not.
   rounding.
 - Name a money figure by its basis and time (records, a provider snapshot fetched at T, a live read at T); none of them
   is the permission, which is a live read at issue.
+- A run's totals come from its terminal record, never from the last periodic row; an exact cumulative count is
+  reconstructed from the frozen inputs and the deterministic order and checked against every logged row, otherwise
+  it is labelled an estimate. A sampled mean (every N-th step) is called a sample.
+- Keep apart what the data holds once (unique supervised tokens, supervised positions after packing), what the run
+  exposed (cumulative CE / KD positions over its epochs) and what it computed (executed positions, FLOPs); the logical
+  capacity (sequences x length) is none of them.
+- A position's role in a depth map is derived from `layer_to_block` in code, never typed.
+- An objective left out of the loss is "no direct supervision at that position", not "trained by the others alone".
 
 ## Reflection
 
@@ -89,3 +113,7 @@ caught by recomputing from the records, which is what the code now does.
 
 All three slips were in the descriptive part of the report, not in the comparisons. The comparisons were computed by
 code from the records, and these sentences were written by hand from summaries.
+
+The fourth time is the same pattern one level down: the wrong numbers came from code, but from code that copied a
+summary field (the last log row, a hand-typed role) instead of the record that owns the fact. The fix is the same:
+the code now reads the owner (the terminal record, the frozen pack, `layer_to_block`).

@@ -7,12 +7,12 @@
  "recorded_all_in_usd": 21.6498,
  "recorded_basis": "closeout/outcome.json :: money (GPU at $1.09/h over the runner's clock plus Container Disk at 150 GB)",
  "provider_billing_row": {
-  "read_utc": "2027-01-01T09:29:08+00:00",
-  "snapshot": "logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2027-01-01T0929Z.json",
-  "usd": 20.5602,
-  "time_billed_minutes": 1110.44,
-  "posted": "partial",
-  "note": "the 2027-01-01 row was still posting when read (1110.44 of 1169.69 min billed); the record stands until the row is complete"
+  "read_utc": "2027-01-01T11:13:41+00:00",
+  "snapshot": "logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2027-01-01T1113Z.json",
+  "usd": 21.6524,
+  "time_billed_minutes": 1169.51,
+  "posted": "complete",
+  "note": "both days' rows posted (1169.51 billed minutes against the runner's clock); the bill is $0.0026 above the record (rounding of the per-second GPU and disk rates)"
  },
  "earlier_attempt_pods": {
   "xjcgnwr1he0903": {
@@ -33,6 +33,16 @@
   "before_source": "moi_r2_train_20261231_130651 runtime/session.json :: live_position (before every round-2 training pod)",
   "other_resources_in_window": "none but the round's own six pods (three per attempt: attempt 1's three, attempt 2's three); no volume"
  },
- "status": "PROVISIONAL_UNTIL_POSTED",
- "reading": "the record is counted until the provider's row completes"
+ "status": "RECONCILED",
+ "reading": "billed as recorded within $0.003; the project position counts each pod at the larger of the posted rows and the record (mixed_governance.position), so the posted amount is what it counts",
+ "earlier_readings": [
+  {
+   "read_utc": "2027-01-01T09:29:08+00:00",
+   "snapshot": "logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2027-01-01T0929Z.json",
+   "usd": 20.5602,
+   "time_billed_minutes": 1110.44,
+   "posted": "partial",
+   "note": "the 2027-01-01 row was still posting when read (1110.44 of 1169.69 min billed); the record stands until the row is complete"
+  }
+ ]
 }

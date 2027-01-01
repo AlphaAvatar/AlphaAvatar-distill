@@ -298,9 +298,15 @@ def test_the_registered_repeatability_is_not_substituted_when_its_unit_never_fin
     assert "retired" in rep["why"] and "seed 20260801" in rep["registered"]
 
 
-def test_the_resources_read_the_structure_records_allocation(tmp_path):
+def test_the_resources_read_the_structure_records_allocation(tmp_path, monkeypatch):
+    from shared import training_exposure as TX
     from stages.multi_operator_initialization import robust_analysis as RA
+    #: the exact exposure has its own tests (`test_training_exposure.py`); here: each side reads it from its train dir
+    read = []
+    monkeypatch.setattr(TX, "from_train_dir", lambda d, root: read.append(Path(d)) or {"train_dir": str(d)})
     r = RA.resources(_rows(tmp_path, "rob.jsonl", range(10, 101, 10), True), tmp_path / "no_run")
+    assert read[0] == tmp_path and r["robust"]["exposure"] == {"train_dir": str(tmp_path)}
+    assert read[1] == RA.comparator()["evidence"] / "train"
     st = C.read_json(C.REPO / C.rel(C.STRUCTURE))
     for side, m in (("robust", st["hybrid"]["final"]), ("comparator", st["comparator"])):
         a = r[side]

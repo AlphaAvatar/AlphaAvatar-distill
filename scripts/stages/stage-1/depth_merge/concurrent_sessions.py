@@ -14,8 +14,15 @@ session, each piece a check or a hook of the existing launcher (`session`), neve
   hard cap and teardown reserve (their spend is not in the records until their closeout), must hold this session's
   cap and reserve -- an atomic reservation by derivation from the allocator's active runs.
 * **Closeout** (`end`): the run leaves the allocator with what its arm holds on the relay then.
+* **Issue** (`issue_problems`, `open_artifacts`): the allocator stands and holds the arm, one open artifact per arm,
+  and the live remainder less every other open artifact's cap and reserve holds this one's.
+* **Allocator and coordinator** (`create_allocator`, `coordinate_round`, `coordinate`): the allocator is created once
+  before any pod from the live headroom; the coordinator reads and sets every live pod's ledger each round, reclaims
+  an ended session's superseded save points and lets it leave.
 
-The scope is the kind registered in ``Variant.concurrent``; every other kind keeps one billing resource at a time.
+The scope is the kind registered in ``Variant.concurrent`` (an experiment's launcher binds its allocator path, relay
+prefix, pod bound and reserve there, and its grant authorizes each arm's cap); every other kind keeps one billing
+resource at a time, and `coordinate_round` refuses a kind that is not registered.
 """
 from __future__ import annotations
 
@@ -184,3 +191,162 @@ def leave(ck: ConcurrentKind, arm: str, run_id: str, run_dir: Path) -> dict:
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(out, indent=1, default=str) + "\n")
     return out
+
+
+# ---- issue, allocator and coordinator: the same for every concurrent kind ----------------------------------------
+
+def open_artifacts(runs: Path, kind: str) -> dict[str, dict]:
+    """Every issued artifact of ``kind`` under ``runs`` still open: run -> its arm and hard cap. Open until its
+    closeout's outcome is recorded with its pod known gone (`ended`); an unconfirmed teardown keeps it open (an
+    unknown resource state funds nothing)."""
+    import json
+    out = {}
+    for d in sorted(Path(runs).glob(f"{kind}_*")) if Path(runs).is_dir() else []:
+        a = d / "governance" / "authorization.json"
+        if not a.is_file() or all(ended(d)):
+            continue
+        doc = json.loads(a.read_text())
+        sc = doc.get("stage_conditions") or {}
+        if sc.get("kind") == kind and sc.get("dry_run") != "true":
+            out[d.name] = {"arm": sc.get("arm"), "hard_cap_usd": float(doc.get("hard_cap_usd") or 0.0)}
+    return out
+
+
+def issue_problems(ck: ConcurrentKind, arm: str, request: dict, runs: Path, kind: str, relay: dict | None = None, *,
+                   create_hint: str = "create the kind's allocator before any pod") -> list[str]:
+    """The issue's share of the concurrent sessions: the allocator stands and holds ``arm``; the live relay (when
+    read) holds every member's limit not yet held and the static reserve; no other open artifact of the arm; the live
+    remainder (project cap and balance) less every other open artifact's cap and reserve holds this one's."""
+    from shared.pod import relay_allocator as RA
+    bad = []
+    p = ck.allocator()
+    if not Path(p).is_file():
+        bad.append(f"no relay allocator at {p}: {create_hint}")
+    else:
+        doc = RA.load(p)
+        bad += RA.invariant_problems(doc)
+        if arm not in doc["members"]:
+            bad.append(f"{arm} is not a member of the allocator")
+        if relay is not None:
+            need = RA.unheld_bytes(doc) + int(doc["static_reserved_bytes"])
+            if int(relay["headroom_bytes"]) < need:
+                bad.append(f"the relay holds {relay['headroom_bytes'] / GIB:.2f} GiB free, the allocator's members "
+                           f"may still add {need / GIB:.2f} GiB: something outside the allocator took room")
+    opn = open_artifacts(runs, kind)
+    same = [r for r, x in opn.items() if x["arm"] == arm]
+    if same:
+        bad.append(f"{arm} already has an open artifact {same}: one session per candidate")
+    pos = request.get("position") or {}
+    if pos:
+        avail = min(float(pos.get("project_remaining_usd") or 0.0), float(pos.get("balance_usd") or 0.0))
+        others = sum(x["hard_cap_usd"] + ck.reserve_usd for x in opn.values() if x["arm"] != arm)
+        need = float(request.get("hard_cap_usd") or 0.0) + ck.reserve_usd
+        if avail - others < need:
+            bad.append(f"${avail:.4f} live less the other open artifacts' ${others:.4f} leaves less than this one's "
+                       f"${need:.4f}")
+    return bad
+
+
+def create_allocator(ck: ConcurrentKind, *, bases: dict, slot_bytes: int, static_reserved_bytes: int,
+                     margin_bytes: int, relay_live: dict, account_pods, basis: dict | None = None) -> dict:
+    """The kind's allocator, once, before any pod: refused when the account holds a pod (its capacity is measured
+    before any session adds bytes) or when the live headroom less ``margin_bytes`` does not hold every base, the
+    slot and the static reserve (`relay_allocator.create`)."""
+    from shared.pod import relay_allocator as RA
+    if account_pods:
+        raise RA.AllocatorError("pods exist: the allocator's capacity is measured before any session adds bytes")
+    cap = int(relay_live["headroom_bytes"]) - int(margin_bytes)
+    return RA.create(ck.allocator(), capacity_bytes=cap, slot_bytes=int(slot_bytes),
+                     static_reserved_bytes=int(static_reserved_bytes), bases=dict(bases),
+                     basis={"relay_live": {k: relay_live.get(k) for k in ("headroom_bytes", "headroom_gib", "used_gib",
+                                                                          "utc")},
+                            "margin_bytes": int(margin_bytes), **(basis or {}),
+                            "rule": "capacity = the live headroom less one margin; every member's base, the slot and "
+                                    "the static reserve must fit it"})
+
+
+#: a wait for room longer than this is logged every coordinator round (a slot's typical hold is minutes)
+STALE_WAIT_S = 1800.0
+
+
+def coordinate_round(v, authorization, kind: str, root: Path) -> dict:
+    """One allocator round over ``kind``'s members whose session is live (its pod's ssh endpoint in its launch log,
+    no closeout yet): their pods' ledgers read and set (`relay_allocator.round_once`). A member whose session has
+    closed out has its superseded save points reclaimed (`session.reclaim_arm`) and leaves the allocator (`end`: its
+    slot released only once its pod is gone)."""
+    import re
+    import time
+    from aadistill.infrastructure.remote import SSHTarget
+    from shared import study_engineering as SE
+    from shared.pod import relay_allocator as RA
+    from stages.depth_merge import session as S
+    if kind not in v.concurrent:
+        raise ValueError(f"{kind} is not a concurrent kind of {v.key}: it keeps one billing resource at a time")
+    ck = v.concurrent[kind]
+    path = ck.allocator()
+    runs = Path(root) / v.logs / "runs"
+    doc = RA.load(path)
+    controls, gone_runs = {}, []
+    for arm, m in doc["members"].items():
+        act = m.get("active") or {}
+        run = m.get("active_run")
+        if not run:
+            if doc.get("slot_holder") == arm and m.get("runs"):
+                gone_runs.append((arm, m["runs"][-1]))    #: ended still holding the slot: read again each round
+            continue
+        if ended(runs / run)[0]:
+            gone_runs.append((arm, run))
+            continue
+        lg = Path(act.get("scr") or "") / "launch.log"
+        #: the runner's log carries the pod's raw output (not always UTF-8): read it as bytes replaced
+        hits = re.findall(r"TCP 22 at ([0-9.]+):(\d+)", lg.read_text(errors="replace")) if lg.is_file() else []
+        if not hits:
+            continue
+        host, port = hits[-1]
+        ev = Path(SE.evidence_dir(S.launch_spec(v, authorization, kind, arm=arm), run))
+        ledger = str(ev.parent / f"relay_ledger_{run}.json")
+        controls[arm] = RA.PodControl(SSHTarget(host, port), repo=SE.POD_REPO, python="/opt/train/bin/python",
+                                      ledger=ledger, lock=ledger + ".lock")
+    ended_rows = []
+    for arm, run in gone_runs:
+        try:
+            rec = S.reclaim_arm(v, kind, arm)
+        except Exception as exc:                                 # noqa: BLE001 -- recorded; the end still reads
+            rec = {"error": f"{type(exc).__name__}: {str(exc)[:300]}"}
+        got = end(ck, arm, run, gone=ended(runs / run)[1])
+        ended_rows.append({"arm": arm, "run_id": run, "reclaim": {k: rec.get(k) for k in ("error",) if k in rec} or
+                           "done", "slot_holder": got.get("slot_holder")})
+    out = RA.round_once(path, controls) if controls else {"actions": [], "limits": {}}
+    out["ended"] = ended_rows
+    for arm, m in RA.load(path)["members"].items():
+        since = RA._epoch(m.get("waiting_since"))
+        if since is not None and time.time() - since > STALE_WAIT_S:
+            RA.log(path, "waiting_long", key=arm, waiting_since=m["waiting_since"], waiting_what=m.get("waiting_what"),
+                   slot_holder=RA.load(path).get("slot_holder"))
+    return out
+
+
+def coordinate(v, authorization, kind: str, root: Path, *, every_s: float = 60.0, rounds: int | None = None,
+               on_stop=None) -> None:
+    """`coordinate_round` every ``every_s`` until no member has an active session (or ``rounds``); each round's
+    actions appended to the allocator's log; an exception is logged and the loop goes on (a pod's ledger never needs
+    the coordinator to stay within its limit). ``on_stop`` runs once the last session has left."""
+    import time
+    from shared.pod import relay_allocator as RA
+    path = v.concurrent[kind].allocator()
+    n = 0
+    while rounds is None or n < rounds:
+        n += 1
+        try:
+            got = coordinate_round(v, authorization, kind, root)
+            if got["actions"] or got["ended"]:
+                RA.log(path, "round", actions=len(got["actions"]), ended=got["ended"], slot_holder=got.get("slot_holder"))
+        except Exception as exc:                                    # noqa: BLE001 -- logged; the next round retries
+            RA.log(path, "round_failed", error=f"{type(exc).__name__}: {str(exc)[:400]}")
+        doc = RA.load(path)
+        if rounds is None and n > 30 and not any(m.get("active_run") for m in doc["members"].values()):
+            RA.log(path, "coordinator_stopped", why="no member has an active session")
+            if on_stop is not None:
+                on_stop()
+            return
+        time.sleep(every_s)

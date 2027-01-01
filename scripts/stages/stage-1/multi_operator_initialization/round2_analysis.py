@@ -113,14 +113,187 @@ def _rows(path: Path) -> list[dict]:
     return out
 
 
+def training(unit: Path, arm: str, steps: list[dict], root: Path = C.REPO) -> dict:
+    """The run's training scale from its terminal state, never from the last periodic row (the trainer logs every
+    10th step; the 9,701st has no row): the exact exposure (`shared.training_exposure`) on the run's frozen pack,
+    beside the step time, which IS a sample -- the logged rows' own ``step_once`` seconds -- and the run's wall
+    clock per step (the trainer's ``t_start`` to ``run_end``: every step, validation, save point and gradient monitor).
+    Training FLOPs = the exact executed positions x the structure record's per-token rule: an estimate."""
+    from shared import training_exposure as TX
+    ex = TX.from_train_dir(unit / "train", root)
+    if {r.get("truncate_padding") for r in steps} != {ex["check"]["truncate_padding"]}:
+        raise AnalysisError(f"{arm}: the logged rows' truncate_padding is not the config's")
+    secs = [r["seconds"] for r in steps if r.get("seconds")]
+    end = ex["terminal"]
+    return {"steps": end["optimizer_steps"], "exposure": ex,
+            "step_seconds_sampled": {"mean": round(sum(secs) / len(secs), 4) if secs else None, "rows": len(secs),
+                                     "of_steps": end["optimizer_steps"],
+                                     "note": "a sample: the logged rows' own step seconds (every 10th step, the "
+                                             "optimizer step alone), not the exact mean of every step"},
+            "run_seconds_per_step": round(end["run_seconds"] / end["optimizer_steps"], 4),
+            "run_seconds": end["run_seconds"]}
+
+
+def layer_map(arm: str, root: Path = C.REPO) -> list[int]:
+    """The arm's ``layer_to_block`` from its adopted init record (identity when the arm shares no block)."""
+    from stages.multi_operator_initialization import round2 as R2
+    rec = C.read_json(Path(root) / C.rel(R2.adopted_path(arm)))
+    m = (rec.get("execution") or {}).get("layer_to_block")
+    if m is None:
+        g = next(a for a in C.read_json(Path(root) / C.rel(__import__(
+            "stages.multi_operator_initialization.round2_structure", fromlist=["x"]).structure_path()))["arms"].values()
+            if a["arm"] == arm)["geometry"]
+        m = list(range(int(g["num_hidden_layers"])))
+    return [int(b) for b in m]
+
+
+def position_roles(layer_to_block: list[int]) -> list[dict]:
+    """Each logical position's parameter block and execution, from ``layer_to_block`` alone: ``independent`` (the only
+    position that runs its block), else ``first`` / ``second`` (/ ``execution_<n>``) in execution order;
+    ``after_repeat`` marks an independent position right after a repeated execution."""
+    from collections import Counter
+    total, seen, out = Counter(layer_to_block), Counter(), []
+    for p, b in enumerate(layer_to_block):
+        seen[b] += 1
+        n = seen[b]
+        kind = "independent" if total[b] == 1 else {1: "first", 2: "second"}.get(n, f"execution_{n}")
+        out.append({"position": p, "block": b, "execution": n, "executions_of_block": total[b], "kind": kind,
+                    "after_repeat": kind == "independent" and p > 0 and out[p - 1]["execution"] > 1})
+    return out
+
+
+#: the share of the logged training rows read as "the end of training" on the training batches
+TAIL_FRACTION = 0.1
+
+
+def tail_mean(steps: list[dict], point: str, position: int) -> dict:
+    """The mean of a position's term over the last tenth of the logged training rows (each the training batch of
+    that step: the in-loss term for a supervised position, the no-graph diagnostic for an excluded one)."""
+    rows = steps[-max(1, round(len(steps) * TAIL_FRACTION)):]
+    vals = [((r.get("module_by_point_layer") or {}).get(point) or {}).get(str(position)) for r in rows]
+    vals = [float(v) for v in vals if v is not None]
+    return {"mean": round(sum(vals) / len(vals), 6) if vals else None, "rows": len(vals),
+            "steps": [rows[0]["step"], rows[-1]["step"]] if rows else None}
+
+
+def _ratio(a, b):
+    return None if a is None or not b else round(a / b, 4)
+
+
+def shared_blocks(evidence: dict[str, Path], root: Path = C.REPO) -> dict:
+    """For every arm whose depth map runs a block at more than one position (D24), each shared block's attention and
+    FFN module-output error at its first and second execution -- every validation (initialization = step 0, recovery
+    = the last) and the training batches' last tenth -- with whether each position's term is in the loss, the
+    blocks' means and the second / first ratios, split by whether the second execution is directly supervised. The
+    same logical positions of every arm that shares nothing are the reference (a different model at the same depth:
+    a position's difficulty, not sharing). Descriptive: the two executions face different teacher layers and
+    different inputs, so no ratio is attributed to sharing alone."""
+    reg = registered(root)
+    maps = {a: layer_map(a, root) for a in reg["arms"]}
+    logs, excl = {}, {}
+    for arm in reg["arms"]:
+        unit = Path(evidence[arm]) / f"{arm}-s{reg['seed']}" / "train"
+        logs[arm] = _rows(unit / "train_log.jsonl")
+        mo = (C.read_json(unit / "run_completion.json")["execution"].get("module_output_objective") or {})
+        excl[arm] = {pt: {int(x) for x in v} for pt, v in (mo.get("excluded_terms") or {}).items()}
+    out = {}
+    for arm, m in maps.items():
+        roles = position_roles(m)
+        pairs = {}
+        for r in roles:
+            if r["executions_of_block"] > 1:
+                pairs.setdefault(r["block"], []).append(r["position"])
+        if not pairs:
+            continue
+        evals = {r["step"]: r for r in logs[arm] if r.get("event") == "eval_result"}
+        steps = [r for r in logs[arm] if r.get("event") == "train_step"]
+        first_step, last_step = min(evals), max(evals)
+
+        def val(step, point, pos):
+            return ((evals[step].get("val_module_by_point_layer") or {}).get(point) or {}).get(str(pos))
+
+        blocks = []
+        for b, ps in sorted(pairs.items()):
+            p1, p2 = ps[0], ps[1]
+            row = {"block": b, "first_position": p1, "second_position": p2}
+            for pt in ("attention", "ffn"):
+                row[pt] = {
+                    "supervised": {"first": p1 not in excl[arm].get(pt, set()),
+                                   "second": p2 not in excl[arm].get(pt, set())},
+                    "by_validation_step": {str(s): {"first": val(s, pt, p1), "second": val(s, pt, p2)}
+                                           for s in sorted(evals)},
+                    "training_batches_last_tenth": {"first": tail_mean(steps, pt, p1)["mean"],
+                                                    "second": tail_mean(steps, pt, p2)["mean"]},
+                    "ratio_second_over_first": {
+                        "initialization": _ratio(val(first_step, pt, p2), val(first_step, pt, p1)),
+                        "after_recovery": _ratio(val(last_step, pt, p2), val(last_step, pt, p1))}}
+            blocks.append(row)
+
+        def at(rows, pt, step):
+            f = [x[pt]["by_validation_step"][str(step)]["first"] for x in rows]
+            sec = [x[pt]["by_validation_step"][str(step)]["second"] for x in rows]
+            rs = [c / a for a, c in zip(f, sec)]
+            return {"mean_first": round(sum(f) / len(f), 6), "mean_second": round(sum(sec) / len(sec), 6),
+                    "ratio_of_means": _ratio(sum(sec), sum(f)), "mean_of_ratios": round(sum(rs) / len(rs), 4),
+                    "second_higher": sum(1 for a, c in zip(f, sec) if c > a), "blocks": len(rows)}
+
+        def summary(rows):
+            return {pt: {"initialization": at(rows, pt, first_step), "after_recovery": at(rows, pt, last_step),
+                         "by_validation_step": {str(st): at(rows, pt, st) for st in sorted(evals)}}
+                    for pt in ("attention", "ffn")}
+
+        sup = [x for x in blocks if x["ffn"]["supervised"]["second"]]
+        exc = [x for x in blocks if not x["ffn"]["supervised"]["second"]]
+        positions = sorted({p for ps in pairs.values() for p in ps})
+        ref = {}
+        for other, om in maps.items():
+            if other == arm or len(set(om)) != len(om):
+                continue
+            oe = {r["step"]: r for r in logs[other] if r.get("event") == "eval_result"}
+            lo = max(oe)
+            ffn = [{"first": ((oe[lo].get("val_module_by_point_layer") or {}).get("ffn") or {}).get(str(x["first_position"])),
+                    "second": ((oe[lo].get("val_module_by_point_layer") or {}).get("ffn") or {}).get(str(x["second_position"])),
+                    "first_supervised": x["first_position"] not in excl[other].get("ffn", set()),
+                    "second_supervised": x["second_position"] not in excl[other].get("ffn", set())}
+                   for x in blocks]
+            att = [{"first": ((oe[lo].get("val_module_by_point_layer") or {}).get("attention") or {}).get(str(x["first_position"])),
+                    "second": ((oe[lo].get("val_module_by_point_layer") or {}).get("attention") or {}).get(str(x["second_position"]))}
+                   for x in blocks]
+            ref[other] = {"after_recovery_step": lo,
+                          "ffn": {"pairs": ffn, "second_higher": sum(1 for x in ffn if x["second"] > x["first"]),
+                                  "ratio_of_means": _ratio(sum(x["second"] for x in ffn), sum(x["first"] for x in ffn))},
+                          "attention": {"second_higher": sum(1 for x in att if x["second"] > x["first"]),
+                                        "ratio_of_means": _ratio(sum(x["second"] for x in att),
+                                                                 sum(x["first"] for x in att))}}
+        out[arm] = {"layer_to_block": m, "roles": roles, "shared_positions": positions, "blocks": blocks,
+                    "validation_steps": sorted(evals), "summary": {"all": summary(blocks),
+                                                                  "second_supervised": summary(sup) if sup else None,
+                                                                  "second_excluded": summary(exc) if exc else None},
+                    "second_supervised_blocks": [x["block"] for x in sup],
+                    "second_excluded_blocks": [x["block"] for x in exc],
+                    "reference_same_positions_unshared": ref}
+    return {"arms": out,
+            "source": "layer_to_block: each arm's adopted init record; errors: the train log's eval_result rows "
+                      "(val_module_by_point_layer, relative squared error per logical position, 64 packed sequences) "
+                      "and its train_step rows (the training batches); supervision: run_completion.json :: "
+                      "execution.module_output_objective.excluded_terms",
+            "reading": "descriptive: the first and second execution of a block face different teacher layers and "
+                       "different inputs, so a higher second-execution error is not attributed to parameter sharing "
+                       "alone; the unshared arms at the same logical positions show the positions' own difficulty"}
+
+
 def questions(evidence: dict[str, Path], root: Path = C.REPO) -> dict:
     """The readings the maintainer's round-2 questions 3-5 ask for (descriptive, beside the registered decision):
     each arm's initialization error (its step-0 validation: CE, KD, full and robust MOS, the excluded terms) and
-    the same readings after recovery (the last validation); each excluded FFN term at every validation (question 4:
-    recovered through CE + KD alone, the term never in the loss); and accuracy's cost -- every attempt's all-in money
-    from its closeout, the formal session's elapsed minutes, step time and tokens seen -- beside the structure
-    record's compute (forward and training FLOPs per token, KV cache, parameters, weight bytes). Three arms and one
-    seed: a table, never a fitted relationship."""
+    the same readings after recovery (the last validation); each excluded FFN term at every validation and on the
+    training batches (question 4). An excluded term is never in the loss, but its position's parameters still receive
+    the gradients of CE, KD, the other MOS terms and every later layer, so its recovery happens WITHOUT that
+    position's direct MOS supervision, not through CE + KD alone; it is measured without a graph on every logged
+    training step and on the validation set. Also accuracy's cost: every attempt's all-in money from its closeout, the
+    formal session's elapsed minutes, the exact training scale (`training`), beside the structure record's compute
+    (forward and training FLOPs per token, KV cache, parameters, weight bytes). Each excluded position's role in the
+    depth map comes from ``layer_to_block`` (`position_roles`). Three arms and one seed: a table, never a fitted
+    relationship."""
     from stages.multi_operator_initialization import launch as L
     from stages.multi_operator_initialization import round2_structure as R2S
     reg = registered(root)
@@ -144,6 +317,7 @@ def questions(evidence: dict[str, Path], root: Path = C.REPO) -> dict:
         diag = ((first.get("val_module_diagnostic") or {}).get("diagnosed_terms") or {}).get("ffn", [])
         terms = {str(k): {str(s): ((e.get("val_module_by_point_layer") or {}).get("ffn") or {}).get(str(k))
                           for s, e in sorted(evals.items())} for k in diag}
+        roles = {r["position"]: r for r in position_roles(layer_map(arm, root))}
         attempts = []
         for d in sorted(runs.glob(f"{L.R2TRAIN}_*")):
             a = d / "governance" / "authorization.json"
@@ -154,20 +328,30 @@ def questions(evidence: dict[str, Path], root: Path = C.REPO) -> dict:
                                  "all_in_usd": (doc.get("money") or {}).get("all_in_usd"),
                                  "elapsed_minutes": (doc.get("money") or {}).get("elapsed_minutes")})
         formal = [x for x in attempts if x["status"] == "COMPLETE"]
-        secs = [r["seconds"] for r in steps if r.get("seconds")]
+        tr = training(unit, arm, steps, root)
         s = struct[arm]
         out[arm] = {
             "initialization": reading(first), "after_recovery": reading(last),
-            "excluded_ffn_terms": {"positions": diag, "by_validation_step": terms},
-            "training": {"steps": max(r["step"] for r in steps), "tokens_seen": steps[-1].get("tokens_seen"),
-                         "step_seconds_mean": round(sum(secs) / len(secs), 4) if secs else None,
-                         "formal_session": formal[-1] if formal else None},
+            "excluded_ffn_terms": {"positions": diag, "by_validation_step": terms,
+                                   "training_batches_last_tenth": {str(k): tail_mean(steps, "ffn", int(k)) for k in diag},
+                                   "roles": {str(k): roles[int(k)] for k in diag},
+                                   "supervision": "never in the loss; the position's parameters still receive CE, KD, "
+                                                  "the other MOS terms' and the later layers' gradients; measured "
+                                                  "without a graph on each logged training step and each "
+                                                  "validation"},
+            "training": {**tr, "formal_session": formal[-1] if formal else None,
+                         "training_flops_estimate": {
+                             "flops": tr["exposure"]["cumulative"]["executed_positions"]
+                             * s["flops_per_token"]["training_flops_per_token"]["with_attention"],
+                             "rule": "the exact executed positions x the structure record's training FLOPs per token "
+                                     "(the student's forward and backward and the teacher's forward, attention at the "
+                                     "mean context): an estimate, not a measurement"}},
             "money": {"attempts": attempts, "all_in_usd": round(sum(float(x["all_in_usd"] or 0) for x in attempts), 4)},
             "compute": {"parameters": s["final"]["num_parameters"], "allocation": s["final"]["allocation"],
                         "geometry": s["geometry"], "forward_flops_per_token": s["flops_per_token"],
                         "kv_cache": s["kv_cache"],
                         "weights_bf16_bytes": s["final"]["checkpoint_bytes"]["init_bf16"]}}
-    return {"arms": out,
+    return {"arms": out, "shared_blocks": shared_blocks(evidence, root),
             "rule": "descriptive, one seed; initialization = the step-0 validation (64 packed sequences), after "
                     "recovery = the last validation; money = every attempt's closeout all-in; compute = the structure "
                     "record (round2_structure)"}

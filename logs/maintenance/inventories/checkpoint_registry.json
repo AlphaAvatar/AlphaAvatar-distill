@@ -1,12 +1,14 @@
 {
   "schema": "aadistill.checkpoint_registry/v2",
-  "created_utc": "2026-12-23T11:24:29+00:00",
-  "command": "scripts/maintenance/consolidation/build_checkpoint_registry.py --hash --relay",
+  "created_utc": "2027-01-01T11:38:52+00:00",
+  "command": "scripts/maintenance/consolidation/build_checkpoint_registry.py --hash --relay --out logs/maintenance/inventories/checkpoint_registry.json",
   "hashed": true,
   "scope": "every checkpoint and weight artifact in the three storage areas: local artifacts/, the relay, and anything git tracks",
   "deletion_rule": "a checkpoint may be deleted only if it is not protected, no never_delete clause applies, its scientific status is recorded elsewhere, its hash is in this registry, and a tombstone is written to logs/maintenance/inventories/checkpoint_tombstones.json",
   "retention_classes": [
+    "behavioral_anchor",
     "canonical",
+    "control",
     "diagnostic",
     "duplicate",
     "evidence",
@@ -1533,16 +1535,16 @@
     }
   },
   "local": {
-    "n_units": 170,
-    "n_weight_files": 151,
-    "total_bytes": 49768503889,
-    "total_human": "46.351 GiB",
+    "n_units": 178,
+    "n_weight_files": 159,
+    "total_bytes": 90073376530,
+    "total_human": "83.887 GiB",
     "artifacts_tree_bytes": 18524190900,
-    "external_store_tree_bytes": 57177897187,
+    "external_store_tree_bytes": 98362835798,
     "by_store": {
       "external_store": {
-        "units": 127,
-        "bytes": 46051599093
+        "units": 135,
+        "bytes": 86356471734
       },
       "repo_artifacts": {
         "units": 43,
@@ -1550,30 +1552,30 @@
       }
     },
     "proposed_disposition": {
-      "keep": 18,
+      "keep": 24,
       "retire": 2,
-      "review": 150
+      "review": 152
     },
     "proposed_disposition_bytes": {
-      "keep": 15786843290,
+      "keep": 56086111851,
       "retire": 67747076,
-      "review": 33913913523
+      "review": 33919517603
     }
   },
   "relay": {
     "repo": "AlphaAvatar/aadistill-artifacts",
     "queried": true,
-    "queried_utc": "2026-12-23T11:19:47+00:00",
-    "n_files": 1362,
-    "total_bytes": 19929164094,
+    "queried_utc": "2027-01-01T11:32:02+00:00",
+    "n_files": 1355,
+    "total_bytes": 25153345022,
     "by_prefix": {
+      "durable": {
+        "files": 103,
+        "bytes": 10625570766
+      },
       "transfer": {
         "files": 327,
         "bytes": 8705422127
-      },
-      "permanent_controls": {
-        "files": 18,
-        "bytes": 4791374395
       },
       "stage1": {
         "files": 26,
@@ -1586,10 +1588,6 @@
       "stage3_recovery_corpus_v2": {
         "files": 9,
         "bytes": 1015033375
-      },
-      "durable": {
-        "files": 92,
-        "bytes": 610016923
       },
       "e1_scaling_20260801": {
         "files": 306,
@@ -1665,7 +1663,7 @@
       },
       ".gitattributes": {
         "files": 1,
-        "bytes": 64835
+        "bytes": 66315
       },
       "c1_preserved_probes": {
         "files": 18,
@@ -1680,7 +1678,7 @@
     "files": [
       {
         "path": ".gitattributes",
-        "size_bytes": 64835,
+        "size_bytes": 66315,
         "sha256": null
       },
       {
@@ -2101,6 +2099,61 @@
       {
         "path": "durable/stage1_depth_residual_selection/depth_residual/init/04f3889592f677b8/record.json",
         "size_bytes": 750,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844/mapping/mapping.json",
+        "size_bytes": 1009961,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_ffn_attention_allocation/faa_ffn4480_q8/init/afec56f38e5f5d6b/mapping/mapping.json",
+        "size_bytes": 1419281,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/init/99935bbef48fc54a/init/config.json",
+        "size_bytes": 1588,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/init/99935bbef48fc54a/init/model.safetensors",
+        "size_bytes": 3349982992,
+        "sha256": "396d070b0cb86417562daad623827ab920db3182c5c35a8e746cc3da29966165"
+      },
+      {
+        "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/init/99935bbef48fc54a/mapping/slicing.json",
+        "size_bytes": 2201281,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/init/4a69a6378478ce4f/init/config.json",
+        "size_bytes": 1588,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/init/4a69a6378478ce4f/init/model.safetensors",
+        "size_bytes": 3326390032,
+        "sha256": "b126ec45958740554b5d4e09b1701c1d9a66b63aa1626dcb23906fa418c06bf0"
+      },
+      {
+        "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/init/4a69a6378478ce4f/mapping/slicing.json",
+        "size_bytes": 2607553,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/init/8278dd40278d630e/init/config.json",
+        "size_bytes": 1412,
+        "sha256": null
+      },
+      {
+        "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/init/8278dd40278d630e/init/model.safetensors",
+        "size_bytes": 3328915304,
+        "sha256": "ddbfdb3c39e39027b10dcd2f6f0ac880119c2f461e6853668b75da1605ff4d41"
+      },
+      {
+        "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/init/8278dd40278d630e/mapping/slicing.json",
+        "size_bytes": 3022851,
         "sha256": null
       },
       {
@@ -4221,96 +4274,6 @@
       {
         "path": "isolated_engine_20260730/openmath_cap16384/targets.jsonl",
         "size_bytes": 55671,
-        "sha256": null
-      },
-      {
-        "path": "permanent_controls/preflight_ctl_r0860k_sa/model/chat_template.jinja",
-        "size_bytes": 4049,
-        "sha256": null
-      },
-      {
-        "path": "permanent_controls/preflight_ctl_r0860k_sa/model/config.json",
-        "size_bytes": 1418,
-        "sha256": null
-      },
-      {
-        "path": "permanent_controls/preflight_ctl_r0860k_sa/model/generation_config.json",
-        "size_bytes": 205,
-        "sha256": null
-      },
-      {
-        "path": "permanent_controls/preflight_ctl_r0860k_sa/model/model.safetensors",
-        "size_bytes": 2384234968,
-        "sha256": "573847a730c1a4997a2fa4554ac2fe45d72633b1d8f3234c6ca72aac2ec4468f"
-      },
-      {
-        "path": "permanent_controls/preflight_ctl_r0860k_sa/model/tokenizer.json",
-        "size_bytes": 11422650,
-        "sha256": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506"
-      },
-      {
-        "path": "permanent_controls/preflight_ctl_r0860k_sa/model/tokenizer_config.json",
-        "size_bytes": 694,
-        "sha256": null
-      },
-      {
-        "path": "permanent_controls/preflight_ctl_r0860k_sa/probe_identity.json",
-        "size_bytes": 13120,
-        "sha256": null
-      },
-      {
-        "path": "permanent_controls/preflight_ctl_r0860k_sa/run_completion.json",
-        "size_bytes": 1811,
-        "sha256": null
-      },
-      {
-        "path": "permanent_controls/preflight_ctl_r0860k_sa/run_manifest.json",
-        "size_bytes": 8283,
-        "sha256": null
-      },
-      {
-        "path": "permanent_controls/preflight_ctl_r0860k_sb/model/chat_template.jinja",
-        "size_bytes": 4049,
-        "sha256": null
-      },
-      {
-        "path": "permanent_controls/preflight_ctl_r0860k_sb/model/config.json",
-        "size_bytes": 1418,
-        "sha256": null
-      },
-      {
-        "path": "permanent_controls/preflight_ctl_r0860k_sb/model/generation_config.json",
-        "size_bytes": 205,
-        "sha256": null
-      },
-      {
-        "path": "permanent_controls/preflight_ctl_r0860k_sb/model/model.safetensors",
-        "size_bytes": 2384234968,
-        "sha256": "4c6adcf8618716902d763c00a1e64db1d9a6fdcb77472d3f8a0fd5ff157a7629"
-      },
-      {
-        "path": "permanent_controls/preflight_ctl_r0860k_sb/model/tokenizer.json",
-        "size_bytes": 11422650,
-        "sha256": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506"
-      },
-      {
-        "path": "permanent_controls/preflight_ctl_r0860k_sb/model/tokenizer_config.json",
-        "size_bytes": 694,
-        "sha256": null
-      },
-      {
-        "path": "permanent_controls/preflight_ctl_r0860k_sb/probe_identity.json",
-        "size_bytes": 13120,
-        "sha256": null
-      },
-      {
-        "path": "permanent_controls/preflight_ctl_r0860k_sb/run_completion.json",
-        "size_bytes": 1810,
-        "sha256": null
-      },
-      {
-        "path": "permanent_controls/preflight_ctl_r0860k_sb/run_manifest.json",
-        "size_bytes": 8283,
         "sha256": null
       },
       {
@@ -12786,6 +12749,108 @@
   ],
   "checkpoints": [
     {
+      "canonical_name": "e4175b18af54157b",
+      "kind": "checkpoint",
+      "store": "external_store",
+      "path_local": "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_q24-s20260726/final/e4175b18af54157b",
+      "weight_files": [
+        "/home/ecs-user/aad-artifacts/stage1_module_output_supervision/mos_q24-s20260726/final/e4175b18af54157b/model.safetensors"
+      ],
+      "experiment": "MOS",
+      "role": "Q24 + MOS final (~2.029B, fp32; lambda 3.8; A-MIX-6cat-sr, step 9701)",
+      "retention": "behavioral_anchor",
+      "status": "active",
+      "retention_reason": "the current best baseline (maintainer 2027-01-01: kept long term; 294 / 243 of 570)",
+      "architecture": {
+        "num_hidden_layers": 36,
+        "hidden_size": 2560,
+        "intermediate_size": 3200,
+        "num_attention_heads": 24,
+        "num_key_value_heads": 8,
+        "vocab_size": 151936
+      },
+      "size_bytes": 8115506606,
+      "size_human": "7.558 GiB",
+      "weights_sha256": "e4175b18af54157b75617fcbe4cbe246412fb75d02008969863969089fd52acc",
+      "config_sha256": "972a2a55ddda216bd8ba50aace5a81723dcc1ee265580cb9fc1125aa368314a2",
+      "referenced_by": [
+        "docs/stages/stage-1/module_output_supervision/RESULT.md",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
+        "logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111/closeout/session_completion.json",
+        "logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111/evidence/mos_q24-s20260726/evaluation_non_thinking/completion.json",
+        "logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111/evidence/mos_q24-s20260726/evaluation_non_thinking/packages.json",
+        "logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111/evidence/mos_q24-s20260726/evaluation_thinking/completion.json",
+        "logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111/evidence/mos_q24-s20260726/evaluation_thinking/packages.json",
+        "logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111/evidence/mos_q24-s20260726/final.json",
+        "logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111/evidence/report.json",
+        "logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111/evidence/units.json",
+        "logs/stages/stage-1/module_output_supervision/storage/finals_mos_q24.json"
+      ],
+      "relay_path": null,
+      "relay_verified": false,
+      "relay_same_size_unverified": null,
+      "relay_mirror_verification": null,
+      "canonical_location": "local only (no second copy)",
+      "reconstructable": true,
+      "reconstruction_recipe": "retrain: mos_train from FAA's untrained Q24 init (new weights, not these bytes)",
+      "reconstruction_cost": "one L40S, about 20 h",
+      "never_delete_clause": "the only copy; the current baseline every later structure is read against",
+      "protected": true,
+      "disposition": "keep"
+    },
+    {
+      "canonical_name": "8ff9cf7d2653f992",
+      "kind": "checkpoint",
+      "store": "external_store",
+      "path_local": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992",
+      "weight_files": [
+        "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn3200_q24-s20260726/final/8ff9cf7d2653f992/model.safetensors"
+      ],
+      "experiment": "FAA",
+      "role": "FAA's Q24 final after CE + KD recovery (fp32, step 9701)",
+      "retention": "control",
+      "status": "active",
+      "retention_reason": "the existing recovery recipe's control (CE + KD without MOS; maintainer 2027-01-01: kept)",
+      "architecture": {
+        "num_hidden_layers": 36,
+        "hidden_size": 2560,
+        "intermediate_size": 3200,
+        "num_attention_heads": 24,
+        "num_key_value_heads": 8,
+        "vocab_size": 151936
+      },
+      "size_bytes": 8115502408,
+      "size_human": "7.558 GiB",
+      "weights_sha256": "8ff9cf7d2653f9928336c515ab0fb2448c02fa3f098360b5cd97c92391fa0de7",
+      "config_sha256": "972a2a55ddda216bd8ba50aace5a81723dcc1ee265580cb9fc1125aa368314a2",
+      "referenced_by": [
+        "configs/stages/stage-1/module_output_supervision/design.json",
+        "configs/stages/stage-1/module_output_supervision/round.json",
+        "configs/stages/stage-1/multi_operator_initialization/mos_training_design_s20260801.json",
+        "docs/stages/stage-1/ffn_attention_allocation/RESULT.md",
+        "docs/stages/stage-1/module_output_supervision/RESULT.md",
+        "docs/stages/stage-1/module_output_supervision/REVIEW.md",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
+        "logs/stages/stage-1/ffn_attention_allocation/results/faa_quote.json",
+        "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329/closeout/session_completion.json",
+        "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329/evidence/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/evaluation_non_thinking/completion.json",
+        "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329/evidence/faa_ffn3200_q24/faa_ffn3200_q24-s20260726/evaluation_non_thinking/packages.json"
+      ],
+      "relay_path": null,
+      "relay_verified": false,
+      "relay_same_size_unverified": null,
+      "relay_mirror_verification": null,
+      "canonical_location": "local only (no second copy)",
+      "reconstructable": true,
+      "reconstruction_recipe": "retrain: faa_train from the Q24 init (new weights)",
+      "reconstruction_cost": "one L40S, about 18 h",
+      "never_delete_clause": "the only copy; MOS's registered comparison was measured against it",
+      "protected": true,
+      "disposition": "keep"
+    },
+    {
       "canonical_name": "a8dac0ac49702871",
       "kind": "checkpoint",
       "store": "external_store",
@@ -12988,6 +13053,210 @@
       "never_delete_clause": "unclassified",
       "protected": true,
       "disposition": "review"
+    },
+    {
+      "canonical_name": "4a9df188e5912e7e",
+      "kind": "checkpoint",
+      "store": "external_store",
+      "path_local": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e",
+      "weight_files": [
+        "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e/model.safetensors"
+      ],
+      "experiment": "MOI round 2",
+      "role": "a ~1.66B candidate's final (W24 / W16 / D24; fp32, step 9701)",
+      "retention": "canonical",
+      "status": "active",
+      "retention_reason": "a measured endpoint of MOI round 2 (CLOSED -- INCONCLUSIVE 2027-01-01; W24 the ~1.66B exploratory first choice); maintainer 2027-01-01: kept with its init (on the relay)",
+      "architecture": {
+        "num_hidden_layers": 36,
+        "hidden_size": 2560,
+        "intermediate_size": 1920,
+        "num_attention_heads": 24,
+        "num_key_value_heads": 8,
+        "vocab_size": 151936
+      },
+      "size_bytes": 6699932170,
+      "size_human": "6.240 GiB",
+      "weights_sha256": "4a9df188e5912e7ed6af2a10d42c180da4c143ee8484a2c3472da42031141df2",
+      "config_sha256": "c942c00af35be676d98b51a2b77e450f34486476100c3c16bee80ae2c929a761",
+      "referenced_by": [
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135150/closeout/session_completion.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135150/evidence/moi_r2_ffn1920_q24-s20260726/evaluation_non_thinking/completion.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135150/evidence/moi_r2_ffn1920_q24-s20260726/evaluation_non_thinking/packages.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135150/evidence/moi_r2_ffn1920_q24-s20260726/evaluation_thinking/completion.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135150/evidence/moi_r2_ffn1920_q24-s20260726/evaluation_thinking/packages.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135150/evidence/moi_r2_ffn1920_q24-s20260726/final.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135150/evidence/report.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135150/evidence/units.json",
+        "logs/stages/stage-1/multi_operator_initialization/storage/finals_moi_r2_ffn1920_q24.json",
+        "logs/stages/stage-1/multi_operator_initialization/storage/relocation_round2_finals.json"
+      ],
+      "relay_path": null,
+      "relay_verified": false,
+      "relay_same_size_unverified": null,
+      "relay_mirror_verification": null,
+      "canonical_location": "local only (no second copy)",
+      "reconstructable": true,
+      "reconstruction_recipe": "retrain: moi_r2_train from the candidate's init (new weights, not these bytes)",
+      "reconstruction_cost": "one L40S, about 16-18 h ($20-22)",
+      "never_delete_clause": "the only copy of the final; the endpoint both modes' evaluations measured",
+      "protected": true,
+      "disposition": "keep"
+    },
+    {
+      "canonical_name": "9d110f299b03c879",
+      "kind": "checkpoint",
+      "store": "external_store",
+      "path_local": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879",
+      "weight_files": [
+        "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879/model.safetensors"
+      ],
+      "experiment": "MOI round 2",
+      "role": "a ~1.66B candidate's final (W24 / W16 / D24; fp32, step 9701)",
+      "retention": "canonical",
+      "status": "active",
+      "retention_reason": "a measured endpoint of MOI round 2 (CLOSED -- INCONCLUSIVE 2027-01-01; W24 the ~1.66B exploratory first choice); maintainer 2027-01-01: kept with its init (on the relay)",
+      "architecture": {
+        "num_hidden_layers": 36,
+        "hidden_size": 2560,
+        "intermediate_size": 3200,
+        "num_attention_heads": 24,
+        "num_key_value_heads": 8,
+        "vocab_size": 151936
+      },
+      "size_bytes": 6657807604,
+      "size_human": "6.201 GiB",
+      "weights_sha256": "9d110f299b03c879fcf6671344be0d227ad8715f8b990a7d59fdb999dc1afbbd",
+      "config_sha256": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+      "referenced_by": [
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135338/closeout/session_completion.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135338/evidence/moi_r2_ffn3200_q24_u28-s20260726/evaluation_non_thinking/completion.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135338/evidence/moi_r2_ffn3200_q24_u28-s20260726/evaluation_non_thinking/packages.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135338/evidence/moi_r2_ffn3200_q24_u28-s20260726/evaluation_thinking/completion.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135338/evidence/moi_r2_ffn3200_q24_u28-s20260726/evaluation_thinking/packages.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135338/evidence/moi_r2_ffn3200_q24_u28-s20260726/final.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135338/evidence/report.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135338/evidence/units.json",
+        "logs/stages/stage-1/multi_operator_initialization/storage/finals_moi_r2_ffn3200_q24_u28.json",
+        "logs/stages/stage-1/multi_operator_initialization/storage/relocation_round2_finals.json"
+      ],
+      "relay_path": null,
+      "relay_verified": false,
+      "relay_same_size_unverified": null,
+      "relay_mirror_verification": null,
+      "canonical_location": "local only (no second copy)",
+      "reconstructable": true,
+      "reconstruction_recipe": "retrain: moi_r2_train from the candidate's init (new weights, not these bytes)",
+      "reconstruction_cost": "one L40S, about 16-18 h ($20-22)",
+      "never_delete_clause": "the only copy of the final; the endpoint both modes' evaluations measured",
+      "protected": true,
+      "disposition": "keep"
+    },
+    {
+      "canonical_name": "294a6ee2bd0de4c6",
+      "kind": "checkpoint",
+      "store": "external_store",
+      "path_local": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6",
+      "weight_files": [
+        "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6/model.safetensors"
+      ],
+      "experiment": "MOI round 2",
+      "role": "a ~1.66B candidate's final (W24 / W16 / D24; fp32, step 9701)",
+      "retention": "canonical",
+      "status": "active",
+      "retention_reason": "a measured endpoint of MOI round 2 (CLOSED -- INCONCLUSIVE 2027-01-01; W24 the ~1.66B exploratory first choice); maintainer 2027-01-01: kept with its init (on the relay)",
+      "architecture": {
+        "num_hidden_layers": 36,
+        "hidden_size": 2560,
+        "intermediate_size": 2560,
+        "num_attention_heads": 16,
+        "num_key_value_heads": 8,
+        "vocab_size": 151936
+      },
+      "size_bytes": 6652746363,
+      "size_human": "6.196 GiB",
+      "weights_sha256": "294a6ee2bd0de4c6a84374d2c34dabd47d25d0c57029d5f14fd417a3d2a5fa1e",
+      "config_sha256": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+      "referenced_by": [
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135239/closeout/session_completion.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135239/evidence/moi_r2_ffn2560_q16-s20260726/evaluation_non_thinking/completion.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135239/evidence/moi_r2_ffn2560_q16-s20260726/evaluation_non_thinking/packages.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135239/evidence/moi_r2_ffn2560_q16-s20260726/evaluation_thinking/completion.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135239/evidence/moi_r2_ffn2560_q16-s20260726/evaluation_thinking/packages.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135239/evidence/moi_r2_ffn2560_q16-s20260726/final.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135239/evidence/report.json",
+        "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135239/evidence/units.json",
+        "logs/stages/stage-1/multi_operator_initialization/storage/finals_moi_r2_ffn2560_q16.json",
+        "logs/stages/stage-1/multi_operator_initialization/storage/relocation_round2_finals.json"
+      ],
+      "relay_path": null,
+      "relay_verified": false,
+      "relay_same_size_unverified": null,
+      "relay_mirror_verification": null,
+      "canonical_location": "local only (no second copy)",
+      "reconstructable": true,
+      "reconstruction_recipe": "retrain: moi_r2_train from the candidate's init (new weights, not these bytes)",
+      "reconstruction_cost": "one L40S, about 16-18 h ($20-22)",
+      "never_delete_clause": "the only copy of the final; the endpoint both modes' evaluations measured",
+      "protected": true,
+      "disposition": "keep"
+    },
+    {
+      "canonical_name": "init",
+      "kind": "checkpoint",
+      "store": "external_store",
+      "path_local": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844/init",
+      "weight_files": [
+        "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_ffn3200_q24/init/9acc2833afc7d844/init/model.safetensors"
+      ],
+      "experiment": "FAA",
+      "role": "FAA's untrained Q24 init (bf16; 24 query heads, FFN 3,200, 36 blocks)",
+      "retention": "reproducibility_required",
+      "status": "active",
+      "retention_reason": "the common start of later structure studies (maintainer 2027-01-01): MOS and MOI round 2 start from it",
+      "architecture": {
+        "num_hidden_layers": 36,
+        "hidden_size": 2560,
+        "intermediate_size": 3200,
+        "num_attention_heads": 24,
+        "num_key_value_heads": 8,
+        "vocab_size": 151936
+      },
+      "size_bytes": 4057773410,
+      "size_human": "3.779 GiB",
+      "weights_sha256": "1d37d5f9870a9c5ecda5dd150c9f49f43e4edb5c9e215cc428019d8f27e1bac8",
+      "config_sha256": "d9c2db82b99cc38234dc7a3fb33685b68b63bbe8d17c136a30be0fd78edb6e31",
+      "referenced_by": [
+        "configs/stages/stage-1/multi_operator_initialization/round2.json",
+        "configs/stages/stage-1/multi_operator_initialization/round2_selection.json",
+        "docs/stages/stage-1/ffn_attention_allocation/BUILD.md",
+        "docs/stages/stage-1/module_output_supervision/RESULT.md",
+        "docs/stages/stage-1/multi_operator_initialization/ROUND2_PREPARATION.md",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
+        "logs/stages/stage-1/ffn_attention_allocation/inits/faa_ffn3200_q24/init_record.json",
+        "logs/stages/stage-1/ffn_attention_allocation/plans/training_plan_faa_ffn3200_q24.json",
+        "logs/stages/stage-1/ffn_attention_allocation/results/faa_formal_plan_check.json",
+        "logs/stages/stage-1/ffn_attention_allocation/results/faa_quote.json",
+        "logs/stages/stage-1/ffn_attention_allocation/runs/faa_build_20261223_160231/evidence/faa_ffn3200_q24/init_record.json"
+      ],
+      "relay_path": null,
+      "relay_verified": false,
+      "relay_same_size_unverified": null,
+      "relay_mirror_verification": null,
+      "canonical_location": "local only (no second copy)",
+      "reconstructable": true,
+      "reconstruction_recipe": "rebuild: faa_build from the teacher and the frozen selection (byte identity not verified)",
+      "reconstruction_cost": "one L40S build session, about $0.6",
+      "never_delete_clause": "the only copy of these bytes; the start the kept finals were trained or sliced from",
+      "protected": true,
+      "disposition": "keep"
     },
     {
       "canonical_name": "init",
@@ -13363,6 +13632,7 @@
       "config_sha256": null,
       "referenced_by": [
         "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
         "logs/stages/stage-3/history/EXPERIMENTS.md",
         "scripts/stages/stage-3/e5/e5_launch.sh"
       ],
@@ -16108,6 +16378,94 @@
         "logs/stages/stage-1/depth_margin_selection/budget/approvals/dms_mix_select_grant.json",
         "logs/stages/stage-1/depth_margin_selection/budget/decisions.md",
         "logs/stages/stage-1/depth_margin_selection/results/mix_selection.json"
+      ],
+      "relay_path": null,
+      "relay_verified": false,
+      "relay_same_size_unverified": null,
+      "relay_mirror_verification": null,
+      "canonical_location": "local only (no second copy)",
+      "reconstructable": false,
+      "reconstruction_recipe": null,
+      "reconstruction_cost": null,
+      "never_delete_clause": "unclassified",
+      "protected": true,
+      "disposition": "review"
+    },
+    {
+      "canonical_name": "ffn_scores.safetensors",
+      "kind": "tensor_file",
+      "store": "external_store",
+      "path_local": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_build_20261223_160231/store/extracted/audit/stage1_ffn_attention_allocation/faa_build_20261223_160231/records/ffn_scores.safetensors",
+      "weight_files": [
+        "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_build_20261223_160231/store/extracted/audit/stage1_ffn_attention_allocation/faa_build_20261223_160231/records/ffn_scores.safetensors"
+      ],
+      "experiment": "unknown",
+      "role": "unclassified",
+      "retention": "diagnostic",
+      "status": "unreviewed",
+      "retention_reason": "not matched by the classification table \u2014 review before any deletion",
+      "architecture": {},
+      "size_bytes": 2802040,
+      "size_human": "0.003 GiB",
+      "weights_sha256": "18aa9d886f2be23c29add5930807528de6e78c892f9da1de5ef1821e288a5f2f",
+      "config_sha256": null,
+      "referenced_by": [
+        "configs/stages/stage-1/multi_operator_initialization/round.json",
+        "configs/stages/stage-1/multi_operator_initialization/round2.json",
+        "configs/stages/stage-1/multi_operator_initialization/round2_selection.json",
+        "configs/stages/stage-1/multi_operator_initialization/selection.json",
+        "docs/stages/stage-1/ffn_attention_allocation/BUILD.md",
+        "docs/stages/stage-1/module_output_supervision/RESULT.md",
+        "docs/stages/stage-1/multi_operator_initialization/ROUND2_PREPARATION.md",
+        "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
+        "logs/stages/stage-1/ffn_attention_allocation/README.md",
+        "logs/stages/stage-1/ffn_attention_allocation/budget/README.md"
+      ],
+      "relay_path": null,
+      "relay_verified": false,
+      "relay_same_size_unverified": null,
+      "relay_mirror_verification": null,
+      "canonical_location": "local only (no second copy)",
+      "reconstructable": false,
+      "reconstruction_recipe": null,
+      "reconstruction_cost": null,
+      "never_delete_clause": "unclassified",
+      "protected": true,
+      "disposition": "review"
+    },
+    {
+      "canonical_name": "ffn_scores.safetensors",
+      "kind": "tensor_file",
+      "store": "external_store",
+      "path_local": "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_build_20261223_160231/store/out/records/ffn_scores.safetensors",
+      "weight_files": [
+        "/home/ecs-user/aad-artifacts/stage1_ffn_attention_allocation/faa_build_20261223_160231/store/out/records/ffn_scores.safetensors"
+      ],
+      "experiment": "unknown",
+      "role": "unclassified",
+      "retention": "diagnostic",
+      "status": "unreviewed",
+      "retention_reason": "not matched by the classification table \u2014 review before any deletion",
+      "architecture": {},
+      "size_bytes": 2802040,
+      "size_human": "0.003 GiB",
+      "weights_sha256": "18aa9d886f2be23c29add5930807528de6e78c892f9da1de5ef1821e288a5f2f",
+      "config_sha256": null,
+      "referenced_by": [
+        "configs/stages/stage-1/multi_operator_initialization/round.json",
+        "configs/stages/stage-1/multi_operator_initialization/round2.json",
+        "configs/stages/stage-1/multi_operator_initialization/round2_selection.json",
+        "configs/stages/stage-1/multi_operator_initialization/selection.json",
+        "docs/stages/stage-1/ffn_attention_allocation/BUILD.md",
+        "docs/stages/stage-1/module_output_supervision/RESULT.md",
+        "docs/stages/stage-1/multi_operator_initialization/ROUND2_PREPARATION.md",
+        "logs/index.json",
+        "logs/maintenance/inventories/checkpoint_registry.json",
+        "logs/maintenance/inventories/checkpoint_tombstones.json",
+        "logs/stages/stage-1/ffn_attention_allocation/README.md",
+        "logs/stages/stage-1/ffn_attention_allocation/budget/README.md"
       ],
       "relay_path": null,
       "relay_verified": false,

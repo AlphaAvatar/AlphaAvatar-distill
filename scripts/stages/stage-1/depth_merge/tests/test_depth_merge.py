@@ -921,3 +921,38 @@ def test_the_launchers_kinds_grants_and_an_artifact_for_another_arm_is_refused(t
     sc = {"kind": L.TRAIN_KIND, "arm": "depth_merge", "plan": "x", "plan_sha256": "y", "init_record_sha256": "z"}
     monkeypatch.setattr(S, "kind_conditions", lambda v, kind, root=REPO, arm=None: {**sc, "plan_sha256": "other"})
     assert S.arm_binding_problems(L.VARIANT, sc, "depth_merge")
+
+
+# ---- concurrent single-arm sessions: the generic issue check and coordinator (2027-01-01) ----------------------------
+
+def test_the_coordinator_refuses_a_kind_no_experiment_registered_as_concurrent():
+    """The default stays one billing resource at a time: only a kind in ``Variant.concurrent`` is coordinated."""
+    import pytest
+    from types import SimpleNamespace
+    from stages.depth_merge import concurrent_sessions as CC
+    v = SimpleNamespace(key="X", concurrent={}, logs=Path("logs"))
+    with pytest.raises(ValueError, match="not a concurrent kind"):
+        CC.coordinate_round(v, object, "x_train", Path("/nonexistent"))
+
+
+def test_the_issue_check_reserves_the_kind_s_own_reserve_for_every_open_artifact(tmp_path):
+    import json
+    from shared.pod import relay_allocator as RA
+    from stages.depth_merge import concurrent_sessions as CC
+    p = tmp_path / "alloc.json"
+    RA.create(p, capacity_bytes=100, slot_bytes=20, static_reserved_bytes=2, bases={"a": 20, "b": 20}, basis={})
+    ck = CC.ConcurrentKind(max_pods=2, allocator=lambda: p, relay_prefix=lambda a: a, reserve_usd=3.0)
+    runs = tmp_path / "runs"
+    d = runs / "x_train_20270101_000001" / "governance"
+    d.mkdir(parents=True)
+    (d / "authorization.json").write_text(json.dumps({"hard_cap_usd": 10.0, "stage_conditions": {"kind": "x_train",
+                                                                                                  "arm": "a"}}))
+    pos = {"project_remaining_usd": 26.0, "balance_usd": 50.0}
+    #: 26 live - (10 + 3) for a's open artifact = 13 = b's 10 + its 3: holds; one cent more does not
+    assert CC.issue_problems(ck, "b", {"position": pos, "hard_cap_usd": 10.0}, runs, "x_train") == []
+    assert any("leaves less" in x for x in CC.issue_problems(ck, "b", {"position": pos, "hard_cap_usd": 10.01},
+                                                           runs, "x_train"))
+    assert any("one session per candidate" in x for x in CC.issue_problems(ck, "a", {}, runs, "x_train"))
+    assert any("no relay allocator" in x for x in CC.issue_problems(
+        CC.ConcurrentKind(max_pods=2, allocator=lambda: tmp_path / "none.json", relay_prefix=lambda a: a),
+        "b", {}, runs, "x_train"))

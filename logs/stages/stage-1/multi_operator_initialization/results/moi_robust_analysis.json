@@ -1,6 +1,6 @@
 {
  "schema": "aadistill.stage1.multi_operator_initialization.robust_analysis/v1",
- "computed_utc": "2026-12-30T16:36:07Z",
+ "computed_utc": "2027-01-01T11:18:40Z",
  "run": "moi_robust_train_20261229_232138",
  "registered": {
   "comparisons": [
@@ -1747,12 +1747,78 @@
     "steps": 9701,
     "seconds": 69176.8
    },
-   "executed_positions_at_last_logged_step": 158924800,
+   "exposure": {
+    "schema": "aadistill.training_exposure/v1",
+    "terminal": {
+     "optimizer_steps": 9701,
+     "planned_total_steps": 9701,
+     "completed_all_steps": true,
+     "consumed_sequences": 19402,
+     "run_seconds": 69176.8,
+     "source": "run_completion.json :: final_step / consumed_blocks, equal to the log's run_end"
+    },
+    "pack": {
+     "path": "artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr",
+     "blocks_npz_sha256": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+     "packed_sequences": 6467,
+     "sequence_length": 8192,
+     "unique_supervised_tokens": 11862564,
+     "supervised_positions_after_packing": 13153399,
+     "ce_positions_after_packing": 13153399,
+     "non_padding_tokens": 52977465,
+     "note": "what the pack holds once: unique supervised tokens count each supervised token once (before packing); supervised positions after packing add the prefixes a fragment re-reads in its next sequence (P19 prefix_restart_v1); CE positions after packing are the CE mask's prediction positions (ce_mask[:, 1:])"
+    },
+    "consumption": {
+     "consumed_sequences": 19402,
+     "blocks_per_step": 2,
+     "micro_blocks": 1,
+     "full_epochs": 3,
+     "extra_sequences": 1,
+     "extra_sequence_indices": [
+      1590
+     ],
+     "times_each_sequence_was_read": {
+      "3": 6466,
+      "4": 1
+     },
+     "order": "aadistill.training.train.stream_block_indices(n, seed, 0, consumed)",
+     "seed": 20260726
+    },
+    "cumulative": {
+     "optimizer_steps": 9701,
+     "logical_token_capacity": 158941184,
+     "executed_positions": 158941184,
+     "non_padding_tokens": 158940587,
+     "ce_supervised_positions": 39462683,
+     "kd_target_positions": 39462683
+    },
+    "check": {
+     "logged_steps_compared": 970,
+     "fields": [
+      "ce_targets",
+      "kd_positions",
+      "supervised_tokens",
+      "executed_nonpad_tokens",
+      "executed_positions",
+      "logical_block_tokens"
+     ],
+     "mismatches": 0,
+     "truncate_padding": false
+    },
+    "kind": "exact: derived from the frozen pack's masks and the trainer's deterministic order for the terminal record's consumed count, and equal to every logged step's counts",
+    "terms": {
+     "logical_token_capacity": "sequences x sequence length: the capacity the run is defined in, padding included; not a count of supervised tokens",
+     "executed_positions": "positions forwarded (the non-padding extent under truncate_padding)",
+     "non_padding_tokens": "context plus supervised tokens in the sequences read",
+     "ce_supervised_positions": "cumulative CE supervised-token exposure over the epochs run",
+     "kd_target_positions": "cumulative KD target positions (kd_scope assistant: the CE positions)"
+    }
+   },
    "last_logged_step": 9700,
    "step_seconds": {
     "mean": 7.007,
     "median": 6.92,
-    "note": "the logged rows' per-step seconds (every 10th step)"
+    "note": "a sample: the logged rows' own step seconds (every 10th step, the optimizer step alone), not the exact mean of every step"
    },
    "cuda_memory_gib": {
     "max_allocated_logged": 39.59,
@@ -1812,12 +1878,78 @@
     "steps": 9701,
     "seconds": 65081.6
    },
-   "executed_positions_at_last_logged_step": 158924800,
+   "exposure": {
+    "schema": "aadistill.training_exposure/v1",
+    "terminal": {
+     "optimizer_steps": 9701,
+     "planned_total_steps": 9701,
+     "completed_all_steps": true,
+     "consumed_sequences": 19402,
+     "run_seconds": 65081.6,
+     "source": "run_completion.json :: final_step / consumed_blocks, equal to the log's run_end"
+    },
+    "pack": {
+     "path": "artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr",
+     "blocks_npz_sha256": "4c794692a1d6072ced81c2192aa3493b14dab9a6904132a44645c93107cdbfee",
+     "packed_sequences": 6467,
+     "sequence_length": 8192,
+     "unique_supervised_tokens": 11862564,
+     "supervised_positions_after_packing": 13153399,
+     "ce_positions_after_packing": 13153399,
+     "non_padding_tokens": 52977465,
+     "note": "what the pack holds once: unique supervised tokens count each supervised token once (before packing); supervised positions after packing add the prefixes a fragment re-reads in its next sequence (P19 prefix_restart_v1); CE positions after packing are the CE mask's prediction positions (ce_mask[:, 1:])"
+    },
+    "consumption": {
+     "consumed_sequences": 19402,
+     "blocks_per_step": 2,
+     "micro_blocks": 1,
+     "full_epochs": 3,
+     "extra_sequences": 1,
+     "extra_sequence_indices": [
+      1590
+     ],
+     "times_each_sequence_was_read": {
+      "3": 6466,
+      "4": 1
+     },
+     "order": "aadistill.training.train.stream_block_indices(n, seed, 0, consumed)",
+     "seed": 20260726
+    },
+    "cumulative": {
+     "optimizer_steps": 9701,
+     "logical_token_capacity": 158941184,
+     "executed_positions": 158941184,
+     "non_padding_tokens": 158940587,
+     "ce_supervised_positions": 39462683,
+     "kd_target_positions": 39462683
+    },
+    "check": {
+     "logged_steps_compared": 970,
+     "fields": [
+      "ce_targets",
+      "kd_positions",
+      "supervised_tokens",
+      "executed_nonpad_tokens",
+      "executed_positions",
+      "logical_block_tokens"
+     ],
+     "mismatches": 0,
+     "truncate_padding": false
+    },
+    "kind": "exact: derived from the frozen pack's masks and the trainer's deterministic order for the terminal record's consumed count, and equal to every logged step's counts",
+    "terms": {
+     "logical_token_capacity": "sequences x sequence length: the capacity the run is defined in, padding included; not a count of supervised tokens",
+     "executed_positions": "positions forwarded (the non-padding extent under truncate_padding)",
+     "non_padding_tokens": "context plus supervised tokens in the sequences read",
+     "ce_supervised_positions": "cumulative CE supervised-token exposure over the epochs run",
+     "kd_target_positions": "cumulative KD target positions (kd_scope assistant: the CE positions)"
+    }
+   },
    "last_logged_step": 9700,
    "step_seconds": {
     "mean": 6.594,
     "median": 6.5,
-    "note": "the logged rows' per-step seconds (every 10th step)"
+    "note": "a sample: the logged rows' own step seconds (every 10th step, the optimizer step alone), not the exact mean of every step"
    },
    "cuda_memory_gib": {
     "max_allocated_logged": 39.73,

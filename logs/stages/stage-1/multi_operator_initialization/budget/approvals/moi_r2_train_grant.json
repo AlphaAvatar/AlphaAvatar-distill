@@ -4,7 +4,7 @@
  "round": 2,
  "status": "granted",
  "recorded_utc": "2026-12-31T12:27:36Z",
- "decision": "maintainer brief 2026-12-31 (UTC), third review: \u300c\u4e0d\u8d2d\u4e70\u989d\u5916\u4ed8\u8d39\u5b58\u50a8\uff0c\u4e0d\u64c5\u81ea\u6269\u5927\u8bad\u7ec3\u6388\u6743\uff0c\u4e0d\u6539\u4e3a\u5355\u5361\u987a\u5e8f\u8bad\u7ec3\u3002\u300d Terms of the decision: W24, W16 and D24 trained at once on three independent single-L40S pods (a scoped exception: at most three single-GPU pods, only for these three candidates); each candidate its own authorization, its per-session cap equal to its cumulative cap (W24 $28.7668, W16 $25.8723, D24 $29.8490), each with a $1.00 teardown reserve, total need at most $87.4881; project cap $1,705; the frozen inits, lambdas (W24 1.4, W16 2.4, D24 5.0) and exclusions unchanged; the relay shared through one cross-pod allocator with unified admission.",
+ "decision": "maintainer brief 2026-12-31 (UTC), third review: 「不购买额外付费存储，不擅自扩大训练授权，不改为单卡顺序训练。」 Terms of the decision: W24, W16 and D24 trained at once on three independent single-L40S pods (a scoped exception: at most three single-GPU pods, only for these three candidates); each candidate its own authorization, its per-session cap equal to its cumulative cap (W24 $28.7668, W16 $25.8723, D24 $29.8490), each with a $1.00 teardown reserve, total need at most $87.4881; project cap $1,705; the frozen inits, lambdas (W24 1.4, W16 2.4, D24 5.0) and exclusions unchanged; the relay shared through one cross-pod allocator with unified admission.",
  "granted_by": "maintainer",
  "teardown_reserve_usd": 1.0,
  "gpus": {
@@ -71,7 +71,39 @@
      "moi_r2_ffn2560_q16": 6.4135,
      "moi_r2_ffn3200_q24_u28": 8.3808
     },
-    "billing": "W16 RECONCILED; W24 and D24 PROVISIONAL_UNTIL_POSTED (each run's closeout/billing.json)"
+    "billing": "W16 RECONCILED; W24 and D24 PROVISIONAL_UNTIL_POSTED (each run's closeout/billing.json)",
+    "settlement": {
+     "utc": "2027-01-01T11:15:04Z",
+     "snapshot": "logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2027-01-01T1113Z.json",
+     "rule": "per pod the larger of the provider's posted rows and the run's record (mixed_governance.position): the three formal pods are fully posted and billed $0.0006-$0.0026 above their records, so the posted amount counts; the attempt-1 pods are posted $0.0041-$0.0060 below their records, so the record counts",
+     "counted_usd_by_run": {
+      "moi_r2_ffn1920_q24": {
+       "moi_r2_train_20261231_130559": 0.4269,
+       "moi_r2_train_20261231_135150": 21.6524
+      },
+      "moi_r2_ffn2560_q16": {
+       "moi_r2_train_20261231_130651": 0.1386,
+       "moi_r2_train_20261231_135239": 19.3208
+      },
+      "moi_r2_ffn3200_q24_u28": {
+       "moi_r2_train_20261231_130753": 0.0,
+       "moi_r2_train_20261231_135338": 21.4708
+      }
+     },
+     "counted_usd": {
+      "moi_r2_ffn1920_q24": 22.0793,
+      "moi_r2_ffn2560_q16": 19.4594,
+      "moi_r2_ffn3200_q24_u28": 21.4708
+     },
+     "counted_total_usd": 63.0095,
+     "void_remainder_usd": {
+      "moi_r2_ffn1920_q24": 6.6875,
+      "moi_r2_ffn2560_q16": 6.4129,
+      "moi_r2_ffn3200_q24_u28": 8.3782
+     },
+     "void_remainder_total_usd": 21.4786,
+     "billing": "W24, W16 and D24 RECONCILED (each formal run's closeout/billing.json); the grant stays CLOSED: no remainder authorizes anything"
+    }
    }
   }
  },
@@ -113,7 +145,7 @@
    "round": 2,
    "status": "granted",
    "recorded_utc": "2026-12-31T12:27:36Z",
-   "decision": "maintainer brief 2026-12-31 (UTC), third review: \u300c\u4e0d\u8d2d\u4e70\u989d\u5916\u4ed8\u8d39\u5b58\u50a8\uff0c\u4e0d\u64c5\u81ea\u6269\u5927\u8bad\u7ec3\u6388\u6743\uff0c\u4e0d\u6539\u4e3a\u5355\u5361\u987a\u5e8f\u8bad\u7ec3\u3002\u300d Terms of the decision: W24, W16 and D24 trained at once on three independent single-L40S pods (a scoped exception: at most three single-GPU pods, only for these three candidates); each candidate its own authorization, its per-session cap equal to its cumulative cap (W24 $28.7668, W16 $25.8723, D24 $29.8490), each with a $1.00 teardown reserve, total need at most $87.4881; project cap $1,705; the frozen inits, lambdas (W24 1.4, W16 2.4, D24 5.0) and exclusions unchanged; the relay shared through one cross-pod allocator with unified admission.",
+   "decision": "maintainer brief 2026-12-31 (UTC), third review: 「不购买额外付费存储，不擅自扩大训练授权，不改为单卡顺序训练。」 Terms of the decision: W24, W16 and D24 trained at once on three independent single-L40S pods (a scoped exception: at most three single-GPU pods, only for these three candidates); each candidate its own authorization, its per-session cap equal to its cumulative cap (W24 $28.7668, W16 $25.8723, D24 $29.8490), each with a $1.00 teardown reserve, total need at most $87.4881; project cap $1,705; the frozen inits, lambdas (W24 1.4, W16 2.4, D24 5.0) and exclusions unchanged; the relay shared through one cross-pod allocator with unified admission.",
    "granted_by": "maintainer",
    "teardown_reserve_usd": 1.0,
    "gpus": {
@@ -205,7 +237,7 @@
    "round": 2,
    "status": "granted",
    "recorded_utc": "2026-12-31T12:27:36Z",
-   "decision": "maintainer brief 2026-12-31 (UTC), third review: \u300c\u4e0d\u8d2d\u4e70\u989d\u5916\u4ed8\u8d39\u5b58\u50a8\uff0c\u4e0d\u64c5\u81ea\u6269\u5927\u8bad\u7ec3\u6388\u6743\uff0c\u4e0d\u6539\u4e3a\u5355\u5361\u987a\u5e8f\u8bad\u7ec3\u3002\u300d Terms of the decision: W24, W16 and D24 trained at once on three independent single-L40S pods (a scoped exception: at most three single-GPU pods, only for these three candidates); each candidate its own authorization, its per-session cap equal to its cumulative cap (W24 $28.7668, W16 $25.8723, D24 $29.8490), each with a $1.00 teardown reserve, total need at most $87.4881; project cap $1,705; the frozen inits, lambdas (W24 1.4, W16 2.4, D24 5.0) and exclusions unchanged; the relay shared through one cross-pod allocator with unified admission.",
+   "decision": "maintainer brief 2026-12-31 (UTC), third review: 「不购买额外付费存储，不擅自扩大训练授权，不改为单卡顺序训练。」 Terms of the decision: W24, W16 and D24 trained at once on three independent single-L40S pods (a scoped exception: at most three single-GPU pods, only for these three candidates); each candidate its own authorization, its per-session cap equal to its cumulative cap (W24 $28.7668, W16 $25.8723, D24 $29.8490), each with a $1.00 teardown reserve, total need at most $87.4881; project cap $1,705; the frozen inits, lambdas (W24 1.4, W16 2.4, D24 5.0) and exclusions unchanged; the relay shared through one cross-pod allocator with unified admission.",
    "granted_by": "maintainer",
    "teardown_reserve_usd": 1.0,
    "gpus": {
