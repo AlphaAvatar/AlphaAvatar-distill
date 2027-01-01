@@ -103,6 +103,76 @@ def run(evidence: dict[str, Path], root: Path = C.REPO, tmp: Path | None = None)
             owned.cleanup()
 
 
+def _rows(path: Path) -> list[dict]:
+    out = []
+    for line in Path(path).read_text(errors="replace").splitlines():
+        try:
+            out.append(json.loads(line))
+        except ValueError:
+            pass
+    return out
+
+
+def questions(evidence: dict[str, Path], root: Path = C.REPO) -> dict:
+    """The readings the maintainer's round-2 questions 3-5 ask for (descriptive, beside the registered decision):
+    each arm's initialization error (its step-0 validation: CE, KD, full and robust MOS, the excluded terms) and
+    the same readings after recovery (the last validation); each excluded FFN term at every validation (question 4:
+    recovered through CE + KD alone, the term never in the loss); and accuracy's cost -- every attempt's all-in money
+    from its closeout, the formal session's elapsed minutes, step time and tokens seen -- beside the structure
+    record's compute (forward and training FLOPs per token, KV cache, parameters, weight bytes). Three arms and one
+    seed: a table, never a fitted relationship."""
+    from stages.multi_operator_initialization import launch as L
+    from stages.multi_operator_initialization import round2_structure as R2S
+    reg = registered(root)
+    struct = {a["arm"]: a for a in C.read_json(Path(root) / C.rel(R2S.structure_path()))["arms"].values()}
+    runs = Path(root) / C.rel(C.LOGS) / "runs"
+    out = {}
+    for arm in reg["arms"]:
+        unit = Path(evidence[arm]) / f"{arm}-s{reg['seed']}"
+        log = _rows(unit / "train" / "train_log.jsonl")
+        evals = {r["step"]: r for r in log if r.get("event") == "eval_result"}
+        steps = [r for r in log if r.get("event") == "train_step"]
+        if not evals or not steps:
+            raise AnalysisError(f"{arm}: no training log with validations at {unit}")
+        first, last = evals[min(evals)], evals[max(evals)]
+
+        def reading(r: dict) -> dict:
+            d = r.get("val_module_diagnostic") or {}
+            return {"step": r["step"], "val_ce": r["val_ce"], "val_kd": r["val_kd"], "mos_full": d.get("mos_full"),
+                    "mos_robust": d.get("mos_robust"),
+                    "excluded_ffn_mean": ((d.get("by_point") or {}).get("ffn") or {}).get("excluded")}
+        diag = ((first.get("val_module_diagnostic") or {}).get("diagnosed_terms") or {}).get("ffn", [])
+        terms = {str(k): {str(s): ((e.get("val_module_by_point_layer") or {}).get("ffn") or {}).get(str(k))
+                          for s, e in sorted(evals.items())} for k in diag}
+        attempts = []
+        for d in sorted(runs.glob(f"{L.R2TRAIN}_*")):
+            a = d / "governance" / "authorization.json"
+            o = d / "closeout" / "outcome.json"
+            if a.is_file() and (C.read_json(a).get("stage_conditions") or {}).get("arm") == arm and o.is_file():
+                doc = C.read_json(o)
+                attempts.append({"run_id": d.name, "status": doc.get("status"), "terminal": doc.get("terminal"),
+                                 "all_in_usd": (doc.get("money") or {}).get("all_in_usd"),
+                                 "elapsed_minutes": (doc.get("money") or {}).get("elapsed_minutes")})
+        formal = [x for x in attempts if x["status"] == "COMPLETE"]
+        secs = [r["seconds"] for r in steps if r.get("seconds")]
+        s = struct[arm]
+        out[arm] = {
+            "initialization": reading(first), "after_recovery": reading(last),
+            "excluded_ffn_terms": {"positions": diag, "by_validation_step": terms},
+            "training": {"steps": max(r["step"] for r in steps), "tokens_seen": steps[-1].get("tokens_seen"),
+                         "step_seconds_mean": round(sum(secs) / len(secs), 4) if secs else None,
+                         "formal_session": formal[-1] if formal else None},
+            "money": {"attempts": attempts, "all_in_usd": round(sum(float(x["all_in_usd"] or 0) for x in attempts), 4)},
+            "compute": {"parameters": s["final"]["num_parameters"], "allocation": s["final"]["allocation"],
+                        "geometry": s["geometry"], "forward_flops_per_token": s["flops_per_token"],
+                        "kv_cache": s["kv_cache"],
+                        "weights_bf16_bytes": s["final"]["checkpoint_bytes"]["init_bf16"]}}
+    return {"arms": out,
+            "rule": "descriptive, one seed; initialization = the step-0 validation (64 packed sequences), after "
+                    "recovery = the last validation; money = every attempt's closeout all-in; compute = the structure "
+                    "record (round2_structure)"}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("cmd", choices=("run", "check"))
@@ -115,6 +185,7 @@ def main(argv=None) -> int:
         return 0
     ev = dict(x.split("=", 1) for x in a.evidence)
     doc = run({k: Path(v) for k, v in ev.items()})
+    doc["questions"] = questions({k: Path(v) for k, v in ev.items()})
     if a.write:
         C.write_json(RESULT, doc)
         print(f"wrote {C.rel(RESULT)}")

@@ -1462,3 +1462,44 @@ def test_the_coordinator_reads_a_launch_log_holding_raw_pod_bytes(tmp_path, monk
     out = P.coordinate_round(tmp_path / "root")
     assert set(got) == {W24} and got[W24].target.host == "10.0.0.7" and got[W24].target.port == "12345"
     assert out["ended"] == []
+
+
+def test_the_question_readings_come_from_each_arm_s_log_closeouts_and_structure(tmp_path, monkeypatch):
+    from stages.multi_operator_initialization import launch as L
+    from stages.multi_operator_initialization import round2_analysis as A
+    reg = A.registered()
+    ev = {}
+    for i, arm in enumerate(reg["arms"]):
+        unit = tmp_path / arm / f"{arm}-s{reg['seed']}" / "train"
+        unit.mkdir(parents=True)
+        rows = [{"event": "train_step", "step": 10, "seconds": 6.0, "tokens_seen": 100},
+                {"event": "train_step", "step": 9701, "seconds": 7.0, "tokens_seen": 900}]
+        for step, ce, v in ((0, 9.0 + i, 50.0), (9701, 0.48, 0.3)):
+            rows.append({"event": "eval_result", "step": step, "val_ce": ce, "val_kd": ce - 0.1,
+                         "val_module_by_point_layer": {"ffn": {"3": v}},
+                         "val_module_diagnostic": {"mos_full": 1.0, "mos_robust": 0.5, "diagnosed_terms": {"ffn": [3]},
+                                                   "by_point": {"ffn": {"excluded": v}}}})
+        (unit / "train_log.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+        ev[arm] = tmp_path / arm
+    root = tmp_path / "root"
+    shutil.copytree(C.REPO / "configs", root / "configs")
+    shutil.copytree(C.REPO / C.rel(C.LOGS) / "plans", root / C.rel(C.LOGS) / "plans")
+    st = C.REPO / C.rel(__import__("stages.multi_operator_initialization.round2_structure",
+                                   fromlist=["x"]).structure_path())
+    (root / st.relative_to(C.REPO)).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(st, root / st.relative_to(C.REPO))
+    arm = reg["arms"][0]
+    for run, status, usd in (("moi_r2_train_20270101_000001", "INCOMPLETE", 0.42),
+                             ("moi_r2_train_20270101_000002", "COMPLETE", 20.0)):
+        d = root / C.rel(C.LOGS) / "runs" / run
+        (d / "governance").mkdir(parents=True)
+        (d / "closeout").mkdir()
+        (d / "governance" / "authorization.json").write_text(json.dumps({"stage_conditions": {"kind": L.R2TRAIN,
+                                                                                               "arm": arm}}))
+        (d / "closeout" / "outcome.json").write_text(json.dumps({"status": status, "money": {"all_in_usd": usd,
+                                                                                            "elapsed_minutes": 1.0}}))
+    q = A.questions(ev, root)["arms"]
+    assert q[arm]["money"]["all_in_usd"] == 20.42 and q[arm]["training"]["formal_session"]["all_in_usd"] == 20.0
+    assert q[arm]["initialization"]["val_ce"] == 9.0 and q[arm]["after_recovery"]["val_ce"] == 0.48
+    assert q[arm]["excluded_ffn_terms"]["by_validation_step"] == {"3": {"0": 50.0, "9701": 0.3}}
+    assert q[arm]["compute"]["parameters"] > 1_600_000_000 and q[arm]["training"]["step_seconds_mean"] == 6.5
