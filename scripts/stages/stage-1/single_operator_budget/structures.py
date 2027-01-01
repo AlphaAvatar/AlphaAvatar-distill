@@ -98,8 +98,9 @@ def geometry(cfg: dict) -> dict:
     return {k: cfg[k] for k in GEOMETRY_KEYS}
 
 
-def legality(g: dict, teacher: dict, build: list[str]) -> list[str]:
-    """Why ``g`` is not a structure ``build``'s operators produce from ``teacher`` (empty when it is)."""
+def legality(g: dict, teacher: dict, build: list[str], align: int = 128) -> list[str]:
+    """Why ``g`` is not a structure ``build``'s operators produce from ``teacher`` (empty when it is). ``align``: the
+    width granularity the calling study registered (128 unless its design names another)."""
     bad = []
     for k in ("num_hidden_layers", "hidden_size", "intermediate_size", "num_attention_heads"):
         if not 0 < g[k] <= teacher[k]:
@@ -116,8 +117,8 @@ def legality(g: dict, teacher: dict, build: list[str]) -> list[str]:
         if g[k] == teacher[k] and op in build:
             bad.append(f"{op} is in the build but {k} is the teacher's")
     for k in ("hidden_size", "intermediate_size"):
-        if g[k] != teacher[k] and g[k] % 128:
-            bad.append(f"{k} {g[k]} is not a multiple of 128 (this round's alignment rule)")
+        if g[k] != teacher[k] and g[k] % align:
+            bad.append(f"{k} {g[k]} is not a multiple of {align} (this round's alignment rule)")
     return bad
 
 

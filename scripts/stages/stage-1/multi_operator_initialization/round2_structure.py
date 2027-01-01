@@ -44,6 +44,7 @@ for _p in ("src", "scripts", "scripts/stages/stage-1"):
         sys.path.insert(0, str(REPO / _p))
 
 from stages.multi_operator_initialization import common as C  # noqa: E402
+from stages.multi_operator_initialization import rounds as R  # noqa: E402
 from stages.multi_operator_initialization import structure as S  # noqa: E402
 
 SCHEMA = "aadistill.stage1.multi_operator_initialization.round2_structure/v2"
@@ -70,22 +71,22 @@ FAA_SELECTION = "configs/stages/stage-1/ffn_attention_allocation/selection.json"
 SOB1_SELECTION = "configs/stages/stage-1/single_operator_budget/selection.json"
 
 
-def round2_path() -> Path:
-    return C.CONFIGS / "round2.json"
+def round2_path(rnd: R.Round = R.ROUND2) -> Path:
+    return rnd.config_path
 
 
-def structure_path() -> Path:
-    return C.PLANS / "round2" / "structure.json"
+def structure_path(rnd: R.Round = R.ROUND2) -> Path:
+    return rnd.structure_path
 
 
-def selection_path() -> Path:
-    return C.CONFIGS / "round2_selection.json"
+def selection_path(rnd: R.Round = R.ROUND2) -> Path:
+    return rnd.selection_path
 
 
 def config_path(arm: str) -> Path:
     """The candidate's model config as it trains and is evaluated: D24's recurrent config, a width candidate's stock
     config."""
-    return C.CONFIGS / "round2" / f"config_{arm}.json"
+    return R.of_arm(arm).configs_dir / f"config_{arm}.json"
 
 
 def child_config_path(arm: str, recurrent: bool) -> Path:
@@ -93,15 +94,41 @@ def child_config_path(arm: str, recurrent: bool) -> Path:
     every candidate's own file. It is never the config a candidate is loaded with (`config_path`): D24's recurrent
     config replaces it at load (as in round 1), a width candidate's loading config declares the generative class
     (`config_texts`)."""
-    return C.CONFIGS / "round2" / f"child_config_{arm}.json"
+    return R.of_arm(arm).configs_dir / f"child_config_{arm}.json"
 
 
-def round2(root: Path = C.REPO) -> dict:
-    return C.read_json(Path(root) / C.rel(round2_path()))
+def round2(root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> dict:
+    """The round's registered science (``round<n>.json``; round 2 by default)."""
+    return rnd.doc(root)
 
 
-def keys(root: Path = C.REPO) -> list[str]:
-    return list(round2(root)["order"])
+def keys(root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> list[str]:
+    return list(round2(root, rnd)["order"])
+
+
+def alignment(root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> int:
+    """The FFN width granularity the round registered (``round<n>.json :: structure_rules.ffn_alignment``; the
+    operators' 128 when absent)."""
+    return int((round2(root, rnd).get("structure_rules") or {}).get("ffn_alignment") or S.ALIGN)
+
+
+def parent(rnd: R.Round, root: Path = C.REPO) -> dict | None:
+    """A start that is an earlier round's candidate (``round<n>.json :: start.parent``): its round, arm and selection
+    record, the record checked against the sha256 the start's init record bound at its build; None for a start built
+    outside the numbered rounds (round 2's: FAA's Q24 init)."""
+    s = round2(root, rnd)["start"]
+    par = s.get("parent")
+    if not par:
+        return None
+    pr = R.get(int(par["round"]))
+    rec = C.read_json(Path(root) / s["init_record"])
+    sp = Path(root) / C.rel(selection_path(pr))
+    got = C.sha256_file(sp)
+    if got != rec.get("selection_sha256") or got != par["selection_sha256"]:
+        raise C.MOIError(f"{C.rel(sp)} is {got[:12]}: not the selection the start ({s['arm']}) was built from "
+                         f"({str(rec.get('selection_sha256'))[:12]}) nor the registered {par['selection_sha256'][:12]}")
+    return {"round": pr, "arm": par["arm"], "selection": C.read_json(sp), "selection_path": C.rel(sp),
+            "selection_sha256": got}
 
 
 # ---- counts --------------------------------------------------------------------------------------------------------
@@ -134,11 +161,13 @@ def _by_kind(mods: dict) -> dict:
 
 # ---- the start -----------------------------------------------------------------------------------------------------
 
-def start(base: dict, root: Path = C.REPO) -> dict:
-    """The registered start (``round2.json :: start``) against its sealed init record and the real model: COMPLETE,
+def start(base: dict, root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> dict:
+    """The registered start (``round<n>.json :: start``) against its sealed init record and the real model: COMPLETE,
     the same arm, weights, config and mapping, the same root teacher and geometry, and the stock count of that geometry
-    equal to the record's and the registration's parameter count."""
-    r2 = round2(root)
+    equal to the record's and the registration's parameter count. A start built by an earlier round (``start.parent``)
+    names its mapping file (``start.mapping_file``: that round's ``slicing.json``) and takes its head lists' sha256
+    from that round's selection record (`parent`)."""
+    r2 = round2(root, rnd)
     s = r2["start"]
     p = Path(root) / s["init_record"]
     rec = C.read_json(p)
@@ -149,7 +178,7 @@ def start(base: dict, root: Path = C.REPO) -> dict:
     if ck["files_sha256"].get("model.safetensors") != s["model_safetensors_sha256"] or \
             ck["files_sha256"].get("config.json") != s["config_sha256"]:
         bad.append("the record's weights or config are not the registered start's")
-    if rec["mapping"]["files_sha256"].get("mapping.json") != s["mapping_sha256"]:
+    if rec["mapping"]["files_sha256"].get(s.get("mapping_file", "mapping.json")) != s["mapping_sha256"]:
         bad.append("the record's mapping is not the registered start's")
     if (rec.get("root_teacher") or {}).get("root_teacher_sha256") != r2["teacher"]["root_teacher_sha256"]:
         bad.append("the start was built from another root teacher")
@@ -165,10 +194,13 @@ def start(base: dict, root: Path = C.REPO) -> dict:
         bad.append(f"the real model counts {n:,}, the record {ck['num_parameters']:,}, the registration "
                    f"{s['num_parameters']:,}")
     if bad:
-        raise C.MOIError(f"the round-2 start does not stand: {bad}")
+        raise C.MOIError(f"the round-{rnd.n} start does not stand: {bad}")
+    par = parent(rnd, root)
+    heads_sha = (par["selection"]["attention"]["arms"][par["arm"]]["query_heads_sha256"] if par
+                 else rec["attention"]["query_heads_sha256"])
     return {"arm": s["arm"], "init_record": s["init_record"], "init_record_sha256": C.sha256_file(p),
             "model_safetensors_sha256": s["model_safetensors_sha256"], "config_sha256": s["config_sha256"],
-            "mapping_sha256": s["mapping_sha256"], "query_heads_sha256": rec["attention"]["query_heads_sha256"],
+            "mapping_sha256": s["mapping_sha256"], "query_heads_sha256": heads_sha,
             "relay": {k: rec["relay"][k]["prefix"] for k in ("init", "mapping")},
             "num_parameters": n, "geometry": mid["geometry"], "modules": mid["modules"],
             "trainable_parameters": mid["trainable_parameters"]}
@@ -235,18 +267,19 @@ def config_texts(base: dict, q: int, f: int, blocks: int, layer_to_block: list[i
 
 
 def arm(base: dict, key: str, cand: dict, st: dict, teacher: dict, t_fl: dict, ctx: float,
-        root: Path) -> tuple[dict, str, str]:
+        root: Path, rnd: R.Round = R.ROUND2) -> tuple[dict, str, str]:
     """One candidate's record, its config text and its saved child's config text."""
     ST = S._st()
     n = int(base["num_hidden_layers"])
     q, f, blocks = int(cand["num_attention_heads"]), int(cand["intermediate_size"]), int(cand["parameter_blocks"])
     sg = st["geometry"]
-    if q % int(base["num_key_value_heads"]) or not 0 < q <= int(sg["num_attention_heads"]) or f % S.ALIGN or \
+    align = alignment(root, rnd)
+    if q % int(base["num_key_value_heads"]) or not 0 < q <= int(sg["num_attention_heads"]) or f % align or \
             not 0 < f <= int(sg["intermediate_size"]) or not 0 < blocks <= n or int(cand["logical_positions"]) != n:
         raise C.MOIError(f"{key}: ({q} heads, FFN {f}, {blocks} blocks) is not a sub-structure of the start the "
                          "operators build")
     mid = S.stock(base, {"num_attention_heads": q, "intermediate_size": f})
-    bad = ST.legality(mid["geometry"], teacher["geometry"], ["FFN", "ATTENTION"])
+    bad = ST.legality(mid["geometry"], teacher["geometry"], ["FFN", "ATTENTION"], align=align)
     if bad:
         raise C.MOIError(f"{key}: the width model is not a structure the operators build: {bad}")
     recurrent = blocks < n
@@ -261,7 +294,7 @@ def arm(base: dict, key: str, cand: dict, st: dict, teacher: dict, t_fl: dict, c
     else:
         mods, fn = mid["modules"], mid["num_parameters"]
     t = int(ST.trainable(mods))
-    name = f"moi_r2_ffn{f}_q{q}" + (f"_u{blocks}" if recurrent else "")
+    name = rnd.arm_name(q, f, blocks, n)
     fl = S.flops(mid["geometry"], mid["modules"], t_fl, ctx)
     s_kind, f_kind = _by_kind(st["modules"]), _by_kind(mods)
     deleted = {k: s_kind[k] - f_kind[k] for k in s_kind}
@@ -305,14 +338,32 @@ def arm(base: dict, key: str, cand: dict, st: dict, teacher: dict, t_fl: dict, c
         if not all(eq.values()):
             raise C.MOIError(f"{key}: U-FL's 36 -> {blocks} selection is not round 1's 28-block hybrid's: {eq}")
         doc["depth"] = {**sch, "equals_round1_hybrid": {**eq, "source": r1["source"]}}
+        for pn in range(2, rnd.n):
+            #: every earlier numbered round's depth candidate at the same block count: the same U-FL map
+            pst = C.read_json(Path(root) / C.rel(structure_path(R.get(pn))))
+            same = [a for a in pst["arms"].values() if (a.get("depth") or {}).get("n_parameter_blocks") == blocks]
+            if len(same) != 1:
+                raise C.MOIError(f"{key}: round {pn} has {len(same)} depth candidates at {blocks} blocks")
+            pe = {"kept": sch["kept"] == same[0]["depth"]["kept"],
+                  "layer_to_block": sch["layer_to_block"] == same[0]["depth"]["layer_to_block"]}
+            if not all(pe.values()):
+                raise C.MOIError(f"{key}: U-FL's 36 -> {blocks} selection is not round {pn}'s {same[0]['arm']}: {pe}")
+            doc["depth"][f"equals_round{pn}_{same[0]['key']}"] = {**pe, "arm": same[0]["arm"],
+                                                                 "source": C.rel(structure_path(R.get(pn)))}
     return doc, text, child
 
 
 # ---- derived step time and memory -----------------------------------------------------------------------------------
 
-def measured(root: Path = C.REPO) -> dict:
+def references(root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> dict:
+    """The measured sessions a round scales its step time and memory from: ``round<n>.json ::
+    estimates.measured_references`` when registered, else round 2's `MEASURED`."""
+    return (round2(root, rnd).get("estimates") or {}).get("measured_references") or MEASURED
+
+
+def measured(root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> dict:
     out = {}
-    for k, m in MEASURED.items():
+    for k, m in references(root, rnd).items():
         units = C.read_json(Path(root) / m["units"])["units"]
         (name, u), = units.items()
         tel, probes = u["telemetry"], (u.get("memory") or {}).get("probes") or []
@@ -326,12 +377,16 @@ def measured(root: Path = C.REPO) -> dict:
     return out
 
 
-def estimates(arms: dict, base: dict, teacher: dict, t_fl: dict, ctx: float, seq: int, root: Path) -> dict:
+def estimates(arms: dict, base: dict, teacher: dict, t_fl: dict, ctx: float, seq: int, root: Path,
+              rnd: R.Round = R.ROUND2) -> dict:
     """Per candidate: step seconds = each measured session's all-in step x the candidate / that session training-FLOPs
     ratio (a session without MOS also x Q24's measured MOS factor); expected from Q24 + MOS, bound = the largest of
     them x 1.15. Peak memory = 4P + 12T + the bf16 teacher + the fp32 inputs checkpointed at the 36 logical calls + the
     measured rest of a session (its peak less those terms): expected Q24 + MOS's rest, conservative the largest."""
-    meas = measured(root)
+    meas = measured(root, rnd)
+    #: the reference each candidate's EXPECTED step comes from (``estimates.expected_reference``: key -> reference;
+    #: round 2: Q24 + MOS for all); the bound is always the largest prediction x BOUND_FACTOR
+    exp_ref = (round2(root, rnd).get("estimates") or {}).get("expected_reference") or {}
     n, d = int(base["num_hidden_layers"]), int(base["hidden_size"])
     ref_fl, ref_static = {}, {}
     for k, m in meas.items():
@@ -350,10 +405,15 @@ def estimates(arms: dict, base: dict, teacher: dict, t_fl: dict, ctx: float, seq
         tf = a["flops_per_token"]["training_flops_per_token"]["with_attention"]
         pred = {k: round(m["all_in_seconds_per_step"] * tf / ref_fl[k] * (1.0 if m["mos"] else mos_factor), 4)
                 for k, m in meas.items()}
-        exp_s, bound_s = pred["q24_mos"], max(pred.values()) * BOUND_FACTOR
+        refs = exp_ref.get(key, "q24_mos")
+        refs = [refs] if isinstance(refs, str) else list(refs)
+        #: a list of references: the EXPECTED step is the largest of their predictions (a smaller model is never
+        #: assumed faster than every measured session that resembles it)
+        exp_s, bound_s = max(pred[r] for r in refs), max(pred.values()) * BOUND_FACTOR
         static = (4 * a["final"]["num_parameters"] + 12 * a["final"]["trainable_parameters"]) / GIB
-        e_alloc, c_alloc = static + fixed + rest["q24_mos"], static + fixed + max(rest.values())
+        e_alloc, c_alloc = static + fixed + max(rest[r] for r in refs), static + fixed + max(rest.values())
         out[key] = {"step": {"predicted_all_in_seconds_by_reference": pred,
+                             **({"expected_reference": exp_ref[key]} if key in exp_ref else {}),
                              "expected_all_in_seconds": exp_s, "bound_all_in_seconds": round(bound_s, 4),
                              "expected_train_hours": round(exp_s * STEPS / 3600, 2),
                              "bound_train_hours": round(bound_s * STEPS / 3600, 2),
@@ -375,12 +435,15 @@ def estimates(arms: dict, base: dict, teacher: dict, t_fl: dict, ctx: float, seq
 
 # ---- the selection -------------------------------------------------------------------------------------------------
 
-def head_lists(root: Path = C.REPO) -> dict[int, dict]:
-    """The recorded head lists on the original teacher: 24 (FAA's Q24, sha256 = the start record's) and 16 (the same
-    operator's 16-head selection, SOB1's record), each block's list ascending and unique."""
+def head_lists(root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> dict[int, dict]:
+    """The recorded head lists on the original teacher: 24 (FAA's Q24, sha256 = the start's: its init record's, or for
+    a start built by an earlier round, that round's recorded lists of the start arm) and 16 (the same operator's
+    16-head selection, SOB1's record), each block's list ascending and unique."""
     faa = C.read_json(Path(root) / FAA_SELECTION)["attention"]["arms"]["faa_ffn3200_q24"]
     sob = C.read_json(Path(root) / SOB1_SELECTION)["ffn_attention"]["attention"]
-    want = C.read_json(Path(root) / round2(root)["start"]["init_record"])["attention"]["query_heads_sha256"]
+    par = parent(rnd, root)
+    want = (par["selection"]["attention"]["arms"][par["arm"]]["query_heads_sha256"] if par else
+            C.read_json(Path(root) / round2(root, rnd)["start"]["init_record"])["attention"]["query_heads_sha256"])
     got = C.sha256_text(json.dumps(faa["query_heads"], sort_keys=True))
     if got != want:
         raise C.MOIError(f"FAA's 24-head lists hash to {got[:12]}, the start record's {want[:12]}")
@@ -424,11 +487,26 @@ def heads_doc(q: int, lists: dict, start24: dict, kv: int, teacher_heads_n: int)
 
 
 def reuse_identity(mapping: Path | None, kept3200: list[list[int]], root: Path = C.REPO,
-                   recorded: dict | None = None) -> dict:
-    """The score table against the start's recorded kept lists: topk(3,200) per block equals its mapping.json's FFN
+                   recorded: dict | None = None, rnd: R.Round = R.ROUND2) -> dict:
+    """The score table against the start's recorded kept lists: topk(start's F) per block equals its mapping.json's FFN
     neurons and FAA's 24-head lists equal its heads (in order). Without a mapping file the recorded result stands only
-    if it named the start's mapping sha256."""
-    s = round2(root)["start"]
+    if it named the start's mapping sha256. A start built by an earlier round is checked against that round's
+    committed selection record (`parent`: its teacher-coordinate FFN and head lists of the start arm), no file needed."""
+    s = round2(root, rnd)["start"]
+    par = parent(rnd, root)
+    if par is not None:
+        q24 = head_lists(root, rnd)[24]["lists"]
+        ffn_bad = [b for b in range(len(kept3200)) if kept3200[b] != kept_lists(par["selection"], par["arm"])[b]]
+        head_bad = [b for b, v in teacher_heads(par["selection"], par["arm"]).items() if q24[str(b)] != v]
+        if ffn_bad or head_bad:
+            raise C.MOIError(f"the score table does not reproduce the start's recorded lists (FFN blocks {ffn_bad}, "
+                             f"heads {head_bad})")
+        return {"parent_selection": par["selection_path"], "parent_selection_sha256": par["selection_sha256"],
+                "parent_arm": par["arm"], "intermediate_size": len(kept3200[0]), "blocks_equal": len(kept3200),
+                "ffn_equal": True, "heads_equal": True,
+                "rule": "topk(score, the start's F).indices.sort() on the pinned table equals the start arm's recorded "
+                        "teacher-coordinate FFN lists in every block, and FAA's 24-head lists equal its recorded heads: "
+                        "the start's position i is its i-th kept teacher index, ascending"}
     want = s["mapping_sha256"]
     if mapping is None:
         if not recorded or recorded.get("mapping_sha256") != want:
@@ -464,13 +542,14 @@ def _ffn_arm(kept: list[list[int]], kept_start: list[list[int]], n: int, scores)
 
 
 def selection_doc(arms: dict, root: Path, mapping: Path | None, recorded: dict | None, *,
-                  portable_from: dict | None = None) -> dict:
+                  portable_from: dict | None = None, rnd: R.Round = R.ROUND2) -> dict:
     """The selection (module docstring). ``portable_from``: the committed document, whose FFN entries are read back
     (each block against its recorded sha256) instead of the dev box's score table."""
-    r2 = round2(root)
+    r2 = round2(root, rnd)
     kv = int(r2["start"]["geometry"]["num_key_value_heads"])
+    f_start = int(r2["start"]["geometry"]["intermediate_size"])
     t_heads = int(C.read_json(Path(root) / FAA_SELECTION)["attention"]["source"]["teacher_query_heads"])
-    hl = head_lists(root)
+    hl = head_lists(root, rnd)
     start24 = hl[24]["lists"]
     att = {}
     for a in arms.values():
@@ -481,13 +560,13 @@ def selection_doc(arms: dict, root: Path, mapping: Path | None, recorded: dict |
     if portable_from is None:
         scores = S.ffn_scores(root)
         n = int(scores.shape[1])
-        k3200 = S.kept_neurons(scores, 3200)
+        k3200 = S.kept_neurons(scores, f_start)
         ffn = {a["arm"]: _ffn_arm(S.kept_neurons(scores, int(a["geometry"]["intermediate_size"])), k3200, n, scores)
                for a in arms.values()}
-        ffn_start = {"intermediate_size": 3200,
+        ffn_start = {"intermediate_size": f_start,
                      "kept_bitmask_hex": {str(b): S.bitmask_hex(k, n) for b, k in enumerate(k3200)},
                      "kept_sha256_all": C.sha256_text(json.dumps(k3200)),
-                     "reuse_identity": reuse_identity(mapping, k3200, root, recorded)}
+                     "reuse_identity": reuse_identity(mapping, k3200, root, recorded, rnd)}
         shape = list(scores.shape)
     else:
         old = portable_from["ffn"]
@@ -497,11 +576,12 @@ def selection_doc(arms: dict, root: Path, mapping: Path | None, recorded: dict |
             start_ffn_positions(portable_from, a["arm"])
         start_kept_lists(portable_from)
         ffn, ffn_start, shape = old["arms"], old["start"], old["scores"]["shape"]
-    return {"schema": SELECTION_SCHEMA, "round2_sha256": C.sha256_file(Path(root) / C.rel(round2_path())),
+    return {"schema": SELECTION_SCHEMA, f"round{rnd.n}_sha256": C.sha256_file(Path(root) / C.rel(round2_path(rnd))),
             "n_root_blocks": len(start24),
-            "rule": "every selection on the original teacher, in the teacher's coordinates and the start's: the start "
-                    "is FAA's untrained Q24 init (24 heads, FFN 3,200, 36 blocks); each candidate keeps a subset of "
-                    "its heads and neurons (or U-FL's kept blocks, copied verbatim); one slicing step, no training",
+            "rule": r2.get("selection_rule") or (
+                "every selection on the original teacher, in the teacher's coordinates and the start's: the start "
+                "is FAA's untrained Q24 init (24 heads, FFN 3,200, 36 blocks); each candidate keeps a subset of "
+                "its heads and neurons (or U-FL's kept blocks, copied verbatim); one slicing step, no training"),
             "start": {"init_record": r2["start"]["init_record"],
                       "init_record_sha256": C.sha256_file(Path(root) / r2["start"]["init_record"]),
                       "model_safetensors_sha256": r2["start"]["model_safetensors_sha256"],
@@ -587,21 +667,22 @@ def teacher_heads(doc: dict, arm: str) -> dict[int, list[int]]:
 
 # ---- the document --------------------------------------------------------------------------------------------------
 
-def build(root: Path = C.REPO, mapping: Path | None = None, *, portable: bool = False) -> tuple[dict, dict, dict]:
+def build(root: Path = C.REPO, mapping: Path | None = None, *, portable: bool = False,
+          rnd: R.Round = R.ROUND2) -> tuple[dict, dict, dict]:
     ST = S._st()
-    r2 = round2(root)
+    r2 = round2(root, rnd)
     md = S.mos_design(root)
     base = S.teacher_base(root)
     teacher = S.stock(base, {})
     if teacher["num_parameters"] != int(md["teacher"]["num_parameters"]):
         raise C.MOIError("the teacher does not instantiate to the design's pinned count")
-    st = start(base, root)
+    st = start(base, root, rnd)
     seq = int(md["evaluation"]["protocol"]["context"]["tokens"])
     ctx = (seq + 1) / 2
     t_fl = ST.flops_per_token(teacher["geometry"], teacher["modules"], ctx)
     arms, texts = {}, {}
     for key in r2["order"]:
-        a, text, child = arm(base, key, r2["candidates"][key], st, teacher, t_fl, ctx, root)
+        a, text, child = arm(base, key, r2["candidates"][key], st, teacher, t_fl, ctx, root, rnd)
         arms[key] = a
         texts[C.rel(config_path(a["arm"]))] = text
         texts[a["child_config"]["path"]] = child
@@ -613,13 +694,13 @@ def build(root: Path = C.REPO, mapping: Path | None = None, *, portable: bool = 
         fl["training_ratio_to_start"] = round(fl["training_flops_per_token"]["with_attention"] / st_tf, 5)
         fl["forward_ratio_to_start"] = round(sum(fl["forward_flops_per_token"].values()) / st_ff, 5)
         fl["forward_ratio_to_teacher"] = round(sum(fl["forward_flops_per_token"].values()) / sum(t_fl.values()), 5)
-    est = estimates(arms, base, teacher, t_fl, ctx, seq, root)
-    sp = Path(root) / C.rel(selection_path())
+    est = estimates(arms, base, teacher, t_fl, ctx, seq, root, rnd)
+    sp = Path(root) / C.rel(selection_path(rnd))
     old = C.read_json(sp) if sp.is_file() else None
     sel = selection_doc(arms, root, mapping, (((old or {}).get("ffn") or {}).get("start") or {}).get("reuse_identity"),
-                        portable_from=old if portable else None)
+                        portable_from=old if portable else None, rnd=rnd)
     finals = [a["final"]["num_parameters"] for a in arms.values()]
-    doc = {"schema": SCHEMA, "round2_sha256": C.sha256_file(Path(root) / C.rel(round2_path())),
+    doc = {"schema": SCHEMA, f"round{rnd.n}_sha256": C.sha256_file(Path(root) / C.rel(round2_path(rnd))),
            "implementation": "transformers.Qwen3ForCausalLM (teacher, start, width models) and aadistill "
                              "RecurrentDepthForCausalLM (D24's final) on the meta device from the teacher's pinned "
                              "config.json; unique parameters (the tied head once, a shared block once)",
@@ -637,9 +718,10 @@ def build(root: Path = C.REPO, mapping: Path | None = None, *, portable: bool = 
     return doc, sel, texts
 
 
-def outputs(root: Path = C.REPO, mapping: Path | None = None, *, portable: bool = False) -> dict[Path, str]:
-    doc, sel, texts = build(root, mapping, portable=portable)
-    out = {structure_path(): S.render(doc), selection_path(): S.render(sel)}
+def outputs(root: Path = C.REPO, mapping: Path | None = None, *, portable: bool = False,
+            rnd: R.Round = R.ROUND2) -> dict[Path, str]:
+    doc, sel, texts = build(root, mapping, portable=portable, rnd=rnd)
+    out = {structure_path(rnd): S.render(doc), selection_path(rnd): S.render(sel)}
     for rel, t in texts.items():
         out[C.REPO / rel] = t
     return out
@@ -652,12 +734,14 @@ def main(argv=None) -> int:
     g.add_argument("--check", action="store_true")
     ap.add_argument("--start-mapping", default=None, help="the start's mapping.json (sha256 pinned in round2.json)")
     ap.add_argument("--portable", action="store_true", help="--check without FAA's score table (the pod's contract)")
+    ap.add_argument("--round", type=int, default=2, help="the numbered round (rounds.py; default 2)")
     a = ap.parse_args(argv)
-    files = outputs(C.REPO, Path(a.start_mapping) if a.start_mapping else None, portable=a.portable)
+    rnd = R.get(a.round)
+    files = outputs(C.REPO, Path(a.start_mapping) if a.start_mapping else None, portable=a.portable, rnd=rnd)
     if a.check:
         bad = [C.rel(p) for p, t in files.items() if not p.is_file() or p.read_text() != t]
-        print("REFUSED: not the derivation: " + ", ".join(bad) if bad else "round 2's structure, selection and configs "
-              "are the derivation")
+        print("REFUSED: not the derivation: " + ", ".join(bad) if bad else f"round {rnd.n}'s structure, selection and "
+              "configs are the derivation")
         return 1 if bad else 0
     for p, t in files.items():
         p.parent.mkdir(parents=True, exist_ok=True)

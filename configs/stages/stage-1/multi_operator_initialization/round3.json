@@ -1,0 +1,321 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.round2/v2",
+ "study_id": "MOI",
+ "experiment": "multi_operator_initialization",
+ "stage": "stage-1",
+ "round": 3,
+ "status": "PREPARED at $0, READY_FOR_REVIEW: three ~1.39B candidates from round 2's UNTRAINED W24 init, accounted on the real model classes (meta device); selections read from recorded tables; nothing granted, issued, built, calibrated, trained or evaluated; no round-3 initialization, exclusion set or coefficient exists (each UNDETERMINED)",
+ "decided": {
+  "by": "the maintainer's brief of 2027-01-01 (UTC), after round 2's closeout review: MOI round 3 prepared at $0",
+  "question": "below the ~1.66B point, continuing the best width-only path: from round 2's untrained W24 init (Q24, FFN 1,920, 36 blocks), deleting a near-equal number of parameters (~285M) to ~1.39B -- does keeping attention heads still pay as the FFN shrinks further, does depth sharing start to beat a further width compression, and does the width-only / hybrid ordering reverse? No reversal point and no permanent width advantage is presumed",
+  "history_descriptive": {
+   "~2.03B": {
+    "width_first_choice": "294 / 243",
+    "hybrid": "270 / 223"
+   },
+   "~1.66B": {
+    "width_first_choice": "217 / 183",
+    "hybrid": "205 / 181"
+   },
+   "rule": "thinking / non-thinking of 570, descriptive: round 2's differences were not distinguished; never a formal hypothesis here"
+  },
+  "starting_point": "every candidate from round 2's sealed UNTRAINED W24 init (moi_r2_ffn1920_q24, 396d070b...): never its trained final 4a9df188..., never round 1's or FAA's Q24 init, never any trained checkpoint; no recovery between the start and a candidate's slicing; one full recovery per candidate",
+  "lineage": "original 4B teacher -> FAA's untrained Q24 init -> round 2's untrained W24 init -> the round-3 candidate's init -> recovery training",
+  "teacher_for_kd_and_mos": "the original sealed 4B teacher (never round 2's W24, never a ~2B model)",
+  "not_in_scope": [
+   "non-uniform per-layer width",
+   "more recovery data",
+   "a fourth candidate",
+   "a ~1B experiment",
+   "a change of the recurrence or MOS to repair shared-execution mismatch"
+  ]
+ },
+ "round_2": {
+  "status": "CLOSED -- INCONCLUSIVE (maintainer, 2027-01-01): results/moi_round2_analysis.json",
+  "baseline_2b": "Q24 + MOS seed 20260726 (mos_q24-s20260726, final e4175b18..., lambda 3.8): the current best baseline",
+  "kept_method": "the robust MOS outlier rule and lambda rule, applied per candidate (never round 2's lambdas or exclusion sets)"
+ },
+ "teacher": {
+  "model": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+  "root_teacher_sha256": "a8b9dec375a8f2c5238cac67e7542b3cbaed02d02385e08b05806a75be911192"
+ },
+ "start": {
+  "arm": "moi_r2_ffn1920_q24",
+  "role": "the common starting point: round 2's sealed UNTRAINED W24 init (built 2026-12-31 by moi_r2_prep_20261231_081716)",
+  "init_record": "logs/stages/stage-1/multi_operator_initialization/inits/moi_r2_ffn1920_q24/init_record.json",
+  "model_safetensors_sha256": "396d070b0cb86417562daad623827ab920db3182c5c35a8e746cc3da29966165",
+  "config_sha256": "fe2ed2db0f31bf0038be4cb960e055c1e9375e6ad4f1380604b98a2d940d41f7",
+  "mapping_file": "slicing.json",
+  "mapping_sha256": "99935bbef48fc54a761d213785640e11d4649394cba060ea7119331ac614a30e",
+  "num_parameters": 1674968576,
+  "geometry": {
+   "hidden_size": 2560,
+   "num_attention_heads": 24,
+   "num_key_value_heads": 8,
+   "head_dim": 128,
+   "intermediate_size": 1920,
+   "num_hidden_layers": 36,
+   "logical_positions": 36
+  },
+  "parent": {
+   "round": 2,
+   "arm": "moi_r2_ffn1920_q24",
+   "selection": "configs/stages/stage-1/multi_operator_initialization/round2_selection.json",
+   "selection_sha256": "7b9c80180d5b8f071396bf5e0c4e4f181c08f92900a8e79fd46d72f79a67fce2",
+   "rule": "the start's teacher-coordinate head and FFN lists are round 2's recorded lists of this arm, the record checked against the sha256 its init record bound at the build"
+  },
+  "location": "the relay, durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/init/99935bbef48fc54a (init/model.safetensors 3,349,982,992 B, LFS sha256 396d070b...; read live 2027-01-01 UTC); the calibration session fetches it and re-hashes it before any slicing",
+  "not": [
+   "round 2's W24 final (4a9df188...)",
+   "FAA's or round 1's Q24 init",
+   "any trained checkpoint or save point"
+  ]
+ },
+ "candidates": {
+  "w24": {
+   "label_zh": "R3-W24：纯 FFN 压缩（Q24 不变，FFN 1920 -> 896，36 个独立块）",
+   "num_attention_heads": 24,
+   "intermediate_size": 896,
+   "parameter_blocks": 36,
+   "logical_positions": 36,
+   "maintainer_figures": {
+    "deleted": 283115520,
+    "final": 1391853056
+   },
+   "operation": "FFN only: each block keeps 896 of the start's 1,920 neurons; attention, blocks unchanged"
+  },
+  "w16": {
+   "label_zh": "R3-W16：Attention＋FFN 联合宽度压缩（Q24 -> Q16，FFN 1920 -> 1568，36 个独立块）",
+   "num_attention_heads": 16,
+   "intermediate_size": 1568,
+   "parameter_blocks": 36,
+   "logical_positions": 36,
+   "maintainer_figures": {
+    "deleted": 286064640,
+    "final": 1388903936,
+    "deleted_attention": 188743680,
+    "deleted_ffn": 97320960
+   },
+   "operation": "attention + FFN: each block keeps 16 of the start's 24 query heads (2 per KV group) and 1,568 of its 1,920 neurons"
+  },
+  "d24": {
+   "label_zh": "R3-D24：增量深度压缩（Q24＋FFN1920 不变，U-FL 36 -> 28 个独立块，36 个逻辑执行位置）",
+   "num_attention_heads": 24,
+   "intermediate_size": 1920,
+   "parameter_blocks": 28,
+   "logical_positions": 36,
+   "maintainer_figures": {
+    "deleted": 285779968,
+    "final": 1389188608
+   },
+   "operation": "depth only: U-FL's uniform selection of 28 of the start's 36 blocks, each deleted logical position executed by the previous kept block (recurrent sharing); the kept blocks copied verbatim; no layer search, no merge, the start's attention and FFN untouched"
+  }
+ },
+ "order": [
+  "w24",
+  "w16",
+  "d24"
+ ],
+ "configuration_rule": {
+  "id": "moi.round3.incremental_v1",
+  "status": "DECIDED by the maintainer (2027-01-01): the three structures are fixed, never searched, tuned or adjusted toward a common count",
+  "controlled": "the final parameter budget and the incremental deletion (near-equal, spread 2,949,120 = 0.212%); NOT the head count, the block count or the compute -- those are the compression paths' structural differences",
+  "check": "round2_structure.py --round 3 counts every candidate on the real model classes and reports the real values beside the maintainer's figures; it refuses a structure the operators do not build (heads a multiple of the 8 KV heads, the FFN a multiple of structure_rules.ffn_alignment (32), a subset of the start)"
+ },
+ "structure_rules": {
+  "ffn_alignment": 32,
+  "why": "the maintainer's fixed R3-W16 keeps FFN 1,568 = 49 x 32, not a multiple of the earlier rounds' 128 (SOB1's design-legality rule; round 2's configuration_rule): round 3 registers 32 so the fixed structure stands as decided; FFN 896 = 7 x 128 and 1,920 = 15 x 128 meet both. The rule was a design granularity, not a kernel requirement: bf16 GEMMs take any width that is a multiple of 8, and vLLM's Qwen3 MLP takes any intermediate_size; the prep session's vLLM smoke check and engineering steps measure the 1,568-wide model before any training",
+  "deviation": "from the 128 alignment of SOB1, FAA and round 2: recorded for the maintainer's review"
+ },
+ "selection_rule": "every selection on the original teacher, in the teacher's coordinates and the start's: the start is round 2's untrained W24 init (24 heads, FFN 1,920, 36 blocks; itself FAA's Q24 sliced once); each candidate keeps a subset of its heads and neurons (or U-FL's kept blocks, copied verbatim); one slicing step from the start, no training",
+ "selection": {
+  "attention": "the start's 24-head lists are round 2's recorded W24 lists (= FAA's recorded Q24 selection, sha256 0e486d01...); R3-W16's 16-head lists are the same operator's 16-head selection on the original teacher (single_operator_budget/selection.json :: ffn_attention.attention.query_heads; round 2's W16 lists), nested in the 24 in every block, 2 per KV group; never re-measured",
+  "ffn": "the operator's rule (ffn.activation_importance_v0: per block topk(score, F).indices.sort()) on FAA's full score table of the original teacher (round.json :: source.ffn_scores, sha256 pinned): F = 896 (R3-W24) and 1,568 (R3-W16), each a subset of the start's 1,920 in every block; the table's topk(1,920) reproduces round 2's recorded W24 lists; never re-measured, no per-layer non-uniform allocation",
+  "coordinates": "every selection is recorded in the original teacher's coordinates AND in the start's compressed coordinates (position i of the start's block = its i-th kept teacher index, ascending); the build slices the start by the latter and is gated against a direct slice of the teacher by the former",
+  "depth": "U-FL (uniform_endpoint_kept) of 28 of 36 blocks; fill by the previous kept block (spans_from_kept_blocks -> schedule_from_spans); checked equal to round 1's 28-block hybrid and round 2's D24 (kept list and layer_to_block)",
+  "order": "every selection read on the original teacher; one slicing step from the start; no training between the start and a candidate"
+ },
+ "objective": {
+  "rule": "L_train = 0.25 L_CE + L_KD + lambda L_MOS^robust for every candidate; the calibration objective is the training objective",
+  "robust_mos": "L_MOS^robust = 1/2 (mean over S_A of L_A,l + mean over S_F of L_F,l): MOS as frozen (o_proj output before the first residual add, down_proj output before the second; per-token ||s - t||^2 / ||t||^2 on the KD rows; per logical call: student logical position p against teacher layer p) with the candidate's persistent outliers left out of S_A / S_F",
+  "outlier_rule": "round 1's registered rule unchanged (robust_calibration.json :: outlier_rule): attention and FFN apart, per logical position and module type, log1p, modified Z-score / MAD, upper side strictly above 3.5, persistent at >= 5 of 8 batches, the registered MAD-zero, too-few-samples and non-finite rules; never tuned, never another model's excluded set",
+  "lambda_rule": "lambda = round_2sf(0.25 / median_b rho_b), rho_b = ||grad L_MOS,b^robust|| / ||grad(0.25 L_CE,b + L_KD,b)||, over the unique trainable parameters, on MOS's eight registered training batches, pre-clip, by the trainer's own accumulation; no outlier: the robust term is the full term and the full records' rho is used, never re-measured; 3.8, 7.2, 0.019 and round 2's 1.4 / 2.4 / 5.0 are never reused",
+  "frozen_before_training": "each candidate's exclusion set and lambda frozen by the rule on the dev box after the calibration session and before any formal plan exists; never changed during training",
+  "diagnostics": "the excluded terms measured without a graph (module_diagnostic): full MOS, robust MOS, retained and excluded errors and per logical position losses logged; no warmup, dynamic weight, dynamic detection or extra loss",
+  "per_candidate": {
+   "w24": {
+    "excluded_terms": "UNDETERMINED (no init exists)",
+    "lambda": "UNDETERMINED (no gradient measured)"
+   },
+   "w16": {
+    "excluded_terms": "UNDETERMINED (no init exists)",
+    "lambda": "UNDETERMINED (no gradient measured)"
+   },
+   "d24": {
+    "excluded_terms": "UNDETERMINED (no init exists)",
+    "lambda": "UNDETERMINED (no gradient measured)"
+   }
+  }
+ },
+ "training": {
+  "seed": 20260726,
+  "same_as": "the robust MOS recipe's formal training (robust_recipe_design.json :: training): the frozen teacher and revision, its tokenizer, the A-MIX training pack, 9,701 optimizer steps, sha256-keyed shuffle, sequential packing with truncation, standard causal attention, the KD mask, CE and KD definitions, optimizer, learning-rate schedule and precision; only the structure, the init, the exclusion set and lambda differ (plan diffs list every leaf)",
+  "matched": "step- and data-matched, parameter budget near-equal; NOT compute-matched (training FLOPs reported per candidate)",
+  "exposure": "per candidate, exact (scripts/shared/training_exposure.py): 9,701 steps, 19,402 packed sequences (3 epochs + 1), logical capacity 158,941,184, CE = KD target positions 39,462,683 for round 2's pack and order; never the last periodic log row"
+ },
+ "evaluation": {
+  "protocol": "both modes (thinking, non-thinking) of eval-set-1 under the robust recipe's protocol and the frozen scorer (robust_recipe_design.json :: evaluation, bound by sha256)",
+  "primary": "the 570-item static fluid-reasoning core; interactive episodes and other capabilities reported as registered supplements"
+ },
+ "comparisons": {
+  "pairs": [
+   [
+    "w24",
+    "w16"
+   ],
+   [
+    "d24",
+    "w24"
+   ],
+   [
+    "d24",
+    "w16"
+   ]
+  ],
+  "questions": [
+   "R3-W24 - R3-W16: as the FFN shrinks further, does keeping attention heads still pay?",
+   "R3-D24 - R3-W24: keeping Q24, is deleting independent blocks or compressing the FFN further better?",
+   "R3-D24 - R3-W16: does depth compression reverse against a joint attention + FFN width compression?"
+  ],
+  "all_three_required": "one comparison alone never decides the direction: R3-D24 above R3-W16 but not above R3-W24 is no evidence that hybrid compression beats width-only compression; the three are read together",
+  "statistics": "SOB1's registered three-pair rule (single_operator_budget/analysis.py :: decide) at one seed: per pair TPI1's group-paired sign-flip test (B = 100,000, default_rng(20261119)) and the 95% group-bootstrap interval (10,000, default_rng(20261120)) over the 558 independence groups; Family 1 (primary) the three thinking-mode pairs, Holm with m = 3 always; Family 2 (key secondary) the three non-thinking pairs, Holm m = 3, tested only if family 1 rejects all three (serial gatekeeping); a mode formal only when all three candidates cover all 570 items; verdicts X_BETTER / Y_BETTER / NOT_DISTINGUISHED (never equivalence)",
+  "reporting": "every pair in both modes reports both accuracies, the difference and its interval, whether or not it is tested or distinguished",
+  "descriptive_references": {
+   "rule": "described beside the round's results only: no retraining, no re-evaluation, no new formal hypothesis",
+   "q24_mos_2b": {
+    "parameters": 2028862976,
+    "thinking": "294/570",
+    "non_thinking": "243/570"
+   },
+   "robust_hybrid_2b": {
+    "parameters": 2022266368,
+    "thinking": "270/570",
+    "non_thinking": "223/570"
+   },
+   "r2_w24": {
+    "parameters": 1674968576,
+    "thinking": "217/570",
+    "non_thinking": "183/570"
+   },
+   "r2_w16": {
+    "parameters": 1663172096,
+    "thinking": "195/570",
+    "non_thinking": "173/570"
+   },
+   "r2_d24": {
+    "parameters": 1664439808,
+    "thinking": "205/570",
+    "non_thinking": "181/570"
+   }
+  },
+  "scope": [
+   "one seed (exploratory, AGENTS.md 4.1)",
+   "fixed checkpoints: the intervals do not contain training randomness",
+   "eval-set-1 development-exposed",
+   "parameter budget near-equal, compute not matched",
+   "one rule generates each candidate's recipe: not the same coefficient or supervision set",
+   "a depth win is evidence of a reversal in this structure and compression range only, never a general compression threshold",
+   "whole compression-and-recovery recipes under one calibration rule: each candidate's lambda and exclusion set are its own, so not a single-variable experiment"
+  ],
+  "shared_execution": "registered descriptive readings (round2_analysis.shared_blocks): every shared block's first and second execution, attention and FFN, at initialization, every validation and after recovery; directly supervised vs excluded positions; the unshared candidates at the same logical positions"
+ },
+ "estimates": {
+  "measured_references": {
+   "r2_w24": {
+    "units": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135150/evidence/units.json",
+    "geometry": {
+     "num_attention_heads": 24,
+     "intermediate_size": 1920
+    },
+    "blocks": 36,
+    "mos": true
+   },
+   "r2_w16": {
+    "units": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135239/evidence/units.json",
+    "geometry": {
+     "num_attention_heads": 16,
+     "intermediate_size": 2560
+    },
+    "blocks": 36,
+    "mos": true
+   },
+   "r2_d24": {
+    "units": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135338/evidence/units.json",
+    "geometry": {
+     "num_attention_heads": 24,
+     "intermediate_size": 3200
+    },
+    "blocks": 28,
+    "mos": true
+   },
+   "q24_mos": {
+    "units": "logs/stages/stage-1/module_output_supervision/runs/mos_train_20261226_185111/evidence/units.json",
+    "geometry": {
+     "num_attention_heads": 24,
+     "intermediate_size": 3200
+    },
+    "blocks": 36,
+    "mos": true
+   },
+   "faa_q24": {
+    "units": "logs/stages/stage-1/ffn_attention_allocation/runs/faa_train_20261223_170329/evidence/faa_ffn3200_q24/units.json",
+    "geometry": {
+     "num_attention_heads": 24,
+     "intermediate_size": 3200
+    },
+    "blocks": 36,
+    "mos": false
+   }
+  },
+  "expected_reference": {
+   "w24": [
+    "r2_w24"
+   ],
+   "w16": [
+    "r2_w16"
+   ],
+   "d24": [
+    "r2_d24",
+    "r2_w24"
+   ]
+  },
+  "rule": "each candidate's EXPECTED step = the largest FLOPs-scaled prediction of its listed round-2 sessions: R3-W24 from R2-W24, R3-W16 from R2-W16, R3-D24 from R2-D24 (same kind) and R2-W24 (the same executed geometry and training FLOPs, measured 6.72 s/step); the BOUND the largest prediction over every reference x 1.15, which is above each candidate's same-kind round-2 measurement: a smaller model is never priced as proportionally faster"
+ },
+ "gpu": {
+  "type": "NVIDIA L40S",
+  "price_bound_usd_per_hour": 1.11,
+  "count": {
+   "prep": 1,
+   "train": 1
+  },
+  "container_disk_gb": {
+   "prep": 100,
+   "train_one_arm": 150,
+   "rule": "prep: r2_prep_driver.resource_plan's disk quota need (setup's measured bound + the fetched start and pack, the three saved inits and one verify copy, the reused margin) within it; training: the single-arm sessions' registered 150 GB"
+  },
+  "datacenter": "none: no network volume, any secure L40S datacenter",
+  "a100": "never from an estimate: only after a measured L40S out-of-memory that survives the registered memory steps, as a separate proposal (AGENTS.md P8.2)"
+ },
+ "hardware": {
+  "gpu": "NVIDIA L40S; an A100 only after a measured L40S out-of-memory that survives the registered memory steps (AGENTS.md P8.2)",
+  "processes": "one single-GPU process per candidate, never DDP"
+ },
+ "storage": {
+  "relay_prefix_root": "durable/stage1_multi_operator_initialization_r3",
+  "local_store": "~/aad-artifacts/stage1_multi_operator_initialization_r3",
+  "rule": "no network volume, no storage purchase; the dev box first when it holds the bytes, else a completed final stays on the relay inside the allocator's capacity; SOB1's two-copy save-point rotation; the inits and finals kept; round 2's inits and finals not retired"
+ },
+ "authorizes": "nothing"
+}
