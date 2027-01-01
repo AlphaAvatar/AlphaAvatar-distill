@@ -1,0 +1,141 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "MOI",
+ "round": 3,
+ "status": "proposed",
+ "recorded_utc": "2027-01-01T12:30:45Z",
+ "decision": "PENDING",
+ "granted_by": "nobody",
+ "teardown_reserve_usd": 1.0,
+ "authorizes": "nothing: a proposal; the maintainer's grant decides",
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "project_cumulative_cap_usd": 1705.0,
+ "hardware": "NVIDIA L40S, secure cloud, at most the round's price bound per hour, any datacenter with stock, no network volume; an A100 only after a measured L40S out-of-memory (AGENTS.md P8.2)",
+ "quote": {
+  "path": "logs/stages/stage-1/multi_operator_initialization/results/moi_round3_quote.json"
+ },
+ "kind": "moi_r3_train",
+ "scope": "the three candidates' formal trainings, one single-GPU session each (--arm), 9,701 steps of 0.25 CE + KD + its frozen lambda x its robust MOS from its adopted init, its final durable and evaluated in both modes; issued per candidate only after its formal plan exists (adopted init, frozen exclusion and coefficient)",
+ "ceiling_usd": 81.0495,
+ "per_session_hard_cap_usd": 29.022,
+ "ceiling_rule": "the kind's ceiling is the sum of the three sessions' caps; each candidate's attempts inside its own per-arm cap",
+ "kinds": {
+  "moi_r3_train": {
+   "per_arm": {
+    "moi_r3_ffn896_q24": {
+     "driver_minutes": 1315.9,
+     "unit_deadline_hours": 19.22,
+     "expected_usd": 20.89,
+     "per_session_hard_cap_usd": 27.0376,
+     "max_price_per_pod_hour": 1.11,
+     "attempt_rule": {
+      "schema": "aadistill.dmr1.attempt_rule/v1",
+      "bound_factor": 1.5,
+      "init_fetch_minutes": 30.0,
+      "evaluation_minutes_measured": {
+       "H-T": 71.78,
+       "H-N": 7.68
+      },
+      "final_copy_minutes_measured": 1.22,
+      "closeout_minutes": 10.0,
+      "training": {
+       "total_steps": 9701,
+       "step_seconds_expected": 6.2025,
+       "monitor_steps": [],
+       "monitor_node_seconds": 0.0
+      },
+      "measured_in": {
+       "reference_sessions": {
+        "r2_w24": "moi_r2_train_20261231_135150",
+        "r2_w16": "moi_r2_train_20261231_135239",
+        "r2_d24": "moi_r2_train_20261231_135338"
+       },
+       "same_kind_session": "moi_r2_train_20261231_135150",
+       "scaled_to": "moi_r3_ffn896_q24"
+      },
+      "basis": "measured: round 2's three single-arm L40S sessions (the setup, both evaluations and the session end the largest; setup-to-train-start and the copies the same kind's); the training the structure's derived step (the largest reference prediction); assumed: 30 min for the init's fetch, 10 min closeout",
+      "price_usd_per_hour": 1.11,
+      "setup_to_train_start_minutes_measured": 0.67
+     }
+    },
+    "moi_r3_ffn1568_q16": {
+     "driver_minutes": 1212.4,
+     "unit_deadline_hours": 17.5,
+     "expected_usd": 18.56,
+     "per_session_hard_cap_usd": 24.9899,
+     "max_price_per_pod_hour": 1.11,
+     "attempt_rule": {
+      "schema": "aadistill.dmr1.attempt_rule/v1",
+      "bound_factor": 1.5,
+      "init_fetch_minutes": 30.0,
+      "evaluation_minutes_measured": {
+       "H-T": 71.78,
+       "H-N": 7.68
+      },
+      "final_copy_minutes_measured": 1.02,
+      "closeout_minutes": 10.0,
+      "training": {
+       "total_steps": 9701,
+       "step_seconds_expected": 5.6479,
+       "monitor_steps": [],
+       "monitor_node_seconds": 0.0
+      },
+      "measured_in": {
+       "reference_sessions": {
+        "r2_w24": "moi_r2_train_20261231_135150",
+        "r2_w16": "moi_r2_train_20261231_135239",
+        "r2_d24": "moi_r2_train_20261231_135338"
+       },
+       "same_kind_session": "moi_r2_train_20261231_135239",
+       "scaled_to": "moi_r3_ffn1568_q16"
+      },
+      "basis": "measured: round 2's three single-arm L40S sessions (the setup, both evaluations and the session end the largest; setup-to-train-start and the copies the same kind's); the training the structure's derived step (the largest reference prediction); assumed: 30 min for the init's fetch, 10 min closeout",
+      "price_usd_per_hour": 1.11,
+      "setup_to_train_start_minutes_measured": 0.72
+     }
+    },
+    "moi_r3_ffn1920_q24_u28": {
+     "driver_minutes": 1416.2,
+     "unit_deadline_hours": 20.82,
+     "expected_usd": 22.51,
+     "per_session_hard_cap_usd": 29.022,
+     "max_price_per_pod_hour": 1.11,
+     "attempt_rule": {
+      "schema": "aadistill.dmr1.attempt_rule/v1",
+      "bound_factor": 1.5,
+      "init_fetch_minutes": 30.0,
+      "evaluation_minutes_measured": {
+       "H-T": 71.78,
+       "H-N": 7.68
+      },
+      "final_copy_minutes_measured": 0.79,
+      "closeout_minutes": 10.0,
+      "training": {
+       "total_steps": 9701,
+       "step_seconds_expected": 6.7173,
+       "monitor_steps": [],
+       "monitor_node_seconds": 0.0
+      },
+      "measured_in": {
+       "reference_sessions": {
+        "r2_w24": "moi_r2_train_20261231_135150",
+        "r2_w16": "moi_r2_train_20261231_135239",
+        "r2_d24": "moi_r2_train_20261231_135338"
+       },
+       "same_kind_session": "moi_r2_train_20261231_135338",
+       "scaled_to": "moi_r3_ffn1920_q24_u28"
+      },
+      "basis": "measured: round 2's three single-arm L40S sessions (the setup, both evaluations and the session end the largest; setup-to-train-start and the copies the same kind's); the training the structure's derived step (the largest reference prediction); assumed: 30 min for the init's fetch, 10 min closeout",
+      "price_usd_per_hour": 1.11,
+      "setup_to_train_start_minutes_measured": 4.28
+     }
+    }
+   }
+  }
+ },
+ "need_usd": 84.0495,
+ "schedule": "parallel_three_pods"
+}

@@ -6578,7 +6578,7 @@
   "teacher_intermediate_size": 9728
  },
  "n_root_blocks": 36,
- "round3_sha256": "f840efced15c93ec2fe085d84a97c79ebe0777a093a27271da6237668d00d42d",
+ "round3_sha256": "45888c5bf4be7dd45c9f9c3f8b7d7520fb0e80b39cab92f678999070a44c27c3",
  "rule": "every selection on the original teacher, in the teacher's coordinates and the start's: the start is round 2's untrained W24 init (24 heads, FFN 1,920, 36 blocks; itself FAA's Q24 sliced once); each candidate keeps a subset of its heads and neurons (or U-FL's kept blocks, copied verbatim); one slicing step from the start, no training",
  "schema": "aadistill.stage1.multi_operator_initialization.round2_selection/v2",
  "start": {

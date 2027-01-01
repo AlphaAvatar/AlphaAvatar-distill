@@ -38,7 +38,7 @@
  },
  "round": {
   "path": "configs/stages/stage-1/multi_operator_initialization/round3.json",
-  "sha256": "f840efced15c93ec2fe085d84a97c79ebe0777a093a27271da6237668d00d42d"
+  "sha256": "45888c5bf4be7dd45c9f9c3f8b7d7520fb0e80b39cab92f678999070a44c27c3"
  },
  "derived_from": {
   "path": "configs/stages/stage-1/multi_operator_initialization/robust_recipe_design.json",
@@ -392,11 +392,11 @@
  },
  "structure": {
   "path": "logs/stages/stage-1/multi_operator_initialization/plans/round3/structure.json",
-  "sha256": "61c78bc63a57912bbf8299ebe0f4098eaacca9800c369d9c15494e4afa31f791"
+  "sha256": "90e5ce1fce2257d13979aaee8be7461b22f126669d2a3f82cb17f2530767bf56"
  },
  "selection": {
   "path": "configs/stages/stage-1/multi_operator_initialization/round3_selection.json",
-  "sha256": "34fab74d6373d0c3f2baa1c3f5f958ff497acc96948df894ff19b4fed51f40b4"
+  "sha256": "089fc4245e12b8243813bc5908b2a2fed9e2e6178faaef82eb5a631145a1bebd"
  },
  "engine_validation": {
   "where": "the candidate's own training session, on the pod, after setup and before training: a result that does not stand trains nothing",

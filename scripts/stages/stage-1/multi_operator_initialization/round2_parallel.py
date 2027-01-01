@@ -57,15 +57,35 @@ MOI_KEPT = ("durable/stage1_multi_operator_initialization_rmos/", "durable/stage
             "durable/stage1_ffn_attention_allocation/faa_ffn3200_q24/")
 
 
-def classify(path: str) -> str:
-    if path.startswith(TRAINING_INPUTS):
+def _r(rnd=None):
+    from stages.multi_operator_initialization import rounds as RR
+    return rnd if rnd is not None else RR.ROUND2
+
+
+def out_path(rnd=None) -> Path:
+    return C.RESULTS / f"moi_round{_r(rnd).n}_parallel_storage.json"
+
+
+def classes(rnd=None, root: Path = C.REPO) -> tuple[tuple, tuple]:
+    """(training inputs, this experiment's kept objects) as relay prefixes: round 2's constants, a later round's
+    ``round<n>.json :: storage.relay_classes``."""
+    from stages.multi_operator_initialization import round2_structure as R2S
+    rc = (R2S.round2(root, _r(rnd)).get("storage") or {}).get("relay_classes")
+    if not rc:
+        return TRAINING_INPUTS, MOI_KEPT
+    return tuple(rc["training_input"]), tuple(rc["moi_kept"])
+
+
+def classify(path: str, rnd=None, root: Path = C.REPO) -> str:
+    inputs, kept = classes(rnd, root)
+    if path.startswith(inputs):
         return "training_input"
-    if path.startswith(MOI_KEPT):
+    if path.startswith(kept):
         return "moi_kept"
     return "other"
 
 
-def relay_holdings(tree: dict) -> dict:
+def relay_holdings(tree: dict, rnd=None, root: Path = C.REPO) -> dict:
     """Bytes per class and per top prefix, every LFS object counted once: ``training_input`` if any path a pod reads
     names it, ``moi_kept`` only if EVERY path naming it is one (relocating the others' paths would free nothing),
     else ``other``."""
@@ -74,7 +94,7 @@ def relay_holdings(tree: dict) -> dict:
         paths_of.setdefault(v["oid"] or f"git:{p}", []).append(p)
     cls, top = {}, {}
     for key, ps in sorted(paths_of.items()):
-        kinds = {classify(p) for p in ps}
+        kinds = {classify(p, rnd, root) for p in ps}
         c = "training_input" if "training_input" in kinds else "moi_kept" if kinds == {"moi_kept"} else "other"
         p = sorted(ps)[0]
         v = tree[p]
@@ -87,16 +107,16 @@ def relay_holdings(tree: dict) -> dict:
                                                          for c, d in top.items()}}
 
 
-def needs(root: Path = C.REPO) -> dict:
+def needs(root: Path = C.REPO, rnd=None) -> dict:
     """Per candidate its save point and final at their admission sizes, its session's own relay need, and the
     design's margin and closeout-archive bound."""
     from stages.multi_operator_initialization import round2 as R2
     from stages.multi_operator_initialization import round2_quote as Q
     out = {}
-    for arm in R2.arm_names(root):
+    for arm in R2.arm_names(root, _r(rnd)):
         d = C.read_json(Path(root) / C.rel(R2.design_path(arm)))
         allow = int(d["storage"]["object_allowance"]["bytes"])
-        b = R2.arms(root)[arm]["final"]["checkpoint_bytes"]
+        b = R2.arm_entry(arm, root)["final"]["checkpoint_bytes"]
         out[arm] = {"save_point": int(b["save_point"]) + allow, "final": int(b["final_fp32"]) + allow,
                     "session_need": int(Q.arm_relay_need(arm, root)["need_bytes"]),
                     "margin": int(float(d["storage"]["relay_margin_gib"]) * GIB),
@@ -135,10 +155,10 @@ MARGIN_BYTES = GIB
 RETRY_BUNDLES_BYTES = 3 * 100 * 10 ** 6
 
 
-def allocator_terms(root: Path = C.REPO) -> dict:
+def allocator_terms(root: Path = C.REPO, rnd=None) -> dict:
     """The allocator's members and slot from the candidates' sizes (`needs`): each base one save point at its
     admission size, the slot the largest; the static reserve the archives and retry bundles."""
-    n = needs(root)
+    n = needs(root, rnd)
     bases = {a: v["save_point"] for a, v in n.items()}
     return {"bases": bases, "slot_bytes": max(bases.values()),
             "static_reserved_bytes": sum(v["archive"] for v in n.values()) + RETRY_BUNDLES_BYTES,
@@ -147,58 +167,86 @@ def allocator_terms(root: Path = C.REPO) -> dict:
             + RETRY_BUNDLES_BYTES + MARGIN_BYTES}
 
 
-def allocator_create(root: Path = C.REPO, *, relay_live: dict | None = None) -> dict:
+def allocator_create(root: Path = C.REPO, *, relay_live: dict | None = None, rnd=None) -> dict:
     """The round's allocator (`depth_merge.concurrent_sessions.create_allocator` on the round's concurrent kind, its
     terms `allocator_terms`)."""
     from shared import study_engineering as SE
     from stages.depth_merge import concurrent_sessions as CC
     from stages.depth_merge import storage as STO
     from stages.multi_operator_initialization import launch as L
+    rnd = _r(rnd)
     pos = SE.live_position(Path(root))
-    t = allocator_terms(root)
-    doc = CC.create_allocator(L.VARIANT.concurrent[L.R2TRAIN], bases=t["bases"], slot_bytes=t["slot_bytes"],
+    t = allocator_terms(root, rnd)
+    doc = CC.create_allocator(L.VARIANT.concurrent[rnd.kinds["train"]], bases=t["bases"], slot_bytes=t["slot_bytes"],
                               static_reserved_bytes=t["static_reserved_bytes"], margin_bytes=t["margin_bytes"],
                               relay_live=relay_live or STO.live(), account_pods=pos.get("account_pods"),
                               basis={"need_bytes": t["need_bytes"]})
-    allocator_record(root)
+    allocator_record(root, rnd)
     return doc
 
 
-def allocator_record(root: Path = C.REPO) -> Path:
+def allocator_record(root: Path = C.REPO, rnd=None) -> Path:
     """The allocator's state and its decision log copied into the experiment's storage records (the live file is on
     the dev box beside the round's store): at its creation, and again at the round's end."""
     from shared.pod import relay_allocator as RA
     from stages.multi_operator_initialization import launch as L
-    path = L.r2_allocator_path()
+    rnd = _r(rnd)
+    path = L.r2_allocator_path(rnd) if rnd.n != 2 else L.r2_allocator_path()
     lg = Path(str(path) + ".log.jsonl")
     rows = [json.loads(x) for x in lg.read_text().splitlines() if x.strip()] if lg.is_file() else []
-    dest = Path(root) / C.rel(C.LOGS) / "storage" / "relay_allocator_round2.json"
+    dest = Path(root) / C.rel(C.LOGS) / "storage" / f"relay_allocator_round{rnd.n}.json"
     C.write_json(dest, {"schema": "aadistill.stage1.multi_operator_initialization.relay_allocator_record/v1",
                         "recorded_utc": C.utc(), "live_path": str(path), "state": RA.load(path),
                         "log_rows": len(rows), "log": rows,
-                        "reading": "the cross-pod relay allocator of MOI round 2's three concurrent trainings "
-                                   "(shared.pod.relay_allocator; maintainer brief 2026-12-31, third)"})
+                        "reading": f"the cross-pod relay allocator of MOI round {rnd.n}'s three concurrent trainings "
+                                   "(shared.pod.relay_allocator)"})
     return dest
 
 
-def coordinate_round(root: Path = C.REPO) -> dict:
+def coordinate_round(root: Path = C.REPO, rnd=None) -> dict:
     """One allocator round of the round's concurrent kind (`depth_merge.concurrent_sessions.coordinate_round`)."""
     from stages.depth_merge import concurrent_sessions as CC
     from stages.multi_operator_initialization import launch as L
-    return CC.coordinate_round(L.VARIANT, L.Authorization, L.R2TRAIN, Path(root))
+    return CC.coordinate_round(L.VARIANT, L.Authorization, _r(rnd).kinds["train"], Path(root))
 
 
-def coordinate(root: Path = C.REPO, *, every_s: float = 60.0, rounds: int | None = None) -> None:
+def coordinate(root: Path = C.REPO, *, every_s: float = 60.0, rounds: int | None = None, rnd=None) -> None:
     """The round's coordinator (`depth_merge.concurrent_sessions.coordinate`); its record copied into the
     experiment's storage records once the last session has left."""
     from stages.depth_merge import concurrent_sessions as CC
     from stages.multi_operator_initialization import launch as L
-    CC.coordinate(L.VARIANT, L.Authorization, L.R2TRAIN, Path(root), every_s=every_s, rounds=rounds,
-                  on_stop=lambda: allocator_record(root))
+    CC.coordinate(L.VARIANT, L.Authorization, _r(rnd).kinds["train"], Path(root), every_s=every_s, rounds=rounds,
+                  on_stop=lambda: allocator_record(root, rnd))
+
+
+def finals_placement(n: dict, can_take: int, headroom: int, root: Path = C.REPO, rnd=None) -> dict:
+    """Where the round's finished finals go after every pod has ended: the dev box first while it can take them (its
+    live free space less the relocation tool's reserve and the sessions' evidence bounds, each relocation also
+    holding one final-sized partial copy until its rename), smallest first; every other final stays on the relay,
+    which must still hold the round's inits and those finals inside its live headroom (the allocator's capacity was
+    measured against the same headroom; a final is smaller than the save point it replaces)."""
+    from stages.multi_operator_initialization import round2 as R2
+    fin = {a: int(R2.arm_entry(a, root)["final"]["checkpoint_bytes"]["final_fp32"]) for a in n}
+    inits = sum(int(R2.arm_entry(a, root)["final"]["checkpoint_bytes"]["init_bf16"]) for a in n)
+    temp = max(fin.values())
+    dev, used = [], 0
+    for a, b in sorted(fin.items(), key=lambda kv: kv[1]):
+        if used + b + temp <= can_take:
+            dev.append(a)
+            used += b
+    relay = [a for a in fin if a not in dev]
+    on_relay = inits + sum(fin[a] for a in relay)
+    return {"dev_box": dev, "relay": relay, "dev_box_bytes": used, "relay_round_bytes_after": on_relay,
+            "relay_headroom_after_gib": round((headroom - on_relay) / GIB, 2),
+            "fits": on_relay <= headroom,
+            "finals_gib": {a: round(b / GIB, 3) for a, b in fin.items()},
+            "rule": "after every pod ended: the dev box takes what its live free space allows (less the reserve, the "
+                    "evidence bounds and one final-sized partial copy); the rest stays on the relay with the inits; "
+                    "nothing of round 2 is retired or moved for it (maintainer 2027-01-01)"}
 
 
 def audit(live: bool = True, root: Path = C.REPO, *, tree: dict | None = None, relay_live: dict | None = None,
-          dev: dict | None = None, transport: dict | None = None) -> dict:
+          dev: dict | None = None, transport: dict | None = None, rnd=None) -> dict:
     from stages.multi_operator_initialization import round2_relocate as RL
     if live:
         from stages.depth_merge import storage as STO
@@ -210,8 +258,8 @@ def audit(live: bool = True, root: Path = C.REPO, *, tree: dict | None = None, r
             from huggingface_hub import HfApi
             files = list(HfApi().list_lfs_files(TRANSPORT, repo_type="model"))
             transport = {"repo": TRANSPORT, "lfs_bytes": int(sum(f.size for f in files)), "objects": len(files)}
-    hold = relay_holdings(tree or {})
-    n = needs(root)
+    hold = relay_holdings(tree or {}, rnd, root)
+    n = needs(root, rnd)
     w = ways(n)
     head = int(relay_live["headroom_bytes"])
     reserve = int(RL.tool().reserve_bytes())
@@ -228,7 +276,9 @@ def audit(live: bool = True, root: Path = C.REPO, *, tree: dict | None = None, r
                       **{f"gap_gib_{c}": round(max(0, v["peak_bytes"] - cap) / GIB, 2) for c, cap in caps.items()},
                       "fits_now": v["peak_bytes"] <= head,
                       "fits_after_relocating_moi_kept": v["peak_bytes"] <= head + moved}
+    place = finals_placement(n, can_take, head, root, rnd)
     return {"schema": SCHEMA, "computed_utc": C.utc(), "authorizes": "nothing",
+            **({} if _r(rnd).n == 2 else {"round": _r(rnd).n, "finals_placement": place}),
             "relay_live": {k: relay_live.get(k) for k in ("relay", "headroom_gib", "used_gib", "utc")},
             "relay_holdings_gib": {c: round(b / GIB, 3) for c, b in hold["bytes_by_class"].items()},
             "relay_prefixes_gib": {c: {k: round(b / GIB, 3) for k, b in d.items()}
@@ -252,22 +302,25 @@ def main(argv=None) -> int:
     ap.add_argument("cmd", nargs="?", default="audit", choices=("audit", "allocator-create", "allocator-record",
                                                                "coordinate", "coordinate-once"))
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--round", type=int, default=2)
     a = ap.parse_args(argv)
+    from stages.multi_operator_initialization import rounds as RR
+    rnd = RR.get(a.round)
     if a.cmd == "allocator-create":
-        print(json.dumps({k: v for k, v in allocator_create().items() if k != "members"}, indent=1, default=str))
+        print(json.dumps({k: v for k, v in allocator_create(rnd=rnd).items() if k != "members"}, indent=1, default=str))
         return 0
     if a.cmd == "allocator-record":
-        print(allocator_record())
+        print(allocator_record(rnd=rnd))
         return 0
     if a.cmd == "coordinate-once":
-        print(json.dumps(coordinate_round(), indent=1, default=str))
+        print(json.dumps(coordinate_round(rnd=rnd), indent=1, default=str))
         return 0
     if a.cmd == "coordinate":
-        coordinate()
+        coordinate(rnd=rnd)
         return 0
-    doc = audit(live=True)
+    doc = audit(live=True, rnd=rnd)
     if a.write:
-        C.write_json(OUT, doc)
+        C.write_json(out_path(rnd), doc)
     print(json.dumps({k: doc[k] for k in ("relay_live", "relay_holdings_gib", "quota_shared_with", "dev_box_live",
                                           "dev_box", "capacity_gib", "relocatable_moi_kept_gib", "ways")}, indent=1))
     return 0

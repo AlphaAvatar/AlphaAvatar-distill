@@ -315,7 +315,20 @@
  "storage": {
   "relay_prefix_root": "durable/stage1_multi_operator_initialization_r3",
   "local_store": "~/aad-artifacts/stage1_multi_operator_initialization_r3",
-  "rule": "no network volume, no storage purchase; the dev box first when it holds the bytes, else a completed final stays on the relay inside the allocator's capacity; SOB1's two-copy save-point rotation; the inits and finals kept; round 2's inits and finals not retired"
+  "rule": "no network volume, no storage purchase; the dev box first when it holds the bytes, else a completed final stays on the relay inside the allocator's capacity; SOB1's two-copy save-point rotation; the inits and finals kept; round 2's inits and finals not retired",
+  "relay_classes": {
+   "training_input": [
+    "durable/stage1_multi_operator_initialization_r3/",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/init/",
+    "transfer/wheelhouse_",
+    "transfer/stage3_sr/",
+    "transfer/aad_autoinit_"
+   ],
+   "moi_kept": [
+    "durable/stage1_multi_operator_initialization_r2/"
+   ],
+   "rule": "training_input: what a round-3 pod reads (the start -- round 2's W24 init, read by the prep session -- the round's own inits, the setup wheelhouses, the A-MIX pack, the session bundles); moi_kept: round 2's other inits, KEPT by the maintainer (2027-01-01: not retired); relocation would be the existing place-only procedure, never a deletion, and is not needed (round3_parallel_storage: the allocated way fits)"
+  }
  },
  "authorizes": "nothing",
  "design_texts": {
@@ -327,5 +340,36 @@
   "independence": "its own unit run name, relay prefix root, finals record, evidence and closeouts; no checkpoint of an earlier round is a resume source",
   "registered_before": "any round-3 initialization is built, calibrated, trained or evaluated (2027-01-01 UTC)",
   "decision": "the maintainer's brief of 2027-01-01 (UTC): MOI round 3 = three ~1.39B candidates (R3-W24, R3-W16, R3-D24) from round 2's untrained W24 init, one seed 20260726, prepared at $0 and stopped at READY_FOR_REVIEW"
+ },
+ "quote_sources": {
+  "prep_run": "moi_r2_prep_20261231_081716",
+  "prep_failed_attempts": [
+   "moi_r2_prep_20261231_074559"
+  ],
+  "train_runs": {
+   "r2_w24": [
+    "moi_r2_train_20261231_135150",
+    "moi_r2_ffn1920_q24-s20260726"
+   ],
+   "r2_w16": [
+    "moi_r2_train_20261231_135239",
+    "moi_r2_ffn2560_q16-s20260726"
+   ],
+   "r2_d24": [
+    "moi_r2_train_20261231_135338",
+    "moi_r2_ffn3200_q24_u28-s20260726"
+   ]
+  },
+  "same_kind": {
+   "w24": "r2_w24",
+   "w16": "r2_w16",
+   "d24": "r2_d24"
+  },
+  "train_failed_attempts": [
+   "moi_r2_train_20261231_130559",
+   "moi_r2_train_20261231_130651",
+   "moi_r2_train_20261231_130753"
+  ],
+  "rule": "MEASURED references for round 3's quote: round 2's COMPLETE prep session (fresh: no reuse) and its three formal single-arm sessions run in parallel under the relay allocator; their failed attempts priced beside as the measured cost of a deterministic early failure"
  }
 }

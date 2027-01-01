@@ -69,6 +69,8 @@ ROBUST_DESIGN = C.rel(C.ROBUST_RECIPE)
 ARMS = C.pair_arms()
 HYBRID = C.hybrid_arm()
 R2PREP, R2TRAIN = "moi_r2_prep", "moi_r2_train"
+#: round 3 (maintainer brief 2027-01-01): the same chain on round 3's records (`rounds.ROUND3`)
+R3PREP, R3TRAIN = "moi_r3_prep", "moi_r3_train"
 GIB = 2 ** 30
 DEV_BOX_RESERVE_BYTES = 2 * GIB
 SCRIPTS = tuple(f"scripts/stages/stage-1/multi_operator_initialization/{n}" for n in (
@@ -77,7 +79,9 @@ SCRIPTS = tuple(f"scripts/stages/stage-1/multi_operator_initialization/{n}" for 
     "recal_driver.py", "recal_analysis.py", "takeover.py", "robust_recipe.py", "compat_tree.py",
     #: round 2 (2026-12-30)
     "round2.py", "round2_structure.py", "round2_calibration.py", "r2_prep_driver.py", "round2_analysis.py",
-    "round2_quote.py", "round2_bytes.py", "round2_relocate.py", "round2_parallel.py", "round2_retire.py")) + tuple(
+    "round2_quote.py", "round2_bytes.py", "round2_relocate.py", "round2_parallel.py", "round2_retire.py",
+    #: round 3 (2027-01-01): the same chain by round
+    "rounds.py")) + tuple(
     f"scripts/stages/stage-1/module_output_supervision/{n}" for n in (
         "__init__.py", "common.py", "design.py", "plans.py", "driver.py", "diagnostic.py", "numerics_resources.py",
         "analysis.py", "launch.py")) + (
@@ -437,89 +441,104 @@ def _r2():
     return R2
 
 
-def r2_arms(root: Path = REPO) -> tuple[str, ...]:
-    return tuple(_r2().arm_names(root))
+def _rounds():
+    from stages.multi_operator_initialization import rounds as RR
+    return RR
 
 
-def r2_files(root: Path = REPO) -> tuple[str, ...]:
+def _rnd(rnd=None):
+    """The numbered round a helper serves (round 2 unless given)."""
+    return rnd if rnd is not None else _rounds().ROUND2
+
+
+def r2_arms(root: Path = REPO, rnd=None) -> tuple[str, ...]:
+    return tuple(_r2().arm_names(root, _rnd(rnd)))
+
+
+def r2_files(root: Path = REPO, rnd=None) -> tuple[str, ...]:
     """The round-2 records each round-2 artifact binds by sha256 (``kind_files``: round 1's kinds keep their identity):
     the registration, selection, structure, execution file, the robust recipe and rule, and every candidate's design,
     configs and expected plan."""
     from stages.multi_operator_initialization import robust_calibration as RCAL
     from stages.multi_operator_initialization import round2_structure as R2S
     R2 = _r2()
-    out = [C.rel(R2S.round2_path()), C.rel(R2S.selection_path()), C.rel(R2S.structure_path()),
-           C.rel(C.CONFIGS / "round2" / "execution.json"), C.rel(C.ROBUST_RECIPE), C.rel(RCAL.DESIGN)]
-    for arm in R2.arm_names(root):
-        a = R2.arms(root)[arm]
+    rnd = _rnd(rnd)
+    out = [C.rel(R2S.round2_path(rnd)), C.rel(R2S.selection_path(rnd)), C.rel(R2S.structure_path(rnd)),
+           C.rel(rnd.configs_dir / "execution.json"), C.rel(C.ROBUST_RECIPE), C.rel(RCAL.DESIGN)]
+    for arm in R2.arm_names(root, rnd):
+        a = R2.arm_entry(arm, root)
         out += [C.rel(R2.design_path(arm)), a["config"]["path"], a["child_config"]["path"],
                 C.rel(R2.expected_plan_path(arm))]
     return tuple(dict.fromkeys(out))
 
 
-def r2_round(root: Path = REPO) -> dict:
+def r2_round(root: Path = REPO, rnd=None) -> dict:
     from stages.multi_operator_initialization import round2_structure as R2S
-    return R2S.round2(root)
+    return R2S.round2(root, _rnd(rnd))
 
 
-def r2_prep_conditions(root: Path) -> dict:
+def r2_prep_conditions(root: Path, rnd=None) -> dict:
     """What the prep artifact binds beyond its kind files: MOS's design (the registered batches), the start's init
     record and the $0 real-bytes slicing check."""
     from stages.multi_operator_initialization import round2_bytes as RB
-    s = r2_round(root)["start"]
+    rnd = _rnd(rnd)
+    s = r2_round(root, rnd)["start"]
     return {"mos_design_sha256": SE.sha256_file(C.source_path("design", root)),
             "start_init_record_sha256": SE.sha256_file(Path(root) / s["init_record"]),
-            "slice_check_sha256": SE.sha256_file(Path(root) / C.rel(RB.RESULT))}
+            "slice_check_sha256": SE.sha256_file(Path(root) / C.rel(RB.result_path(rnd)))}
 
 
-def r2_prep_completion(out: Path) -> dict:
-    """Why the round-2 prep session is not complete on its secured files (`r2_prep_driver.completion_problems`)."""
+def r2_prep_completion(out: Path, rnd=None) -> dict:
+    """Why the round's prep session is not complete on its secured files (`r2_prep_driver.completion_problems`)."""
     from stages.multi_operator_initialization import r2_prep_driver as D
-    return D.completion_problems(out)
+    return D.completion_problems(out, rnd=_rnd(rnd))
 
 
-def r2_prep_admission(image_digest: str, *, scr: Path, provider=None) -> tuple[bool, str]:
+def r2_prep_admission(image_digest: str, *, scr: Path, provider=None, rnd=None) -> tuple[bool, str]:
     """The drawn container's memory before setup against `r2_prep_driver.resource_plan`'s ``container_min_bytes``."""
     from stages.module_output_supervision import numerics_resources as NR
     from stages.multi_operator_initialization import r2_prep_driver as D
-    return NR.container_admission(image_digest, scr=scr, min_bytes=int(D.resource_plan()["container_min_bytes"]),
+    return NR.container_admission(image_digest, scr=scr,
+                                  min_bytes=int(D.resource_plan(rnd=_rnd(rnd))["container_min_bytes"]),
                                   provider=provider)
 
 
-def r2_derivations(root: Path = REPO) -> list[str]:
+def r2_derivations(root: Path = REPO, rnd=None) -> list[str]:
     """Round 2's structure, selection, configs, designs and expected plans are this tree's derivation (dev box: the
     FFN selection re-derived from FAA's score table)."""
     from stages.multi_operator_initialization import round2_structure as R2S
     R2 = _r2()
+    rnd = _rnd(rnd)
     try:
-        files = {**R2S.outputs(root), **R2.outputs(root), **R2.plan_outputs(root)}
+        files = {**R2S.outputs(root, rnd=rnd), **R2.outputs(root, rnd), **R2.plan_outputs(root, rnd)}
     except Exception as exc:                                    # noqa: BLE001
-        return [f"round 2 does not derive: {type(exc).__name__}: {exc}"]
+        return [f"round {rnd.n} does not derive: {type(exc).__name__}: {exc}"]
     return [f"{C.rel(p)} is not the derivation" for p, t in files.items()
             if not (Path(root) / C.rel(p)).is_file() or (Path(root) / C.rel(p)).read_text() != t]
 
 
-def r2_slice_check_problems(root: Path = REPO) -> list[str]:
+def r2_slice_check_problems(root: Path = REPO, rnd=None) -> list[str]:
     """The $0 real-bytes slicing check (`round2_bytes`) passed for this round's candidates and this start."""
     from stages.multi_operator_initialization import round2_bytes as RB
-    p = Path(root) / C.rel(RB.RESULT)
+    rnd = _rnd(rnd)
+    p = Path(root) / C.rel(RB.result_path(rnd))
     if not p.is_file():
-        return [f"no {C.rel(RB.RESULT)}: run round2_bytes.py --write ($0)"]
+        return [f"no {C.rel(RB.result_path(rnd))}: run round2_bytes.py --round {rnd.n} --write ($0)"]
     doc = C.read_json(p)
     bad = [] if doc.get("all_equal") is True else ["the real-bytes slicing check did not pass"]
-    if sorted(doc.get("arms") or {}) != sorted(r2_arms(root)):
+    if sorted(doc.get("arms") or {}) != sorted(r2_arms(root, rnd)):
         bad.append("the slicing check is not of this round's candidates")
-    if ((doc.get("objects") or {}).get("start") or {}).get("registered") != r2_round(root)["start"][
+    if ((doc.get("objects") or {}).get("start") or {}).get("registered") != r2_round(root, rnd)["start"][
             "model_safetensors_sha256"]:
         bad.append("the slicing check read another start")
     return bad
 
 
-def r2_start_on_relay(root: Path = REPO) -> list[str]:
+def r2_start_on_relay(root: Path = REPO, rnd=None) -> list[str]:
     """The start live on the relay: both of its files present, its weights at their registered sha256 (the hub's LFS
     record)."""
     from huggingface_hub import HfApi
-    s = r2_round(root)["start"]
+    s = r2_round(root, rnd)["start"]
     r = C.read_json(Path(root) / s["init_record"])["relay"]["init"]
     paths = {f"{r['prefix']}/{k}": v for k, v in r["files_sha256"].items()}
     try:
@@ -534,36 +553,40 @@ def r2_start_on_relay(root: Path = REPO) -> list[str]:
     return [f"the start is not on the relay as registered: {bad}"] if bad else []
 
 
-def r2_resources_problems(root: Path = REPO) -> list[str]:
+def r2_resources_problems(root: Path = REPO, rnd=None) -> list[str]:
     from stages.multi_operator_initialization import r2_prep_driver as D
-    q = int(D.resource_plan(root)["disk"]["quota_need_bytes"])
-    disk = int(r2_round(root)["gpu"]["container_disk_gb"]["prep"])
+    q = int(D.resource_plan(root, _rnd(rnd))["disk"]["quota_need_bytes"])
+    disk = int(r2_round(root, rnd)["gpu"]["container_disk_gb"]["prep"])
     return [] if disk * 10 ** 9 >= q else [f"the prep kind's {disk} GB Container Disk is less than setup's bound plus "
                                            f"the driver's disk need ({q / 1e9:.1f} GB)"]
 
 
-def r2_prep_ready(arm: str | None, request: dict | None = None, root: Path = REPO, *, dev: dict | None = None) -> dict:
+def r2_prep_ready(arm: str | None, request: dict | None = None, root: Path = REPO, *, dev: dict | None = None,
+                  rnd=None) -> dict:
     """``moi_r2_prep``'s pre-issue checks: the derivations (dev box) and the pod's portable contract on this tree; the
     $0 real-bytes slicing check; the start live on the relay (the issue's live read); something still owed (a session
     after every init is adopted and every coefficient frozen decides nothing); the Container Disk; no pod or volume; the
     dev box keeps its reserve."""
     from stages.multi_operator_initialization import r2_prep_driver as D
     R2 = _r2()
+    rnd = _rnd(rnd)
+    kind = rnd.kinds["prep"]
     request = request or {}
     try:
-        D.contract(root)
+        D.contract(root, rnd=rnd)
         pod = []
     except D.DriverError as exc:
         pod = [str(exc)]
     done = all((Path(root) / C.rel(R2.adopted_path(a))).is_file() and (Path(root) / C.rel(R2.coefficient_path(a))).is_file()
-               for a in r2_arms(root))
-    checks = {"derivations": r2_derivations(root), "pod_contract": pod, "slice_check": r2_slice_check_problems(root),
-              "start_on_relay": r2_start_on_relay(root) if request.get("position") else [],
-              "resources": r2_resources_problems(root),
+               for a in r2_arms(root, rnd))
+    checks = {"derivations": r2_derivations(root, rnd), "pod_contract": pod,
+              "slice_check": r2_slice_check_problems(root, rnd),
+              "start_on_relay": r2_start_on_relay(root, rnd) if request.get("position") else [],
+              "resources": r2_resources_problems(root, rnd),
               "owed": ["every candidate's init is adopted and its coefficient frozen: nothing is owed"] if done else [],
-              "account": _account(request.get("position") or {}), "dev_box": _dev_box(R2PREP, dev)}
+              "account": _account(request.get("position") or {}), "dev_box": _dev_box(kind, dev)}
     problems = [f"{k}: {x}" for k, v in checks.items() for x in v]
-    return {"schema": "aadistill.stage1.multi_operator_initialization.readiness/v1", "kind": R2PREP,
+    return {"schema": "aadistill.stage1.multi_operator_initialization.readiness/v1", "kind": kind,
             "checked_utc": C.utc(), "ok": not problems, "problems": problems, "checks": checks,
             **({} if request.get("position") else {"not_read": ["start_on_relay (no live position: not an issue)"]})}
 
@@ -603,19 +626,19 @@ def r2_relay_problems(arm: str, root: Path = REPO, live: dict | None = None) -> 
     return []
 
 
-def r2_open_artifacts(root: Path = REPO) -> dict[str, dict]:
-    """Every issued moi_r2_train artifact still open (`depth_merge.concurrent_sessions.open_artifacts`)."""
+def r2_open_artifacts(root: Path = REPO, rnd=None) -> dict[str, dict]:
+    """Every issued training artifact of the round still open (`depth_merge.concurrent_sessions.open_artifacts`)."""
     from stages.depth_merge import concurrent_sessions as CC
-    return CC.open_artifacts(Path(root) / C.rel(C.LOGS) / "runs", R2TRAIN)
+    return CC.open_artifacts(Path(root) / C.rel(C.LOGS) / "runs", _rnd(rnd).kinds["train"])
 
 
 def r2_allowed_pods(arm: str) -> tuple:
-    """The pods of the other candidates' active sessions (`depth_merge.concurrent_sessions.accounted_pods`); none without an
-    allocator."""
+    """The pods of the other candidates' active sessions of the arm's round (`depth_merge.concurrent_sessions.
+    accounted_pods`); none without an allocator."""
     from stages.depth_merge import concurrent_sessions as CC
     try:
-        return CC.accounted_pods(VARIANT.concurrent[R2TRAIN], arm)
-    except (OSError, ValueError, KeyError):
+        return CC.accounted_pods(VARIANT.concurrent[_rounds().of_arm(arm).kinds["train"]], arm)
+    except (OSError, ValueError, KeyError, C.MOIError):
         return ()
 
 
@@ -623,59 +646,67 @@ def r2_concurrency_problems(arm: str, request: dict, root: Path = REPO, relay: d
     """The issue's share of the concurrent sessions (`depth_merge.concurrent_sessions.issue_problems` on the round's
     concurrent kind)."""
     from stages.depth_merge import concurrent_sessions as CC
-    return CC.issue_problems(VARIANT.concurrent[R2TRAIN], arm, request, Path(root) / C.rel(C.LOGS) / "runs", R2TRAIN,
-                             relay, create_hint="round2_parallel.py allocator-create (before any pod)")
+    rnd = _rounds().of_arm(arm)
+    kind = rnd.kinds["train"]
+    return CC.issue_problems(VARIANT.concurrent[kind], arm, request, Path(root) / C.rel(C.LOGS) / "runs", kind, relay,
+                             create_hint=f"round2_parallel.py allocator-create --round {rnd.n} (before any pod)"
+                             if rnd.n != 2 else "round2_parallel.py allocator-create (before any pod)")
 
 
 def r2_train_ready(arm: str | None, request: dict | None = None, root: Path = REPO, *, dev: dict | None = None,
-                   relay: dict | None = None) -> dict:
+                   relay: dict | None = None, rnd=None) -> dict:
     """``moi_r2_train``'s pre-issue checks for ``arm`` (``--arm`` is required: one candidate per session): the
     derivations; its init adopted and legal; its frozen exclusion and coefficient standing; its formal plan the
     derivation and the expected plan's but for those fields; its engineering steps complete; the relay's live room for
     its rotation; no pod or volume; the dev box keeps its reserve."""
     from stages.multi_operator_initialization import coefficients as K
     R2 = _r2()
+    rnd = _rnd(rnd)
+    kind = rnd.kinds["train"]
     request = request or {}
     root = Path(root)
-    if arm not in r2_arms(root):
-        return {"schema": "aadistill.stage1.multi_operator_initialization.readiness/v1", "kind": R2TRAIN, "arms": [arm],
+    if arm not in r2_arms(root, rnd):
+        return {"schema": "aadistill.stage1.multi_operator_initialization.readiness/v1", "kind": kind, "arms": [arm],
                 "checked_utc": C.utc(), "ok": False,
-                "problems": [f"arm: --arm {arm!r} is not one of the round's candidates {list(r2_arms(root))}"],
+                "problems": [f"arm: --arm {arm!r} is not one of the round's candidates {list(r2_arms(root, rnd))}"],
                 "checks": {}}
     ip = root / C.rel(R2.adopted_path(arm))
-    init = ([f"{arm}'s init is NOT BUILT (no adopted record): moi_r2_prep builds it"] if not ip.is_file() else
+    init = ([f"{arm}'s init is NOT BUILT (no adopted record): {rnd.kinds['prep']} builds it"] if not ip.is_file() else
             R2.record_problems(arm, C.read_json(ip), root))
     if relay is None and request.get("position"):
         from stages.depth_merge import storage as STO
         relay = STO.live()
-    checks = {"derivations": r2_derivations(root), "init": init,
+    checks = {"derivations": r2_derivations(root, rnd), "init": init,
               "coefficient": K.problems(C.read_json(root / C.rel(R2.design_path(arm))), arm, root),
               "formal_plan": R2.formal_problems(arm, root), "engineering": r2_engineering_problems(arm, root),
               #: the relay room is the round's allocator's (three sessions at once), not the live headroom per session
               "relay_and_concurrency": r2_concurrency_problems(arm, request, root, relay),
               "account": _account(request.get("position") or {}, allowed=r2_allowed_pods(arm)),
-              "dev_box": _dev_box(R2TRAIN, dev)}
+              "dev_box": _dev_box(kind, dev)}
     problems = [f"{k}: {x}" for k, v in checks.items() for x in v]
-    return {"schema": "aadistill.stage1.multi_operator_initialization.readiness/v1", "kind": R2TRAIN, "arms": [arm],
+    return {"schema": "aadistill.stage1.multi_operator_initialization.readiness/v1", "kind": kind, "arms": [arm],
             "checked_utc": C.utc(), "ok": not problems, "problems": problems, "checks": checks}
 
 
-def r2_init_relay_bytes() -> int:
-    """What the round-2 prep session adds to the relay: every candidate's bf16 init, its slicing record, and 1 GiB."""
+def r2_init_relay_bytes(rnd=None) -> int:
+    """What the round's prep session adds to the relay: every candidate's bf16 init, its slicing record, and 1 GiB."""
     try:
-        return int(sum(a["final"]["checkpoint_bytes"]["init_bf16"] for a in _r2().arms().values())) + 4 * (1 << 20) + GIB
+        return int(sum(a["final"]["checkpoint_bytes"]["init_bf16"] for a in _r2().arms(REPO, _rnd(rnd)).values())) + \
+            4 * (1 << 20) + GIB
     except (OSError, KeyError, ValueError):
         return GIB
 
 
-def _r2_description() -> str:
+def _r2_description(rnd=None) -> str:
+    rnd = _rnd(rnd)
     try:
-        st = _r2().structure()
+        st = _r2().structure(REPO, rnd)
         parts = [f"{a['key'].upper()} {a['geometry']['num_attention_heads']}h/FFN {a['geometry']['intermediate_size']}/"
                  f"{a['geometry']['num_parameter_blocks']} blocks" for a in st["arms"].values()]
     except (OSError, KeyError, ValueError):
         parts = []
-    return ("MOI round 2 prep: the sealed untrained Q24 init fetched and re-hashed; each candidate (" + ", ".join(parts)
+    start = "the sealed untrained Q24 init" if rnd.n == 2 else "round 2's sealed untrained W24 init"
+    return (f"MOI round {rnd.n} prep: {start} fetched and re-hashed; each candidate (" + ", ".join(parts)
             + ") built by one slicing step, gated bit for bit against the teacher and the start, durable on the relay, "
               "smoke-loaded in vLLM; its robust MOS calibration (full-term passes, persistent outliers, robust passes "
               "when any) on MOS's 8 registered batches and its engineering steps; nothing trained on")
@@ -701,20 +732,20 @@ def _teacher() -> tuple[str, str]:
     return t["model"], t["revision"]
 
 
-def r2_allocator_path() -> Path:
-    """Round 2's relay allocator (`shared.pod.relay_allocator`; live state on the dev box, beside the round's local
+def r2_allocator_path(rnd=None) -> Path:
+    """The round's relay allocator (`shared.pod.relay_allocator`; live state on the dev box, beside the round's local
     store; `round2_parallel.py allocator-create` writes it once, `coordinate` keeps it)."""
     import os
-    return Path(os.path.expanduser(r2_round()["storage"]["local_store"])) / "relay_allocator.json"
+    return Path(os.path.expanduser(r2_round(REPO, rnd)["storage"]["local_store"])) / "relay_allocator.json"
 
 
 def r2_unit_prefix(arm: str) -> str:
     """Where a candidate's training unit keeps its save points and final on the relay (its init stays beside it)."""
-    r = r2_round()
+    r = r2_round(REPO, _rounds().of_arm(arm))
     return f"{r['storage']['relay_prefix_root']}/{arm}/{arm}-s{int(r['training']['seed'])}"
 
 
-def r2_final_room_wait_s(root: Path = REPO) -> float:
+def r2_final_room_wait_s(root: Path = REPO, rnd=None) -> float:
     """How long a candidate's final waits for the allocator's slot: the longest another candidate's save-point swap
     may hold it -- the largest save point's floor-rate copy (upload and verifying download, the plans' durability
     terms), one listing read and every handoff retry. The driver's own bound still ends the wait in time for the
@@ -722,8 +753,13 @@ def r2_final_room_wait_s(root: Path = REPO) -> float:
     wait_deadline`)."""
     from stages.multi_operator_initialization import round2_parallel as P
     from stages.teacher_parent_initialization import train_driver as TD
-    d = {**TD.DURABILITY, **TD.durability(C.read_json(Path(root) / S.kind_plan(VARIANT, R2TRAIN, r2_arms(root)[0])))}
-    sp = max(v["save_point"] for v in P.needs(root).values())
+    rnd = _rnd(rnd)
+    first = r2_arms(root, rnd)[0]
+    fp = Path(root) / S.kind_plan(VARIANT, rnd.kinds["train"], first)
+    #: before the freeze the formal plan does not exist: the expected plan carries the same durability terms
+    d = {**TD.DURABILITY, **TD.durability(C.read_json(fp if fp.is_file() else
+                                                      Path(root) / C.rel(_r2().expected_plan_path(first))))}
+    sp = max(v["save_point"] for v in P.needs(root, rnd=rnd).values())
     return round(TD.transfer_seconds(sp, d) + float(d["listing_timeout_seconds"])
                  + int(d["handoff_attempts"]) * float(d["handoff_wait_seconds"]))
 
@@ -736,11 +772,28 @@ def _r2_concurrent():
                           reserve_usd=1.0, final_room_wait_s=lambda: r2_final_room_wait_s())
 
 
+def _r3_concurrent():
+    """Round 3's three candidates on three independent pods (maintainer brief 2027-01-01): the same mechanism, the
+    round's own allocator and prefixes. Registration only: a session still needs the grant's per-candidate cap."""
+    from stages.depth_merge.concurrent_sessions import ConcurrentKind
+    r3 = _rounds().ROUND3
+    return ConcurrentKind(max_pods=3, allocator=lambda: r2_allocator_path(r3), relay_prefix=lambda a: r2_unit_prefix(a),
+                          reserve_usd=1.0, final_room_wait_s=lambda: r2_final_room_wait_s(rnd=r3))
+
+
+def r3_ready(kind: str):
+    """Round 3's issue check of ``kind`` (the round-2 readiness on round 3's records)."""
+    r3 = _rounds().ROUND3
+    if kind == R3PREP:
+        return lambda arm, request=None, root=REPO, **k: r2_prep_ready(arm, request, root, **k, rnd=r3)
+    return lambda arm, request=None, root=REPO, **k: r2_train_ready(arm, request, root, **k, rnd=r3)
+
+
 VARIANT = S.Variant(
     key="MOI", plan_id="stage1.multi_operator_initialization", logs=Path(C.rel(C.LOGS)),
     session_kind="stage1_multi_operator_initialization",
-    build_kinds={PREP: HYBRID, RECAL: HYBRID, R2PREP: "moi_r2"},
-    train_kinds={TRAIN: ARMS, ROBUST: (HYBRID,), R2TRAIN: r2_arms()},
+    build_kinds={PREP: HYBRID, RECAL: HYBRID, R2PREP: "moi_r2", R3PREP: "moi_r3"},
+    train_kinds={TRAIN: ARMS, ROBUST: (HYBRID,), R2TRAIN: r2_arms(), R3TRAIN: r2_arms(rnd=_rounds().ROUND3)},
     pair_kinds={TRAIN: ARMS},
     pair_disk_gb={TRAIN: int(C.round_doc()["gpu"]["container_disk_gb"]["train_pair"])},
     kind_designs={TRAIN: {"mos_q24": SEED2_DESIGN}, ROBUST: ROBUST_DESIGN},
@@ -748,16 +801,18 @@ VARIANT = S.Variant(
                          C.rel(C.ROBUST_EXCLUSION), "logs/stages/stage-1/multi_operator_initialization/results/"
                                                     "moi_robust_lambda.json",
                          "logs/stages/stage-1/multi_operator_initialization/results/moi_rmos_compat.json"),
-                R2PREP: r2_files(), R2TRAIN: r2_files()},
+                R2PREP: r2_files(), R2TRAIN: r2_files(),
+                R3PREP: r2_files(rnd=_rounds().ROUND3), R3TRAIN: r2_files(rnd=_rounds().ROUND3)},
     identity_files=(ROUND, DESIGN, SEED2_DESIGN, C.rel(C.SELECTION), C.rel(C.RECURRENT_CONFIG), C.rel(C.STRUCTURE),
                     C.rel(C.EXECUTION), C.rel(C.ROBUST_DESIGN), C.rel(C.RECAL_SESSION)),
     artifact_spec=C.rel(C.ARTIFACTS),
     label="MOI", grant_prefix="", scripts=SCRIPTS,
     issue_checks={PREP: prep_ready, TRAIN: train_ready, RECAL: recal_ready, ROBUST: robust_ready,
-                  R2PREP: r2_prep_ready, R2TRAIN: r2_train_ready},
+                  R2PREP: r2_prep_ready, R2TRAIN: r2_train_ready, R3PREP: r3_ready(R3PREP), R3TRAIN: r3_ready(R3TRAIN)},
     #: maintainer brief 2026-12-31 (third): W24, W16 and D24 at once on three independent single-L40S pods, one per
-    #: candidate, their relay room shared through one allocator; no other kind of this or any study
-    concurrent={R2TRAIN: _r2_concurrent()},
+    #: candidate, their relay room shared through one allocator; no other kind of this or any study. Round 3 (brief
+    #: 2027-01-01) registers the same form for its own candidates: registration, not authorization (its grant decides)
+    concurrent={R2TRAIN: _r2_concurrent(), R3TRAIN: _r3_concurrent()},
     custom={
         PREP: S.CustomKind(
             arm=HYBRID,
@@ -783,7 +838,17 @@ VARIANT = S.Variant(
             teacher=_teacher(), conditions=r2_prep_conditions, completion=r2_prep_completion,
             relay_need_bytes=r2_init_relay_bytes(), evidence_bound_gib=0.8, local_assets=(),
             disk_gb=int(r2_round()["gpu"]["container_disk_gb"]["prep"]), takes_deadline=True,
-            driver_args="--vllm-python /opt/vllm/bin/python", host_admission=r2_prep_admission)})
+            driver_args="--vllm-python /opt/vllm/bin/python", host_admission=r2_prep_admission),
+        R3PREP: S.CustomKind(
+            arm="moi_r3",
+            driver="scripts/stages/stage-1/multi_operator_initialization/r2_prep_driver.py",
+            description=_r2_description(_rounds().ROUND3),
+            teacher=_teacher(), conditions=lambda root: r2_prep_conditions(root, rnd=_rounds().ROUND3),
+            completion=lambda out: r2_prep_completion(out, rnd=_rounds().ROUND3),
+            relay_need_bytes=r2_init_relay_bytes(_rounds().ROUND3), evidence_bound_gib=0.8, local_assets=(),
+            disk_gb=int(r2_round(REPO, _rounds().ROUND3)["gpu"]["container_disk_gb"]["prep"]), takes_deadline=True,
+            driver_args="--vllm-python /opt/vllm/bin/python --round 3",
+            host_admission=lambda image_digest, **k: r2_prep_admission(image_digest, **k, rnd=_rounds().ROUND3))})
 STUDY = VARIANT.study()
 
 

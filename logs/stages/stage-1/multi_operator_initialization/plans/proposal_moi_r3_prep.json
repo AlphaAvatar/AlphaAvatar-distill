@@ -1,0 +1,112 @@
+{
+ "schema": "aadistill.dmr1.proposal/v1",
+ "study": "MOI",
+ "round": 3,
+ "status": "proposed",
+ "recorded_utc": "2027-01-01T12:30:45Z",
+ "decision": "PENDING",
+ "granted_by": "nobody",
+ "teardown_reserve_usd": 1.0,
+ "authorizes": "nothing: a proposal; the maintainer's grant decides",
+ "gpus": {
+  "NVIDIA L40S": 1.11
+ },
+ "gpu_count_max": 1,
+ "project_cumulative_cap_usd": 1705.0,
+ "hardware": "NVIDIA L40S, secure cloud, at most the round's price bound per hour, any datacenter with stock, no network volume; an A100 only after a measured L40S out-of-memory (AGENTS.md P8.2)",
+ "quote": {
+  "path": "logs/stages/stage-1/multi_operator_initialization/results/moi_round3_quote.json"
+ },
+ "kind": "moi_r3_prep",
+ "scope": "ONE session on one L40S: round 2's sealed untrained W24 init fetched and re-hashed; each round-3 candidate (R3-W24, R3-W16, R3-D24) built by one slicing step, gated bit for bit, durable and smoke-checked; on its eight registered batches the full-term passes, its persistent outliers by the registered rule and (when it has any) the robust passes; the engineering steps (step time, memory); nothing trained. The exclusion sets and coefficients are frozen afterwards on the dev box by the rule ($0)",
+ "ceiling_usd": 2.777,
+ "per_session_hard_cap_usd": 2.777,
+ "ceiling_rule": "every attempt inside the one ceiling; a durable init and a recorded batch are never rebuilt or re-measured (the driver's takeover)",
+ "kinds": {
+  "moi_r3_prep": {
+   "driver_minutes": 90.5,
+   "expected_usd": 1.44,
+   "per_session_hard_cap_usd": 2.777,
+   "max_price_per_pod_hour": 1.11
+  }
+ },
+ "need_usd": 3.777,
+ "terms": {
+  "kind": "moi_r3_prep",
+  "gpus": 1,
+  "container_disk_gb": 100,
+  "price_per_hour": 1.11,
+  "parts_minutes": {
+   "once": {
+    "setup": 6.71,
+    "contract_host_inputs": 0.88,
+    "teacher_load": 0.2,
+    "session_end": 0.0
+   },
+   "per_arm": {
+    "moi_r3_ffn896_q24": {
+     "build_and_gates": 0.42,
+     "vllm_smoke": 3.18,
+     "full_term_passes": 7.4,
+     "robust_passes": 6.45,
+     "engineering": 1.43,
+     "init_durable": 0.88
+    },
+    "moi_r3_ffn1568_q16": {
+     "build_and_gates": 0.42,
+     "vllm_smoke": 3.18,
+     "full_term_passes": 7.4,
+     "robust_passes": 6.45,
+     "engineering": 1.43,
+     "init_durable": 0.88
+    },
+    "moi_r3_ffn1920_q24_u28": {
+     "build_and_gates": 0.42,
+     "vllm_smoke": 3.18,
+     "full_term_passes": 7.4,
+     "robust_passes": 6.45,
+     "engineering": 1.43,
+     "init_durable": 0.88
+    }
+   }
+  },
+  "closeout_minutes": 10.0,
+  "driver_minutes_expected": 60.4,
+  "driver_minutes": 90.5,
+  "expected_minutes_billed": 77.1,
+  "expected_usd": 1.44,
+  "cap": {
+   "hard_terminate_minutes": 147.0,
+   "disk_gb": 100,
+   "billable_minutes": 148.275,
+   "price_per_hour": 1.11,
+   "container_disk_gb": 100,
+   "gpu_usd": 2.7431,
+   "disk_usd": 0.0338,
+   "all_in_usd": 2.777
+  },
+  "labels": {
+   "measured": "every part (round 2's COMPLETE prep session, the largest of its three candidates per part)",
+   "derived": [
+    "the init's durable copy scaled by its bf16 bytes",
+    "driver minutes 1.5 x the measured driver parts; the cap the launcher's all-in at those minutes (its setup allowance and contingency included)"
+   ],
+   "assumed": [
+    "robust passes counted for every candidate (one without persistent outliers skips them)",
+    "a ~1.39B candidate's build, smoke check and passes no slower than round 2's largest (the same teacher, batches and gates; smaller students)",
+    "10 min closeout"
+   ]
+  },
+  "resources": {
+   "container_min_gb": 86.07,
+   "host_need_gb": 38.47,
+   "host_peak_stage": "calibration_passes",
+   "disk_quota_need_gb": 76.32,
+   "source": "r2_prep_driver.resource_plan (DERIVED from round 1's measured setup footprint and MOS's registered host terms, with round 3's sizes)"
+  },
+  "source": {
+   "prep": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_prep_20261231_081716 (runtime/session.json :: start) and its secured driver.status (the closeout's scr)",
+   "rule": "per part the largest of the reference session's candidates; the init's durable copy normalized to the largest reference init's bytes"
+  }
+ }
+}

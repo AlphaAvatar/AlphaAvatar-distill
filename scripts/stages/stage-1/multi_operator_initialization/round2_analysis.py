@@ -33,26 +33,35 @@ SCHEMA = "aadistill.stage1.multi_operator_initialization.round2_analysis/v1"
 RESULT = C.RESULTS / "moi_round2_analysis.json"
 
 
+def _r(rnd=None):
+    from stages.multi_operator_initialization import rounds as RR
+    return rnd if rnd is not None else RR.ROUND2
+
+
+def result_path(rnd=None) -> Path:
+    return C.RESULTS / f"moi_round{_r(rnd).n}_analysis.json"
+
+
 class AnalysisError(RuntimeError):
     pass
 
 
-def registered(root: Path = C.REPO) -> dict:
+def registered(root: Path = C.REPO, rnd=None) -> dict:
     """The pairs (arm names, in registered order), the seed and one arm's design (the three designs share the
     analysis block verbatim: checked)."""
     from stages.multi_operator_initialization import round2 as R2
-    names = R2.arm_names(root)
+    names = R2.arm_names(root, _r(rnd))
     designs = {a: C.read_json(Path(root) / C.rel(R2.design_path(a))) for a in names}
     blocks = {json.dumps(d["analysis"], sort_keys=True) for d in designs.values()}
     if len(blocks) != 1:
-        raise AnalysisError("the three round-2 designs register different analyses")
+        raise AnalysisError(f"the three round-{_r(rnd).n} designs register different analyses")
     d = designs[names[0]]
     pairs = [tuple(p) for p in d["analysis"]["comparisons"]]
     if len(pairs) != 3 or sorted({a for p in pairs for a in p}) != sorted(names):
         raise AnalysisError(f"the registered pairs {pairs} are not three pairs over the three arms")
     seeds = {int(s) for x in designs.values() for a in x["arms"].values() for s in a["seeds"]}
     if len(seeds) != 1:
-        raise AnalysisError(f"the arms register seeds {sorted(seeds)}; round 2 reads one")
+        raise AnalysisError(f"the arms register seeds {sorted(seeds)}; round {_r(rnd).n} reads one")
     return {"pairs": pairs, "seed": seeds.pop(), "design": d, "arms": names}
 
 
@@ -62,12 +71,12 @@ def decide_from(y: dict, reg: dict, groups: dict) -> dict:
     return SA.decide(y, reg["pairs"], groups, [reg["seed"]])
 
 
-def run(evidence: dict[str, Path], root: Path = C.REPO, tmp: Path | None = None) -> dict:
+def run(evidence: dict[str, Path], root: Path = C.REPO, tmp: Path | None = None, rnd=None) -> dict:
     from stages.ffn_attention_allocation import analysis as FA
     from stages.multi_operator_initialization import analysis as A
     from stages.single_operator_budget import analysis as SA
     from stages.teacher_parent_initialization import analysis as TA
-    reg = registered(root)
+    reg = registered(root, rnd)
     d = reg["design"]
     if sorted(evidence) != sorted(reg["arms"]):
         raise AnalysisError(f"evidence for {sorted(evidence)}; the round's arms are {sorted(reg['arms'])}")
@@ -180,7 +189,7 @@ def _ratio(a, b):
     return None if a is None or not b else round(a / b, 4)
 
 
-def shared_blocks(evidence: dict[str, Path], root: Path = C.REPO) -> dict:
+def shared_blocks(evidence: dict[str, Path], root: Path = C.REPO, rnd=None) -> dict:
     """For every arm whose depth map runs a block at more than one position (D24), each shared block's attention and
     FFN module-output error at its first and second execution -- every validation (initialization = step 0, recovery
     = the last) and the training batches' last tenth -- with whether each position's term is in the loss, the
@@ -188,7 +197,7 @@ def shared_blocks(evidence: dict[str, Path], root: Path = C.REPO) -> dict:
     same logical positions of every arm that shares nothing are the reference (a different model at the same depth:
     a position's difficulty, not sharing). Descriptive: the two executions face different teacher layers and
     different inputs, so no ratio is attributed to sharing alone."""
-    reg = registered(root)
+    reg = registered(root, rnd)
     maps = {a: layer_map(a, root) for a in reg["arms"]}
     logs, excl = {}, {}
     for arm in reg["arms"]:
@@ -282,7 +291,52 @@ def shared_blocks(evidence: dict[str, Path], root: Path = C.REPO) -> dict:
                        "alone; the unshared arms at the same logical positions show the positions' own difficulty"}
 
 
-def questions(evidence: dict[str, Path], root: Path = C.REPO) -> dict:
+def settlement(arm: str, root: Path = C.REPO) -> dict | None:
+    """The final settlement of ``arm``'s training money beside its closeouts' record (the kind's grant :: ``closed.
+    settlement``: per pod the larger of the provider's posted rows and the record); None until the kind is settled."""
+    from stages.multi_operator_initialization import rounds as RR
+    kind = RR.of_arm(arm).kinds["train"]
+    p = Path(root) / C.rel(C.LOGS) / "budget" / "approvals" / f"{kind}_grant.json"
+    if not p.is_file():
+        return None
+    st = ((C.read_json(p).get("kinds") or {}).get(kind) or {}).get("closed", {}).get("settlement")
+    if not st or arm not in (st.get("counted_usd") or {}):
+        return None
+    return {"counted_usd": st["counted_usd"][arm], "counted_usd_by_run": st["counted_usd_by_run"][arm],
+            "void_remainder_usd": st["void_remainder_usd"][arm], "settled_utc": st["utc"],
+            "snapshot": st["snapshot"], "rule": st["rule"],
+            "source": f"{C.rel(p)} :: kinds.{kind}.closed.settlement (the closeouts' all_in_usd is kept beside it)"}
+
+
+def money(attempts: list[dict], arm: str, root: Path = C.REPO) -> dict:
+    """Every attempt's closeout all-in (the record, kept as written) and, once the kind is settled, its settlement."""
+    out = {"attempts": attempts, "all_in_usd": round(sum(float(x["all_in_usd"] or 0) for x in attempts), 4)}
+    st = settlement(arm, root)
+    if st is not None:
+        out["settled"] = st
+    return out
+
+
+def settle(doc: dict, root: Path = C.REPO) -> dict:
+    """``doc`` (a written analysis) with each arm's settlement beside its closeouts' all-in and the round's total: the
+    statistics, readings and ``computed_utc`` untouched (nothing is re-derived but the money's settlement)."""
+    total, rec = 0.0, 0.0
+    for arm, x in doc["questions"]["arms"].items():
+        st = settlement(arm, root)
+        if st is None:
+            raise AnalysisError(f"{arm}: its kind is not settled")
+        x["money"]["settled"] = st
+        total += float(st["counted_usd"])
+        rec += float(x["money"]["all_in_usd"])
+    doc["questions"]["money_settlement"] = {
+        "closeouts_all_in_usd": round(rec, 4), "settled_usd": round(total, 4),
+        "difference_usd": round(total - rec, 4), "settled_utc": C.utc(),
+        "rule": "the closeouts' all_in_usd kept as recorded; settled = per pod the larger of the provider's posted rows "
+                "and the record (the grant's settlement, the budget ledger's figure)"}
+    return doc
+
+
+def questions(evidence: dict[str, Path], root: Path = C.REPO, rnd=None) -> dict:
     """The readings the maintainer's round-2 questions 3-5 ask for (descriptive, beside the registered decision):
     each arm's initialization error (its step-0 validation: CE, KD, full and robust MOS, the excluded terms) and
     the same readings after recovery (the last validation); each excluded FFN term at every validation and on the
@@ -296,8 +350,8 @@ def questions(evidence: dict[str, Path], root: Path = C.REPO) -> dict:
     relationship."""
     from stages.multi_operator_initialization import launch as L
     from stages.multi_operator_initialization import round2_structure as R2S
-    reg = registered(root)
-    struct = {a["arm"]: a for a in C.read_json(Path(root) / C.rel(R2S.structure_path()))["arms"].values()}
+    reg = registered(root, rnd)
+    struct = {a["arm"]: a for a in C.read_json(Path(root) / C.rel(R2S.structure_path(_r(rnd))))["arms"].values()}
     runs = Path(root) / C.rel(C.LOGS) / "runs"
     out = {}
     for arm in reg["arms"]:
@@ -319,7 +373,7 @@ def questions(evidence: dict[str, Path], root: Path = C.REPO) -> dict:
                           for s, e in sorted(evals.items())} for k in diag}
         roles = {r["position"]: r for r in position_roles(layer_map(arm, root))}
         attempts = []
-        for d in sorted(runs.glob(f"{L.R2TRAIN}_*")):
+        for d in sorted(runs.glob(f"{_r(rnd).kinds['train']}_*")):
             a = d / "governance" / "authorization.json"
             o = d / "closeout" / "outcome.json"
             if a.is_file() and (C.read_json(a).get("stage_conditions") or {}).get("arm") == arm and o.is_file():
@@ -346,12 +400,12 @@ def questions(evidence: dict[str, Path], root: Path = C.REPO) -> dict:
                              "rule": "the exact executed positions x the structure record's training FLOPs per token "
                                      "(the student's forward and backward and the teacher's forward, attention at the "
                                      "mean context): an estimate, not a measurement"}},
-            "money": {"attempts": attempts, "all_in_usd": round(sum(float(x["all_in_usd"] or 0) for x in attempts), 4)},
+            "money": money(attempts, arm, root),
             "compute": {"parameters": s["final"]["num_parameters"], "allocation": s["final"]["allocation"],
                         "geometry": s["geometry"], "forward_flops_per_token": s["flops_per_token"],
                         "kv_cache": s["kv_cache"],
                         "weights_bf16_bytes": s["final"]["checkpoint_bytes"]["init_bf16"]}}
-    return {"arms": out, "shared_blocks": shared_blocks(evidence, root),
+    return {"arms": out, "shared_blocks": shared_blocks(evidence, root, rnd),
             "rule": "descriptive, one seed; initialization = the step-0 validation (64 packed sequences), after "
                     "recovery = the last validation; money = every attempt's closeout all-in; compute = the structure "
                     "record (round2_structure)"}
@@ -359,20 +413,30 @@ def questions(evidence: dict[str, Path], root: Path = C.REPO) -> dict:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=("run", "check"))
+    ap.add_argument("cmd", choices=("run", "check", "settle"))
     ap.add_argument("--evidence", action="append", default=[], help="<arm>=<secured out dir> (one per arm)")
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--round", type=int, default=2)
     a = ap.parse_args(argv)
+    from stages.multi_operator_initialization import rounds as RR
+    rnd = RR.get(a.round)
     if a.cmd == "check":
-        reg = registered()
+        reg = registered(rnd=rnd)
         print(json.dumps({"pairs": reg["pairs"], "seed": reg["seed"]}, indent=1))
         return 0
+    if a.cmd == "settle":
+        doc = settle(C.read_json(result_path(rnd)))
+        if a.write:
+            C.write_json(result_path(rnd), doc)
+            print(f"wrote {C.rel(result_path(rnd))}")
+        print(json.dumps(doc["questions"]["money_settlement"], indent=1))
+        return 0
     ev = dict(x.split("=", 1) for x in a.evidence)
-    doc = run({k: Path(v) for k, v in ev.items()})
-    doc["questions"] = questions({k: Path(v) for k, v in ev.items()})
+    doc = run({k: Path(v) for k, v in ev.items()}, rnd=rnd)
+    doc["questions"] = questions({k: Path(v) for k, v in ev.items()}, rnd=rnd)
     if a.write:
-        C.write_json(RESULT, doc)
-        print(f"wrote {C.rel(RESULT)}")
+        C.write_json(result_path(rnd), doc)
+        print(f"wrote {C.rel(result_path(rnd))}")
     print(json.dumps(doc["decision"], indent=1, default=str)[:6000])
     return 0
 

@@ -1,0 +1,156 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.round2_slice_check/v1",
+ "round": 3,
+ "start_arm": "moi_r2_ffn1920_q24",
+ "computed_utc": "2027-01-01T12:18:31Z",
+ "blocks": [
+  0,
+  8,
+  13,
+  17,
+  35
+ ],
+ "objects": {
+  "start": {
+   "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/init/99935bbef48fc54a/init/model.safetensors",
+   "lfs_sha256": "396d070b0cb86417562daad623827ab920db3182c5c35a8e746cc3da29966165",
+   "registered": "396d070b0cb86417562daad623827ab920db3182c5c35a8e746cc3da29966165",
+   "equal": true
+  },
+  "teacher": {
+   "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+   "lfs_sha256": {
+    "model-00001-of-00003.safetensors": "328a91d3122359d5547f9d79521205bc0a46e1f79a792dfe650e99fc2d651223",
+    "model-00002-of-00003.safetensors": "6cd087b316306a68c562436b5492edbcf6e16c6dba3a1308279caa5a58e21ca5",
+    "model-00003-of-00003.safetensors": "e4bf436957184f4eeb86a80e9db394503f1f56446b2e6b7edeac5b81470f4ca1"
+   },
+   "pinned": {
+    "model-00001-of-00003.safetensors": "328a91d3122359d5547f9d79521205bc0a46e1f79a792dfe650e99fc2d651223",
+    "model-00002-of-00003.safetensors": "6cd087b316306a68c562436b5492edbcf6e16c6dba3a1308279caa5a58e21ca5",
+    "model-00003-of-00003.safetensors": "e4bf436957184f4eeb86a80e9db394503f1f56446b2e6b7edeac5b81470f4ca1"
+   },
+   "equal": true
+  }
+ },
+ "start_tensors": 398,
+ "arms": {
+  "moi_r3_ffn896_q24": {
+   "blocks_checked": [
+    [
+     0,
+     0
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     13,
+     13
+    ],
+    [
+     17,
+     17
+    ],
+    [
+     35,
+     35
+    ]
+   ],
+   "built_equals_teacher_slices": {
+    "equal": true,
+    "tensors": 57,
+    "differing": []
+   },
+   "start_equals_teacher_slices": {
+    "equal": true,
+    "tensors": 57,
+    "blocks": 5,
+    "differing": []
+   },
+   "shapes_are_the_structure": true,
+   "shape_mismatch": []
+  },
+  "moi_r3_ffn1568_q16": {
+   "blocks_checked": [
+    [
+     0,
+     0
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     13,
+     13
+    ],
+    [
+     17,
+     17
+    ],
+    [
+     35,
+     35
+    ]
+   ],
+   "built_equals_teacher_slices": {
+    "equal": true,
+    "tensors": 57,
+    "differing": []
+   },
+   "start_equals_teacher_slices": {
+    "equal": true,
+    "tensors": 57,
+    "blocks": 5,
+    "differing": []
+   },
+   "shapes_are_the_structure": true,
+   "shape_mismatch": []
+  },
+  "moi_r3_ffn1920_q24_u28": {
+   "blocks_checked": [
+    [
+     0,
+     0
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     10,
+     13
+    ],
+    [
+     13,
+     17
+    ],
+    [
+     27,
+     35
+    ]
+   ],
+   "built_equals_teacher_slices": {
+    "equal": true,
+    "tensors": 57,
+    "differing": []
+   },
+   "start_equals_teacher_slices": {
+    "equal": true,
+    "tensors": 57,
+    "blocks": 5,
+    "differing": []
+   },
+   "shapes_are_the_structure": true,
+   "shape_mismatch": []
+  }
+ },
+ "bytes_read": {
+  "start": 1135188240,
+  "teacher": 1787271408
+ },
+ "all_equal": true,
+ "scope": "an ENTRY check on the real bytes of the blocks listed (every candidate's slicing of them, D24's renumbering included), the embedding and the final norm; not the pod's gates, which run on every block and are what an init record requires",
+ "authorizes": "nothing"
+}

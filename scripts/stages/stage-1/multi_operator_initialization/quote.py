@@ -92,6 +92,11 @@ def _utc(s: str) -> float:
 def session_parts(key: str, root: Path = C.REPO) -> dict:
     """One measured single-arm training session's parts in minutes (FAA's `central_parts` reading)."""
     rel, u = RUNS[key]
+    return session_parts_of(rel, u, root)
+
+
+def session_parts_of(rel: str, u: str, root: Path = C.REPO) -> dict:
+    """`session_parts` of the single-arm training session at ``rel`` (its run directory) and its unit ``u``."""
     rd = Path(root) / rel
     scr = Path(C.read_json(rd / "closeout/session_completion.json")["scr"])
     ms = _markers(scr / "store/driver.status")

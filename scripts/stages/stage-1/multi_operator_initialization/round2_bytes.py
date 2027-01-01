@@ -30,9 +30,14 @@ for _p in ("src", "scripts", "scripts/stages/stage-1", "scripts/stages/stage-0/c
         sys.path.insert(0, str(REPO / _p))
 
 from stages.multi_operator_initialization import common as C  # noqa: E402
+from stages.multi_operator_initialization import rounds as R  # noqa: E402
 
 SCHEMA = "aadistill.stage1.multi_operator_initialization.round2_slice_check/v1"
 RESULT = C.RESULTS / "moi_round2_slice_check.json"
+
+
+def result_path(rnd: R.Round = R.ROUND2) -> Path:
+    return C.RESULTS / f"moi_round{rnd.n}_slice_check.json"
 DTYPES = {"BF16": "bfloat16", "F32": "float32", "F16": "float16"}
 
 
@@ -78,17 +83,18 @@ def lfs_sha256(repo: str, paths: list[str], revision: str | None = None) -> dict
     return {p: (getattr(info.get(p), "lfs", None).sha256 if getattr(info.get(p), "lfs", None) else None) for p in paths}
 
 
-def check(blocks: list[int], root: Path = C.REPO) -> dict:
+def check(blocks: list[int], root: Path = C.REPO, rnd: R.Round = R.ROUND2) -> dict:
     from stages.multi_operator_initialization import r2_prep_driver as D
     from stages.multi_operator_initialization import round2 as R2
     from stages.multi_operator_initialization import round2_structure as R2S
-    r2 = R2S.round2(root)
+    r2 = R2S.round2(root, rnd)
     s = r2["start"]
     srec = C.read_json(Path(root) / s["init_record"])["relay"]["init"]
     spath = f"{srec['prefix']}/init/model.safetensors"
-    d0 = C.read_json(Path(root) / C.rel(R2.design_path(R2.arm_names(root)[0])))
+    names = R2.arm_names(root, rnd)
+    d0 = C.read_json(Path(root) / C.rel(R2.design_path(names[0])))
     t = d0["teacher"]
-    pinned = C.read_json(Path(root) / C.rel(R2.expected_plan_path(R2.arm_names(root)[0])))["units"][0]["config"][
+    pinned = C.read_json(Path(root) / C.rel(R2.expected_plan_path(names[0])))["units"][0]["config"][
         "lineage"]["teacher"]["weights_sha256"]
     got_s = lfs_sha256(srec["relay"], [spath])[spath]
     got_t = lfs_sha256(t["model"], sorted(pinned), revision=t["revision"])
@@ -109,14 +115,15 @@ def check(blocks: list[int], root: Path = C.REPO) -> dict:
         if f not in shards:
             shards[f] = Remote(t["model"], f, revision=t["revision"])
         return shards[f].get(name)
-    out = {"schema": SCHEMA, "computed_utc": C.utc(), "blocks": blocks, "objects": ident,
+    out = {"schema": SCHEMA, **({} if rnd.n == 2 else {"round": rnd.n, "start_arm": s["arm"]}),
+           "computed_utc": C.utc(), "blocks": blocks, "objects": ident,
            "start_tensors": len(start.names()), "arms": {}}
-    for arm in R2.arm_names(root):
+    for arm in names:
         plan = D.slice_plan(arm, root)
         sub = {**plan, "blocks": [[j, r] for j, r in plan["blocks"] if r in blocks]}
         built = D.slice_tensors(start.get, sub, "start")
         teacher = D.slice_tensors(get_teacher, sub, "teacher")
-        a = R2.arms(root)[arm]
+        a = R2.arm_entry(arm, root)
         g = a["geometry"]
         hd, q, f, h = int(g["head_dim"]), int(g["num_attention_heads"]), int(g["intermediate_size"]), int(g["hidden_size"])
         want_shape = {"self_attn.q_proj.weight": [q * hd, h], "self_attn.o_proj.weight": [h, q * hd],
@@ -143,11 +150,13 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--blocks", default="0,17,35")
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--round", type=int, default=2)
     a = ap.parse_args(argv)
-    doc = check([int(x) for x in a.blocks.split(",") if x])
+    rnd = R.get(a.round)
+    doc = check([int(x) for x in a.blocks.split(",") if x], rnd=rnd)
     if a.write:
-        C.write_json(RESULT, doc)
-        print(f"wrote {C.rel(RESULT)}")
+        C.write_json(result_path(rnd), doc)
+        print(f"wrote {C.rel(result_path(rnd))}")
     print(json.dumps({k: doc[k] for k in ("all_equal", "bytes_read", "blocks")}, indent=1))
     print(json.dumps({k: {x: (v[x]["equal"] if isinstance(v[x], dict) else v[x]) for x in
                           ("built_equals_teacher_slices", "start_equals_teacher_slices", "shapes_are_the_structure")}
