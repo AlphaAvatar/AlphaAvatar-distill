@@ -1,0 +1,73 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.entry_checks/v1",
+ "round": 3,
+ "computed_utc": "2027-01-01T12:41:50Z",
+ "launcher_budget": {
+  "moi_r3_prep": {
+   "fundable": true,
+   "problems": [],
+   "read": "launch.py budget --kind moi_r3_prep (live position 2027-01-01)"
+  },
+  "moi_r3_train": {
+   "fundable": false,
+   "problems": [
+    "no feasible attempt: plans/training_plan_moi_r3_ffn896_q24.json does not exist: no formal plan, no attempt"
+   ],
+   "read": "launch.py budget --kind moi_r3_train --arm moi_r3_ffn896_q24 (after the fix: a missing allocator is no member)"
+  }
+ },
+ "prep_readiness_live": {
+  "ok": true,
+  "problems": [],
+  "checks_with_problems": {}
+ },
+ "train_readiness": {
+  "moi_r3_ffn896_q24": {
+   "ok": false,
+   "problems": [
+    "init: moi_r3_ffn896_q24's init is NOT BUILT (no adopted record): moi_r3_prep builds it",
+    "coefficient: configs/stages/stage-1/multi_operator_initialization/round3/coefficient_moi_r3_ffn896_q24.json does not exist: the exclusion and the coefficient are UNDETERMINED",
+    "formal_plan: no formal plan logs/stages/stage-1/multi_operator_initialization/plans/training_plan_moi_r3_ffn896_q24.json (round2.py --round 3 formal --arm moi_r3_ffn896_q24, after the adoption and the freeze)",
+    "engineering: no logs/stages/stage-1/multi_operator_initialization/results/moi_round3_calibration.json: the prep session has not been adopted",
+    "relay_and_concurrency: no relay allocator at /home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r3/relay_allocator.json: round2_parallel.py allocator-create --round 3 (before any pod)",
+    "account: no live position read"
+   ]
+  },
+  "moi_r3_ffn1568_q16": {
+   "ok": false,
+   "problems": [
+    "init: moi_r3_ffn1568_q16's init is NOT BUILT (no adopted record): moi_r3_prep builds it",
+    "coefficient: configs/stages/stage-1/multi_operator_initialization/round3/coefficient_moi_r3_ffn1568_q16.json does not exist: the exclusion and the coefficient are UNDETERMINED",
+    "formal_plan: no formal plan logs/stages/stage-1/multi_operator_initialization/plans/training_plan_moi_r3_ffn1568_q16.json (round2.py --round 3 formal --arm moi_r3_ffn1568_q16, after the adoption and the freeze)",
+    "engineering: no logs/stages/stage-1/multi_operator_initialization/results/moi_round3_calibration.json: the prep session has not been adopted",
+    "relay_and_concurrency: no relay allocator at /home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r3/relay_allocator.json: round2_parallel.py allocator-create --round 3 (before any pod)",
+    "account: no live position read"
+   ]
+  },
+  "moi_r3_ffn1920_q24_u28": {
+   "ok": false,
+   "problems": [
+    "init: moi_r3_ffn1920_q24_u28's init is NOT BUILT (no adopted record): moi_r3_prep builds it",
+    "coefficient: configs/stages/stage-1/multi_operator_initialization/round3/coefficient_moi_r3_ffn1920_q24_u28.json does not exist: the exclusion and the coefficient are UNDETERMINED",
+    "formal_plan: no formal plan logs/stages/stage-1/multi_operator_initialization/plans/training_plan_moi_r3_ffn1920_q24_u28.json (round2.py --round 3 formal --arm moi_r3_ffn1920_q24_u28, after the adoption and the freeze)",
+    "engineering: no logs/stages/stage-1/multi_operator_initialization/results/moi_round3_calibration.json: the prep session has not been adopted",
+    "relay_and_concurrency: no relay allocator at /home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r3/relay_allocator.json: round2_parallel.py allocator-create --round 3 (before any pod)",
+    "account: no live position read"
+   ]
+  }
+ },
+ "isolated_contract": {
+  "status": "CONTRACT_OK",
+  "arms": [
+   "moi_r3_ffn896_q24",
+   "moi_r3_ffn1568_q16",
+   "moi_r3_ffn1920_q24_u28"
+  ],
+  "tree": "git archive HEAD (e7a00777)",
+  "environment": "env -i, empty HOME, HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1, an HF cache holding only the teacher's config.json",
+  "command": "r2_prep_driver.py --check-only --round 3",
+  "modules_and_attributes_of_the_run_path": "ALL_PRESENT",
+  "driver_parser_round": 3
+ },
+ "authorizes": "nothing"
+}

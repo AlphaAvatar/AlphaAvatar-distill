@@ -184,6 +184,19 @@ RUN = "moi_r2_prep_20990101_000000"
 FP = "f0" * 32
 
 
+def _rnd(arm_or_round=None):
+    """The round of an arm (or a `rounds.Round` itself; round 2 by default)."""
+    from stages.multi_operator_initialization import rounds as RR
+    if arm_or_round is None:
+        return RR.ROUND2
+    return arm_or_round if isinstance(arm_or_round, RR.Round) else RR.of_arm(arm_or_round)
+
+
+def run_of(rnd) -> str:
+    """The synthetic prep session's run id of the round (round 2's is `RUN`)."""
+    return RUN if rnd.n == 2 else f"{rnd.kinds['prep']}_20990101_000000"
+
+
 def _impl() -> dict:
     from stages.multi_operator_initialization import r2_prep_driver as D
     return {f: "11" * 32 for f in D.IMPLEMENTATION_FILES}
@@ -193,14 +206,15 @@ def _init_record(root: Path, arm: str) -> dict:
     """A legal-shaped COMPLETE init record of ``arm`` (its gates, relay copies and smoke check as a completed session
     writes them; the weights' sha256 made up, one per candidate)."""
     import hashlib
-    a = R2.arms(root)[arm]
+    rnd = _rnd(arm)
+    a = R2.arm_entry(arm, root)
     files = {"model.safetensors": hashlib.sha256(arm.encode()).hexdigest(), "config.json": a["child_config"]["sha256"]}
     d = C.read_json(Path(root) / C.rel(R2.design_path(arm)))
     ok = {"equal": True}
-    rec = {"schema": R2.INIT_SCHEMA, "status": "COMPLETE", "arm": arm, "run_id": RUN,
+    rec = {"schema": R2.INIT_SCHEMA, "status": "COMPLETE", "arm": arm, "run_id": run_of(rnd),
            "root_teacher": {"root_teacher_id": d["teacher"]["root_teacher_id"],
                             "root_teacher_sha256": d["teacher"]["root_teacher_sha256"]},
-           "start": {**R2.start_ref(root), "verified": True},
+           "start": {**R2.start_ref(root, rnd), "verified": True},
            "checkpoint": {"artifact_digest": "cd" * 32, "files_sha256": files,
                           "shards": [{"filename": "model.safetensors", "sha256": files["model.safetensors"],
                                       "size_bytes": a["final"]["checkpoint_bytes"]["init_bf16"]}],
@@ -209,12 +223,12 @@ def _init_record(root: Path, arm: str) -> dict:
            "gates": {g: ok for g in R2.GATES},
            "reload": {("recurrent_forward_finite" if "depth" in a else "forward_finite"): True},
            "relay": {"init": {"verified": True, "relay": "AlphaAvatar/aadistill-artifacts",
-                              "prefix": f"durable/stage1_multi_operator_initialization_r2/{arm}/init/test",
+                              "prefix": f"durable/stage1_multi_operator_initialization_r{rnd.n}/{arm}/init/test",
                               "files_sha256": {f"init/{k}": v for k, v in files.items()}},
                      "mapping": {"verified": True}},
-           "round2_sha256": C.sha256_file(Path(root) / C.rel(R2S.round2_path())),
-           "selection_sha256": C.sha256_file(Path(root) / C.rel(R2S.selection_path())),
-           "structure_sha256": C.sha256_file(Path(root) / C.rel(R2S.structure_path())),
+           f"round{rnd.n}_sha256": C.sha256_file(Path(root) / C.rel(R2S.round2_path(rnd))),
+           "selection_sha256": C.sha256_file(Path(root) / C.rel(R2S.selection_path(rnd))),
+           "structure_sha256": C.sha256_file(Path(root) / C.rel(R2S.structure_path(rnd))),
            "vllm_smoke": {"returncode": 0, "rows": [{"tokens": 8, "finite": True}] * 2,
                           "context": d["evaluation"]["protocol"]["context"]["tokens"],
                           "weights_sha256": files["model.safetensors"]}}
@@ -228,7 +242,7 @@ def _ctx(arm: str, rec: dict, root: Path = C.REPO) -> dict:
     n = RC.init_tensor_count(arm, root)
     ident = {"inputs": RC.expected_inputs(arm, rec, root), "contract": _impl(),
              "student": {"tensors_checked": n, "equal": n, "tied_head": True}}
-    return {"identity": ident, "allowed": {RUN}, "fingerprint": FP}
+    return {"identity": ident, "allowed": {run_of(_rnd(arm))}, "fingerprint": FP}
 
 
 def _errs(i: int, outlier: bool) -> dict:
@@ -255,7 +269,7 @@ def _batch_record(arm: str, b: dict, i: int, kind: str, excluded: dict, ctx: dic
     xx = (100.0 if kind == "full" else 4.0) * (1 + 0.01 * i)
     g = {"bb": 1.0, "aa": 2.0, "ff": 3.0, "af": 0.1, "ba": 0.1, "bf": 0.1, "xx": xx, "bx": 0.1, "x_minus_s": 0.0}
     tr = RC.trainable(arm, root)
-    return {"schema": RC.STEP_SCHEMA, "run_id": RUN, "arm": arm, "kind": kind, "step": int(b["step"]),
+    return {"schema": RC.STEP_SCHEMA, "run_id": run_of(_rnd(arm)), "arm": arm, "kind": kind, "step": int(b["step"]),
             "identity": ctx["identity"], "batch": {"block_indices": list(b["block_indices"]), "kd_total": kd},
             "passes": passes, "gram": {"whole": g, "by_category": {}, "by_block": {}}, "nonfinite_tensors": [],
             "rho": math.sqrt(xx), "layout": RC.record_layout(arm, excluded, root),
@@ -273,7 +287,8 @@ def _engineering(arm: str, ctx: dict, lam: float, excluded: dict, root: Path = C
                     "peak_allocated_gib": 34.3, "peak_reserved_gib": 36.0, "device_free_gib_after": 5.0,
                     "status": "OK", "registered_steps": n, "init_fingerprint": FP, "layout_terms": terms}
              for name, n in PD.engineering_cases(root).items()}
-    return {"schema": D.ENGINEERING_SCHEMA, "run_id": RUN, "arm": arm, "identity": ctx["identity"], "weight": lam,
+    return {"schema": D.ENGINEERING_SCHEMA, "run_id": run_of(_rnd(arm)), "arm": arm, "identity": ctx["identity"],
+            "weight": lam,
             "excluded_terms": RC.excluded_of(excluded) or None, "objective": D.objective(arm, lam, excluded, root),
             "worst_case": PD.mos_diagnostic(root)["engineering"]["worst_case"], "cases": cases,
             "init_unchanged": True}
@@ -303,16 +318,20 @@ def _arm_evidence(out: Path, arm: str, root: Path, outlier: bool) -> dict:
     return ctx
 
 
-def _root(tmp: Path) -> Path:
+def _root(tmp: Path, rnd=None) -> Path:
     """A temporary root holding the records the chain reads (copied from this tree)."""
     from stages.multi_operator_initialization import robust_calibration as RCAL
+    rnd = _rnd(rnd)
     root = tmp / "root"
-    rels = [C.rel(R2S.round2_path()), C.rel(R2S.selection_path()), C.rel(R2S.structure_path()), C.rel(RCAL.DESIGN),
-            R2S.round2()["start"]["init_record"], C.rel(C.ROBUST_RECIPE), C.rel(C.ROUND),
-            C.round_doc()["source"]["design"], C.rel(C.CONFIGS / "round2" / "execution.json"),
+    rels = [C.rel(R2S.round2_path(rnd)), C.rel(R2S.selection_path(rnd)), C.rel(R2S.structure_path(rnd)),
+            C.rel(RCAL.DESIGN), R2S.round2(rnd=rnd)["start"]["init_record"], C.rel(C.ROBUST_RECIPE), C.rel(C.ROUND),
+            C.round_doc()["source"]["design"], C.rel(rnd.configs_dir / "execution.json"),
             "logs/stages/stage-1/module_output_supervision/plans/training_plan_mos_q24.json"]
-    for arm in R2.arm_names():
-        a = R2.arms()[arm]
+    par = (R2S.round2(rnd=rnd)["start"].get("parent") or {})
+    if par:
+        rels.append(par["selection"])                  #: a start built by an earlier round: that round's selection
+    for arm in R2.arm_names(rnd=rnd):
+        a = R2.arm_entry(arm)
         rels += [C.rel(R2.design_path(arm)), C.rel(R2.expected_plan_path(arm)), a["config"]["path"],
                  a["child_config"]["path"]]
     for rel in dict.fromkeys(rels):
@@ -321,28 +340,30 @@ def _root(tmp: Path) -> Path:
     return root
 
 
-def _world(tmp: Path, monkeypatch, outliers: dict | None = None) -> SimpleNamespace:
+def _world(tmp: Path, monkeypatch, outliers: dict | None = None, rnd=None) -> SimpleNamespace:
     """A COMPLETE moi_r2_prep session on a temporary root: its issued authorization, its secured evidence (every
     candidate's init record, smoke check, full and -- with an outlier -- robust records, engineering record, the
     report) and its closeout. The issued implementation (git at the authorization's commit) is the report's."""
     from stages.multi_operator_initialization import r2_prep_driver as D
-    root = _root(tmp)
+    rnd = _rnd(rnd)
+    run = run_of(rnd)
+    root = _root(tmp, rnd)
     scr = tmp / "scr"
     out = scr / "store" / "out"
-    rep = {"schema": D.REPORT_SCHEMA, "run_id": RUN, "status": "COMPLETE", "attempt_chain": [],
+    rep = {"schema": D.REPORT_SCHEMA, "run_id": run, "status": "COMPLETE", "attempt_chain": [],
            "contract": {"implementation_sha256": _impl()}, "calibration": {}}
     ctxs = {}
-    for arm in R2.arm_names(root):
+    for arm in R2.arm_names(root, rnd):
         ctxs[arm] = _arm_evidence(out, arm, root, (outliers or OUTLIERS)[arm])
         rep["calibration"][arm] = {"identity": ctxs[arm]["identity"], "fingerprint": FP}
     (out / "report.json").write_text(json.dumps(rep, indent=1) + "\n")
-    rd = root / C.rel(C.LOGS / "runs" / RUN)
+    rd = root / C.rel(C.LOGS / "runs" / run)
     (rd / "governance").mkdir(parents=True)
     (rd / "governance" / "authorization.json").write_text(json.dumps(
-        {"stage_conditions": {"kind": "moi_r2_prep"}, "provenance_commit": "c0ffee" * 6 + "c0ff"}))
+        {"stage_conditions": {"kind": rnd.kinds["prep"]}, "provenance_commit": "c0ffee" * 6 + "c0ff"}))
     (rd / "closeout").mkdir()
     (rd / "closeout" / "session_completion.json").write_text(json.dumps(
-        {"kind": "moi_r2_prep", "status": "COMPLETE", "run_id": RUN, "scr": str(scr)}))
+        {"kind": rnd.kinds["prep"], "status": "COMPLETE", "run_id": run, "scr": str(scr)}))
     monkeypatch.setattr(RC, "issued_implementation", lambda run_id, root=None: _impl())
     return SimpleNamespace(root=root, out=out, ctx=ctxs, report=rep)
 
@@ -964,7 +985,7 @@ def test_every_training_session_is_refused_before_its_init_coefficient_and_plan_
 def test_the_prep_session_is_ready_on_this_tree_but_for_the_live_reads(monkeypatch):
     from stages.multi_operator_initialization import launch as L
     assert not L.r2_prep_ready(None, {}, dev={"free_bytes": 10 ** 13, "free_gib": 9999})["ok"]   #: no live position
-    monkeypatch.setattr(L, "r2_start_on_relay", lambda root=None: [])
+    monkeypatch.setattr(L, "r2_start_on_relay", lambda root=None, rnd=None: [])
     r = L.r2_prep_ready(None, {"position": {"account_pods": [], "account_volumes": []}},
                         dev={"free_bytes": 10 ** 13, "free_gib": 9999})
     #: every check but "owed" stands on this tree; "owed" refuses exactly when every init is adopted and every
@@ -1270,7 +1291,9 @@ def test_the_concurrent_sessions_check_before_the_allocator_joins_and_only_for_t
     names = [f.__name__ for f in S.gates(L.VARIANT, W24)]
     i = names.index("the_relay_has_room")
     assert names[i - 2:i] == ["the_concurrent_sessions_are_bounded", "the_concurrent_budget_holds"]
-    assert set(L.VARIANT.concurrent) == {L.R2TRAIN} and L.VARIANT.concurrent[L.R2TRAIN].max_pods == 3
+    #: round 2's kind and (registered 2027-01-01, not authorized) round 3's: no other kind of the study
+    assert set(L.VARIANT.concurrent) == {L.R2TRAIN, L.R3TRAIN}
+    assert all(L.VARIANT.concurrent[k].max_pods == 3 for k in (L.R2TRAIN, L.R3TRAIN))
 
 
 def test_one_session_per_candidate_each_its_own_directory_and_the_budget_net_of_the_others(tmp_path, monkeypatch):

@@ -1,0 +1,123 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.plan_diff/v1",
+ "computed_utc": "2027-01-01T12:41:50Z",
+ "ok": true,
+ "arms": {
+  "moi_r3_ffn896_q24": {
+   "against": "moi_r2_ffn1920_q24",
+   "leaves": [
+    "arm",
+    "coefficient.record",
+    "derivation_checks.moi_r2_ffn1920_q24-s20260726",
+    "derivation_checks.moi_r3_ffn896_q24-s20260726",
+    "design_sha256",
+    "execution.deviation",
+    "execution.evidence.supported_in_this_environment",
+    "execution.evidence.why_here",
+    "execution.source.path",
+    "execution.source.sha256",
+    "init_record.path",
+    "relay_prefix_root",
+    "unit_order[0]",
+    "units[0].arm",
+    "units[0].bytes.final",
+    "units[0].bytes.init",
+    "units[0].bytes.save_point",
+    "units[0].config.lineage.initialization.provenance.record",
+    "units[0].config.out_dir",
+    "units[0].config.run_name",
+    "units[0].config.student_path",
+    "units[0].initialization.init_record",
+    "units[0].initialization.run_config",
+    "units[0].unit"
+   ],
+   "n_leaves": 24,
+   "config_leaves": [
+    "units[0].config.lineage.initialization.provenance.record",
+    "units[0].config.out_dir",
+    "units[0].config.run_name",
+    "units[0].config.student_path"
+   ],
+   "config_leaves_outside_init_names_term": []
+  },
+  "moi_r3_ffn1568_q16": {
+   "against": "moi_r2_ffn2560_q16",
+   "leaves": [
+    "arm",
+    "coefficient.record",
+    "derivation_checks.moi_r2_ffn2560_q16-s20260726",
+    "derivation_checks.moi_r3_ffn1568_q16-s20260726",
+    "design_sha256",
+    "execution.deviation",
+    "execution.evidence.supported_in_this_environment",
+    "execution.evidence.why_here",
+    "execution.source.path",
+    "execution.source.sha256",
+    "init_record.path",
+    "relay_prefix_root",
+    "unit_order[0]",
+    "units[0].arm",
+    "units[0].bytes.final",
+    "units[0].bytes.init",
+    "units[0].bytes.save_point",
+    "units[0].config.lineage.initialization.provenance.record",
+    "units[0].config.out_dir",
+    "units[0].config.run_name",
+    "units[0].config.student_path",
+    "units[0].initialization.init_record",
+    "units[0].initialization.run_config",
+    "units[0].unit"
+   ],
+   "n_leaves": 24,
+   "config_leaves": [
+    "units[0].config.lineage.initialization.provenance.record",
+    "units[0].config.out_dir",
+    "units[0].config.run_name",
+    "units[0].config.student_path"
+   ],
+   "config_leaves_outside_init_names_term": []
+  },
+  "moi_r3_ffn1920_q24_u28": {
+   "against": "moi_r2_ffn3200_q24_u28",
+   "leaves": [
+    "arm",
+    "coefficient.record",
+    "derivation_checks.moi_r2_ffn3200_q24_u28-s20260726",
+    "derivation_checks.moi_r3_ffn1920_q24_u28-s20260726",
+    "design_sha256",
+    "engine_validation.record",
+    "execution.deviation",
+    "execution.evidence.supported_in_this_environment",
+    "execution.evidence.why_here",
+    "execution.source.path",
+    "execution.source.sha256",
+    "init_record.path",
+    "relay_prefix_root",
+    "unit_order[0]",
+    "units[0].arm",
+    "units[0].bytes.final",
+    "units[0].bytes.init",
+    "units[0].bytes.save_point",
+    "units[0].config.lineage.initialization.provenance.record",
+    "units[0].config.out_dir",
+    "units[0].config.run_name",
+    "units[0].config.student_path",
+    "units[0].initialization.init_record",
+    "units[0].initialization.recurrent_config.path",
+    "units[0].initialization.recurrent_config.sha256",
+    "units[0].initialization.recurrent_config.text",
+    "units[0].unit"
+   ],
+   "n_leaves": 27,
+   "config_leaves": [
+    "units[0].config.lineage.initialization.provenance.record",
+    "units[0].config.out_dir",
+    "units[0].config.run_name",
+    "units[0].config.student_path"
+   ],
+   "config_leaves_outside_init_names_term": []
+  }
+ },
+ "rule": "each round-3 candidate's expected plan against round 2's candidate of the same kind (W24 / W16 / D24): the training configuration may differ only in the initialization's identity, the names and paths (out_dir, run_name, student_path) and the still UNDETERMINED term",
+ "authorizes": "nothing"
+}

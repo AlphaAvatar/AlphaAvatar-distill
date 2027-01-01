@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. MOI round 2 CLOSED -- INCONCLUSIVE 2027-01-01 (accepted after an independent review): the next step is the maintainer's next-stage decision. Owner: multi_operator_initialization/budget/decisions.md.",
+ "blocker": "BLOCKED NO. MOI round 3 PREPARED at $0, READY_FOR_REVIEW 2027-01-01 (need $87.8265, short $58.9336): the next step is the maintainer's review and the prep session's authorization. Owner: multi_operator_initialization/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",
@@ -142,9 +142,9 @@
  "next": "Stage 1 OPEN. The maintainer chooses ROUND2_PREPARATION.md 13.6 option A, B or C; nothing is issued.",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "the maintainer's next-stage decision (named, not started: non-uniform per-layer width, the recovery data volume)",
-  "not_next": "no new session, grant, cap change or main merge before that decision. Owner: multi_operator_initialization/budget/decisions.md.",
-  "status": "Stage 1 OPEN; MOI round 1 CLOSED; round 2 CLOSED -- INCONCLUSIVE: W24 217, W16 195, D24 205 of 570 (thinking), every pair NOT_DISTINGUISHED; baseline Q24 + MOS (lambda 3.8); moi_r2_train closed ($63.0095 settled).",
+  "next_work": "the maintainer's review of MOI round 3 (ROUND3_PREPARATION.md section 13: the design, the 32 alignment, moi_r3_prep's authorization, the trainings' caps, cap raise and top-up)",
+  "not_next": "no session, grant, top-up, cap change or main merge before that review. Owner: multi_operator_initialization/budget/decisions.md.",
+  "status": "Stage 1 OPEN; MOI round 1 CLOSED; round 2 CLOSED -- INCONCLUSIVE; round 3 PREPARED at $0, READY_FOR_REVIEW; baseline Q24 + MOS (lambda 3.8).",
   "then": "nothing follows automatically"
  },
  "phase_b_result": {

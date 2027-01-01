@@ -46,7 +46,12 @@ class ConcurrentKind:
 
 
 def _members(ck: ConcurrentKind) -> dict:
+    """The kind's allocator members; none before the allocator exists (no session can be active without joining it:
+    `sessions_problems` then refuses the arm as no member, `relay_room`'s join refuses, the issue check names the
+    missing allocator)."""
     from shared.pod import relay_allocator as RA
+    if not Path(ck.allocator()).is_file():
+        return {}
     return RA.load(ck.allocator())["members"]
 
 

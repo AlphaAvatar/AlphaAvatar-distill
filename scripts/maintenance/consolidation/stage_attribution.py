@@ -2182,7 +2182,9 @@ STAGE_1 = [
                 "+3.86 pp, p 0.057, Holm 0.170), the non-thinking family descriptive only (serial gate); all three "
                 "below the ~2.029B Q24 + MOS baseline (294); round 2 CLOSED -- INCONCLUSIVE by the maintainer "
                 "2027-01-01 after an independent review ($63.0095 settled; W24 the ~1.66B exploratory first choice, "
-                "not a baseline; Q24 + MOS lambda 3.8 stays the baseline)"),
+                "not a baseline; Q24 + MOS lambda 3.8 stays the baseline); round 3 (~1.39B: R3-W24 Q24 + FFN 896, "
+                "R3-W16 Q16 + FFN 1,568, R3-D24 Q24 + FFN 1,920 on 28 blocks, from round 2's untrained W24 init) "
+                "PREPARED at $0 2027-01-01, READY_FOR_REVIEW: nothing granted; need $87.8265, short $58.9336"),
         title="Multi-operator initialization: how width and depth share the parameter deletion at a fixed budget",
         question=("With the final parameter budget fixed, how should width (the existing attention + FFN initialization) "
                   "and depth (U-FL's uniform selection, previous-kept fill and recurrent sharing) share the deletion?"),
@@ -2220,6 +2222,21 @@ STAGE_1 = [
             E("logs/stages/stage-1/multi_operator_initialization/results/moi_round2_calibration.json",
               "round 2's prep session adopted: per candidate its init record, outliers, lambda and engineering, every "
               "record checked", field="authorizes", equals="nothing"),
+            E("logs/stages/stage-1/multi_operator_initialization/results/moi_round3_slice_check.json",
+              "round 3's slicing of round 2's untrained W24 init checked bit for bit against the teacher on real bytes "
+              "($0)", field="all_equal", equals=True),
+            E("logs/stages/stage-1/multi_operator_initialization/results/moi_round3_plan_diff.json",
+              "every round-3 expected plan's training config equals round 2's but for the init, the names and the "
+              "undetermined term", field="ok", equals=True),
+            E("logs/stages/stage-1/multi_operator_initialization/results/moi_round3_quote.json",
+              "round 3's prep and three trainings priced by the launcher from round 2's measured sessions, with "
+              "funding and storage (live read 2027-01-01T12:29Z)", field="authorizes", equals="nothing"),
+            E("logs/stages/stage-1/multi_operator_initialization/results/moi_round3_parallel_storage.json",
+              "round 3's three-pod storage audit: each way's worst-case peak against the live relay, the finals' "
+              "placement", field="authorizes", equals="nothing"),
+            E("logs/stages/stage-1/multi_operator_initialization/results/moi_round3_entry_checks.json",
+              "round 3's $0 entry checks: the launcher's budget and readiness, the isolated driver contract",
+              field="authorizes", equals="nothing"),
         ],
         external_material=[
             "docs/stages/stage-1/multi_operator_initialization/PREPARATION.md -- the preparation report for review",
@@ -2229,6 +2246,8 @@ STAGE_1 = [
             "(W24 / W16 / D24 from the untrained Q24 init)",
             "docs/stages/stage-1/multi_operator_initialization/ROUND2_RESULT.md -- round 2's result, its 2027-01-01 "
             "corrections, D24's shared blocks, the frozen conclusions and the closure",
+            "docs/stages/stage-1/multi_operator_initialization/ROUND3_PREPARATION.md -- round 3's $0 preparation "
+            "(R3-W24 / R3-W16 / R3-D24 from round 2's untrained W24 init), READY_FOR_REVIEW",
         ],
         decisions=["the maintainer's brief of 2026-12-27 (round 1: one hybrid at ~2B and Q24 + MOS seed 20260801 in "
                    "parallel; round 2 registered; $0 preparation only; deletions approximate, query heads >= 24)",
@@ -2251,7 +2270,10 @@ STAGE_1 = [
                    "condition holds): built at $0, trained, evaluated and closed out 2027-01-01",
                    "the maintainer's acceptance of 2027-01-01 after an independent review (the $0 corrections of the "
                    "training-scale readings, D24's position map and the causal wording; D24's eight shared blocks; "
-                   "FAA Q8 retired; round 2 CLOSED -- INCONCLUSIVE, no second seed, no new test)"],
+                   "FAA Q8 retired; round 2 CLOSED -- INCONCLUSIVE, no second seed, no new test)",
+                   "the maintainer's brief of 2027-01-01 after round 2's closeout review (round 3: three ~1.39B "
+                   "candidates from round 2's untrained W24 init, the same recovery recipe, three pods; $0 design, "
+                   "implementation, entry checks and quote only, stopped at READY_FOR_REVIEW)"],
         canonical_log_destination="logs/stages/stage-1/multi_operator_initialization",
         classification_reason=(
             "Stage 1 by subject: a structural initialization composed of the width and depth operators (AGENTS.md "

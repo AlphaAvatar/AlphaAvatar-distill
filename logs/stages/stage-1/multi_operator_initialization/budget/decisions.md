@@ -824,3 +824,37 @@
   an unregistered kind is refused. What the round verified in the real environment and what it did not:
   ROUND2_RESULT.md 4.2.
 - Not done: no authorization, no GPU session, no new experiment; the next stage awaits the maintainer.
+
+## 2027-01-01 (UTC) -- MOI round 3 PREPARED at $0, READY_FOR_REVIEW: three ~1.39B candidates from round 2's untrained W24 init
+
+- Decided by the maintainer (2027-01-01, after round 2's closeout review passed): round 3 continues the best width-only
+  path below ~1.66B. Fixed structures (never searched or adjusted): R3-W24 (Q24, FFN 896, 36 blocks, 1,391,853,056),
+  R3-W16 (Q16, FFN 1,568, 36 blocks, 1,388,903,936), R3-D24 (Q24, FFN 1,920, U-FL 28 blocks on 36 positions,
+  1,389,188,608); start round 2's UNTRAINED W24 init `396d070b...` (never its final); round 2's recovery recipe
+  unchanged; robust MOS recalibrated per candidate (lambdas and exclusions UNDETERMINED); the three registered pairs
+  with Holm m = 3 and the serial gate; three independent L40S pods (registered, not authorized). $0 only: no grant,
+  no GPU, no top-up, no cap change. Not in scope: non-uniform per-layer width, more recovery data, a fourth
+  candidate, a ~1B experiment.
+- Implemented at $0 (`docs/stages/stage-1/multi_operator_initialization/ROUND3_PREPARATION.md`): round 2's chain takes
+  the round (`rounds.py`); round 2's structure, selection, configs, designs and expected plans re-derive byte for
+  byte. Counts on the real model classes equal the maintainer's (spread 2,949,120 = 0.212%); the start's lists are
+  round 2's recorded W24 lists, bound by its init record's `selection_sha256`; FFN 896 / 1,568 nested in 1,920, Q16
+  in Q24 (2 per KV group); D24's map equals rounds 1 and 2. The real-bytes check ($0, blocks 0, 8, 13, 17, 35,
+  embedding, final norm) equal for all three (`results/moi_round3_slice_check.json`). Training config equal to round
+  2's but for the init and the names (`results/moi_round3_plan_diff.json`).
+- Deviation for review: FFN 1,568 = 49 x 32 is not a multiple of the earlier rounds' 128 (a design granularity, not a
+  kernel requirement); round 3 registers `structure_rules.ffn_alignment` 32 so the fixed structure stands; measured on
+  the pod by the prep session's smoke check and engineering steps.
+- Entry checks ($0, `results/moi_round3_entry_checks.json`): `moi_r3_prep` budget fundable and its live readiness
+  clean; `moi_r3_train` refused per candidate (no init, coefficient, formal plan, adoption or allocator); the driver's
+  contract CONTRACT_OK in an isolated export (empty HOME, offline). Fixed on the way: a training budget crashed
+  reading a not-yet-created allocator (`concurrent_sessions._members`: no allocator = no member).
+- Quote (live 2027-01-01T12:29Z, `results/moi_round3_quote.json`; round 2's measured prep and training sessions):
+  prep cap $2.777 (+ $1.00; expected $1.44); trainings R3-W24 $27.0376, R3-W16 $24.9899, R3-D24 $29.0220 (each + $1.00;
+  expected $20.89 / $18.56 / $22.51, parallel wall clock ~19.9 h); need $87.8265 against $28.8929 left under the
+  $1,705 cap and a $38.9137 balance: short $58.9336; cap needed >= $1,763.9336, balance top-up >= $48.9128. The prep
+  session alone ($3.777) fits today. Storage (live): the allocated three-pod peak 52.23 GiB of 70.42 GiB relay
+  headroom; all three finals stay on the relay (dev box 14.8 GiB free, shared); nothing of round 2 retired.
+- Round 2 record sync: `moi_round2_analysis.json` carries each arm's settlement ($63.0095 in all) beside the
+  closeouts' $63.0037 (`round2_analysis.py settle`); statistics and computed_utc untouched.
+- Next: the maintainer's review of round 3 and the prep session's authorization; nothing follows automatically.
