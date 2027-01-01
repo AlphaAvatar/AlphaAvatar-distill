@@ -1,0 +1,362 @@
+{
+ "schema": "aadistill.stage1.depth_margin_selection.relocation/v1",
+ "decision": "maintainer brief 2026-12-31 (UTC), section 6: 「后续每个候选完成训练及评测后，优先将正式 final 迁移到开发机，重新核对完整文件哈希、模型身份及可用性，再删除已核验迁移的 relay 副本。更新存储登记、finals 记录及相关消费者，保证后续评测、分析和实验复用能够正确找到迁移后的模型。」",
+ "procedure": "download -> full manifest and hashes -> location and retention registered -> migration record and tombstone -> relay copy deleted -> re-checked",
+ "objects": {
+  "moi_r2_ffn2560_q16": {
+   "retention_transitions": [
+    {
+     "step": "fetch",
+     "path": "logs/stages/stage-1/multi_operator_initialization/storage/finals_moi_r2_ffn2560_q16.json",
+     "before_sha256": "2c8c8f35f8ed7483024dfd152202634df430b0b075cc2d38078dc4257ddb1889",
+     "after_sha256": "fc8aafd9dcb9fba360603426612405fc83407af1d9d06b3865ac8aa7dac3850d",
+     "utc": "2027-01-01T09:39:05Z"
+    },
+    {
+     "step": "retire",
+     "path": "logs/stages/stage-1/multi_operator_initialization/storage/finals_moi_r2_ffn2560_q16.json",
+     "before_sha256": "fc8aafd9dcb9fba360603426612405fc83407af1d9d06b3865ac8aa7dac3850d",
+     "after_sha256": "11e33272cb0f9802ab08c8b168468f27250c60f80b91bb737e1a260ff8e485d9",
+     "utc": "2027-01-01T09:56:43Z"
+    }
+   ],
+   "name": "MOI round 2 W16 final (moi_r2_ffn2560_q16-s20260726; fp32)",
+   "sealed": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135239/evidence/moi_r2_ffn2560_q16-s20260726/final.json",
+   "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6",
+   "files_sha256": {
+    "model.safetensors": "294a6ee2bd0de4c6a84374d2c34dabd47d25d0c57029d5f14fd417a3d2a5fa1e",
+    "config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "7f433d20b29b10b0603fa2692eece4f5bf4aa8f0bfaa8eff82bc7d4b19836510"
+   },
+   "bytes": {
+    "model.safetensors": 6652733896,
+    "config.json": 1593,
+    "generation_config.json": 143,
+    "run_completion.json": 10731
+   },
+   "dest": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6",
+   "retention": "logs/stages/stage-1/multi_operator_initialization/storage/finals_moi_r2_ffn2560_q16.json",
+   "fetched": {
+    "utc": "2027-01-01T09:39:05Z",
+    "seconds": 470.7,
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2027-01-01T09:31:14Z"
+    },
+    "readable": {
+     "sha256_match": true,
+     "n_tensors": 398,
+     "n_elements": 1663172096,
+     "dtypes": [
+      "F32"
+     ],
+     "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+     "probe_finite": true,
+     "config": {
+      "model_type": "qwen3",
+      "num_hidden_layers": 36,
+      "hidden_size": 2560,
+      "torch_dtype": null
+     },
+     "utc": "2027-01-01T09:39:04Z",
+     "ok": true,
+     "structure": {
+      "model_class": "Qwen3ForCausalLM",
+      "model_type": "qwen3",
+      "tensors": 398,
+      "missing": [],
+      "unexpected": [],
+      "shape_mismatch": [],
+      "n_parameters": 1663172096,
+      "dtypes": [
+       "F32"
+      ],
+      "num_hidden_layers": 36,
+      "head_tied": true,
+      "expected": {
+       "n_parameters": 1663172096,
+       "dtype": "F32",
+       "num_hidden_layers": 36
+      },
+      "ok": true
+     }
+    }
+   },
+   "tombstone": {
+    "id": "relay_moi_r2_final_w16_294a6ee2bd0de4c6",
+    "written_utc": "2027-01-01T09:56:19Z"
+   },
+   "removal": {
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2027-01-01T09:56:20Z"
+    },
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6/config.json",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6/generation_config.json",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6/model.safetensors",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6/record.json",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6/run_completion.json"
+     ],
+     "lfs_objects_deleted": 1,
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 6652733896,
+     "verified_absent": true,
+     "error": null
+    },
+    "recheck": {
+     "relay_paths_present_after": 0,
+     "local_sha256_match": true,
+     "utc": "2027-01-01T09:56:43Z"
+    }
+   }
+  },
+  "moi_r2_ffn3200_q24_u28": {
+   "retention_transitions": [
+    {
+     "step": "fetch",
+     "path": "logs/stages/stage-1/multi_operator_initialization/storage/finals_moi_r2_ffn3200_q24_u28.json",
+     "before_sha256": "5980ed5cee15dbcab08b6fdc6aa2b4ae84810b48475923ab897aba1802e9f6d3",
+     "after_sha256": "1010087154b9d29391d4c9cd1444db33dc42ae8608ae1b79a8154add70ffc24d",
+     "utc": "2027-01-01T09:47:15Z"
+    },
+    {
+     "step": "retire",
+     "path": "logs/stages/stage-1/multi_operator_initialization/storage/finals_moi_r2_ffn3200_q24_u28.json",
+     "before_sha256": "1010087154b9d29391d4c9cd1444db33dc42ae8608ae1b79a8154add70ffc24d",
+     "after_sha256": "f45e34fb8306ffad3b8ba7d0f87be0427a9daf6985e1114a197ba1c2b40f764d",
+     "utc": "2027-01-01T09:57:43Z"
+    }
+   ],
+   "name": "MOI round 2 D24 final (moi_r2_ffn3200_q24_u28-s20260726; fp32)",
+   "sealed": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135338/evidence/moi_r2_ffn3200_q24_u28-s20260726/final.json",
+   "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879",
+   "files_sha256": {
+    "model.safetensors": "9d110f299b03c879fcf6671344be0d227ad8715f8b990a7d59fdb999dc1afbbd",
+    "config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "5eacad348eecf7746666ae45bb5e0b87fa33826f37d0e1fe5a1bc7b6012bc5b5"
+   },
+   "bytes": {
+    "model.safetensors": 6657794656,
+    "config.json": 1947,
+    "generation_config.json": 143,
+    "run_completion.json": 10858
+   },
+   "dest": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879",
+   "retention": "logs/stages/stage-1/multi_operator_initialization/storage/finals_moi_r2_ffn3200_q24_u28.json",
+   "fetched": {
+    "utc": "2027-01-01T09:47:15Z",
+    "seconds": 488.8,
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2027-01-01T09:39:06Z"
+    },
+    "readable": {
+     "sha256_match": true,
+     "n_tensors": 310,
+     "n_elements": 1664439808,
+     "dtypes": [
+      "F32"
+     ],
+     "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+     "probe_finite": true,
+     "config": {
+      "model_type": "aad_recurrent_depth",
+      "num_hidden_layers": 36,
+      "hidden_size": 2560,
+      "torch_dtype": null
+     },
+     "utc": "2027-01-01T09:47:14Z",
+     "ok": true,
+     "structure": {
+      "model_class": "RecurrentDepthForCausalLM",
+      "model_type": "aad_recurrent_depth",
+      "tensors": 310,
+      "missing": [],
+      "unexpected": [],
+      "shape_mismatch": [],
+      "n_parameters": 1664439808,
+      "dtypes": [
+       "F32"
+      ],
+      "num_hidden_layers": 36,
+      "head_tied": true,
+      "expected": {
+       "n_parameters": 1664439808,
+       "dtype": "F32",
+       "num_hidden_layers": 36
+      },
+      "ok": true
+     }
+    }
+   },
+   "tombstone": {
+    "id": "relay_moi_r2_final_d24_9d110f299b03c879",
+    "written_utc": "2027-01-01T09:57:20Z"
+   },
+   "removal": {
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2027-01-01T09:57:20Z"
+    },
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879/config.json",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879/generation_config.json",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879/model.safetensors",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879/record.json",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879/run_completion.json"
+     ],
+     "lfs_objects_deleted": 1,
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 6657794656,
+     "verified_absent": true,
+     "error": null
+    },
+    "recheck": {
+     "relay_paths_present_after": 0,
+     "local_sha256_match": true,
+     "utc": "2027-01-01T09:57:43Z"
+    }
+   }
+  },
+  "moi_r2_ffn1920_q24": {
+   "retention_transitions": [
+    {
+     "step": "fetch",
+     "path": "logs/stages/stage-1/multi_operator_initialization/storage/finals_moi_r2_ffn1920_q24.json",
+     "before_sha256": "a0c142738e65687b4084b4223d6846241ad0e12579d1cca49a9649782dc8bb54",
+     "after_sha256": "1ba8b3d4c7ffe81ff44b93c49f837a64d6595d1d67a6b34777d1ff8fac6b8340",
+     "utc": "2027-01-01T09:55:16Z"
+    },
+    {
+     "step": "retire",
+     "path": "logs/stages/stage-1/multi_operator_initialization/storage/finals_moi_r2_ffn1920_q24.json",
+     "before_sha256": "1ba8b3d4c7ffe81ff44b93c49f837a64d6595d1d67a6b34777d1ff8fac6b8340",
+     "after_sha256": "8ae5eaf6e7e7c195ca0c9bb49a82571db81618bab48b64f7923b80c5078b916a",
+     "utc": "2027-01-01T09:58:20Z"
+    }
+   ],
+   "name": "MOI round 2 W24 final (moi_r2_ffn1920_q24-s20260726; fp32)",
+   "sealed": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135150/evidence/moi_r2_ffn1920_q24-s20260726/final.json",
+   "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e",
+   "files_sha256": {
+    "model.safetensors": "4a9df188e5912e7ed6af2a10d42c180da4c143ee8484a2c3472da42031141df2",
+    "config.json": "c942c00af35be676d98b51a2b77e450f34486476100c3c16bee80ae2c929a761",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "e284c09029d57bc36212c3d078a984a59d9a72473abf5fd2452fe50203df3b96"
+   },
+   "bytes": {
+    "model.safetensors": 6699919816,
+    "config.json": 1593,
+    "generation_config.json": 143,
+    "run_completion.json": 10618
+   },
+   "dest": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e",
+   "retention": "logs/stages/stage-1/multi_operator_initialization/storage/finals_moi_r2_ffn1920_q24.json",
+   "fetched": {
+    "utc": "2027-01-01T09:55:16Z",
+    "seconds": 479.7,
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2027-01-01T09:47:16Z"
+    },
+    "readable": {
+     "sha256_match": true,
+     "n_tensors": 398,
+     "n_elements": 1674968576,
+     "dtypes": [
+      "F32"
+     ],
+     "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+     "probe_finite": true,
+     "config": {
+      "model_type": "qwen3",
+      "num_hidden_layers": 36,
+      "hidden_size": 2560,
+      "torch_dtype": null
+     },
+     "utc": "2027-01-01T09:55:14Z",
+     "ok": true,
+     "structure": {
+      "model_class": "Qwen3ForCausalLM",
+      "model_type": "qwen3",
+      "tensors": 398,
+      "missing": [],
+      "unexpected": [],
+      "shape_mismatch": [],
+      "n_parameters": 1674968576,
+      "dtypes": [
+       "F32"
+      ],
+      "num_hidden_layers": 36,
+      "head_tied": true,
+      "expected": {
+       "n_parameters": 1674968576,
+       "dtype": "F32",
+       "num_hidden_layers": 36
+      },
+      "ok": true
+     }
+    }
+   },
+   "tombstone": {
+    "id": "relay_moi_r2_final_w24_4a9df188e5912e7e",
+    "written_utc": "2027-01-01T09:57:56Z"
+   },
+   "removal": {
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2027-01-01T09:57:57Z"
+    },
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e/config.json",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e/generation_config.json",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e/model.safetensors",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e/record.json",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e/run_completion.json"
+     ],
+     "lfs_objects_deleted": 1,
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 6699919816,
+     "verified_absent": true,
+     "error": null
+    },
+    "recheck": {
+     "relay_paths_present_after": 0,
+     "local_sha256_match": true,
+     "utc": "2027-01-01T09:58:20Z"
+    }
+   }
+  }
+ },
+ "updated_utc": "2027-01-01T09:58:20Z"
+}

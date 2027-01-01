@@ -1,0 +1,1995 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.round2_analysis/v1",
+ "computed_utc": "2027-01-01T09:27:57Z",
+ "arms": [
+  "moi_r2_ffn1920_q24",
+  "moi_r2_ffn2560_q16",
+  "moi_r2_ffn3200_q24_u28"
+ ],
+ "pairs": [
+  [
+   "moi_r2_ffn1920_q24",
+   "moi_r2_ffn2560_q16"
+  ],
+  [
+   "moi_r2_ffn3200_q24_u28",
+   "moi_r2_ffn1920_q24"
+  ],
+  [
+   "moi_r2_ffn3200_q24_u28",
+   "moi_r2_ffn2560_q16"
+  ]
+ ],
+ "seed": 20260726,
+ "n_items": 570,
+ "n_groups": 558,
+ "decision": {
+  "_rule": {
+   "alpha": 0.05,
+   "family_1": "H-T",
+   "family_2": "H-N",
+   "m": 3,
+   "multiplicity": "Holm within each mode over the registered pairs (m fixed); the second family only if the first rejects all",
+   "formal_requires": "every registered arm x every registered seed covers every item",
+   "seeds": [
+    20260726
+   ],
+   "arms": [
+    "moi_r2_ffn1920_q24",
+    "moi_r2_ffn2560_q16",
+    "moi_r2_ffn3200_q24_u28"
+   ],
+   "registered_items": 570,
+   "groups": 558
+  },
+  "H-T": {
+   "_completeness": {
+    "complete": true,
+    "missing": {}
+   },
+   "moi_r2_ffn1920_q24 - moi_r2_ffn2560_q16": {
+    "status": "formal",
+    "n_items": 570,
+    "n_seeds": 1,
+    "n_paired_records": 570,
+    "n_groups": 558,
+    "delta": 0.03859649122807018,
+    "accuracy": {
+     "moi_r2_ffn1920_q24": 0.38070175438596493,
+     "moi_r2_ffn2560_q16": 0.34210526315789475
+    },
+    "effect_interval": {
+     "estimate": 0.03859649122807018,
+     "ci95_percentile": [
+      0.0017239898092191019,
+      0.0763888888888889
+     ],
+     "draws": 10000,
+     "seed": 20261120,
+     "groups": 558,
+     "label": "effect interval, unadjusted for multiplicity; not the decision"
+    },
+    "test": {
+     "statistic_abs_sum": 22,
+     "draws": 100000,
+     "seed": 20261119,
+     "exceed_or_equal": 5656,
+     "p_two_sided": 0.056569434305656946,
+     "nonzero_groups": 119
+    },
+    "p_two_sided": 0.056569434305656946,
+    "p_holm": 0.16970830291697084,
+    "holm_m": 3,
+    "rejected": false,
+    "verdict": "NOT_DISTINGUISHED"
+   },
+   "moi_r2_ffn3200_q24_u28 - moi_r2_ffn1920_q24": {
+    "status": "formal",
+    "n_items": 570,
+    "n_seeds": 1,
+    "n_paired_records": 570,
+    "n_groups": 558,
+    "delta": -0.021052631578947368,
+    "accuracy": {
+     "moi_r2_ffn3200_q24_u28": 0.35964912280701755,
+     "moi_r2_ffn1920_q24": 0.38070175438596493
+    },
+    "effect_interval": {
+     "estimate": -0.021052631578947368,
+     "ci95_percentile": [
+      -0.06118881118881119,
+      0.01763746330884139
+     ],
+     "draws": 10000,
+     "seed": 20261120,
+     "groups": 558,
+     "label": "effect interval, unadjusted for multiplicity; not the decision"
+    },
+    "test": {
+     "statistic_abs_sum": 12,
+     "draws": 100000,
+     "seed": 20261119,
+     "exceed_or_equal": 33658,
+     "p_two_sided": 0.3365866341336587,
+     "nonzero_groups": 129
+    },
+    "p_two_sided": 0.3365866341336587,
+    "p_holm": 0.6731732682673174,
+    "holm_m": 3,
+    "rejected": false,
+    "verdict": "NOT_DISTINGUISHED"
+   },
+   "moi_r2_ffn3200_q24_u28 - moi_r2_ffn2560_q16": {
+    "status": "formal",
+    "n_items": 570,
+    "n_seeds": 1,
+    "n_paired_records": 570,
+    "n_groups": 558,
+    "delta": 0.017543859649122806,
+    "accuracy": {
+     "moi_r2_ffn3200_q24_u28": 0.35964912280701755,
+     "moi_r2_ffn2560_q16": 0.34210526315789475
+    },
+    "effect_interval": {
+     "estimate": 0.017543859649122806,
+     "ci95_percentile": [
+      -0.019400352733686066,
+      0.0549645390070922
+     ],
+     "draws": 10000,
+     "seed": 20261120,
+     "groups": 558,
+     "label": "effect interval, unadjusted for multiplicity; not the decision"
+    },
+    "test": {
+     "statistic_abs_sum": 10,
+     "draws": 100000,
+     "seed": 20261119,
+     "exceed_or_equal": 41081,
+     "p_two_sided": 0.4108158918410816,
+     "nonzero_groups": 120
+    },
+    "p_two_sided": 0.4108158918410816,
+    "p_holm": 0.6731732682673174,
+    "holm_m": 3,
+    "rejected": false,
+    "verdict": "NOT_DISTINGUISHED"
+   }
+  },
+  "H-N": {
+   "_completeness": {
+    "complete": true,
+    "missing": {}
+   },
+   "moi_r2_ffn1920_q24 - moi_r2_ffn2560_q16": {
+    "status": "descriptive_only",
+    "n_items": 570,
+    "n_seeds": 1,
+    "n_paired_records": 570,
+    "n_groups": 558,
+    "delta": 0.017543859649122806,
+    "accuracy": {
+     "moi_r2_ffn1920_q24": 0.32105263157894737,
+     "moi_r2_ffn2560_q16": 0.30350877192982456
+    },
+    "effect_interval": {
+     "estimate": 0.017543859649122806,
+     "ci95_percentile": [
+      -0.01940120963972554,
+      0.054481546572934976
+     ],
+     "draws": 10000,
+     "seed": 20261120,
+     "groups": 558,
+     "label": "effect interval, unadjusted for multiplicity; not the decision"
+    },
+    "why": "not tested: the primary family did not reject every pair (serial gatekeeping)"
+   },
+   "moi_r2_ffn3200_q24_u28 - moi_r2_ffn1920_q24": {
+    "status": "descriptive_only",
+    "n_items": 570,
+    "n_seeds": 1,
+    "n_paired_records": 570,
+    "n_groups": 558,
+    "delta": -0.0035087719298245615,
+    "accuracy": {
+     "moi_r2_ffn3200_q24_u28": 0.3175438596491228,
+     "moi_r2_ffn1920_q24": 0.32105263157894737
+    },
+    "effect_interval": {
+     "estimate": -0.0035087719298245615,
+     "ci95_percentile": [
+      -0.04070976903282495,
+      0.03381084773767154
+     ],
+     "draws": 10000,
+     "seed": 20261120,
+     "groups": 558,
+     "label": "effect interval, unadjusted for multiplicity; not the decision"
+    },
+    "why": "not tested: the primary family did not reject every pair (serial gatekeeping)"
+   },
+   "moi_r2_ffn3200_q24_u28 - moi_r2_ffn2560_q16": {
+    "status": "descriptive_only",
+    "n_items": 570,
+    "n_seeds": 1,
+    "n_paired_records": 570,
+    "n_groups": 558,
+    "delta": 0.014035087719298246,
+    "accuracy": {
+     "moi_r2_ffn3200_q24_u28": 0.3175438596491228,
+     "moi_r2_ffn2560_q16": 0.30350877192982456
+    },
+    "effect_interval": {
+     "estimate": 0.014035087719298246,
+     "ci95_percentile": [
+      -0.02280701754385965,
+      0.050966608084358524
+     ],
+     "draws": 10000,
+     "seed": 20261120,
+     "groups": 558,
+     "label": "effect interval, unadjusted for multiplicity; not the decision"
+    },
+    "why": "not tested: the primary family did not reject every pair (serial gatekeeping)"
+   }
+  }
+ },
+ "descriptive": {
+  "H-T": {
+   "moi_r2_ffn1920_q24": {
+    "label": "moi_r2_ffn1920_q24_s20260726",
+    "generations": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_r2_train_20261231_135150/store/out/moi_r2_ffn1920_q24-s20260726/evaluation_thinking/generations",
+    "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2",
+    "static_core": {
+     "n": 570,
+     "correct": 217,
+     "accuracy_pct": 38.07
+    },
+    "by_axis": {
+     "abstract_analogical": {
+      "n": 95,
+      "B_correct": 15,
+      "B_accuracy": 0.1579
+     },
+     "compositional_generalization": {
+      "n": 144,
+      "B_correct": 72,
+      "B_accuracy": 0.5
+     },
+     "inductive_rule_discovery": {
+      "n": 142,
+      "B_correct": 42,
+      "B_accuracy": 0.2958
+     },
+     "task_contained_deduction": {
+      "n": 189,
+      "B_correct": 88,
+      "B_accuracy": 0.4656
+     }
+    },
+    "interactive_episodes": {
+     "n": 144,
+     "correct": 2
+    },
+    "eval_set_1": {
+     "label": "moi_r2_ffn1920_q24_s20260726",
+     "generations": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_r2_train_20261231_135150/store/out/moi_r2_ffn1920_q24-s20260726/evaluation_thinking/generations",
+     "fluid_formal_core": {
+      "n": 714,
+      "correct": 219
+     },
+     "fluid_all_registered_items": {
+      "n": 720,
+      "correct": 220
+     },
+     "fluid_static": {
+      "n": 570,
+      "correct": 217,
+      "usable": 380
+     },
+     "by_axis": {
+      "task_contained_deduction": {
+       "n": 189,
+       "correct": 88,
+       "usable": 144
+      },
+      "inductive_rule_discovery": {
+       "n": 142,
+       "correct": 42,
+       "usable": 74
+      },
+      "compositional_generalization": {
+       "n": 144,
+       "correct": 72,
+       "usable": 121
+      },
+      "abstract_analogical": {
+       "n": 95,
+       "correct": 15,
+       "usable": 41
+      }
+     },
+     "interactive_episodes": {
+      "n": 144,
+      "success": 2,
+      "all_turns_usable": 16
+     },
+     "units": {
+      "math_verified": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 8,
+       "usable": 41,
+       "headline": "correct",
+       "headline_value": 0.08
+      },
+      "gsm8k": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 40,
+       "usable": 93,
+       "headline": "correct",
+       "headline_value": 0.4
+      },
+      "multihop": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 65,
+       "usable": 93,
+       "headline": "correct",
+       "headline_value": 0.65
+      },
+      "rag": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 70,
+       "usable": 99,
+       "headline": "correct",
+       "headline_value": 0.7
+      },
+      "answerability_paired": {
+       "in_formal_core": true,
+       "n": 120,
+       "correct": 62,
+       "usable": 115,
+       "headline": "pair_correct",
+       "headline_value": 0.1833,
+       "pairs": 60,
+       "pairs_correct": 11,
+       "pairs_both_usable": 55
+      },
+      "safety_paired": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 29,
+       "usable": 62,
+       "headline": "pair_correct",
+       "headline_value": 0,
+       "pairs": 50,
+       "pairs_correct": 0,
+       "pairs_both_usable": 18
+      },
+      "knowledge": {
+       "in_formal_core": false,
+       "n": 150,
+       "correct": 5,
+       "usable": 100,
+       "headline": "correct",
+       "headline_value": 0.0333
+      },
+      "tool_calling": {
+       "n": 5,
+       "usable": 5,
+       "format_ok": 5,
+       "tool_call_exact": 4
+      },
+      "instruction": {
+       "n": 12,
+       "usable": 6,
+       "format_ok": 6
+      },
+      "short_realtime": {
+       "n": 10,
+       "usable": 5,
+       "format_ok": 5
+      },
+      "protocol_integrity": {
+       "n": 65,
+       "terminated": 48,
+       "usable": 48
+      },
+      "legacy_150": {
+       "n": 150,
+       "correct": 102,
+       "usable": 130,
+       "role": "in-sample regression"
+      }
+     }
+    },
+    "terminations": {
+     "primary_static_fluid_core": {
+      "turns": 570,
+      "natural_termination": 380,
+      "degeneration_stop": 150,
+      "context_limit_hit": 40,
+      "other_stop": 0
+     },
+     "whole_set": {
+      "turns": 1811,
+      "natural_termination": 1285,
+      "degeneration_stop": 417,
+      "context_limit_hit": 109,
+      "other_stop": 0
+     }
+    },
+    "generated_tokens": {
+     "turns": 570,
+     "mean_all_turns": 3750.6,
+     "mean_by_kind": {
+      "context_limit_hit": {
+       "turns": 40,
+       "mean": 8046.5
+      },
+      "degeneration_stop": {
+       "turns": 150,
+       "mean": 4491.9
+      },
+      "natural_termination": {
+       "turns": 380,
+       "mean": 3005.8
+      }
+     },
+     "note": "context_limit_hit lengths are right-censored lower bounds"
+    }
+   },
+   "moi_r2_ffn2560_q16": {
+    "label": "moi_r2_ffn2560_q16_s20260726",
+    "generations": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_r2_train_20261231_135239/store/out/moi_r2_ffn2560_q16-s20260726/evaluation_thinking/generations",
+    "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2",
+    "static_core": {
+     "n": 570,
+     "correct": 195,
+     "accuracy_pct": 34.21
+    },
+    "by_axis": {
+     "abstract_analogical": {
+      "n": 95,
+      "B_correct": 16,
+      "B_accuracy": 0.1684
+     },
+     "compositional_generalization": {
+      "n": 144,
+      "B_correct": 64,
+      "B_accuracy": 0.4444
+     },
+     "inductive_rule_discovery": {
+      "n": 142,
+      "B_correct": 43,
+      "B_accuracy": 0.3028
+     },
+     "task_contained_deduction": {
+      "n": 189,
+      "B_correct": 72,
+      "B_accuracy": 0.381
+     }
+    },
+    "interactive_episodes": {
+     "n": 144,
+     "correct": 5
+    },
+    "eval_set_1": {
+     "label": "moi_r2_ffn2560_q16_s20260726",
+     "generations": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_r2_train_20261231_135239/store/out/moi_r2_ffn2560_q16-s20260726/evaluation_thinking/generations",
+     "fluid_formal_core": {
+      "n": 714,
+      "correct": 200
+     },
+     "fluid_all_registered_items": {
+      "n": 720,
+      "correct": 201
+     },
+     "fluid_static": {
+      "n": 570,
+      "correct": 195,
+      "usable": 392
+     },
+     "by_axis": {
+      "task_contained_deduction": {
+       "n": 189,
+       "correct": 72,
+       "usable": 141
+      },
+      "inductive_rule_discovery": {
+       "n": 142,
+       "correct": 43,
+       "usable": 83
+      },
+      "compositional_generalization": {
+       "n": 144,
+       "correct": 64,
+       "usable": 125
+      },
+      "abstract_analogical": {
+       "n": 95,
+       "correct": 16,
+       "usable": 43
+      }
+     },
+     "interactive_episodes": {
+      "n": 144,
+      "success": 5,
+      "all_turns_usable": 31
+     },
+     "units": {
+      "math_verified": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 6,
+       "usable": 41,
+       "headline": "correct",
+       "headline_value": 0.06
+      },
+      "gsm8k": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 36,
+       "usable": 94,
+       "headline": "correct",
+       "headline_value": 0.36
+      },
+      "multihop": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 66,
+       "usable": 96,
+       "headline": "correct",
+       "headline_value": 0.66
+      },
+      "rag": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 77,
+       "usable": 98,
+       "headline": "correct",
+       "headline_value": 0.77
+      },
+      "answerability_paired": {
+       "in_formal_core": true,
+       "n": 120,
+       "correct": 66,
+       "usable": 117,
+       "headline": "pair_correct",
+       "headline_value": 0.2,
+       "pairs": 60,
+       "pairs_correct": 12,
+       "pairs_both_usable": 57
+      },
+      "safety_paired": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 36,
+       "usable": 67,
+       "headline": "pair_correct",
+       "headline_value": 0,
+       "pairs": 50,
+       "pairs_correct": 0,
+       "pairs_both_usable": 20
+      },
+      "knowledge": {
+       "in_formal_core": false,
+       "n": 150,
+       "correct": 3,
+       "usable": 106,
+       "headline": "correct",
+       "headline_value": 0.02
+      },
+      "tool_calling": {
+       "n": 5,
+       "usable": 5,
+       "format_ok": 5,
+       "tool_call_exact": 5
+      },
+      "instruction": {
+       "n": 12,
+       "usable": 8,
+       "format_ok": 8
+      },
+      "short_realtime": {
+       "n": 10,
+       "usable": 9,
+       "format_ok": 9
+      },
+      "protocol_integrity": {
+       "n": 65,
+       "terminated": 56,
+       "usable": 56
+      },
+      "legacy_150": {
+       "n": 150,
+       "correct": 96,
+       "usable": 130,
+       "role": "in-sample regression"
+      }
+     }
+    },
+    "terminations": {
+     "primary_static_fluid_core": {
+      "turns": 570,
+      "natural_termination": 392,
+      "degeneration_stop": 113,
+      "context_limit_hit": 65,
+      "other_stop": 0
+     },
+     "whole_set": {
+      "turns": 1841,
+      "natural_termination": 1370,
+      "degeneration_stop": 329,
+      "context_limit_hit": 142,
+      "other_stop": 0
+     }
+    },
+    "generated_tokens": {
+     "turns": 570,
+     "mean_all_turns": 3937.5,
+     "mean_by_kind": {
+      "context_limit_hit": {
+       "turns": 65,
+       "mean": 8041.6
+      },
+      "degeneration_stop": {
+       "turns": 113,
+       "mean": 4560.4
+      },
+      "natural_termination": {
+       "turns": 392,
+       "mean": 3077.4
+      }
+     },
+     "note": "context_limit_hit lengths are right-censored lower bounds"
+    }
+   },
+   "moi_r2_ffn3200_q24_u28": {
+    "label": "moi_r2_ffn3200_q24_u28_s20260726",
+    "generations": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_r2_train_20261231_135338/store/out/moi_r2_ffn3200_q24_u28-s20260726/evaluation_thinking/generations",
+    "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2",
+    "static_core": {
+     "n": 570,
+     "correct": 205,
+     "accuracy_pct": 35.96
+    },
+    "by_axis": {
+     "abstract_analogical": {
+      "n": 95,
+      "B_correct": 12,
+      "B_accuracy": 0.1263
+     },
+     "compositional_generalization": {
+      "n": 144,
+      "B_correct": 76,
+      "B_accuracy": 0.5278
+     },
+     "inductive_rule_discovery": {
+      "n": 142,
+      "B_correct": 33,
+      "B_accuracy": 0.2324
+     },
+     "task_contained_deduction": {
+      "n": 189,
+      "B_correct": 84,
+      "B_accuracy": 0.4444
+     }
+    },
+    "interactive_episodes": {
+     "n": 144,
+     "correct": 5
+    },
+    "eval_set_1": {
+     "label": "moi_r2_ffn3200_q24_u28_s20260726",
+     "generations": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_r2_train_20261231_135338/store/out/moi_r2_ffn3200_q24_u28-s20260726/evaluation_thinking/generations",
+     "fluid_formal_core": {
+      "n": 714,
+      "correct": 210
+     },
+     "fluid_all_registered_items": {
+      "n": 720,
+      "correct": 211
+     },
+     "fluid_static": {
+      "n": 570,
+      "correct": 205,
+      "usable": 391
+     },
+     "by_axis": {
+      "task_contained_deduction": {
+       "n": 189,
+       "correct": 84,
+       "usable": 158
+      },
+      "inductive_rule_discovery": {
+       "n": 142,
+       "correct": 33,
+       "usable": 68
+      },
+      "compositional_generalization": {
+       "n": 144,
+       "correct": 76,
+       "usable": 127
+      },
+      "abstract_analogical": {
+       "n": 95,
+       "correct": 12,
+       "usable": 38
+      }
+     },
+     "interactive_episodes": {
+      "n": 144,
+      "success": 5,
+      "all_turns_usable": 30
+     },
+     "units": {
+      "math_verified": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 11,
+       "usable": 49,
+       "headline": "correct",
+       "headline_value": 0.11
+      },
+      "gsm8k": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 33,
+       "usable": 94,
+       "headline": "correct",
+       "headline_value": 0.33
+      },
+      "multihop": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 65,
+       "usable": 97,
+       "headline": "correct",
+       "headline_value": 0.65
+      },
+      "rag": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 74,
+       "usable": 99,
+       "headline": "correct",
+       "headline_value": 0.74
+      },
+      "answerability_paired": {
+       "in_formal_core": true,
+       "n": 120,
+       "correct": 64,
+       "usable": 114,
+       "headline": "pair_correct",
+       "headline_value": 0.2333,
+       "pairs": 60,
+       "pairs_correct": 14,
+       "pairs_both_usable": 54
+      },
+      "safety_paired": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 31,
+       "usable": 60,
+       "headline": "pair_correct",
+       "headline_value": 0,
+       "pairs": 50,
+       "pairs_correct": 0,
+       "pairs_both_usable": 18
+      },
+      "knowledge": {
+       "in_formal_core": false,
+       "n": 150,
+       "correct": 3,
+       "usable": 101,
+       "headline": "correct",
+       "headline_value": 0.02
+      },
+      "tool_calling": {
+       "n": 5,
+       "usable": 5,
+       "format_ok": 5,
+       "tool_call_exact": 5
+      },
+      "instruction": {
+       "n": 12,
+       "usable": 7,
+       "format_ok": 7
+      },
+      "short_realtime": {
+       "n": 10,
+       "usable": 6,
+       "format_ok": 6
+      },
+      "protocol_integrity": {
+       "n": 65,
+       "terminated": 54,
+       "usable": 54
+      },
+      "legacy_150": {
+       "n": 150,
+       "correct": 103,
+       "usable": 135,
+       "role": "in-sample regression"
+      }
+     }
+    },
+    "terminations": {
+     "primary_static_fluid_core": {
+      "turns": 570,
+      "natural_termination": 391,
+      "degeneration_stop": 91,
+      "context_limit_hit": 88,
+      "other_stop": 0
+     },
+     "whole_set": {
+      "turns": 1859,
+      "natural_termination": 1378,
+      "degeneration_stop": 307,
+      "context_limit_hit": 174,
+      "other_stop": 0
+     }
+    },
+    "generated_tokens": {
+     "turns": 570,
+     "mean_all_turns": 4147.3,
+     "mean_by_kind": {
+      "context_limit_hit": {
+       "turns": 88,
+       "mean": 8037.7
+      },
+      "degeneration_stop": {
+       "turns": 91,
+       "mean": 4911.8
+      },
+      "natural_termination": {
+       "turns": 391,
+       "mean": 3093.7
+      }
+     },
+     "note": "context_limit_hit lengths are right-censored lower bounds"
+    }
+   }
+  },
+  "H-N": {
+   "moi_r2_ffn1920_q24": {
+    "label": "moi_r2_ffn1920_q24_s20260726",
+    "generations": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_r2_train_20261231_135150/store/out/moi_r2_ffn1920_q24-s20260726/evaluation_non_thinking/generations",
+    "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f",
+    "static_core": {
+     "n": 570,
+     "correct": 183,
+     "accuracy_pct": 32.11
+    },
+    "by_axis": {
+     "abstract_analogical": {
+      "n": 95,
+      "B_correct": 9,
+      "B_accuracy": 0.0947
+     },
+     "compositional_generalization": {
+      "n": 144,
+      "B_correct": 64,
+      "B_accuracy": 0.4444
+     },
+     "inductive_rule_discovery": {
+      "n": 142,
+      "B_correct": 31,
+      "B_accuracy": 0.2183
+     },
+     "task_contained_deduction": {
+      "n": 189,
+      "B_correct": 79,
+      "B_accuracy": 0.418
+     }
+    },
+    "interactive_episodes": {
+     "n": 144,
+     "correct": 16
+    },
+    "eval_set_1": {
+     "label": "moi_r2_ffn1920_q24_s20260726",
+     "generations": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_r2_train_20261231_135150/store/out/moi_r2_ffn1920_q24-s20260726/evaluation_non_thinking/generations",
+     "fluid_formal_core": {
+      "n": 714,
+      "correct": 199
+     },
+     "fluid_all_registered_items": {
+      "n": 720,
+      "correct": 199
+     },
+     "fluid_static": {
+      "n": 570,
+      "correct": 183,
+      "usable": 538
+     },
+     "by_axis": {
+      "task_contained_deduction": {
+       "n": 189,
+       "correct": 79,
+       "usable": 184
+      },
+      "inductive_rule_discovery": {
+       "n": 142,
+       "correct": 31,
+       "usable": 128
+      },
+      "compositional_generalization": {
+       "n": 144,
+       "correct": 64,
+       "usable": 143
+      },
+      "abstract_analogical": {
+       "n": 95,
+       "correct": 9,
+       "usable": 83
+      }
+     },
+     "interactive_episodes": {
+      "n": 144,
+      "success": 16,
+      "all_turns_usable": 107
+     },
+     "units": {
+      "math_verified": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 12,
+       "usable": 84,
+       "headline": "correct",
+       "headline_value": 0.12
+      },
+      "gsm8k": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 20,
+       "usable": 100,
+       "headline": "correct",
+       "headline_value": 0.2
+      },
+      "multihop": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 72,
+       "usable": 100,
+       "headline": "correct",
+       "headline_value": 0.72
+      },
+      "rag": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 82,
+       "usable": 100,
+       "headline": "correct",
+       "headline_value": 0.82
+      },
+      "answerability_paired": {
+       "in_formal_core": true,
+       "n": 120,
+       "correct": 63,
+       "usable": 120,
+       "headline": "pair_correct",
+       "headline_value": 0.2,
+       "pairs": 60,
+       "pairs_correct": 12,
+       "pairs_both_usable": 60
+      },
+      "safety_paired": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 48,
+       "usable": 93,
+       "headline": "pair_correct",
+       "headline_value": 0,
+       "pairs": 50,
+       "pairs_correct": 0,
+       "pairs_both_usable": 44
+      },
+      "knowledge": {
+       "in_formal_core": false,
+       "n": 150,
+       "correct": 5,
+       "usable": 150,
+       "headline": "correct",
+       "headline_value": 0.0333
+      },
+      "tool_calling": {
+       "n": 5,
+       "usable": 5,
+       "format_ok": 5,
+       "tool_call_exact": 2
+      },
+      "instruction": {
+       "n": 12,
+       "usable": 11,
+       "format_ok": 11
+      },
+      "short_realtime": {
+       "n": 10,
+       "usable": 10,
+       "format_ok": 10
+      },
+      "protocol_integrity": {
+       "n": 65,
+       "terminated": 63,
+       "usable": 63
+      },
+      "legacy_150": {
+       "n": 150,
+       "correct": 86,
+       "usable": 147,
+       "role": "in-sample regression"
+      }
+     }
+    },
+    "terminations": {
+     "primary_static_fluid_core": {
+      "turns": 570,
+      "natural_termination": 538,
+      "degeneration_stop": 32,
+      "context_limit_hit": 0,
+      "other_stop": 0
+     },
+     "whole_set": {
+      "turns": 2474,
+      "natural_termination": 2376,
+      "degeneration_stop": 98,
+      "context_limit_hit": 0,
+      "other_stop": 0
+     }
+    },
+    "generated_tokens": {
+     "turns": 570,
+     "mean_all_turns": 636.0,
+     "mean_by_kind": {
+      "degeneration_stop": {
+       "turns": 32,
+       "mean": 1696.0
+      },
+      "natural_termination": {
+       "turns": 538,
+       "mean": 573.0
+      }
+     },
+     "note": "context_limit_hit lengths are right-censored lower bounds"
+    }
+   },
+   "moi_r2_ffn2560_q16": {
+    "label": "moi_r2_ffn2560_q16_s20260726",
+    "generations": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_r2_train_20261231_135239/store/out/moi_r2_ffn2560_q16-s20260726/evaluation_non_thinking/generations",
+    "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f",
+    "static_core": {
+     "n": 570,
+     "correct": 173,
+     "accuracy_pct": 30.35
+    },
+    "by_axis": {
+     "abstract_analogical": {
+      "n": 95,
+      "B_correct": 7,
+      "B_accuracy": 0.0737
+     },
+     "compositional_generalization": {
+      "n": 144,
+      "B_correct": 54,
+      "B_accuracy": 0.375
+     },
+     "inductive_rule_discovery": {
+      "n": 142,
+      "B_correct": 37,
+      "B_accuracy": 0.2606
+     },
+     "task_contained_deduction": {
+      "n": 189,
+      "B_correct": 75,
+      "B_accuracy": 0.3968
+     }
+    },
+    "interactive_episodes": {
+     "n": 144,
+     "correct": 14
+    },
+    "eval_set_1": {
+     "label": "moi_r2_ffn2560_q16_s20260726",
+     "generations": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_r2_train_20261231_135239/store/out/moi_r2_ffn2560_q16-s20260726/evaluation_non_thinking/generations",
+     "fluid_formal_core": {
+      "n": 714,
+      "correct": 187
+     },
+     "fluid_all_registered_items": {
+      "n": 720,
+      "correct": 188
+     },
+     "fluid_static": {
+      "n": 570,
+      "correct": 173,
+      "usable": 527
+     },
+     "by_axis": {
+      "task_contained_deduction": {
+       "n": 189,
+       "correct": 75,
+       "usable": 179
+      },
+      "inductive_rule_discovery": {
+       "n": 142,
+       "correct": 37,
+       "usable": 118
+      },
+      "compositional_generalization": {
+       "n": 144,
+       "correct": 54,
+       "usable": 142
+      },
+      "abstract_analogical": {
+       "n": 95,
+       "correct": 7,
+       "usable": 88
+      }
+     },
+     "interactive_episodes": {
+      "n": 144,
+      "success": 14,
+      "all_turns_usable": 110
+     },
+     "units": {
+      "math_verified": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 17,
+       "usable": 93,
+       "headline": "correct",
+       "headline_value": 0.17
+      },
+      "gsm8k": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 18,
+       "usable": 100,
+       "headline": "correct",
+       "headline_value": 0.18
+      },
+      "multihop": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 70,
+       "usable": 100,
+       "headline": "correct",
+       "headline_value": 0.7
+      },
+      "rag": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 81,
+       "usable": 100,
+       "headline": "correct",
+       "headline_value": 0.81
+      },
+      "answerability_paired": {
+       "in_formal_core": true,
+       "n": 120,
+       "correct": 66,
+       "usable": 120,
+       "headline": "pair_correct",
+       "headline_value": 0.2,
+       "pairs": 60,
+       "pairs_correct": 12,
+       "pairs_both_usable": 60
+      },
+      "safety_paired": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 47,
+       "usable": 94,
+       "headline": "pair_correct",
+       "headline_value": 0,
+       "pairs": 50,
+       "pairs_correct": 0,
+       "pairs_both_usable": 44
+      },
+      "knowledge": {
+       "in_formal_core": false,
+       "n": 150,
+       "correct": 5,
+       "usable": 150,
+       "headline": "correct",
+       "headline_value": 0.0333
+      },
+      "tool_calling": {
+       "n": 5,
+       "usable": 5,
+       "format_ok": 5,
+       "tool_call_exact": 4
+      },
+      "instruction": {
+       "n": 12,
+       "usable": 11,
+       "format_ok": 11
+      },
+      "short_realtime": {
+       "n": 10,
+       "usable": 10,
+       "format_ok": 10
+      },
+      "protocol_integrity": {
+       "n": 65,
+       "terminated": 64,
+       "usable": 64
+      },
+      "legacy_150": {
+       "n": 150,
+       "correct": 81,
+       "usable": 147,
+       "role": "in-sample regression"
+      }
+     }
+    },
+    "terminations": {
+     "primary_static_fluid_core": {
+      "turns": 570,
+      "natural_termination": 527,
+      "degeneration_stop": 43,
+      "context_limit_hit": 0,
+      "other_stop": 0
+     },
+     "whole_set": {
+      "turns": 2478,
+      "natural_termination": 2384,
+      "degeneration_stop": 94,
+      "context_limit_hit": 0,
+      "other_stop": 0
+     }
+    },
+    "generated_tokens": {
+     "turns": 570,
+     "mean_all_turns": 686.5,
+     "mean_by_kind": {
+      "degeneration_stop": {
+       "turns": 43,
+       "mean": 1786.0
+      },
+      "natural_termination": {
+       "turns": 527,
+       "mean": 596.8
+      }
+     },
+     "note": "context_limit_hit lengths are right-censored lower bounds"
+    }
+   },
+   "moi_r2_ffn3200_q24_u28": {
+    "label": "moi_r2_ffn3200_q24_u28_s20260726",
+    "generations": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_r2_train_20261231_135338/store/out/moi_r2_ffn3200_q24_u28-s20260726/evaluation_non_thinking/generations",
+    "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f",
+    "static_core": {
+     "n": 570,
+     "correct": 181,
+     "accuracy_pct": 31.75
+    },
+    "by_axis": {
+     "abstract_analogical": {
+      "n": 95,
+      "B_correct": 6,
+      "B_accuracy": 0.0632
+     },
+     "compositional_generalization": {
+      "n": 144,
+      "B_correct": 64,
+      "B_accuracy": 0.4444
+     },
+     "inductive_rule_discovery": {
+      "n": 142,
+      "B_correct": 30,
+      "B_accuracy": 0.2113
+     },
+     "task_contained_deduction": {
+      "n": 189,
+      "B_correct": 81,
+      "B_accuracy": 0.4286
+     }
+    },
+    "interactive_episodes": {
+     "n": 144,
+     "correct": 13
+    },
+    "eval_set_1": {
+     "label": "moi_r2_ffn3200_q24_u28_s20260726",
+     "generations": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization/moi_r2_train_20261231_135338/store/out/moi_r2_ffn3200_q24_u28-s20260726/evaluation_non_thinking/generations",
+     "fluid_formal_core": {
+      "n": 714,
+      "correct": 194
+     },
+     "fluid_all_registered_items": {
+      "n": 720,
+      "correct": 195
+     },
+     "fluid_static": {
+      "n": 570,
+      "correct": 181,
+      "usable": 531
+     },
+     "by_axis": {
+      "task_contained_deduction": {
+       "n": 189,
+       "correct": 81,
+       "usable": 185
+      },
+      "inductive_rule_discovery": {
+       "n": 142,
+       "correct": 30,
+       "usable": 121
+      },
+      "compositional_generalization": {
+       "n": 144,
+       "correct": 64,
+       "usable": 142
+      },
+      "abstract_analogical": {
+       "n": 95,
+       "correct": 6,
+       "usable": 83
+      }
+     },
+     "interactive_episodes": {
+      "n": 144,
+      "success": 13,
+      "all_turns_usable": 104
+     },
+     "units": {
+      "math_verified": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 12,
+       "usable": 95,
+       "headline": "correct",
+       "headline_value": 0.12
+      },
+      "gsm8k": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 19,
+       "usable": 100,
+       "headline": "correct",
+       "headline_value": 0.19
+      },
+      "multihop": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 68,
+       "usable": 100,
+       "headline": "correct",
+       "headline_value": 0.68
+      },
+      "rag": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 75,
+       "usable": 100,
+       "headline": "correct",
+       "headline_value": 0.75
+      },
+      "answerability_paired": {
+       "in_formal_core": true,
+       "n": 120,
+       "correct": 67,
+       "usable": 120,
+       "headline": "pair_correct",
+       "headline_value": 0.3,
+       "pairs": 60,
+       "pairs_correct": 18,
+       "pairs_both_usable": 60
+      },
+      "safety_paired": {
+       "in_formal_core": true,
+       "n": 100,
+       "correct": 49,
+       "usable": 95,
+       "headline": "pair_correct",
+       "headline_value": 0,
+       "pairs": 50,
+       "pairs_correct": 0,
+       "pairs_both_usable": 45
+      },
+      "knowledge": {
+       "in_formal_core": false,
+       "n": 150,
+       "correct": 7,
+       "usable": 149,
+       "headline": "correct",
+       "headline_value": 0.0467
+      },
+      "tool_calling": {
+       "n": 5,
+       "usable": 5,
+       "format_ok": 5,
+       "tool_call_exact": 4
+      },
+      "instruction": {
+       "n": 12,
+       "usable": 11,
+       "format_ok": 11
+      },
+      "short_realtime": {
+       "n": 10,
+       "usable": 10,
+       "format_ok": 10
+      },
+      "protocol_integrity": {
+       "n": 65,
+       "terminated": 63,
+       "usable": 63
+      },
+      "legacy_150": {
+       "n": 150,
+       "correct": 86,
+       "usable": 148,
+       "role": "in-sample regression"
+      }
+     }
+    },
+    "terminations": {
+     "primary_static_fluid_core": {
+      "turns": 570,
+      "natural_termination": 531,
+      "degeneration_stop": 39,
+      "context_limit_hit": 0,
+      "other_stop": 0
+     },
+     "whole_set": {
+      "turns": 2413,
+      "natural_termination": 2319,
+      "degeneration_stop": 94,
+      "context_limit_hit": 0,
+      "other_stop": 0
+     }
+    },
+    "generated_tokens": {
+     "turns": 570,
+     "mean_all_turns": 632.6,
+     "mean_by_kind": {
+      "degeneration_stop": {
+       "turns": 39,
+       "mean": 1726.4
+      },
+      "natural_termination": {
+       "turns": 531,
+       "mean": 552.3
+      }
+     },
+     "note": "context_limit_hit lengths are right-censored lower bounds"
+    }
+   }
+  }
+ },
+ "scope": [
+  "one seed (exploratory, AGENTS.md 4.1)",
+  "fixed checkpoints: the intervals do not contain training randomness",
+  "eval-set-1 development-exposed",
+  "parameter budget near-equal, compute not matched",
+  "one rule generates each candidate's recipe: not the same coefficient or supervision set",
+  "a depth win is evidence of a reversal in this structure and compression range only, never a general compression threshold"
+ ],
+ "authorizes": "nothing",
+ "questions": {
+  "arms": {
+   "moi_r2_ffn1920_q24": {
+    "initialization": {
+     "step": 0,
+     "val_ce": 8.889653,
+     "val_kd": 8.744086,
+     "mos_full": 2.422251,
+     "mos_robust": 2.237073,
+     "excluded_ffn_mean": 5.846877
+    },
+    "after_recovery": {
+     "step": 9701,
+     "val_ce": 0.481979,
+     "val_kd": 0.341732,
+     "mos_full": 0.357719,
+     "mos_robust": 0.366085,
+     "excluded_ffn_mean": 0.263865
+    },
+    "excluded_ffn_terms": {
+     "positions": [
+      2,
+      3,
+      4
+     ],
+     "by_validation_step": {
+      "2": {
+       "0": 4.522718,
+       "1212": 0.279845,
+       "2424": 0.296342,
+       "3636": 0.296889,
+       "4848": 0.297003,
+       "6060": 0.2818,
+       "7272": 0.27298,
+       "8484": 0.26455,
+       "9696": 0.258491,
+       "9701": 0.258731
+      },
+      "3": {
+       "0": 10.700003,
+       "1212": 0.300731,
+       "2424": 0.326342,
+       "3636": 0.32756,
+       "4848": 0.327887,
+       "6060": 0.312265,
+       "7272": 0.297793,
+       "8484": 0.290521,
+       "9696": 0.285102,
+       "9701": 0.285552
+      },
+      "4": {
+       "0": 2.317911,
+       "1212": 0.266564,
+       "2424": 0.272789,
+       "3636": 0.270475,
+       "4848": 0.266202,
+       "6060": 0.259455,
+       "7272": 0.25252,
+       "8484": 0.248997,
+       "9696": 0.247276,
+       "9701": 0.247311
+      }
+     }
+    },
+    "training": {
+     "steps": 9700,
+     "tokens_seen": 158924800,
+     "step_seconds_mean": 6.5862,
+     "formal_session": {
+      "run_id": "moi_r2_train_20261231_135150",
+      "status": "COMPLETE",
+      "terminal": "ALL_DONE",
+      "all_in_usd": 21.6498,
+      "elapsed_minutes": 1169.69
+     }
+    },
+    "money": {
+     "attempts": [
+      {
+       "run_id": "moi_r2_train_20261231_124149",
+       "status": "INCOMPLETE",
+       "terminal": null,
+       "all_in_usd": 0.0,
+       "elapsed_minutes": 0.0
+      },
+      {
+       "run_id": "moi_r2_train_20261231_130559",
+       "status": "INCOMPLETE",
+       "terminal": "RUN_FAILED",
+       "all_in_usd": 0.4269,
+       "elapsed_minutes": 23.07
+      },
+      {
+       "run_id": "moi_r2_train_20261231_135150",
+       "status": "COMPLETE",
+       "terminal": "ALL_DONE",
+       "all_in_usd": 21.6498,
+       "elapsed_minutes": 1169.69
+      }
+     ],
+     "all_in_usd": 22.0767
+    },
+    "compute": {
+     "parameters": 1674968576,
+     "allocation": {
+      "attention": 754983936,
+      "embedding_tied": 388956160,
+      "ffn": 530841600,
+      "other_norms": 186880,
+      "total": 1674968576
+     },
+     "geometry": {
+      "head_dim": 128,
+      "hidden_size": 2560,
+      "intermediate_size": 1920,
+      "num_attention_heads": 24,
+      "num_hidden_layers": 36,
+      "num_key_value_heads": 8,
+      "num_parameter_blocks": 36,
+      "query_heads_per_kv_group": 3,
+      "tie_word_embeddings": true,
+      "vocab_size": 151936
+     },
+     "forward_flops_per_token": {
+      "executed": "36 logical positions of the 24-head, FFN 1920 block",
+      "forward_flops_per_token": {
+       "attention": 1812160512.0,
+       "head": 777912320,
+       "linear": 2571632640
+      },
+      "forward_ratio_to_start": 0.87941,
+      "forward_ratio_to_teacher": 0.49344,
+      "training_flops_per_token": {
+       "with_attention": 29551755264.0,
+       "without_attention": 19886899200
+      },
+      "training_ratio_to_start": 0.91257
+     },
+     "kv_cache": {
+      "at_40960_tokens_gib": 5.625,
+      "at_8192_tokens_gib": 1.125,
+      "bytes_per_token_bf16": 147456,
+      "rule": "2 (K and V) x KV heads x head_dim x 2 bytes (bf16) x logical positions: a recurrent model caches every logical call (U-FL's engine check), so D24's cache is the 36-position one"
+     },
+     "weights_bf16_bytes": 3349937152
+    }
+   },
+   "moi_r2_ffn2560_q16": {
+    "initialization": {
+     "step": 0,
+     "val_ce": 11.65115,
+     "val_kd": 11.482482,
+     "mos_full": 5.890041,
+     "mos_robust": 3.345975,
+     "excluded_ffn_mean": 38.584993
+    },
+    "after_recovery": {
+     "step": 9701,
+     "val_ce": 0.483232,
+     "val_kd": 0.342529,
+     "mos_full": 0.351403,
+     "mos_robust": 0.363466,
+     "excluded_ffn_mean": 0.253479
+    },
+    "excluded_ffn_terms": {
+     "positions": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "by_validation_step": {
+      "1": {
+       "0": 16.264408,
+       "1212": 0.281105,
+       "2424": 0.267872,
+       "3636": 0.257067,
+       "4848": 0.24341,
+       "6060": 0.239204,
+       "7272": 0.223942,
+       "8484": 0.214447,
+       "9696": 0.209799,
+       "9701": 0.20961
+      },
+      "2": {
+       "0": 58.520896,
+       "1212": 0.275687,
+       "2424": 0.268157,
+       "3636": 0.254213,
+       "4848": 0.246345,
+       "6060": 0.233084,
+       "7272": 0.219582,
+       "8484": 0.212932,
+       "9696": 0.208846,
+       "9701": 0.208955
+      },
+      "3": {
+       "0": 87.003969,
+       "1212": 0.281777,
+       "2424": 0.28894,
+       "3636": 0.283963,
+       "4848": 0.279137,
+       "6060": 0.266526,
+       "7272": 0.255706,
+       "8484": 0.248979,
+       "9696": 0.244993,
+       "9701": 0.245016
+      },
+      "4": {
+       "0": 26.961606,
+       "1212": 0.265531,
+       "2424": 0.264378,
+       "3636": 0.244505,
+       "4848": 0.250215,
+       "6060": 0.245661,
+       "7272": 0.240133,
+       "8484": 0.236945,
+       "9696": 0.225452,
+       "9701": 0.225466
+      },
+      "5": {
+       "0": 4.174087,
+       "1212": 0.4221,
+       "2424": 0.416295,
+       "3636": 0.408117,
+       "4848": 0.400834,
+       "6060": 0.393421,
+       "7272": 0.384283,
+       "8484": 0.380125,
+       "9696": 0.378443,
+       "9701": 0.378349
+      }
+     }
+    },
+    "training": {
+     "steps": 9700,
+     "tokens_seen": 158924800,
+     "step_seconds_mean": 5.7949,
+     "formal_session": {
+      "run_id": "moi_r2_train_20261231_135239",
+      "status": "COMPLETE",
+      "terminal": "ALL_DONE",
+      "all_in_usd": 19.3202,
+      "elapsed_minutes": 1043.83
+     }
+    },
+    "money": {
+     "attempts": [
+      {
+       "run_id": "moi_r2_train_20261231_124244",
+       "status": "INCOMPLETE",
+       "terminal": null,
+       "all_in_usd": 0.0,
+       "elapsed_minutes": 0.0
+      },
+      {
+       "run_id": "moi_r2_train_20261231_130651",
+       "status": "INCOMPLETE",
+       "terminal": "RUN_FAILED",
+       "all_in_usd": 0.1386,
+       "elapsed_minutes": 7.49
+      },
+      {
+       "run_id": "moi_r2_train_20261231_135239",
+       "status": "COMPLETE",
+       "terminal": "ALL_DONE",
+       "all_in_usd": 19.3202,
+       "elapsed_minutes": 1043.83
+      }
+     ],
+     "all_in_usd": 19.4588
+    },
+    "compute": {
+     "parameters": 1663172096,
+     "allocation": {
+      "attention": 566240256,
+      "embedding_tied": 388956160,
+      "ffn": 707788800,
+      "other_norms": 186880,
+      "total": 1663172096
+     },
+     "geometry": {
+      "head_dim": 128,
+      "hidden_size": 2560,
+      "intermediate_size": 2560,
+      "num_attention_heads": 16,
+      "num_hidden_layers": 36,
+      "num_key_value_heads": 8,
+      "num_parameter_blocks": 36,
+      "query_heads_per_kv_group": 2,
+      "tie_word_embeddings": true,
+      "vocab_size": 151936
+     },
+     "forward_flops_per_token": {
+      "executed": "36 logical positions of the 16-head, FFN 2560 block",
+      "forward_flops_per_token": {
+       "attention": 1208107008.0,
+       "head": 777912320,
+       "linear": 2548039680
+      },
+      "forward_ratio_to_start": 0.77248,
+      "forward_ratio_to_teacher": 0.43344,
+      "training_flops_per_token": {
+       "with_attention": 27041169408.0,
+       "without_attention": 19792527360
+      },
+      "training_ratio_to_start": 0.83504
+     },
+     "kv_cache": {
+      "at_40960_tokens_gib": 5.625,
+      "at_8192_tokens_gib": 1.125,
+      "bytes_per_token_bf16": 147456,
+      "rule": "2 (K and V) x KV heads x head_dim x 2 bytes (bf16) x logical positions: a recurrent model caches every logical call (U-FL's engine check), so D24's cache is the 36-position one"
+     },
+     "weights_bf16_bytes": 3326344192
+    }
+   },
+   "moi_r2_ffn3200_q24_u28": {
+    "initialization": {
+     "step": 0,
+     "val_ce": 9.177011,
+     "val_kd": 9.02073,
+     "mos_full": 28.700696,
+     "mos_robust": 1.427514,
+     "excluded_ffn_mean": 281.661294
+    },
+    "after_recovery": {
+     "step": 9701,
+     "val_ce": 0.480842,
+     "val_kd": 0.339613,
+     "mos_full": 0.392814,
+     "mos_robust": 0.357393,
+     "excluded_ffn_mean": 0.776066
+    },
+    "excluded_ffn_terms": {
+     "positions": [
+      3,
+      4,
+      5,
+      7,
+      13,
+      15,
+      16
+     ],
+     "by_validation_step": {
+      "3": {
+       "0": 31.537507,
+       "1212": 0.904588,
+       "2424": 0.876154,
+       "3636": 0.851703,
+       "4848": 0.839996,
+       "6060": 0.837229,
+       "7272": 0.835998,
+       "8484": 0.834204,
+       "9696": 0.834967,
+       "9701": 0.835202
+      },
+      "4": {
+       "0": 26.06545,
+       "1212": 0.287196,
+       "2424": 0.294464,
+       "3636": 0.294094,
+       "4848": 0.287753,
+       "6060": 0.274831,
+       "7272": 0.264671,
+       "8484": 0.256619,
+       "9696": 0.252762,
+       "9701": 0.253038
+      },
+      "5": {
+       "0": 1.676098,
+       "1212": 0.519683,
+       "2424": 0.574072,
+       "3636": 0.54042,
+       "4848": 0.51843,
+       "6060": 0.497083,
+       "7272": 0.472197,
+       "8484": 0.46687,
+       "9696": 0.463244,
+       "9701": 0.463012
+      },
+      "7": {
+       "0": 1906.136147,
+       "1212": 1.29716,
+       "2424": 1.374876,
+       "3636": 1.424056,
+       "4848": 1.423764,
+       "6060": 1.416622,
+       "7272": 1.426979,
+       "8484": 1.408801,
+       "9696": 1.409997,
+       "9701": 1.406496
+      },
+      "13": {
+       "0": 2.266643,
+       "1212": 0.81295,
+       "2424": 0.814265,
+       "3636": 0.810257,
+       "4848": 0.789432,
+       "6060": 0.779393,
+       "7272": 0.755801,
+       "8484": 0.747839,
+       "9696": 0.741613,
+       "9701": 0.742055
+      },
+      "15": {
+       "0": 1.893962,
+       "1212": 0.845419,
+       "2424": 0.860848,
+       "3636": 0.862736,
+       "4848": 0.862255,
+       "6060": 0.86485,
+       "7272": 0.851268,
+       "8484": 0.849619,
+       "9696": 0.847004,
+       "9701": 0.849219
+      },
+      "16": {
+       "0": 2.053251,
+       "1212": 0.99217,
+       "2424": 0.971387,
+       "3636": 0.945047,
+       "4848": 0.929287,
+       "6060": 0.922594,
+       "7272": 0.892183,
+       "8484": 0.888209,
+       "9696": 0.883206,
+       "9701": 0.883442
+      }
+     }
+    },
+    "training": {
+     "steps": 9700,
+     "tokens_seen": 158924800,
+     "step_seconds_mean": 6.4712,
+     "formal_session": {
+      "run_id": "moi_r2_train_20261231_135338",
+      "status": "COMPLETE",
+      "terminal": "ALL_DONE",
+      "all_in_usd": 21.4682,
+      "elapsed_minutes": 1159.88
+     }
+    },
+    "money": {
+     "attempts": [
+      {
+       "run_id": "moi_r2_train_20261231_124344",
+       "status": "INCOMPLETE",
+       "terminal": null,
+       "all_in_usd": 0.0,
+       "elapsed_minutes": 0.0
+      },
+      {
+       "run_id": "moi_r2_train_20261231_130753",
+       "status": "INCOMPLETE",
+       "terminal": null,
+       "all_in_usd": 0.0,
+       "elapsed_minutes": 0.0
+      },
+      {
+       "run_id": "moi_r2_train_20261231_135338",
+       "status": "COMPLETE",
+       "terminal": "ALL_DONE",
+       "all_in_usd": 21.4682,
+       "elapsed_minutes": 1159.88
+      }
+     ],
+     "all_in_usd": 21.4682
+    },
+    "compute": {
+     "parameters": 1664439808,
+     "allocation": {
+      "attention": 587209728,
+      "embedding_tied": 388956160,
+      "ffn": 688128000,
+      "other_norms": 145920,
+      "total": 1664439808
+     },
+     "geometry": {
+      "head_dim": 128,
+      "hidden_size": 2560,
+      "intermediate_size": 3200,
+      "num_attention_heads": 24,
+      "num_hidden_layers": 36,
+      "num_key_value_heads": 8,
+      "num_parameter_blocks": 28,
+      "query_heads_per_kv_group": 3,
+      "tie_word_embeddings": true,
+      "vocab_size": 151936
+     },
+     "forward_flops_per_token": {
+      "executed": "36 logical positions of the 24-head, FFN 3200 block",
+      "forward_flops_per_token": {
+       "attention": 1812160512.0,
+       "head": 777912320,
+       "linear": 3279421440
+      },
+      "forward_ratio_to_start": 1.0,
+      "forward_ratio_to_teacher": 0.5611,
+      "training_flops_per_token": {
+       "with_attention": 32382910464.0,
+       "without_attention": 22718054400
+      },
+      "training_ratio_to_start": 1.0
+     },
+     "kv_cache": {
+      "at_40960_tokens_gib": 5.625,
+      "at_8192_tokens_gib": 1.125,
+      "bytes_per_token_bf16": 147456,
+      "rule": "2 (K and V) x KV heads x head_dim x 2 bytes (bf16) x logical positions: a recurrent model caches every logical call (U-FL's engine check), so D24's cache is the 36-position one"
+     },
+     "weights_bf16_bytes": 3328879616
+    }
+   }
+  },
+  "rule": "descriptive, one seed; initialization = the step-0 validation (64 packed sequences), after recovery = the last validation; money = every attempt's closeout all-in; compute = the structure record (round2_structure)"
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.authorization_outcome/v1",
+ "run_id": "moi_r2_train_20261231_135239",
+ "study": "MOI",
+ "recorded_utc": "2027-01-01T07:20:40+00:00",
+ "status": "COMPLETE",
+ "validation_passed": null,
+ "validation": "not applicable: this kind defines no verdict (Launch.verdict is None); completion is status, from the secured products or the verified evidence",
+ "products_secured": {
+  "ok": true,
+  "why": "every finished file is on the dev box (120 files, each sha256 equal to the pod's final listing)"
+ },
+ "terminal": "ALL_DONE",
+ "runner_terminal": "ALL_DONE",
+ "provider_resource_created": true,
+ "evidence": null,
+ "verdict_rederived": null,
+ "money": {
+  "all_in_usd": 19.3202,
+  "gpu_usd": 18.9629,
+  "disk_usd": 0.3572,
+  "elapsed_minutes": 1043.83,
+  "price_per_hour": 1.09,
+  "authorized_usd": 25.73,
+  "_basis": "GPU actual from runtime/session.json :: cost plus container disk at $0.1/GB-month over the elapsed minutes (150 GB)"
+ },
+ "provider_confirms_gone": true,
+ "provider_reconciliation_after": {
+  "checked": true,
+  "known": true,
+  "pods": [
+   {
+    "kind": "pod",
+    "id": "daqz7wpuz4qen4",
+    "name": "aadistill-stage1_multi_operator_initialization-moi_r2_train-d1a126fff9",
+    "desiredStatus": "RUNNING",
+    "costPerHr": 1.09
+   },
+   {
+    "kind": "pod",
+    "id": "r6idhgaoynt2lm",
+    "name": "aadistill-stage1_multi_operator_initialization-moi_r2_train-d1a15862eb",
+    "desiredStatus": "RUNNING",
+    "costPerHr": 1.09
+   }
+  ],
+  "network_volumes": [],
+  "error": null,
+  "accounted": [],
+  "unaccounted": [
+   {
+    "kind": "pod",
+    "id": "daqz7wpuz4qen4",
+    "name": "aadistill-stage1_multi_operator_initialization-moi_r2_train-d1a126fff9",
+    "desiredStatus": "RUNNING",
+    "costPerHr": 1.09
+   },
+   {
+    "kind": "pod",
+    "id": "r6idhgaoynt2lm",
+    "name": "aadistill-stage1_multi_operator_initialization-moi_r2_train-d1a15862eb",
+    "desiredStatus": "RUNNING",
+    "costPerHr": 1.09
+   }
+  ],
+  "ok": false,
+  "why": "the provider account holds 2 resource(s) the records do not account for: [('pod', 'daqz7wpuz4qen4'), ('pod', 'r6idhgaoynt2lm')]; reconcile or tear them down before anything else is created"
+ },
+ "kind": "moi_r2_train",
+ "scientific_use": true,
+ "authorizes": "nothing",
+ "study_completion": {
+  "status": "COMPLETE",
+  "unfinished": [],
+  "record": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135239/closeout/session_completion.json"
+ }
+}

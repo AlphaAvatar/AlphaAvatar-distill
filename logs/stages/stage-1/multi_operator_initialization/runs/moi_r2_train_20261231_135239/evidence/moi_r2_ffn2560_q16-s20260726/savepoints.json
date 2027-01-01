@@ -1,0 +1,1162 @@
+[
+ {
+  "tag": "step_001104",
+  "step": 1104,
+  "state": "verified",
+  "planned_bytes": 16846838282,
+  "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_001104",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "4087a6c84adfaa7a757072f15068ab215ba144790f93ed38f71acb7c7cd03217",
+   "trainer_state.pt": "df5d94c958e47938c8d59cf458962e0397612206cb8a56e08e5c6e5f873d901b",
+   "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c"
+  },
+  "bytes": {
+   "model/config.json": 1593,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 6652733896,
+   "trainer_state.pt": 10194101092,
+   "resume_identity.json": 1558
+  },
+  "local_stat": {
+   "model/config.json": [
+    1593,
+    1798732332226020483
+   ],
+   "model/generation_config.json": [
+    143,
+    1798732332227020501
+   ],
+   "model/model.safetensors": [
+    6652733896,
+    1798732342966210168
+   ],
+   "trainer_state.pt": [
+    10194101092,
+    1798732353656398970
+   ],
+   "resume_identity.json": [
+    1558,
+    1798732353657398988
+   ]
+  },
+  "attempt": "moi_r2_train_20261231_135239",
+  "intent_utc": "2026-12-31T15:52:56Z",
+  "intent_epoch": 1798732376.830087,
+  "upload_tries": [
+   {
+    "utc": "2026-12-31T15:52:56Z",
+    "attempt": "moi_r2_train_20261231_135239"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 15.69 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 124.7,
+  "downloaded_sha256": {
+   "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "4087a6c84adfaa7a757072f15068ab215ba144790f93ed38f71acb7c7cd03217",
+   "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c",
+   "trainer_state.pt": "df5d94c958e47938c8d59cf458962e0397612206cb8a56e08e5c6e5f873d901b"
+  },
+  "verified": true,
+  "verify_seconds": 50.9,
+  "utc": "2026-12-31T15:55:54Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "upload_complete": true,
+  "watch": {
+   "stalled": false,
+   "timed_out": false,
+   "stall_seconds": 900.0,
+   "poll_seconds": 15.0,
+   "swept": [],
+   "phase": "verify",
+   "uploaded": [
+    "model/config.json",
+    "model/generation_config.json",
+    "model/model.safetensors",
+    "resume_identity.json",
+    "trainer_state.pt"
+   ],
+   "hashed": {
+    "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+    "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "model/model.safetensors": "4087a6c84adfaa7a757072f15068ab215ba144790f93ed38f71acb7c7cd03217",
+    "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c",
+    "trainer_state.pt": "df5d94c958e47938c8d59cf458962e0397612206cb8a56e08e5c6e5f873d901b"
+   },
+   "seconds": 180.1,
+   "returncode": 0
+  },
+  "latest_txt": "step_001104",
+  "ended_utc": "2026-12-31T15:55:56Z",
+  "ended_epoch": 1798732556.9063332,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_001104",
+    "files_sha256": {
+     "record.json": "0536f530feed1beb4c5bcfd298d1d5af2c7b7ecd3f261d1c2b9ae7bebbb558ac"
+    },
+    "verified": true,
+    "utc": "2026-12-31T15:55:58Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints",
+   "listed_present": 1,
+   "verified": true,
+   "utc": "2026-12-31T15:56:00Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-31T17:46:34Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_001104/model/config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_001104/model/generation_config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_001104/model/model.safetensors",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_001104/record.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_001104/resume_identity.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_001104/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 16846834988,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-31T17:46:34Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_002208",
+  "step": 2208,
+  "state": "verified",
+  "planned_bytes": 16846838282,
+  "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_002208",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "105ea9e384de0c7c4f133e92e1e1bbb8b1d25e477b1aa6d3866b1459c60436f1",
+   "trainer_state.pt": "5b647a519033b8dce9d0e8b4aa49e847f9aeb8713233ad15b1391ba13448c6cf",
+   "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c"
+  },
+  "bytes": {
+   "model/config.json": 1593,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 6652733896,
+   "trainer_state.pt": 10194101092,
+   "resume_identity.json": 1558
+  },
+  "local_stat": {
+   "model/config.json": [
+    1593,
+    1798738877343094862
+   ],
+   "model/generation_config.json": [
+    143,
+    1798738877343094862
+   ],
+   "model/model.safetensors": [
+    6652733896,
+    1798738891143341093
+   ],
+   "trainer_state.pt": [
+    10194101092,
+    1798738900917515489
+   ],
+   "resume_identity.json": [
+    1558,
+    1798738900918515506
+   ]
+  },
+  "attempt": "moi_r2_train_20261231_135239",
+  "intent_utc": "2026-12-31T17:43:13Z",
+  "intent_epoch": 1798738993.2336428,
+  "upload_tries": [
+   {
+    "utc": "2026-12-31T17:43:13Z",
+    "attempt": "moi_r2_train_20261231_135239"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 15.69 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 123.0,
+  "downloaded_sha256": {
+   "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "105ea9e384de0c7c4f133e92e1e1bbb8b1d25e477b1aa6d3866b1459c60436f1",
+   "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c",
+   "trainer_state.pt": "5b647a519033b8dce9d0e8b4aa49e847f9aeb8713233ad15b1391ba13448c6cf"
+  },
+  "verified": true,
+  "verify_seconds": 47.5,
+  "utc": "2026-12-31T17:46:06Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "upload_complete": true,
+  "watch": {
+   "stalled": false,
+   "timed_out": false,
+   "stall_seconds": 900.0,
+   "poll_seconds": 15.0,
+   "swept": [],
+   "phase": "verify",
+   "uploaded": [
+    "model/config.json",
+    "model/generation_config.json",
+    "model/model.safetensors",
+    "resume_identity.json",
+    "trainer_state.pt"
+   ],
+   "hashed": {
+    "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+    "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "model/model.safetensors": "105ea9e384de0c7c4f133e92e1e1bbb8b1d25e477b1aa6d3866b1459c60436f1",
+    "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c",
+    "trainer_state.pt": "5b647a519033b8dce9d0e8b4aa49e847f9aeb8713233ad15b1391ba13448c6cf"
+   },
+   "seconds": 180.0,
+   "returncode": 0
+  },
+  "latest_txt": "step_002208",
+  "ended_utc": "2026-12-31T17:46:13Z",
+  "ended_epoch": 1798739173.2651637,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_002208",
+    "files_sha256": {
+     "record.json": "5eee984c71922b24c419623c35bc1a8eed23b1ed5ff0808cb01f698359f8f0c8"
+    },
+    "verified": true,
+    "utc": "2026-12-31T17:46:15Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-31T17:46:16Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-31T19:35:08Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_002208/model/config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_002208/model/generation_config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_002208/model/model.safetensors",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_002208/record.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_002208/resume_identity.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_002208/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 16846834988,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-31T19:35:08Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_003312",
+  "step": 3312,
+  "state": "verified",
+  "planned_bytes": 16846838282,
+  "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_003312",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "69c283a0bd744cbcbc628a7cfa68c5d3a9381911ed6fea2aa5d4a8796d76335b",
+   "trainer_state.pt": "7eb8fbfd4dfdae466ae7ab4e7716f5fa65e70519619f5763dd7baf16735f4699",
+   "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c"
+  },
+  "bytes": {
+   "model/config.json": 1593,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 6652733896,
+   "trainer_state.pt": 10194101092,
+   "resume_identity.json": 1558
+  },
+  "local_stat": {
+   "model/config.json": [
+    1593,
+    1798745399116157836
+   ],
+   "model/generation_config.json": [
+    143,
+    1798745399116157836
+   ],
+   "model/model.safetensors": [
+    6652733896,
+    1798745408796332641
+   ],
+   "trainer_state.pt": [
+    10194101092,
+    1798745418048499717
+   ],
+   "resume_identity.json": [
+    1558,
+    1798745418049499735
+   ]
+  },
+  "attempt": "moi_r2_train_20261231_135239",
+  "intent_utc": "2026-12-31T19:31:47Z",
+  "intent_epoch": 1798745507.5570524,
+  "upload_tries": [
+   {
+    "utc": "2026-12-31T19:31:47Z",
+    "attempt": "moi_r2_train_20261231_135239"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 15.69 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 123.6,
+  "downloaded_sha256": {
+   "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "69c283a0bd744cbcbc628a7cfa68c5d3a9381911ed6fea2aa5d4a8796d76335b",
+   "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c",
+   "trainer_state.pt": "7eb8fbfd4dfdae466ae7ab4e7716f5fa65e70519619f5763dd7baf16735f4699"
+  },
+  "verified": true,
+  "verify_seconds": 48.7,
+  "utc": "2026-12-31T19:34:42Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "upload_complete": true,
+  "watch": {
+   "stalled": false,
+   "timed_out": false,
+   "stall_seconds": 900.0,
+   "poll_seconds": 15.0,
+   "swept": [],
+   "phase": "verify",
+   "uploaded": [
+    "model/config.json",
+    "model/generation_config.json",
+    "model/model.safetensors",
+    "resume_identity.json",
+    "trainer_state.pt"
+   ],
+   "hashed": {
+    "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+    "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "model/model.safetensors": "69c283a0bd744cbcbc628a7cfa68c5d3a9381911ed6fea2aa5d4a8796d76335b",
+    "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c",
+    "trainer_state.pt": "7eb8fbfd4dfdae466ae7ab4e7716f5fa65e70519619f5763dd7baf16735f4699"
+   },
+   "seconds": 180.0,
+   "returncode": 0
+  },
+  "latest_txt": "step_003312",
+  "ended_utc": "2026-12-31T19:34:47Z",
+  "ended_epoch": 1798745687.5868926,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_003312",
+    "files_sha256": {
+     "record.json": "961ac37be4500b5ff4adfcfbbbeb84ddeaa8c9179599ad47655ca2527cd88d4e"
+    },
+    "verified": true,
+    "utc": "2026-12-31T19:34:49Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-31T19:34:51Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-31T21:24:42Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_003312/model/config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_003312/model/generation_config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_003312/model/model.safetensors",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_003312/record.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_003312/resume_identity.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_003312/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 16846834988,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-31T21:24:42Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_004416",
+  "step": 4416,
+  "state": "verified",
+  "planned_bytes": 16846838282,
+  "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_004416",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "00635303a5f95721cfdbd69263f58ba60a59b2ea0887e615f1e56d4f9af360c4",
+   "trainer_state.pt": "733d4b35bed9e62d398061329e73978576e8a82c2217e2bc4891dc7e7818b599",
+   "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c"
+  },
+  "bytes": {
+   "model/config.json": 1593,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 6652733896,
+   "trainer_state.pt": 10194101092,
+   "resume_identity.json": 1558
+  },
+  "local_stat": {
+   "model/config.json": [
+    1593,
+    1798751916348683427
+   ],
+   "model/generation_config.json": [
+    143,
+    1798751916348683427
+   ],
+   "model/model.safetensors": [
+    6652733896,
+    1798751924908835527
+   ],
+   "trainer_state.pt": [
+    10194101092,
+    1798751933146981905
+   ],
+   "resume_identity.json": [
+    1558,
+    1798751933147981923
+   ]
+  },
+  "attempt": "moi_r2_train_20261231_135239",
+  "intent_utc": "2026-12-31T21:21:21Z",
+  "intent_epoch": 1798752081.6605325,
+  "upload_tries": [
+   {
+    "utc": "2026-12-31T21:21:21Z",
+    "attempt": "moi_r2_train_20261231_135239"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 15.69 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 124.2,
+  "downloaded_sha256": {
+   "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "00635303a5f95721cfdbd69263f58ba60a59b2ea0887e615f1e56d4f9af360c4",
+   "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c",
+   "trainer_state.pt": "733d4b35bed9e62d398061329e73978576e8a82c2217e2bc4891dc7e7818b599"
+  },
+  "verified": true,
+  "verify_seconds": 48.6,
+  "utc": "2026-12-31T21:24:16Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "upload_complete": true,
+  "watch": {
+   "stalled": false,
+   "timed_out": false,
+   "stall_seconds": 900.0,
+   "poll_seconds": 15.0,
+   "swept": [],
+   "phase": "verify",
+   "uploaded": [
+    "model/config.json",
+    "model/generation_config.json",
+    "model/model.safetensors",
+    "resume_identity.json",
+    "trainer_state.pt"
+   ],
+   "hashed": {
+    "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+    "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "model/model.safetensors": "00635303a5f95721cfdbd69263f58ba60a59b2ea0887e615f1e56d4f9af360c4",
+    "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c",
+    "trainer_state.pt": "733d4b35bed9e62d398061329e73978576e8a82c2217e2bc4891dc7e7818b599"
+   },
+   "seconds": 180.0,
+   "returncode": 0
+  },
+  "latest_txt": "step_004416",
+  "ended_utc": "2026-12-31T21:24:21Z",
+  "ended_epoch": 1798752261.6940398,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_004416",
+    "files_sha256": {
+     "record.json": "f36f968d63836067742d98447345a16a7cdb40c7ccc0fc9374f2e6cf677d1f57"
+    },
+    "verified": true,
+    "utc": "2026-12-31T21:24:23Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-31T21:24:25Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-31T23:12:17Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_004416/model/config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_004416/model/generation_config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_004416/model/model.safetensors",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_004416/record.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_004416/resume_identity.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_004416/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 16846834988,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-31T23:12:17Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_005520",
+  "step": 5520,
+  "state": "verified",
+  "planned_bytes": 16846838282,
+  "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_005520",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "0c33f012f358eaf50a8e4eb16a60ee5c1df342ae12d50173526c64ea81751cdd",
+   "trainer_state.pt": "49bcc58d579236f0f8a0f35b292a2589f104faa5ff4e21eb065a1d202d778252",
+   "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c"
+  },
+  "bytes": {
+   "model/config.json": 1593,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 6652733896,
+   "trainer_state.pt": 10194101092,
+   "resume_identity.json": 1558
+  },
+  "local_stat": {
+   "model/config.json": [
+    1593,
+    1798758442829201448
+   ],
+   "model/generation_config.json": [
+    143,
+    1798758442829201448
+   ],
+   "model/model.safetensors": [
+    6652733896,
+    1798758452249356348
+   ],
+   "trainer_state.pt": [
+    10194101092,
+    1798758461713511972
+   ],
+   "resume_identity.json": [
+    1558,
+    1798758461714511988
+   ]
+  },
+  "attempt": "moi_r2_train_20261231_135239",
+  "intent_utc": "2026-12-31T23:08:55Z",
+  "intent_epoch": 1798758535.8326352,
+  "upload_tries": [
+   {
+    "utc": "2026-12-31T23:08:55Z",
+    "attempt": "moi_r2_train_20261231_135239"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 15.69 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 123.3,
+  "downloaded_sha256": {
+   "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "0c33f012f358eaf50a8e4eb16a60ee5c1df342ae12d50173526c64ea81751cdd",
+   "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c",
+   "trainer_state.pt": "49bcc58d579236f0f8a0f35b292a2589f104faa5ff4e21eb065a1d202d778252"
+  },
+  "verified": true,
+  "verify_seconds": 48.4,
+  "utc": "2026-12-31T23:11:49Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "upload_complete": true,
+  "watch": {
+   "stalled": false,
+   "timed_out": false,
+   "stall_seconds": 900.0,
+   "poll_seconds": 15.0,
+   "swept": [],
+   "phase": "verify",
+   "uploaded": [
+    "model/config.json",
+    "model/generation_config.json",
+    "model/model.safetensors",
+    "resume_identity.json",
+    "trainer_state.pt"
+   ],
+   "hashed": {
+    "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+    "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "model/model.safetensors": "0c33f012f358eaf50a8e4eb16a60ee5c1df342ae12d50173526c64ea81751cdd",
+    "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c",
+    "trainer_state.pt": "49bcc58d579236f0f8a0f35b292a2589f104faa5ff4e21eb065a1d202d778252"
+   },
+   "seconds": 180.0,
+   "returncode": 0
+  },
+  "latest_txt": "step_005520",
+  "ended_utc": "2026-12-31T23:11:55Z",
+  "ended_epoch": 1798758715.8644538,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_005520",
+    "files_sha256": {
+     "record.json": "72779d5f28c972e08f19d3c95e45da748c01d35173ab662ee7deed53c60823a9"
+    },
+    "verified": true,
+    "utc": "2026-12-31T23:11:58Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-31T23:11:59Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2027-01-01T01:00:52Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_005520/model/config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_005520/model/generation_config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_005520/model/model.safetensors",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_005520/record.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_005520/resume_identity.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_005520/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 16846834988,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2027-01-01T01:00:52Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_006624",
+  "step": 6624,
+  "state": "verified",
+  "planned_bytes": 16846838282,
+  "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_006624",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "03744cadf37e4d06d16f18e7c41948a2554b8c7df30821ea75155023d8da6a94",
+   "trainer_state.pt": "f2e4c899b51a232f93770e683f3e03130c2727e86d55d08e60de6f8121a74e0a",
+   "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c"
+  },
+  "bytes": {
+   "model/config.json": 1593,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 6652733896,
+   "trainer_state.pt": 10194101092,
+   "resume_identity.json": 1558
+  },
+  "local_stat": {
+   "model/config.json": [
+    1593,
+    1798764919440738095
+   ],
+   "model/generation_config.json": [
+    143,
+    1798764919441738112
+   ],
+   "model/model.safetensors": [
+    6652733896,
+    1798764929182905051
+   ],
+   "trainer_state.pt": [
+    10194101092,
+    1798764938564065821
+   ],
+   "resume_identity.json": [
+    1558,
+    1798764938565065838
+   ]
+  },
+  "attempt": "moi_r2_train_20261231_135239",
+  "intent_utc": "2027-01-01T00:57:31Z",
+  "intent_epoch": 1798765051.121084,
+  "upload_tries": [
+   {
+    "utc": "2027-01-01T00:57:31Z",
+    "attempt": "moi_r2_train_20261231_135239"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 15.69 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 125.8,
+  "downloaded_sha256": {
+   "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "03744cadf37e4d06d16f18e7c41948a2554b8c7df30821ea75155023d8da6a94",
+   "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c",
+   "trainer_state.pt": "f2e4c899b51a232f93770e683f3e03130c2727e86d55d08e60de6f8121a74e0a"
+  },
+  "verified": true,
+  "verify_seconds": 48.0,
+  "utc": "2027-01-01T01:00:27Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "upload_complete": true,
+  "watch": {
+   "stalled": false,
+   "timed_out": false,
+   "stall_seconds": 900.0,
+   "poll_seconds": 15.0,
+   "swept": [],
+   "phase": "verify",
+   "uploaded": [
+    "model/config.json",
+    "model/generation_config.json",
+    "model/model.safetensors",
+    "resume_identity.json",
+    "trainer_state.pt"
+   ],
+   "hashed": {
+    "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+    "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "model/model.safetensors": "03744cadf37e4d06d16f18e7c41948a2554b8c7df30821ea75155023d8da6a94",
+    "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c",
+    "trainer_state.pt": "f2e4c899b51a232f93770e683f3e03130c2727e86d55d08e60de6f8121a74e0a"
+   },
+   "seconds": 180.0,
+   "returncode": 0
+  },
+  "latest_txt": "step_006624",
+  "ended_utc": "2027-01-01T01:00:31Z",
+  "ended_epoch": 1798765231.1545563,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_006624",
+    "files_sha256": {
+     "record.json": "1fd29d5c0945581218eea34194402f8168e5e71f1cdd4cd331c5f3745fcc632f"
+    },
+    "verified": true,
+    "utc": "2027-01-01T01:00:33Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2027-01-01T01:00:34Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2027-01-01T02:49:26Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_006624/model/config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_006624/model/generation_config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_006624/model/model.safetensors",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_006624/record.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_006624/resume_identity.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_006624/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 16846834988,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2027-01-01T02:49:26Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_007728",
+  "step": 7728,
+  "state": "verified",
+  "planned_bytes": 16846838282,
+  "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_007728",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "d94b1ea426580972883e26718ae710b6b31e4d0043792b295e2ae7b805451a5c",
+   "trainer_state.pt": "bfecd324f81fa3907753b83bfdc867c76277c8ea50b44459db5660bbcddd4e89",
+   "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c"
+  },
+  "bytes": {
+   "model/config.json": 1593,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 6652733896,
+   "trainer_state.pt": 10194101092,
+   "resume_identity.json": 1558
+  },
+  "local_stat": {
+   "model/config.json": [
+    1593,
+    1798771440745288744
+   ],
+   "model/generation_config.json": [
+    143,
+    1798771440746288762
+   ],
+   "model/model.safetensors": [
+    6652733896,
+    1798771449067438573
+   ],
+   "trainer_state.pt": [
+    10194101092,
+    1798771454985545120
+   ],
+   "resume_identity.json": [
+    1558,
+    1798771454986545138
+   ]
+  },
+  "attempt": "moi_r2_train_20261231_135239",
+  "intent_utc": "2027-01-01T02:46:05Z",
+  "intent_epoch": 1798771565.6141143,
+  "upload_tries": [
+   {
+    "utc": "2027-01-01T02:46:05Z",
+    "attempt": "moi_r2_train_20261231_135239"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 15.69 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 124.2,
+  "downloaded_sha256": {
+   "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "d94b1ea426580972883e26718ae710b6b31e4d0043792b295e2ae7b805451a5c",
+   "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c",
+   "trainer_state.pt": "bfecd324f81fa3907753b83bfdc867c76277c8ea50b44459db5660bbcddd4e89"
+  },
+  "verified": true,
+  "verify_seconds": 49.1,
+  "utc": "2027-01-01T02:49:01Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "upload_complete": true,
+  "watch": {
+   "stalled": false,
+   "timed_out": false,
+   "stall_seconds": 900.0,
+   "poll_seconds": 15.0,
+   "swept": [],
+   "phase": "verify",
+   "uploaded": [
+    "model/config.json",
+    "model/generation_config.json",
+    "model/model.safetensors",
+    "resume_identity.json",
+    "trainer_state.pt"
+   ],
+   "hashed": {
+    "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+    "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "model/model.safetensors": "d94b1ea426580972883e26718ae710b6b31e4d0043792b295e2ae7b805451a5c",
+    "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c",
+    "trainer_state.pt": "bfecd324f81fa3907753b83bfdc867c76277c8ea50b44459db5660bbcddd4e89"
+   },
+   "seconds": 180.0,
+   "returncode": 0
+  },
+  "latest_txt": "step_007728",
+  "ended_utc": "2027-01-01T02:49:05Z",
+  "ended_epoch": 1798771745.648341,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_007728",
+    "files_sha256": {
+     "record.json": "ec883b88e6c2924f682dfd9d5cb4ef5198483551a0170a8435bc04e59bd60975"
+    },
+    "verified": true,
+    "utc": "2027-01-01T02:49:07Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2027-01-01T02:49:09Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2027-01-01T04:39:01Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_007728/model/config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_007728/model/generation_config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_007728/model/model.safetensors",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_007728/record.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_007728/resume_identity.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_007728/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 16846834988,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2027-01-01T04:39:01Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_008832",
+  "step": 8832,
+  "state": "verified",
+  "planned_bytes": 16846838282,
+  "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_008832",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "a9bdba53f48f4d26c245ce3d4f98697027bc3d4a8e6942b14ab6cae0df8275f3",
+   "trainer_state.pt": "e66cb611532c5e1183238c7656babbd3855074793230e04fe0a3703ad0493eed",
+   "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c"
+  },
+  "bytes": {
+   "model/config.json": 1593,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 6652733896,
+   "trainer_state.pt": 10194101092,
+   "resume_identity.json": 1558
+  },
+  "local_stat": {
+   "model/config.json": [
+    1593,
+    1798777938854138551
+   ],
+   "model/generation_config.json": [
+    143,
+    1798777938855138568
+   ],
+   "model/model.safetensors": [
+    6652733896,
+    1798777947921301414
+   ],
+   "trainer_state.pt": [
+    10194101092,
+    1798777954097412349
+   ],
+   "resume_identity.json": [
+    1558,
+    1798777954098412368
+   ]
+  },
+  "attempt": "moi_r2_train_20261231_135239",
+  "intent_utc": "2027-01-01T04:35:40Z",
+  "intent_epoch": 1798778140.2548847,
+  "upload_tries": [
+   {
+    "utc": "2027-01-01T04:35:40Z",
+    "attempt": "moi_r2_train_20261231_135239"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 15.69 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 121.7,
+  "downloaded_sha256": {
+   "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "a9bdba53f48f4d26c245ce3d4f98697027bc3d4a8e6942b14ab6cae0df8275f3",
+   "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c",
+   "trainer_state.pt": "e66cb611532c5e1183238c7656babbd3855074793230e04fe0a3703ad0493eed"
+  },
+  "verified": true,
+  "verify_seconds": 48.2,
+  "utc": "2027-01-01T04:38:32Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "upload_complete": true,
+  "watch": {
+   "stalled": false,
+   "timed_out": false,
+   "stall_seconds": 900.0,
+   "poll_seconds": 15.0,
+   "swept": [],
+   "phase": "verify",
+   "uploaded": [
+    "model/config.json",
+    "model/generation_config.json",
+    "model/model.safetensors",
+    "resume_identity.json",
+    "trainer_state.pt"
+   ],
+   "hashed": {
+    "model/config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+    "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "model/model.safetensors": "a9bdba53f48f4d26c245ce3d4f98697027bc3d4a8e6942b14ab6cae0df8275f3",
+    "resume_identity.json": "9d0ad4cf9fb7baf6449fb76ac04354d024326049c46ba6225eb0f0d207a0f61c",
+    "trainer_state.pt": "e66cb611532c5e1183238c7656babbd3855074793230e04fe0a3703ad0493eed"
+   },
+   "seconds": 180.0,
+   "returncode": 0
+  },
+  "latest_txt": "step_008832",
+  "ended_utc": "2027-01-01T04:38:40Z",
+  "ended_epoch": 1798778320.2890217,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_008832",
+    "files_sha256": {
+     "record.json": "f060ec9d1502295f37b5977b402a63dc8b28df54a1e45315995e43963664fafc"
+    },
+    "verified": true,
+    "utc": "2027-01-01T04:38:42Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2027-01-01T04:38:43Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2027-01-01T06:04:27Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_008832/model/config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_008832/model/generation_config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_008832/model/model.safetensors",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_008832/record.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_008832/resume_identity.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/savepoints/step_008832/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 16846834988,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2027-01-01T06:04:27Z",
+   "verified": true
+  }
+ }
+]

@@ -23,7 +23,7 @@
   "package_id": "phase_c1.execution_package.2026-09-11 (amended 2026-09-11b)"
  },
  "baseline_commit": "logs/stages/stage-1/phase_c1/analyses/c1_pod_environment_verification.json:swept_base_commit",
- "blocker": "BLOCKED NO. MOI round 2's W24 / W16 / D24 train at once on three L40S pods (attempt 2, 2026-12-31T13:56Z), the relay shared through a cross-pod allocator. Owner: multi_operator_initialization/budget/decisions.md.",
+ "blocker": "BLOCKED NO. MOI round 2 COMPLETE 2027-01-01 (three trainings in parallel; every thinking-mode pair NOT_DISTINGUISHED): the next step is the maintainer's result review. Owner: multi_operator_initialization/budget/decisions.md.",
  "branch": "research/reasoning-inheritance (from main 50ed1a4f; not merged)",
  "budget": {
   "_amendments": "three revisions to 2026-10-03; the amounts and reasons are in decisions.md.",
@@ -42,20 +42,20 @@
   "planning_floor_usd": 13.4401,
   "remaining_is_not_permission": true,
   "terms": "configs/experiments/phase_c1/authorization.json:execution_package",
-  "records_cumulative_spend_usd": 1562.3179,
-  "records_remaining_under_cap_usd": 142.6821,
+  "records_cumulative_spend_usd": 1624.7561,
+  "records_remaining_under_cap_usd": 80.2439,
   "provider_snapshot": {
-   "file": "logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2026-12-31T0926Z.json",
-   "fetched_utc": "2026-12-31T09:26:22+00:00",
-   "committed_usd": 1613.7092,
-   "remaining_under_cap_usd": 91.2908
+   "file": "logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2027-01-01T0929Z.json",
+   "fetched_utc": "2027-01-01T09:29:08+00:00",
+   "committed_usd": 1676.102,
+   "remaining_under_cap_usd": 28.898
   },
   "latest_live_read": {
-   "utc": "2026-12-31T13:11:22+00:00",
-   "record": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_130651/runtime/session.json :: live_position",
-   "committed_usd": 1613.1357,
-   "remaining_under_cap_usd": 91.8643,
-   "balance_usd": 101.9130932614
+   "utc": "2026-12-31T13:57:10+00:00",
+   "record": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135338/runtime/session.json :: live_position",
+   "committed_usd": 1613.7012,
+   "remaining_under_cap_usd": 91.2988,
+   "balance_usd": 101.3474048752
   },
   "_three_positions": "records_* = anchor + closeouts, below the bill, NOT headroom; provider_snapshot as of its fetch; latest_live_read newest recorded. A paid launch reads the provider LIVE at issue (study_engineering.live_position); none of these figures authorizes or bounds one.",
   "_package_fields": "formal_*, engineering_*, package_*, per_session_*, planning_floor, fundable: C1 package 2026-09, historical"
@@ -120,11 +120,11 @@
   "_derived_by": "scripts/maintenance/consolidation/render_log_navigation.py, from logs/index.json and the run's own closeout",
   "experiment_id": "multi_operator_initialization",
   "index": "logs/index.json",
-  "outcome": "not recorded; INCOMPLETE, $0.4269",
-  "root": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_130559",
-  "run_id": "moi_r2_train_20261231_130559",
-  "state": "no run manifest; its closeout states: INCOMPLETE",
-  "recorded_utc": "2026-12-31T13:43:34+00:00",
+  "outcome": "not recorded; COMPLETE, $21.6498",
+  "root": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135150",
+  "run_id": "moi_r2_train_20261231_135150",
+  "state": "no run manifest; its closeout states: COMPLETE",
+  "recorded_utc": "2027-01-01T09:26:01+00:00",
   "_rule": "newest index entry by its own records' latest time (render_log_navigation.RUN_TIME_FIELDS); 69 older state none"
  },
  "latest_verification": {
@@ -142,10 +142,10 @@
  "next": "Stage 1 OPEN. The maintainer chooses ROUND2_PREPARATION.md 13.6 option A, B or C; nothing is issued.",
  "next_starting_point": {
   "accepted_incumbent": "B = frozen C1 treatment",
-  "next_work": "monitor moi_r2_train_20261231_135150 / _135239 / _135338 (W24 / W16 / D24) to completion; then the three-pair statistics (Holm m = 3, serial gate), closeouts, the finals moved after every pod ended",
-  "not_next": "no science change, no paid storage, no cap change, no main merge. Owner: multi_operator_initialization/budget/decisions.md.",
-  "status": "Stage 1 OPEN; MOI round 1 CLOSED; round 2: prep COMPLETE, lambda 1.4 / 2.4 / 5.0 frozen; three formal trainings running in parallel (attempt 2).",
-  "then": "nothing follows the analysis automatically: the maintainer reviews the round-2 result"
+  "next_work": "the maintainer's review of MOI round 2's result (docs/stages/stage-1/multi_operator_initialization/ROUND2_RESULT.md section 6 lists the open decisions)",
+  "not_next": "no new session, grant, cap change or main merge before that review. Owner: multi_operator_initialization/budget/decisions.md.",
+  "status": "Stage 1 OPEN; MOI round 1 CLOSED; round 2 COMPLETE: W24 217, W16 195, D24 205 of 570 (thinking), every pair NOT_DISTINGUISHED; moi_r2_train closed ($63.0037).",
+  "then": "nothing follows automatically"
  },
  "phase_b_result": {
   "authorizes": "nothing",
@@ -169,7 +169,7 @@
    "blocker": "none; see the top-level blocker.",
    "incumbent": "fe9683e6a9c7..., digest c313d1b4081b. NOT recovered.",
    "measured": "replay: MEASURED, 2/2 PASS. treatment + endpoint: measured once by attempt 18, verdict GO -- logs/stages/stage-1/phase_c1/runs/attempt18/evidence/c1_decision.json owns every figure. Attempts 9 and 17: NO DECISION after a pre-treatment infrastructure abort.",
-   "owners": "logs/stages/stage-1/phase_c1/ — plans, runs, analyses and the attempt-18 closeout own every C1 figure.",
+   "owners": "logs/stages/stage-1/phase_c1/ \u2014 plans, runs, analyses and the attempt-18 closeout own every C1 figure.",
    "status": "COMPLETE and CLOSED by a verdict (see measured)."
   },
   "c2": {
@@ -217,7 +217,7 @@
   "paid_compute": false,
   "pods": 0,
   "network_volumes": 0,
-  "run": "as recorded, not read live: newest run moi_r2_train_20261231_130559 closed out 2026-12-31T13:43:34+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
+  "run": "as recorded, not read live: newest run moi_r2_train_20261231_135150 closed out 2027-01-01T09:26:01+00:00, provider confirms gone: True; after it the account held pods [], volumes []",
   "volume": "none since 2026-11-14T10:46Z (maintainer)"
  },
  "schema": "aadistill.current_state/v2",

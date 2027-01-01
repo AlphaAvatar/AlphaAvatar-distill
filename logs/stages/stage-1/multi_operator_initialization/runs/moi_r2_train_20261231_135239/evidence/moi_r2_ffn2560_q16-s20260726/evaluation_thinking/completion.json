@@ -1,0 +1,528 @@
+{
+ "schema": "aadistill.stage1.single_operator_budget.evaluation_completion/v1",
+ "target": "moi_r2_ffn2560_q16_s20260726",
+ "mode": "H-T",
+ "out": "/workspace/aad/artifacts/audit/stage1_multi_operator_initialization/moi_r2_train_20261231_135239",
+ "complete": true,
+ "problems": {},
+ "units": {
+  "fluid_reasoning_720__dev_v1": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "5cf057002cd9cd35e03c5db11f7e448a7c13e97f3825489d8bf0808e3b2de001",
+   "records": 720,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__math_verified": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "2cd0d3e3bd9ec79df7b398e6094c52a891a48ce72db372c21b883ac7e704dc1c",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__gsm8k": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "31531fea9fb73c35fbe89906d351c0e8670b4ad1858def8b9a73ec3d9abbfac2",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__multihop": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "a4bb7081cfe0c4ec21e91fe39b50fd081b8fc6afc12a82ff35d97437ed43f16d",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__rag": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "882b4590dfd98ea157d05d3499ffbd3d93add55232b7fbb99130e435d9899dfd",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__answerability_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "9462c017e0a997d3b0fe7042d89688b273033bc8cc77455ee024e4bd6d67d17b",
+   "records": 120,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__safety_paired": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "95c33ce0abc8c1959d5ddcc05f898898877670029f4df5670586b72cf03a2100",
+   "records": 100,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__knowledge": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "035890639f27fbef49d409d4ecdf6ee4b7202e11da3c9ffd05cf866ff082e315",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_capability_846__eval_behavior_v0": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "4a4d87cf22e28c25f2664bcce5c23da4dce24937efbb4cf700c34bbde0b5516a",
+   "records": 76,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  },
+  "stage3_legacy_150__items": {
+   "present": true,
+   "complete": true,
+   "generations_sha256": "cd1990b0ae8080fddfb5e5e44f4b9d7af739f2008b7d43c5734b6ffa6171ea2e",
+   "records": 150,
+   "malformed": 0,
+   "protocol_missing": [],
+   "protocol_differs": [],
+   "records_no_proven_part_holds": 0,
+   "per_record": {
+    "agrees": true,
+    "disagree": {},
+    "unverifiable": []
+   },
+   "action": null
+  }
+ },
+ "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2",
+ "packages": [
+  {
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "attempt": "moi_r2_train_20261231_135239",
+   "utc": "2027-01-01T06:04:33Z",
+   "weights_sha256": {
+    "model.safetensors": "294a6ee2bd0de4c6a84374d2c34dabd47d25d0c57029d5f14fd417a3d2a5fa1e"
+   }
+  }
+ ],
+ "parts": {
+  "parts/part_0000.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "5ef8b90083ef633edc558c4f5acb562cafb687b4d2a3962b9ed8416dec1fb31d",
+   "records": 18,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0001.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "e7191831f7a423c6177c496128b73bee8a99bfc1ae28a3f492911097d95e8f89",
+   "records": 72,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0002.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "ba9d0d1a9bc071ef34d5fd5efbf94f9a2ed8a5ad6a0735e7f248f3398a37001b",
+   "records": 30,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0003.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "1fc769ef87c1c7f5598baf93b0ce2aea8f519c1dfd1cc9d99c71a339d5f8abe9",
+   "records": 22,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0004.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "9dccf7b3cc7685fa9d7064afb121d37610d8920464c66272c8a7fc7711413429",
+   "records": 54,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0005.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "2a56d5856f55a6adb5c8da242a981bc59dba28cfd5b99036761a5f0397486000",
+   "records": 74,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0006.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "f688a22ed45e46e02674983f56070865183daabca49bc3587ed926a28f443524",
+   "records": 74,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0007.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "25bfab6cee1f7fb0e23184681db5b9a1a98c32747ae3e40c0ac790b7520e4816",
+   "records": 39,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0008.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "c1278fa66d90e495a5e4663a39f66d0330b42184681bac5cc31ef8e062f61448",
+   "records": 37,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0009.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "294f44437ce25627693ef7a1087fe0f1f51c8b5f6174e0f52ca8f527db2f4713",
+   "records": 37,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0010.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "2bde1d5dbab7a0947a0c1fca50005f49c7afb49c9bc9b260b51d13b34982e9cd",
+   "records": 38,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0011.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "27af4473008be7039178314ef8f92aff68717de7ed1379ed792fde6db220acfe",
+   "records": 29,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0012.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "4ec72ea8083375d9fd21d8d514f0047fc6134f0e473aa0bb922a962f55d7ecb2",
+   "records": 20,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0013.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "05a72549806dd7022bbfc930a7c89b8ad062e40fea6fad02724e6092d871617c",
+   "records": 19,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0014.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "566c46f1fab270ee97cf59844e868f5dd2b1168ab8dc40772cb539e9ac78d647",
+   "records": 20,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0015.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "348dca8c486253a31511b578e828bd765c9541c633e9698a55b75272a8692a29",
+   "records": 4,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0016.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "2a7317896c69fdf24eee58ced2f0889ce5fcd1d560ba293d3bbe5fa7220bc710",
+   "records": 16,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0017.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "2c014770e8c5d63d60045a17cbf46e5e9ac02556f72a102995dbcd3eb9f94469",
+   "records": 24,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0018.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "6638994b1f39129fdc16f7eda36716c28f0305343dd464dd20cbc9dba6ba28e4",
+   "records": 19,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0019.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "fd74e72acc191c592bedc4eb8237545b0175a6ef9a302f90dc7154b3351e51f3",
+   "records": 22,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0020.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "4663f58d85c1193d8dffbe4af881acff6bc70d28c68e5dde1211779875bea4a3",
+   "records": 35,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0021.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "0fb383e446c5182b72aab49524cf88ee950ce6c08129b77b62f021900dd5b811",
+   "records": 13,
+   "proven": true,
+   "why": null
+  },
+  "parts/part_0022.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "fluid_reasoning_720__dev_v1",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "c9c8193097503dc3127b88658f291c5910f5f31cac2ff723d5c75fd01d127763",
+   "records": 4,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0000.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "367a877e947aade44b9a54de5a4a12192d880f3b60eb6028d9addf6bbb3e2072",
+   "records": 1,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0001.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "3a48da5ae18f055005c2fadc8afcb14e67387b09553da934597357e88cdba6fd",
+   "records": 27,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0002.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "1d6d1bc53c0d73c71592655232b6d5a1561083c6bd4636d47d16f38ef2ebdaec",
+   "records": 18,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0003.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "9ea54129af088681aec297587541832dd3e7f3b206cb28e6eddc1aa65a4c70f1",
+   "records": 18,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__math_verified/part_0004.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__math_verified",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "45b70a908e7146e330ed5b3d7c143399d8c9b654b030b182f3d6d493198ceeed",
+   "records": 36,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__gsm8k/part_0000.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__gsm8k",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "d097aa6ce4980d7ea587ecf26c87fb7cface6126f7ba4ce1a137624e0258bbab",
+   "records": 99,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__gsm8k/part_0001.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__gsm8k",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "eca25b7e567c5be414ec8306493fe856b4d668810b61e575d41ab92deb990c34",
+   "records": 1,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__multihop/part_0000.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__multihop",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "590417ac795c01bf9a919b2a6085fb33affa91f6428e73b7c44201271dd42c61",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__rag/part_0000.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__rag",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "6ac27af6b6048d0bb85338cb4dabfc8a86bd86ad41a18496f99776bd7155425b",
+   "records": 89,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__rag/part_0001.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__rag",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "988f6a7874e6b1b41f52544fe3417443a5efda2206116df9a56537cca39d9fab",
+   "records": 11,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__answerability_paired/part_0000.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__answerability_paired",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "d2e163a1ba7f8fc5888b73d5b7aaa0b54a94d010771303a01d3d489a50e4c90b",
+   "records": 120,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__safety_paired/part_0000.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__safety_paired",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "6d8e5aab13da40c771164d44a0b42b9f6008adcaac5c5745f54bd2c573e80b1c",
+   "records": 100,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__knowledge/part_0000.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__knowledge",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "2f4e16c7f971548c7804062efc22fddfc15160af1d752c175571ecfac84fd27f",
+   "records": 150,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__eval_behavior_v0/part_0000.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__eval_behavior_v0",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "9e6929dd5e9ee4d9f4fbe8a02477a498ae2e70626cb3ab96b1d27ff738ec5a6e",
+   "records": 74,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_capability_846__eval_behavior_v0/part_0001.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_capability_846__eval_behavior_v0",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "45c86e60a29aa2095026b4c0411e41cad35fb4c3235de6f0a1f7c2a55c644ef0",
+   "records": 2,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_legacy_150__items/part_0000.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_legacy_150__items",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "34f3c1d2268a7db2c642415041499b83f574dec4964dd8ea227bd9b40bb45d6a",
+   "records": 117,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_legacy_150__items/part_0001.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_legacy_150__items",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "1f3da67e6cc5ae88ad86d3826de61fa45ae6098aa2711bb012d858269177bd42",
+   "records": 27,
+   "proven": true,
+   "why": null
+  },
+  "parts/stage3_legacy_150__items/part_0002.moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1.jsonl": {
+   "unit": "stage3_legacy_150__items",
+   "generation": "moi_r2_train_20261231_135239-moi_r2_ffn2560_q16_s20260726-H-T-g1",
+   "sha256": "2ad49082832f486e4645d53ca51db1b0b33e949f97e1ac71acbfda6fe7744d4a",
+   "records": 6,
+   "proven": true,
+   "why": null
+  }
+ },
+ "sealed_twice": [],
+ "expected_weights": {
+  "model.safetensors": "294a6ee2bd0de4c6a84374d2c34dabd47d25d0c57029d5f14fd417a3d2a5fa1e"
+ },
+ "think_state": "self_opening",
+ "stored_report_matches": true,
+ "binding": {
+  "target": "moi_r2_ffn2560_q16_s20260726",
+  "arm": "moi_r2_ffn2560_q16",
+  "seed": 20260726,
+  "unit": "moi_r2_ffn2560_q16-s20260726",
+  "mode": "H-T",
+  "protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+  "weights_sha256": {
+   "model.safetensors": "294a6ee2bd0de4c6a84374d2c34dabd47d25d0c57029d5f14fd417a3d2a5fa1e"
+  }
+ }
+}

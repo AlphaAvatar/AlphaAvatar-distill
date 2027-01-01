@@ -1,0 +1,1121 @@
+device cuda; loading packed token ladder from artifacts/stages/stage-2/teacher_modes/packs_6cat/A-MIX-6cat-sr ...
+loading teacher Qwen/Qwen3-4B ...
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights:  89%|████████▉ | 355/398 [00:00<00:00, 3537.63it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 3568.97it/s]
+loading student from /workspace/multi_operator_initialization/init/moi_r2_ffn2560_q16 ...
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights:   0%|          | 1/398 [00:00<02:33,  2.58it/s]Loading weights:   8%|▊         | 30/398 [00:00<00:04, 80.00it/s]Loading weights:  12%|█▏        | 49/398 [00:00<00:03, 109.91it/s]Loading weights:  19%|█▊        | 74/398 [00:00<00:02, 148.95it/s]Loading weights:  24%|██▍       | 96/398 [00:00<00:01, 169.20it/s]Loading weights:  30%|██▉       | 118/398 [00:00<00:01, 182.21it/s]Loading weights:  35%|███▌      | 140/398 [00:00<00:01, 191.82it/s]Loading weights:  41%|████      | 162/398 [00:01<00:01, 194.98it/s]Loading weights:  46%|████▌     | 183/398 [00:01<00:01, 163.30it/s]Loading weights:  51%|█████     | 202/398 [00:01<00:01, 167.98it/s]Loading weights:  56%|█████▌    | 221/398 [00:01<00:01, 172.99it/s]Loading weights:  60%|██████    | 240/398 [00:01<00:00, 177.24it/s]Loading weights:  65%|██████▌   | 259/398 [00:01<00:00, 178.80it/s]Loading weights:  70%|██████▉   | 278/398 [00:01<00:00, 181.85it/s]Loading weights:  75%|███████▍  | 298/398 [00:01<00:00, 185.55it/s]Loading weights:  80%|███████▉  | 317/398 [00:01<00:00, 185.24it/s]Loading weights:  85%|████████▍ | 338/398 [00:02<00:00, 191.61it/s]Loading weights:  90%|████████▉ | 358/398 [00:02<00:00, 157.00it/s]Loading weights:  95%|█████████▍| 377/398 [00:02<00:00, 163.62it/s]Loading weights:  99%|█████████▉| 395/398 [00:02<00:00, 167.29it/s]Loading weights: 100%|██████████| 398/398 [00:02<00:00, 159.97it/s]
+eval step 0: {'val_blocks': 64, 'val_ce': 11.65115, 'val_ppl': 114823.3167, 'val_kd': 11.482482, 'val_module': 3.345975, 'val_module_by_point': {'attention': 4.741511, 'ffn': 1.950438}, 'val_module_by_point_layer': {'attention': {'0': 0.27517, '1': 0.647996, '2': 1.201644, '3': 1.38922, '4': 2.958411, '5': 2.189551, '6': 3.483411, '7': 2.435002, '8': 2.813577, '9': 3.120753, '10': 3.61836, '11': 2.706507, '12': 2.904996, '13': 2.325745, '14': 4.309744, '15': 3.88427, '16': 6.692541, '17': 4.428639, '18': 3.107734, '19': 4.686168, '20': 4.077601, '21': 4.495113, '22': 3.624428, '23': 2.754272, '24': 2.01055, '25': 4.564659, '26': 7.874924, '27': 8.14706, '28': 5.290876, '29': 9.636767, '30': 9.842934, '31': 14.104267, '32': 8.768806, '33': 16.302271, '34': 6.276985, '35': 3.743452}, 'ffn': {'0': 1.890458, '1': 16.264408, '2': 58.520896, '3': 87.003969, '4': 26.961606, '5': 4.174087, '6': 2.546896, '7': 2.128956, '8': 1.903383, '9': 1.750197, '10': 1.851738, '11': 1.953531, '12': 1.882143, '13': 2.072187, '14': 2.203518, '15': 2.135568, '16': 3.002998, '17': 2.138816, '18': 2.098799, '19': 2.327989, '20': 2.068386, '21': 2.112022, '22': 1.520625, '23': 1.570096, '24': 1.630177, '25': 1.95105, '26': 2.045114, '27': 1.868822, '28': 2.028112, '29': 1.769595, '30': 1.853523, '31': 1.952411, '32': 2.193024, '33': 1.619533, '34': 1.419079, '35': 0.97484}}, 'val_module_diagnostic': {'rule': 'aux = mos_robust: the optimized term over the built terms, each point weighted 1 / (P |S_p|); mos_robust_weighted = weight x mos_robust is what enters the loss and the backward. excluded (per point the mean over its excluded terms), full (per point the mean over all its terms) and mos_full (every term, each point weighted 1 / (P L_p) over all its layers: the term before excluded_terms) are diagnostics only: measured without a graph, never in the loss, the backward or a refusal', 'terms': {'built': 67, 'diagnosed': 5}, 'diagnosed_terms': {'ffn': [1, 2, 3, 4, 5]}, 'by_point': {'attention': {'retained': 4.741511, 'excluded': None, 'full': 4.741511}, 'ffn': {'retained': 1.950438, 'excluded': 38.584993, 'full': 7.038571}}, 'mos_full': 5.890041, 'mos_robust': 3.345975, 'weight': 2.4, 'mos_robust_weighted': 8.030339}}
+/opt/train/lib/python3.12/site-packages/torch/autograd/graph.py:869: UserWarning: Flash Attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:124.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+step 10/9701  loss 19.5540  ce 9.8707  kd 9.8085  lr 1.03e-06  5.21s
+step 20/9701  loss 16.2053  ce 7.4999  kd 7.3785  lr 2.06e-06  6.16s
+step 30/9701  loss 12.4018  ce 5.1684  kd 5.0576  lr 3.09e-06  5.89s
+step 40/9701  loss 8.2492  ce 3.6910  kd 3.4926  lr 4.12e-06  6.57s
+step 50/9701  loss 7.5027  ce 3.3957  kd 3.2597  lr 5.15e-06  5.76s
+step 60/9701  loss 8.2126  ce 4.0973  kd 4.0773  lr 6.19e-06  5.15s
+step 70/9701  loss 5.1468  ce 2.1495  kd 2.0231  lr 7.22e-06  6.08s
+step 80/9701  loss 5.0399  ce 2.0681  kd 1.9994  lr 8.25e-06  5.18s
+step 90/9701  loss 3.8045  ce 1.5048  kd 1.3279  lr 9.28e-06  7.58s
+step 100/9701  loss 3.7859  ce 1.5672  kd 1.3716  lr 1.03e-05  5.56s
+step 110/9701  loss 3.6261  ce 1.4408  kd 1.2712  lr 1.13e-05  5.35s
+step 120/9701  loss 2.4696  ce 0.6154  kd 0.5628  lr 1.24e-05  5.75s
+step 130/9701  loss 2.8285  ce 0.9626  kd 0.8408  lr 1.34e-05  6.23s
+step 140/9701  loss 2.8709  ce 1.1240  kd 0.9157  lr 1.44e-05  6.97s
+step 150/9701  loss 3.0523  ce 1.1031  kd 0.9962  lr 1.55e-05  5.38s
+step 160/9701  loss 2.6496  ce 0.9346  kd 0.7745  lr 1.65e-05  5.88s
+step 170/9701  loss 2.9777  ce 1.0601  kd 0.9374  lr 1.75e-05  5.16s
+step 180/9701  loss 2.6708  ce 0.9921  kd 0.7806  lr 1.86e-05  6.68s
+step 190/9701  loss 2.4127  ce 0.8145  kd 0.6719  lr 1.96e-05  5.96s
+step 200/9701  loss 2.2832  ce 0.7086  kd 0.5680  lr 2.06e-05  5.84s
+step 210/9701  loss 2.5380  ce 0.9012  kd 0.7319  lr 2.16e-05  6.09s
+step 220/9701  loss 2.3692  ce 0.8953  kd 0.6353  lr 2.27e-05  5.54s
+step 230/9701  loss 2.4929  ce 0.7825  kd 0.6843  lr 2.37e-05  6.01s
+step 240/9701  loss 2.2380  ce 0.5416  kd 0.4697  lr 2.47e-05  5.27s
+step 250/9701  loss 2.3991  ce 0.7955  kd 0.6895  lr 2.58e-05  6.3s
+step 260/9701  loss 2.2370  ce 0.6545  kd 0.5455  lr 2.68e-05  5.5s
+step 270/9701  loss 3.0604  ce 1.2273  kd 1.1177  lr 2.78e-05  5.43s
+step 280/9701  loss 2.1357  ce 0.6489  kd 0.5414  lr 2.89e-05  6.38s
+step 290/9701  loss 2.2560  ce 0.7800  kd 0.6196  lr 2.99e-05  6.61s
+step 300/9701  loss 2.0837  ce 0.6039  kd 0.4906  lr 3.09e-05  5.88s
+step 310/9701  loss 2.1950  ce 0.6735  kd 0.5673  lr 3.20e-05  5.53s
+step 320/9701  loss 1.8657  ce 0.5073  kd 0.3963  lr 3.30e-05  6.41s
+step 330/9701  loss 3.1451  ce 1.3969  kd 1.2135  lr 3.40e-05  5.48s
+step 340/9701  loss 2.2573  ce 0.6993  kd 0.6054  lr 3.51e-05  5.55s
+step 350/9701  loss 2.2471  ce 0.8210  kd 0.6396  lr 3.61e-05  7.62s
+step 360/9701  loss 2.4209  ce 0.8418  kd 0.6908  lr 3.71e-05  5.46s
+step 370/9701  loss 1.9451  ce 0.5281  kd 0.4310  lr 3.81e-05  6.78s
+step 380/9701  loss 2.4271  ce 0.7539  kd 0.6709  lr 3.92e-05  5.17s
+step 390/9701  loss 2.2267  ce 0.6801  kd 0.6023  lr 4.02e-05  5.57s
+step 400/9701  loss 2.0916  ce 0.7534  kd 0.5556  lr 4.12e-05  6.09s
+step 410/9701  loss 2.5748  ce 0.9750  kd 0.8354  lr 4.23e-05  6.37s
+step 420/9701  loss 2.2069  ce 0.6428  kd 0.5644  lr 4.33e-05  5.54s
+step 430/9701  loss 1.9118  ce 0.4891  kd 0.4207  lr 4.43e-05  5.2s
+step 440/9701  loss 2.5443  ce 1.0377  kd 0.8591  lr 4.54e-05  5.81s
+step 450/9701  loss 2.1653  ce 0.7471  kd 0.5911  lr 4.64e-05  5.97s
+step 460/9701  loss 2.1867  ce 0.7792  kd 0.6041  lr 4.74e-05  6.27s
+step 470/9701  loss 2.1886  ce 0.7237  kd 0.5791  lr 4.85e-05  5.47s
+step 480/9701  loss 1.7698  ce 0.4688  kd 0.3473  lr 4.95e-05  5.78s
+step 490/9701  loss 2.1836  ce 0.6583  kd 0.5591  lr 5.00e-05  5.37s
+step 500/9701  loss 2.1236  ce 0.7143  kd 0.5541  lr 5.00e-05  5.55s
+step 510/9701  loss 2.1125  ce 0.6078  kd 0.5357  lr 5.00e-05  5.18s
+step 520/9701  loss 3.0984  ce 1.2336  kd 1.1480  lr 5.00e-05  5.0s
+step 530/9701  loss 2.4686  ce 0.9293  kd 0.7687  lr 5.00e-05  5.91s
+step 540/9701  loss 2.2470  ce 0.8731  kd 0.6855  lr 5.00e-05  6.81s
+step 550/9701  loss 2.1464  ce 0.6950  kd 0.6243  lr 5.00e-05  6.26s
+step 560/9701  loss 2.2118  ce 0.6889  kd 0.5878  lr 5.00e-05  5.42s
+step 570/9701  loss 2.1917  ce 0.6995  kd 0.6076  lr 5.00e-05  5.53s
+step 580/9701  loss 2.2038  ce 0.6663  kd 0.5563  lr 5.00e-05  5.12s
+step 590/9701  loss 2.1504  ce 0.6121  kd 0.5516  lr 5.00e-05  5.18s
+step 600/9701  loss 2.6566  ce 1.0478  kd 0.9224  lr 5.00e-05  6.01s
+step 610/9701  loss 2.0635  ce 0.6564  kd 0.5481  lr 5.00e-05  5.57s
+step 620/9701  loss 2.0050  ce 0.6188  kd 0.5140  lr 5.00e-05  6.62s
+step 630/9701  loss 2.1120  ce 0.5680  kd 0.5301  lr 5.00e-05  5.2s
+step 640/9701  loss 2.0417  ce 0.6001  kd 0.5147  lr 5.00e-05  5.42s
+step 650/9701  loss 2.1920  ce 0.7111  kd 0.6245  lr 5.00e-05  5.59s
+step 660/9701  loss 1.8019  ce 0.4690  kd 0.4066  lr 5.00e-05  6.18s
+step 670/9701  loss 2.5998  ce 0.8774  kd 0.7991  lr 5.00e-05  5.17s
+step 680/9701  loss 1.7806  ce 0.5316  kd 0.3856  lr 5.00e-05  6.04s
+step 690/9701  loss 1.9620  ce 0.7050  kd 0.5207  lr 4.99e-05  5.87s
+step 700/9701  loss 1.9499  ce 0.5839  kd 0.5089  lr 4.99e-05  5.43s
+step 710/9701  loss 2.1838  ce 0.7604  kd 0.6515  lr 4.99e-05  5.48s
+step 720/9701  loss 1.8119  ce 0.4412  kd 0.3769  lr 4.99e-05  5.29s
+step 730/9701  loss 1.7600  ce 0.5228  kd 0.3912  lr 4.99e-05  6.34s
+step 740/9701  loss 2.1178  ce 0.9026  kd 0.6291  lr 4.99e-05  6.42s
+step 750/9701  loss 2.1610  ce 0.6134  kd 0.5591  lr 4.99e-05  5.6s
+step 760/9701  loss 2.1801  ce 0.7345  kd 0.6020  lr 4.99e-05  6.94s
+step 770/9701  loss 1.8288  ce 0.4731  kd 0.3997  lr 4.99e-05  5.42s
+step 780/9701  loss 2.0540  ce 0.6987  kd 0.5847  lr 4.99e-05  5.66s
+step 790/9701  loss 2.4063  ce 0.8764  kd 0.7543  lr 4.99e-05  5.41s
+step 800/9701  loss 2.2976  ce 0.8474  kd 0.6874  lr 4.99e-05  5.62s
+step 810/9701  loss 1.6667  ce 0.4746  kd 0.3412  lr 4.99e-05  5.5s
+step 820/9701  loss 2.1637  ce 0.7719  kd 0.6500  lr 4.99e-05  5.66s
+step 830/9701  loss 1.6907  ce 0.4401  kd 0.3405  lr 4.98e-05  5.75s
+step 840/9701  loss 2.0334  ce 0.6805  kd 0.5730  lr 4.98e-05  5.44s
+step 850/9701  loss 1.9633  ce 0.6960  kd 0.5246  lr 4.98e-05  6.0s
+step 860/9701  loss 2.0157  ce 0.6085  kd 0.5128  lr 4.98e-05  5.49s
+step 870/9701  loss 1.7210  ce 0.4930  kd 0.3532  lr 4.98e-05  5.43s
+step 880/9701  loss 1.7902  ce 0.3968  kd 0.3706  lr 4.98e-05  5.07s
+step 890/9701  loss 2.0128  ce 0.7066  kd 0.5463  lr 4.98e-05  5.69s
+step 900/9701  loss 2.4096  ce 0.9434  kd 0.7980  lr 4.98e-05  6.06s
+step 910/9701  loss 1.6283  ce 0.4914  kd 0.3507  lr 4.98e-05  5.64s
+step 920/9701  loss 1.7663  ce 0.4617  kd 0.3796  lr 4.98e-05  5.45s
+step 930/9701  loss 2.0347  ce 0.5903  kd 0.5167  lr 4.97e-05  5.02s
+step 940/9701  loss 1.9135  ce 0.5642  kd 0.4927  lr 4.97e-05  5.53s
+step 950/9701  loss 1.8685  ce 0.5592  kd 0.4633  lr 4.97e-05  5.5s
+step 960/9701  loss 1.6687  ce 0.5139  kd 0.3825  lr 4.97e-05  6.22s
+step 970/9701  loss 2.0972  ce 0.8004  kd 0.6258  lr 4.97e-05  5.59s
+step 980/9701  loss 1.8492  ce 0.7018  kd 0.4992  lr 4.97e-05  7.2s
+step 990/9701  loss 1.6541  ce 0.5227  kd 0.3874  lr 4.97e-05  6.7s
+step 1000/9701  loss 2.3346  ce 0.7934  kd 0.7084  lr 4.97e-05  5.12s
+step 1010/9701  loss 1.6281  ce 0.3623  kd 0.2782  lr 4.96e-05  5.32s
+step 1020/9701  loss 1.8021  ce 0.5560  kd 0.4449  lr 4.96e-05  6.16s
+step 1030/9701  loss 1.8380  ce 0.5235  kd 0.4377  lr 4.96e-05  5.34s
+step 1040/9701  loss 1.7106  ce 0.5286  kd 0.3937  lr 4.96e-05  6.35s
+step 1050/9701  loss 2.0266  ce 0.6784  kd 0.5766  lr 4.96e-05  6.2s
+step 1060/9701  loss 1.6938  ce 0.5762  kd 0.4075  lr 4.96e-05  6.57s
+step 1070/9701  loss 1.6550  ce 0.4493  kd 0.3578  lr 4.96e-05  6.02s
+step 1080/9701  loss 1.9528  ce 0.6397  kd 0.5045  lr 4.95e-05  5.18s
+step 1090/9701  loss 1.9279  ce 0.6050  kd 0.5027  lr 4.95e-05  5.61s
+step 1100/9701  loss 2.0427  ce 0.6945  kd 0.5512  lr 4.95e-05  6.79s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:11<00:00, 11.59s/it]Writing model shards: 100%|██████████| 1/1 [00:11<00:00, 11.59s/it]
+step 1110/9701  loss 1.9728  ce 0.7296  kd 0.5682  lr 4.95e-05  5.88s
+step 1120/9701  loss 1.7203  ce 0.5283  kd 0.4004  lr 4.95e-05  5.71s
+step 1130/9701  loss 1.9238  ce 0.6068  kd 0.4892  lr 4.95e-05  6.07s
+step 1140/9701  loss 1.4949  ce 0.4063  kd 0.2975  lr 4.94e-05  6.59s
+step 1150/9701  loss 1.7024  ce 0.5337  kd 0.3784  lr 4.94e-05  5.16s
+step 1160/9701  loss 1.8435  ce 0.5151  kd 0.4469  lr 4.94e-05  5.33s
+step 1170/9701  loss 1.8348  ce 0.5373  kd 0.4504  lr 4.94e-05  5.3s
+step 1180/9701  loss 1.5306  ce 0.3975  kd 0.2918  lr 4.94e-05  6.64s
+step 1190/9701  loss 2.6607  ce 1.1204  kd 1.0102  lr 4.94e-05  5.21s
+step 1200/9701  loss 1.5052  ce 0.4419  kd 0.3065  lr 4.93e-05  6.13s
+step 1210/9701  loss 1.6843  ce 0.5042  kd 0.3442  lr 4.93e-05  5.49s
+eval step 1212: {'val_blocks': 64, 'val_ce': 0.715065, 'val_ppl': 2.0443, 'val_kd': 0.569289, 'val_module': 0.511243, 'val_module_by_point': {'attention': 0.457233, 'ffn': 0.565253}, 'val_module_by_point_layer': {'attention': {'0': 0.047436, '1': 0.202857, '2': 0.239779, '3': 0.26447, '4': 0.307565, '5': 0.262466, '6': 0.404171, '7': 0.381404, '8': 0.486401, '9': 0.510251, '10': 0.560017, '11': 0.520655, '12': 0.455893, '13': 0.443226, '14': 0.56035, '15': 0.576169, '16': 0.652885, '17': 0.52134, '18': 0.539918, '19': 0.512153, '20': 0.611591, '21': 0.591315, '22': 0.604872, '23': 0.495589, '24': 0.429953, '25': 0.510397, '26': 0.532692, '27': 0.540415, '28': 0.552074, '29': 0.530207, '30': 0.477387, '31': 0.524349, '32': 0.477535, '33': 0.470255, '34': 0.356061, '35': 0.30628}, 'ffn': {'0': 0.197069, '1': 0.281105, '2': 0.275687, '3': 0.281777, '4': 0.265531, '5': 0.4221, '6': 0.429276, '7': 0.566539, '8': 0.651604, '9': 0.659495, '10': 0.675505, '11': 0.654048, '12': 0.631187, '13': 0.624391, '14': 0.708977, '15': 0.703095, '16': 0.649145, '17': 0.679029, '18': 0.717668, '19': 0.704151, '20': 0.733178, '21': 0.742034, '22': 0.65321, '23': 0.647396, '24': 0.605913, '25': 0.62013, '26': 0.565447, '27': 0.55509, '28': 0.520421, '29': 0.467251, '30': 0.406887, '31': 0.384505, '32': 0.409655, '33': 0.368089, '34': 0.270524, '35': 0.321935}}, 'val_module_diagnostic': {'rule': 'aux = mos_robust: the optimized term over the built terms, each point weighted 1 / (P |S_p|); mos_robust_weighted = weight x mos_robust is what enters the loss and the backward. excluded (per point the mean over its excluded terms), full (per point the mean over all its terms) and mos_full (every term, each point weighted 1 / (P L_p) over all its layers: the term before excluded_terms) are diagnostics only: measured without a graph, never in the loss, the backward or a refusal', 'terms': {'built': 67, 'diagnosed': 5}, 'diagnosed_terms': {'ffn': [1, 2, 3, 4, 5]}, 'by_point': {'attention': {'retained': 0.457233, 'excluded': None, 'full': 0.457233}, 'ffn': {'retained': 0.565253, 'excluded': 0.30524, 'full': 0.52914}}, 'mos_full': 0.493186, 'mos_robust': 0.511243, 'weight': 2.4, 'mos_robust_weighted': 1.226983}}
+step 1220/9701  loss 1.5650  ce 0.3894  kd 0.3125  lr 4.93e-05  5.53s
+step 1230/9701  loss 1.7357  ce 0.6053  kd 0.4200  lr 4.93e-05  6.01s
+step 1240/9701  loss 1.6057  ce 0.4479  kd 0.3497  lr 4.93e-05  5.84s
+step 1250/9701  loss 1.6794  ce 0.5771  kd 0.4244  lr 4.92e-05  6.13s
+step 1260/9701  loss 1.6410  ce 0.5884  kd 0.3749  lr 4.92e-05  6.47s
+step 1270/9701  loss 1.9295  ce 0.6320  kd 0.5085  lr 4.92e-05  5.75s
+step 1280/9701  loss 1.6249  ce 0.5030  kd 0.3577  lr 4.92e-05  5.38s
+step 1290/9701  loss 2.4918  ce 0.9679  kd 0.8456  lr 4.92e-05  5.68s
+step 1300/9701  loss 2.0822  ce 0.7601  kd 0.5947  lr 4.91e-05  6.13s
+step 1310/9701  loss 2.3338  ce 0.8864  kd 0.7831  lr 4.91e-05  5.33s
+step 1320/9701  loss 1.9675  ce 0.7245  kd 0.5379  lr 4.91e-05  5.88s
+step 1330/9701  loss 1.6889  ce 0.4793  kd 0.3610  lr 4.91e-05  5.7s
+step 1340/9701  loss 1.5679  ce 0.3670  kd 0.3106  lr 4.91e-05  5.32s
+step 1350/9701  loss 1.8651  ce 0.7232  kd 0.5192  lr 4.90e-05  5.65s
+step 1360/9701  loss 2.2621  ce 0.7817  kd 0.6857  lr 4.90e-05  5.36s
+step 1370/9701  loss 1.5744  ce 0.5327  kd 0.3530  lr 4.90e-05  6.13s
+step 1380/9701  loss 1.5131  ce 0.4523  kd 0.3114  lr 4.90e-05  6.14s
+step 1390/9701  loss 1.7898  ce 0.5862  kd 0.4581  lr 4.89e-05  6.11s
+step 1400/9701  loss 1.9651  ce 0.6703  kd 0.5811  lr 4.89e-05  5.42s
+step 1410/9701  loss 1.3314  ce 0.3089  kd 0.2000  lr 4.89e-05  5.73s
+step 1420/9701  loss 1.7975  ce 0.5938  kd 0.4487  lr 4.89e-05  5.64s
+step 1430/9701  loss 2.2097  ce 0.7229  kd 0.6573  lr 4.88e-05  5.03s
+step 1440/9701  loss 1.5592  ce 0.4223  kd 0.3175  lr 4.88e-05  5.98s
+step 1450/9701  loss 1.5948  ce 0.3419  kd 0.2984  lr 4.88e-05  5.35s
+step 1460/9701  loss 1.5380  ce 0.4218  kd 0.3146  lr 4.88e-05  5.58s
+step 1470/9701  loss 1.8490  ce 0.4728  kd 0.4021  lr 4.87e-05  4.92s
+step 1480/9701  loss 1.6650  ce 0.5671  kd 0.3804  lr 4.87e-05  5.98s
+step 1490/9701  loss 1.7418  ce 0.4736  kd 0.4129  lr 4.87e-05  5.13s
+step 1500/9701  loss 3.1316  ce 1.4393  kd 1.2829  lr 4.87e-05  5.24s
+step 1510/9701  loss 2.4227  ce 0.8804  kd 0.8036  lr 4.86e-05  5.01s
+step 1520/9701  loss 1.6509  ce 0.4180  kd 0.3374  lr 4.86e-05  5.49s
+step 1530/9701  loss 1.6289  ce 0.4182  kd 0.3200  lr 4.86e-05  5.21s
+step 1540/9701  loss 1.5484  ce 0.4407  kd 0.3333  lr 4.86e-05  6.14s
+step 1550/9701  loss 2.2163  ce 0.8776  kd 0.7521  lr 4.85e-05  5.69s
+step 1560/9701  loss 1.5478  ce 0.4464  kd 0.3168  lr 4.85e-05  6.27s
+step 1570/9701  loss 1.9410  ce 0.5796  kd 0.4922  lr 4.85e-05  5.58s
+step 1580/9701  loss 1.3251  ce 0.1697  kd 0.1274  lr 4.85e-05  4.97s
+step 1590/9701  loss 1.9751  ce 0.6770  kd 0.5271  lr 4.84e-05  5.75s
+step 1600/9701  loss 1.6514  ce 0.5164  kd 0.3918  lr 4.84e-05  5.68s
+step 1610/9701  loss 1.6506  ce 0.5019  kd 0.3588  lr 4.84e-05  6.11s
+step 1620/9701  loss 1.4048  ce 0.3629  kd 0.2623  lr 4.83e-05  6.29s
+step 1630/9701  loss 1.5930  ce 0.4706  kd 0.3520  lr 4.83e-05  6.64s
+step 1640/9701  loss 1.3143  ce 0.2244  kd 0.1713  lr 4.83e-05  5.11s
+step 1650/9701  loss 1.7237  ce 0.5393  kd 0.3903  lr 4.83e-05  5.55s
+step 1660/9701  loss 1.6648  ce 0.5731  kd 0.4347  lr 4.82e-05  6.55s
+step 1670/9701  loss 1.7411  ce 0.6015  kd 0.4443  lr 4.82e-05  6.32s
+step 1680/9701  loss 1.4818  ce 0.3815  kd 0.2700  lr 4.82e-05  5.84s
+step 1690/9701  loss 1.6141  ce 0.6014  kd 0.3951  lr 4.81e-05  8.06s
+step 1700/9701  loss 1.6677  ce 0.5467  kd 0.4372  lr 4.81e-05  6.25s
+step 1710/9701  loss 1.7420  ce 0.5233  kd 0.3832  lr 4.81e-05  6.42s
+step 1720/9701  loss 1.6499  ce 0.5109  kd 0.3754  lr 4.80e-05  5.82s
+step 1730/9701  loss 2.3496  ce 0.9221  kd 0.8120  lr 4.80e-05  5.39s
+step 1740/9701  loss 1.7468  ce 0.5176  kd 0.3954  lr 4.80e-05  5.3s
+step 1750/9701  loss 1.7998  ce 0.5116  kd 0.4202  lr 4.79e-05  5.16s
+step 1760/9701  loss 1.8116  ce 0.4344  kd 0.3747  lr 4.79e-05  5.13s
+step 1770/9701  loss 1.7012  ce 0.5322  kd 0.4085  lr 4.79e-05  5.45s
+step 1780/9701  loss 1.6829  ce 0.4947  kd 0.3910  lr 4.78e-05  5.12s
+step 1790/9701  loss 1.5155  ce 0.3450  kd 0.2859  lr 4.78e-05  5.38s
+step 1800/9701  loss 1.5605  ce 0.5149  kd 0.3515  lr 4.78e-05  6.49s
+step 1810/9701  loss 1.9964  ce 0.6655  kd 0.5499  lr 4.77e-05  5.23s
+step 1820/9701  loss 1.7711  ce 0.7734  kd 0.4594  lr 4.77e-05  6.85s
+step 1830/9701  loss 1.7054  ce 0.5772  kd 0.4395  lr 4.77e-05  6.68s
+step 1840/9701  loss 1.3704  ce 0.3824  kd 0.2570  lr 4.76e-05  5.93s
+step 1850/9701  loss 1.5354  ce 0.4717  kd 0.3591  lr 4.76e-05  6.16s
+step 1860/9701  loss 1.6079  ce 0.4483  kd 0.3322  lr 4.76e-05  5.38s
+step 1870/9701  loss 1.7715  ce 0.4215  kd 0.3819  lr 4.75e-05  5.19s
+step 1880/9701  loss 1.7433  ce 0.5993  kd 0.4712  lr 4.75e-05  5.78s
+step 1890/9701  loss 1.7885  ce 0.5164  kd 0.4258  lr 4.75e-05  5.53s
+step 1900/9701  loss 1.5219  ce 0.4415  kd 0.3160  lr 4.74e-05  6.13s
+step 1910/9701  loss 1.3698  ce 0.3269  kd 0.2236  lr 4.74e-05  5.48s
+step 1920/9701  loss 2.4190  ce 0.9184  kd 0.8256  lr 4.74e-05  5.12s
+step 1930/9701  loss 1.5618  ce 0.3201  kd 0.2720  lr 4.73e-05  4.94s
+step 1940/9701  loss 1.3423  ce 0.3937  kd 0.2546  lr 4.73e-05  6.06s
+step 1950/9701  loss 1.6396  ce 0.5899  kd 0.4293  lr 4.73e-05  6.6s
+step 1960/9701  loss 1.7993  ce 0.6283  kd 0.4797  lr 4.72e-05  5.55s
+step 1970/9701  loss 1.4609  ce 0.4691  kd 0.3240  lr 4.72e-05  6.28s
+step 1980/9701  loss 1.9879  ce 0.7007  kd 0.5859  lr 4.71e-05  5.72s
+step 1990/9701  loss 1.5757  ce 0.4560  kd 0.3396  lr 4.71e-05  5.47s
+step 2000/9701  loss 1.6978  ce 0.5155  kd 0.3961  lr 4.71e-05  5.03s
+step 2010/9701  loss 1.4495  ce 0.2978  kd 0.2260  lr 4.70e-05  5.06s
+step 2020/9701  loss 1.6527  ce 0.5488  kd 0.3942  lr 4.70e-05  5.77s
+step 2030/9701  loss 1.6265  ce 0.5389  kd 0.3961  lr 4.70e-05  5.71s
+step 2040/9701  loss 1.8233  ce 0.6174  kd 0.4833  lr 4.69e-05  5.85s
+step 2050/9701  loss 1.6289  ce 0.6716  kd 0.3753  lr 4.69e-05  6.53s
+step 2060/9701  loss 1.7831  ce 0.6452  kd 0.4731  lr 4.68e-05  6.63s
+step 2070/9701  loss 1.5019  ce 0.4504  kd 0.3072  lr 4.68e-05  5.59s
+step 2080/9701  loss 1.8434  ce 0.6068  kd 0.5055  lr 4.68e-05  5.58s
+step 2090/9701  loss 1.7159  ce 0.5338  kd 0.4153  lr 4.67e-05  5.68s
+step 2100/9701  loss 1.3201  ce 0.2887  kd 0.2211  lr 4.67e-05  6.01s
+step 2110/9701  loss 1.5518  ce 0.4183  kd 0.3337  lr 4.66e-05  5.88s
+step 2120/9701  loss 1.8435  ce 0.7166  kd 0.5423  lr 4.66e-05  6.97s
+step 2130/9701  loss 1.3175  ce 0.3538  kd 0.2247  lr 4.66e-05  6.51s
+step 2140/9701  loss 1.4129  ce 0.4007  kd 0.2707  lr 4.65e-05  5.91s
+step 2150/9701  loss 1.7487  ce 0.5659  kd 0.4427  lr 4.65e-05  5.72s
+step 2160/9701  loss 1.7517  ce 0.5603  kd 0.4229  lr 4.64e-05  5.24s
+step 2170/9701  loss 1.3229  ce 0.3093  kd 0.2213  lr 4.64e-05  5.59s
+step 2180/9701  loss 1.4213  ce 0.4163  kd 0.2846  lr 4.64e-05  6.05s
+step 2190/9701  loss 1.5854  ce 0.5076  kd 0.3555  lr 4.63e-05  6.23s
+step 2200/9701  loss 1.4893  ce 0.3774  kd 0.2894  lr 4.63e-05  5.77s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:14<00:00, 14.53s/it]Writing model shards: 100%|██████████| 1/1 [00:14<00:00, 14.53s/it]
+step 2210/9701  loss 1.8273  ce 0.5786  kd 0.4915  lr 4.62e-05  5.28s
+step 2220/9701  loss 1.3529  ce 0.4205  kd 0.2710  lr 4.62e-05  6.69s
+step 2230/9701  loss 1.6186  ce 0.4355  kd 0.3496  lr 4.61e-05  5.55s
+step 2240/9701  loss 1.5637  ce 0.6156  kd 0.3539  lr 4.61e-05  7.17s
+step 2250/9701  loss 1.8243  ce 0.7318  kd 0.5149  lr 4.61e-05  5.41s
+step 2260/9701  loss 1.3409  ce 0.3239  kd 0.2294  lr 4.60e-05  5.11s
+step 2270/9701  loss 2.0540  ce 0.7502  kd 0.6125  lr 4.60e-05  5.17s
+step 2280/9701  loss 2.0959  ce 0.8808  kd 0.6996  lr 4.59e-05  5.97s
+step 2290/9701  loss 1.6198  ce 0.5166  kd 0.4035  lr 4.59e-05  5.62s
+step 2300/9701  loss 1.5185  ce 0.3730  kd 0.3179  lr 4.58e-05  5.06s
+step 2310/9701  loss 1.4126  ce 0.3608  kd 0.2546  lr 4.58e-05  6.3s
+step 2320/9701  loss 1.4924  ce 0.3865  kd 0.2756  lr 4.57e-05  6.48s
+step 2330/9701  loss 1.2552  ce 0.2361  kd 0.1866  lr 4.57e-05  5.84s
+step 2340/9701  loss 1.4314  ce 0.4288  kd 0.2966  lr 4.57e-05  5.79s
+step 2350/9701  loss 1.5520  ce 0.4760  kd 0.3224  lr 4.56e-05  5.31s
+step 2360/9701  loss 1.5789  ce 0.5259  kd 0.3835  lr 4.56e-05  6.0s
+step 2370/9701  loss 1.7632  ce 0.6209  kd 0.4954  lr 4.55e-05  5.87s
+step 2380/9701  loss 1.6059  ce 0.5855  kd 0.4092  lr 4.55e-05  7.05s
+step 2390/9701  loss 1.7168  ce 0.4989  kd 0.3620  lr 4.54e-05  6.01s
+step 2400/9701  loss 1.5316  ce 0.5694  kd 0.3559  lr 4.54e-05  6.63s
+step 2410/9701  loss 1.4156  ce 0.3852  kd 0.2854  lr 4.53e-05  5.84s
+step 2420/9701  loss 1.4079  ce 0.4172  kd 0.2923  lr 4.53e-05  6.08s
+eval step 2424: {'val_blocks': 64, 'val_ce': 0.63863, 'val_ppl': 1.8939, 'val_kd': 0.493546, 'val_module': 0.461112, 'val_module_by_point': {'attention': 0.402536, 'ffn': 0.519687}, 'val_module_by_point_layer': {'attention': {'0': 0.04019, '1': 0.170024, '2': 0.202635, '3': 0.223714, '4': 0.269624, '5': 0.226223, '6': 0.354505, '7': 0.335457, '8': 0.422887, '9': 0.446776, '10': 0.491903, '11': 0.455075, '12': 0.39442, '13': 0.381286, '14': 0.485367, '15': 0.505789, '16': 0.584763, '17': 0.463202, '18': 0.477322, '19': 0.452319, '20': 0.544687, '21': 0.524984, '22': 0.541496, '23': 0.442168, '24': 0.383887, '25': 0.450878, '26': 0.472583, '27': 0.476841, '28': 0.489715, '29': 0.469102, '30': 0.423362, '31': 0.469614, '32': 0.433145, '33': 0.423677, '34': 0.304027, '35': 0.257666}, 'ffn': {'0': 0.178703, '1': 0.267872, '2': 0.268157, '3': 0.28894, '4': 0.264378, '5': 0.416295, '6': 0.393777, '7': 0.51558, '8': 0.598699, '9': 0.604785, '10': 0.617532, '11': 0.597281, '12': 0.578719, '13': 0.569509, '14': 0.649823, '15': 0.649684, '16': 0.603354, '17': 0.629988, '18': 0.668024, '19': 0.654216, '20': 0.683156, '21': 0.691569, '22': 0.607095, '23': 0.599916, '24': 0.555796, '25': 0.569676, '26': 0.520317, '27': 0.506977, '28': 0.476597, '29': 0.428215, '30': 0.373759, '31': 0.351057, '32': 0.37343, '33': 0.334453, '34': 0.234014, '35': 0.29459}}, 'val_module_diagnostic': {'rule': 'aux = mos_robust: the optimized term over the built terms, each point weighted 1 / (P |S_p|); mos_robust_weighted = weight x mos_robust is what enters the loss and the backward. excluded (per point the mean over its excluded terms), full (per point the mean over all its terms) and mos_full (every term, each point weighted 1 / (P L_p) over all its layers: the term before excluded_terms) are diagnostics only: measured without a graph, never in the loss, the backward or a refusal', 'terms': {'built': 67, 'diagnosed': 5}, 'diagnosed_terms': {'ffn': [1, 2, 3, 4, 5]}, 'by_point': {'attention': {'retained': 0.402536, 'excluded': None, 'full': 0.402536}, 'ffn': {'retained': 0.519687, 'excluded': 0.301128, 'full': 0.489332}}, 'mos_full': 0.445934, 'mos_robust': 0.461112, 'weight': 2.4, 'mos_robust_weighted': 1.106668}}
+step 2430/9701  loss 1.3473  ce 0.3177  kd 0.2335  lr 4.52e-05  5.57s
+step 2440/9701  loss 1.5405  ce 0.4440  kd 0.3544  lr 4.52e-05  5.41s
+step 2450/9701  loss 1.4253  ce 0.3646  kd 0.2856  lr 4.51e-05  5.68s
+step 2460/9701  loss 1.8349  ce 0.5487  kd 0.4927  lr 4.51e-05  5.36s
+step 2470/9701  loss 1.6155  ce 0.5636  kd 0.3931  lr 4.50e-05  6.02s
+step 2480/9701  loss 1.9870  ce 0.6862  kd 0.5922  lr 4.50e-05  5.29s
+step 2490/9701  loss 1.6458  ce 0.6758  kd 0.4146  lr 4.50e-05  6.33s
+step 2500/9701  loss 1.6462  ce 0.4830  kd 0.4084  lr 4.49e-05  5.31s
+step 2510/9701  loss 1.7921  ce 0.5184  kd 0.4250  lr 4.49e-05  5.39s
+step 2520/9701  loss 1.4925  ce 0.4125  kd 0.2978  lr 4.48e-05  5.12s
+step 2530/9701  loss 1.3599  ce 0.3853  kd 0.2783  lr 4.48e-05  5.82s
+step 2540/9701  loss 1.6799  ce 0.5322  kd 0.4373  lr 4.47e-05  6.33s
+step 2550/9701  loss 1.4491  ce 0.4753  kd 0.3050  lr 4.47e-05  6.5s
+step 2560/9701  loss 1.8597  ce 0.5645  kd 0.4972  lr 4.46e-05  5.61s
+step 2570/9701  loss 1.4277  ce 0.5593  kd 0.3044  lr 4.46e-05  6.48s
+step 2580/9701  loss 1.7797  ce 0.5805  kd 0.4827  lr 4.45e-05  5.29s
+step 2590/9701  loss 1.4562  ce 0.4224  kd 0.2923  lr 4.45e-05  5.83s
+step 2600/9701  loss 1.6699  ce 0.4512  kd 0.3750  lr 4.44e-05  5.39s
+step 2610/9701  loss 1.9668  ce 0.8182  kd 0.5909  lr 4.44e-05  5.76s
+step 2620/9701  loss 1.7311  ce 0.6077  kd 0.4540  lr 4.43e-05  6.79s
+step 2630/9701  loss 1.4855  ce 0.4991  kd 0.3011  lr 4.43e-05  5.36s
+step 2640/9701  loss 1.3824  ce 0.4075  kd 0.2705  lr 4.42e-05  5.49s
+step 2650/9701  loss 1.4406  ce 0.5200  kd 0.2686  lr 4.42e-05  5.35s
+step 2660/9701  loss 1.6746  ce 0.5926  kd 0.4228  lr 4.41e-05  5.4s
+step 2670/9701  loss 1.6316  ce 0.5087  kd 0.3865  lr 4.40e-05  5.45s
+step 2680/9701  loss 2.0088  ce 0.7423  kd 0.6026  lr 4.40e-05  5.34s
+step 2690/9701  loss 1.3681  ce 0.3876  kd 0.2548  lr 4.39e-05  6.09s
+step 2700/9701  loss 1.5269  ce 0.5081  kd 0.3689  lr 4.39e-05  5.76s
+step 2710/9701  loss 1.0959  ce 0.1530  kd 0.1314  lr 4.38e-05  5.18s
+step 2720/9701  loss 1.2634  ce 0.2944  kd 0.2167  lr 4.38e-05  5.54s
+step 2730/9701  loss 1.8283  ce 0.6349  kd 0.4731  lr 4.37e-05  6.53s
+step 2740/9701  loss 1.7462  ce 0.7301  kd 0.4830  lr 4.37e-05  5.92s
+step 2750/9701  loss 1.5318  ce 0.4210  kd 0.3385  lr 4.36e-05  5.58s
+step 2760/9701  loss 1.3215  ce 0.3751  kd 0.2613  lr 4.36e-05  6.09s
+step 2770/9701  loss 1.5218  ce 0.4497  kd 0.3405  lr 4.35e-05  5.62s
+step 2780/9701  loss 1.7976  ce 0.5396  kd 0.4606  lr 4.35e-05  5.53s
+step 2790/9701  loss 1.3869  ce 0.2970  kd 0.2438  lr 4.34e-05  5.26s
+step 2800/9701  loss 1.9376  ce 0.6724  kd 0.5716  lr 4.34e-05  5.49s
+step 2810/9701  loss 1.9148  ce 0.6107  kd 0.5268  lr 4.33e-05  5.13s
+step 2820/9701  loss 2.0886  ce 0.7599  kd 0.6422  lr 4.32e-05  5.1s
+step 2830/9701  loss 1.8696  ce 0.6802  kd 0.5389  lr 4.32e-05  5.92s
+step 2840/9701  loss 1.6192  ce 0.4976  kd 0.3838  lr 4.31e-05  5.76s
+step 2850/9701  loss 1.4801  ce 0.2626  kd 0.2219  lr 4.31e-05  4.97s
+step 2860/9701  loss 1.9101  ce 0.6071  kd 0.5285  lr 4.30e-05  5.25s
+step 2870/9701  loss 1.4721  ce 0.4031  kd 0.2942  lr 4.30e-05  5.14s
+step 2880/9701  loss 1.4156  ce 0.4019  kd 0.2708  lr 4.29e-05  5.5s
+step 2890/9701  loss 1.3087  ce 0.3234  kd 0.2434  lr 4.29e-05  5.56s
+step 2900/9701  loss 1.7323  ce 0.5334  kd 0.4418  lr 4.28e-05  5.15s
+step 2910/9701  loss 1.4700  ce 0.3948  kd 0.3286  lr 4.27e-05  5.55s
+step 2920/9701  loss 1.4372  ce 0.4451  kd 0.3000  lr 4.27e-05  6.01s
+step 2930/9701  loss 1.3887  ce 0.3640  kd 0.2749  lr 4.26e-05  5.41s
+step 2940/9701  loss 1.7475  ce 0.5558  kd 0.4481  lr 4.26e-05  5.67s
+step 2950/9701  loss 1.6315  ce 0.5427  kd 0.4383  lr 4.25e-05  5.58s
+step 2960/9701  loss 1.7353  ce 0.7131  kd 0.4934  lr 4.25e-05  6.61s
+step 2970/9701  loss 1.8214  ce 0.5565  kd 0.4605  lr 4.24e-05  5.32s
+step 2980/9701  loss 1.2617  ce 0.2498  kd 0.1818  lr 4.23e-05  5.16s
+step 2990/9701  loss 1.3414  ce 0.2553  kd 0.2113  lr 4.23e-05  5.34s
+step 3000/9701  loss 1.6460  ce 0.5126  kd 0.3890  lr 4.22e-05  5.4s
+step 3010/9701  loss 1.2936  ce 0.3539  kd 0.2437  lr 4.22e-05  5.94s
+step 3020/9701  loss 1.6745  ce 0.5513  kd 0.4065  lr 4.21e-05  5.74s
+step 3030/9701  loss 1.7656  ce 0.5129  kd 0.4469  lr 4.21e-05  5.16s
+step 3040/9701  loss 1.3034  ce 0.3581  kd 0.2442  lr 4.20e-05  5.66s
+step 3050/9701  loss 1.5963  ce 0.4366  kd 0.3707  lr 4.19e-05  5.48s
+step 3060/9701  loss 1.5215  ce 0.3228  kd 0.2997  lr 4.19e-05  4.98s
+step 3070/9701  loss 1.7667  ce 0.5645  kd 0.4495  lr 4.18e-05  5.41s
+step 3080/9701  loss 1.5445  ce 0.5858  kd 0.3878  lr 4.18e-05  5.97s
+step 3090/9701  loss 1.6767  ce 0.6030  kd 0.4518  lr 4.17e-05  5.98s
+step 3100/9701  loss 3.0333  ce 1.4430  kd 1.2931  lr 4.16e-05  5.37s
+step 3110/9701  loss 1.4280  ce 0.3360  kd 0.2758  lr 4.16e-05  5.19s
+step 3120/9701  loss 1.8128  ce 0.5899  kd 0.4993  lr 4.15e-05  5.49s
+step 3130/9701  loss 1.4264  ce 0.4509  kd 0.3190  lr 4.15e-05  6.22s
+step 3140/9701  loss 1.5126  ce 0.4369  kd 0.3309  lr 4.14e-05  5.76s
+step 3150/9701  loss 1.5870  ce 0.4977  kd 0.3613  lr 4.13e-05  5.45s
+step 3160/9701  loss 1.7783  ce 0.6178  kd 0.5044  lr 4.13e-05  5.51s
+step 3170/9701  loss 1.6937  ce 0.5087  kd 0.4155  lr 4.12e-05  5.78s
+step 3180/9701  loss 1.4261  ce 0.4184  kd 0.2787  lr 4.12e-05  5.32s
+step 3190/9701  loss 1.7911  ce 0.5997  kd 0.4951  lr 4.11e-05  5.63s
+step 3200/9701  loss 1.2941  ce 0.3538  kd 0.2218  lr 4.10e-05  6.02s
+step 3210/9701  loss 1.2544  ce 0.2636  kd 0.2042  lr 4.10e-05  5.67s
+step 3220/9701  loss 1.2872  ce 0.3881  kd 0.2354  lr 4.09e-05  6.32s
+step 3230/9701  loss 1.4581  ce 0.4565  kd 0.3308  lr 4.09e-05  5.99s
+step 3240/9701  loss 1.2738  ce 0.3613  kd 0.2368  lr 4.08e-05  6.19s
+step 3250/9701  loss 1.3104  ce 0.2335  kd 0.1636  lr 4.07e-05  5.04s
+step 3260/9701  loss 1.2290  ce 0.3209  kd 0.2058  lr 4.07e-05  5.63s
+step 3270/9701  loss 1.2828  ce 0.2982  kd 0.1937  lr 4.06e-05  5.45s
+step 3280/9701  loss 1.3800  ce 0.3686  kd 0.2278  lr 4.05e-05  6.01s
+step 3290/9701  loss 1.6087  ce 0.3936  kd 0.3102  lr 4.05e-05  4.95s
+step 3300/9701  loss 1.3681  ce 0.3104  kd 0.2325  lr 4.04e-05  5.3s
+step 3310/9701  loss 1.2281  ce 0.2686  kd 0.1772  lr 4.04e-05  5.58s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:10<00:00, 10.63s/it]Writing model shards: 100%|██████████| 1/1 [00:10<00:00, 10.63s/it]
+step 3320/9701  loss 1.3674  ce 0.4409  kd 0.2742  lr 4.03e-05  5.73s
+step 3330/9701  loss 1.3832  ce 0.2481  kd 0.1851  lr 4.02e-05  5.08s
+step 3340/9701  loss 1.5428  ce 0.3407  kd 0.2753  lr 4.02e-05  5.15s
+step 3350/9701  loss 1.1990  ce 0.2796  kd 0.1801  lr 4.01e-05  5.61s
+step 3360/9701  loss 1.3930  ce 0.4438  kd 0.2822  lr 4.00e-05  7.19s
+step 3370/9701  loss 1.8561  ce 0.4911  kd 0.4364  lr 4.00e-05  4.94s
+step 3380/9701  loss 1.3946  ce 0.3132  kd 0.2411  lr 3.99e-05  5.29s
+step 3390/9701  loss 1.4117  ce 0.3425  kd 0.2420  lr 3.98e-05  5.78s
+step 3400/9701  loss 1.3796  ce 0.3472  kd 0.2506  lr 3.98e-05  5.57s
+step 3410/9701  loss 1.0921  ce 0.1954  kd 0.1226  lr 3.97e-05  5.52s
+step 3420/9701  loss 1.3089  ce 0.3173  kd 0.2244  lr 3.97e-05  6.06s
+step 3430/9701  loss 1.3827  ce 0.3378  kd 0.2225  lr 3.96e-05  5.38s
+step 3440/9701  loss 1.2039  ce 0.3364  kd 0.1870  lr 3.95e-05  6.27s
+step 3450/9701  loss 1.4028  ce 0.2461  kd 0.2013  lr 3.95e-05  5.18s
+step 3460/9701  loss 1.1479  ce 0.3671  kd 0.1804  lr 3.94e-05  6.17s
+step 3470/9701  loss 1.2000  ce 0.2323  kd 0.1389  lr 3.93e-05  5.97s
+step 3480/9701  loss 1.7160  ce 0.6268  kd 0.4476  lr 3.93e-05  7.09s
+step 3490/9701  loss 1.2163  ce 0.2883  kd 0.1699  lr 3.92e-05  5.11s
+step 3500/9701  loss 1.5657  ce 0.4485  kd 0.3365  lr 3.91e-05  5.9s
+step 3510/9701  loss 1.3445  ce 0.4346  kd 0.2518  lr 3.91e-05  5.82s
+step 3520/9701  loss 1.6013  ce 0.5560  kd 0.3811  lr 3.90e-05  6.53s
+step 3530/9701  loss 1.3066  ce 0.3187  kd 0.2179  lr 3.89e-05  6.31s
+step 3540/9701  loss 1.5146  ce 0.4220  kd 0.2916  lr 3.89e-05  5.93s
+step 3550/9701  loss 1.4675  ce 0.5045  kd 0.3192  lr 3.88e-05  6.01s
+step 3560/9701  loss 1.4260  ce 0.4361  kd 0.3009  lr 3.87e-05  6.4s
+step 3570/9701  loss 1.8469  ce 0.5747  kd 0.4641  lr 3.87e-05  5.37s
+step 3580/9701  loss 1.5317  ce 0.3199  kd 0.2562  lr 3.86e-05  5.11s
+step 3590/9701  loss 1.1221  ce 0.2614  kd 0.1408  lr 3.85e-05  5.57s
+step 3600/9701  loss 1.2959  ce 0.3018  kd 0.1922  lr 3.85e-05  5.86s
+step 3610/9701  loss 1.6753  ce 0.4579  kd 0.3687  lr 3.84e-05  4.86s
+step 3620/9701  loss 1.2080  ce 0.2964  kd 0.1585  lr 3.83e-05  5.41s
+step 3630/9701  loss 1.6047  ce 0.5684  kd 0.4236  lr 3.83e-05  5.94s
+eval step 3636: {'val_blocks': 64, 'val_ce': 0.58319, 'val_ppl': 1.7917, 'val_kd': 0.440213, 'val_module': 0.431512, 'val_module_by_point': {'attention': 0.371436, 'ffn': 0.491587}, 'val_module_by_point_layer': {'attention': {'0': 0.037635, '1': 0.153127, '2': 0.1838, '3': 0.202416, '4': 0.246495, '5': 0.204896, '6': 0.324539, '7': 0.307031, '8': 0.386729, '9': 0.410121, '10': 0.450416, '11': 0.421258, '12': 0.361959, '13': 0.348406, '14': 0.446971, '15': 0.466772, '16': 0.54723, '17': 0.428194, '18': 0.444327, '19': 0.416148, '20': 0.5053, '21': 0.487184, '22': 0.504603, '23': 0.412716, '24': 0.359109, '25': 0.415345, '26': 0.44311, '27': 0.439195, '28': 0.451569, '29': 0.432607, '30': 0.389861, '31': 0.436072, '32': 0.391405, '33': 0.392361, '34': 0.279158, '35': 0.243628}, 'ffn': {'0': 0.168501, '1': 0.257067, '2': 0.254213, '3': 0.283963, '4': 0.244505, '5': 0.408117, '6': 0.370455, '7': 0.483429, '8': 0.564522, '9': 0.570378, '10': 0.582894, '11': 0.562108, '12': 0.54591, '13': 0.539129, '14': 0.61694, '15': 0.617431, '16': 0.575134, '17': 0.599555, '18': 0.637644, '19': 0.624819, '20': 0.653257, '21': 0.662718, '22': 0.578307, '23': 0.572285, '24': 0.530482, '25': 0.541038, '26': 0.494326, '27': 0.480298, '28': 0.452665, '29': 0.405984, '30': 0.353747, '31': 0.331639, '32': 0.348094, '33': 0.310235, '34': 0.224096, '35': 0.24118}}, 'val_module_diagnostic': {'rule': 'aux = mos_robust: the optimized term over the built terms, each point weighted 1 / (P |S_p|); mos_robust_weighted = weight x mos_robust is what enters the loss and the backward. excluded (per point the mean over its excluded terms), full (per point the mean over all its terms) and mos_full (every term, each point weighted 1 / (P L_p) over all its layers: the term before excluded_terms) are diagnostics only: measured without a graph, never in the loss, the backward or a refusal', 'terms': {'built': 67, 'diagnosed': 5}, 'diagnosed_terms': {'ffn': [1, 2, 3, 4, 5]}, 'by_point': {'attention': {'retained': 0.371436, 'excluded': None, 'full': 0.371436}, 'ffn': {'retained': 0.491587, 'excluded': 0.289573, 'full': 0.46353}}, 'mos_full': 0.417483, 'mos_robust': 0.431512, 'weight': 2.4, 'mos_robust_weighted': 1.035628}}
+step 3640/9701  loss 1.1915  ce 0.2775  kd 0.1652  lr 3.82e-05  7.1s
+step 3650/9701  loss 1.2040  ce 0.2445  kd 0.1603  lr 3.81e-05  5.27s
+step 3660/9701  loss 1.2711  ce 0.3793  kd 0.2257  lr 3.81e-05  5.87s
+step 3670/9701  loss 1.0734  ce 0.3135  kd 0.1579  lr 3.80e-05  6.56s
+step 3680/9701  loss 1.2791  ce 0.3016  kd 0.2104  lr 3.79e-05  5.69s
+step 3690/9701  loss 1.3390  ce 0.4390  kd 0.2663  lr 3.79e-05  6.08s
+step 3700/9701  loss 1.2112  ce 0.2752  kd 0.2125  lr 3.78e-05  5.46s
+step 3710/9701  loss 1.2628  ce 0.4076  kd 0.2245  lr 3.77e-05  5.86s
+step 3720/9701  loss 1.2602  ce 0.2954  kd 0.1781  lr 3.77e-05  5.38s
+step 3730/9701  loss 1.6759  ce 0.4701  kd 0.3776  lr 3.76e-05  5.24s
+step 3740/9701  loss 1.4654  ce 0.4517  kd 0.3511  lr 3.75e-05  6.38s
+step 3750/9701  loss 1.1915  ce 0.2420  kd 0.1477  lr 3.75e-05  5.16s
+step 3760/9701  loss 1.4862  ce 0.6227  kd 0.3440  lr 3.74e-05  5.51s
+step 3770/9701  loss 1.3961  ce 0.3857  kd 0.2717  lr 3.73e-05  5.47s
+step 3780/9701  loss 1.5830  ce 0.3508  kd 0.2813  lr 3.72e-05  5.15s
+step 3790/9701  loss 1.5697  ce 0.4301  kd 0.3214  lr 3.72e-05  5.38s
+step 3800/9701  loss 1.2253  ce 0.2774  kd 0.1842  lr 3.71e-05  5.83s
+step 3810/9701  loss 1.4293  ce 0.4359  kd 0.3381  lr 3.70e-05  6.18s
+step 3820/9701  loss 1.1559  ce 0.3204  kd 0.1739  lr 3.70e-05  5.77s
+step 3830/9701  loss 1.4382  ce 0.3679  kd 0.2809  lr 3.69e-05  5.37s
+step 3840/9701  loss 1.4335  ce 0.5861  kd 0.3356  lr 3.68e-05  6.52s
+step 3850/9701  loss 1.1839  ce 0.3406  kd 0.1894  lr 3.68e-05  7.64s
+step 3860/9701  loss 1.3785  ce 0.3679  kd 0.2743  lr 3.67e-05  5.24s
+step 3870/9701  loss 1.2091  ce 0.3731  kd 0.2019  lr 3.66e-05  6.78s
+step 3880/9701  loss 1.3249  ce 0.2727  kd 0.1897  lr 3.65e-05  5.65s
+step 3890/9701  loss 1.2050  ce 0.3473  kd 0.1988  lr 3.65e-05  6.77s
+step 3900/9701  loss 1.2254  ce 0.4082  kd 0.2327  lr 3.64e-05  5.87s
+step 3910/9701  loss 0.9715  ce 0.1908  kd 0.1036  lr 3.63e-05  5.96s
+step 3920/9701  loss 1.1477  ce 0.2767  kd 0.1630  lr 3.63e-05  6.66s
+step 3930/9701  loss 1.2012  ce 0.2885  kd 0.1817  lr 3.62e-05  5.77s
+step 3940/9701  loss 1.2350  ce 0.3289  kd 0.2089  lr 3.61e-05  6.39s
+step 3950/9701  loss 1.2807  ce 0.2526  kd 0.1923  lr 3.61e-05  5.38s
+step 3960/9701  loss 1.2568  ce 0.3406  kd 0.2151  lr 3.60e-05  6.21s
+step 3970/9701  loss 1.4541  ce 0.4692  kd 0.3104  lr 3.59e-05  5.53s
+step 3980/9701  loss 1.1913  ce 0.2860  kd 0.1693  lr 3.58e-05  5.72s
+step 3990/9701  loss 1.5172  ce 0.4659  kd 0.3428  lr 3.58e-05  5.44s
+step 4000/9701  loss 1.4636  ce 0.3885  kd 0.2641  lr 3.57e-05  5.96s
+step 4010/9701  loss 1.3539  ce 0.3644  kd 0.2412  lr 3.56e-05  5.55s
+step 4020/9701  loss 1.1456  ce 0.2836  kd 0.1787  lr 3.56e-05  6.19s
+step 4030/9701  loss 1.4282  ce 0.4205  kd 0.2699  lr 3.55e-05  5.89s
+step 4040/9701  loss 1.3313  ce 0.3205  kd 0.2329  lr 3.54e-05  5.6s
+step 4050/9701  loss 1.1989  ce 0.2767  kd 0.1828  lr 3.53e-05  5.43s
+step 4060/9701  loss 1.2123  ce 0.2761  kd 0.1757  lr 3.53e-05  5.48s
+step 4070/9701  loss 1.4722  ce 0.3822  kd 0.3409  lr 3.52e-05  5.2s
+step 4080/9701  loss 1.5282  ce 0.3950  kd 0.3030  lr 3.51e-05  5.41s
+step 4090/9701  loss 1.2051  ce 0.3227  kd 0.2020  lr 3.51e-05  5.96s
+step 4100/9701  loss 1.4169  ce 0.3788  kd 0.2726  lr 3.50e-05  5.13s
+step 4110/9701  loss 1.4147  ce 0.3709  kd 0.2605  lr 3.49e-05  5.11s
+step 4120/9701  loss 1.4317  ce 0.4510  kd 0.3107  lr 3.48e-05  5.83s
+step 4130/9701  loss 1.3736  ce 0.3535  kd 0.1871  lr 3.48e-05  5.02s
+step 4140/9701  loss 1.7751  ce 0.5069  kd 0.4204  lr 3.47e-05  5.18s
+step 4150/9701  loss 1.0813  ce 0.1882  kd 0.1176  lr 3.46e-05  5.75s
+step 4160/9701  loss 1.1219  ce 0.2679  kd 0.1532  lr 3.45e-05  5.73s
+step 4170/9701  loss 1.3896  ce 0.4074  kd 0.2907  lr 3.45e-05  5.52s
+step 4180/9701  loss 1.2007  ce 0.3108  kd 0.1860  lr 3.44e-05  5.49s
+step 4190/9701  loss 1.4649  ce 0.3971  kd 0.2675  lr 3.43e-05  5.36s
+step 4200/9701  loss 1.7461  ce 0.5644  kd 0.4296  lr 3.43e-05  5.4s
+step 4210/9701  loss 2.0940  ce 0.7457  kd 0.5979  lr 3.42e-05  5.47s
+step 4220/9701  loss 1.5450  ce 0.4576  kd 0.3436  lr 3.41e-05  5.47s
+step 4230/9701  loss 1.4375  ce 0.3372  kd 0.2014  lr 3.40e-05  4.98s
+step 4240/9701  loss 1.5971  ce 0.5070  kd 0.3869  lr 3.40e-05  5.61s
+step 4250/9701  loss 1.3434  ce 0.3783  kd 0.2515  lr 3.39e-05  5.58s
+step 4260/9701  loss 1.3901  ce 0.2860  kd 0.2279  lr 3.38e-05  5.12s
+step 4270/9701  loss 1.2079  ce 0.2112  kd 0.1583  lr 3.37e-05  5.07s
+step 4280/9701  loss 1.1640  ce 0.3445  kd 0.2047  lr 3.37e-05  6.87s
+step 4290/9701  loss 1.1649  ce 0.2788  kd 0.1909  lr 3.36e-05  6.27s
+step 4300/9701  loss 1.3796  ce 0.4037  kd 0.2880  lr 3.35e-05  6.84s
+step 4310/9701  loss 1.1476  ce 0.2247  kd 0.1607  lr 3.34e-05  5.35s
+step 4320/9701  loss 1.5505  ce 0.3677  kd 0.3297  lr 3.34e-05  5.05s
+step 4330/9701  loss 1.2894  ce 0.3763  kd 0.2332  lr 3.33e-05  6.88s
+step 4340/9701  loss 1.3471  ce 0.4400  kd 0.2877  lr 3.32e-05  7.24s
+step 4350/9701  loss 1.2431  ce 0.2929  kd 0.1903  lr 3.31e-05  5.91s
+step 4360/9701  loss 1.0893  ce 0.2029  kd 0.1106  lr 3.31e-05  5.36s
+step 4370/9701  loss 1.5895  ce 0.4108  kd 0.3322  lr 3.30e-05  5.48s
+step 4380/9701  loss 1.2471  ce 0.3300  kd 0.2127  lr 3.29e-05  5.65s
+step 4390/9701  loss 1.4432  ce 0.4049  kd 0.2931  lr 3.28e-05  6.58s
+step 4400/9701  loss 1.4715  ce 0.3778  kd 0.2572  lr 3.28e-05  5.27s
+step 4410/9701  loss 1.5719  ce 0.4853  kd 0.3205  lr 3.27e-05  6.57s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:09<00:00,  9.39s/it]Writing model shards: 100%|██████████| 1/1 [00:09<00:00,  9.39s/it]
+step 4420/9701  loss 1.6621  ce 0.4391  kd 0.3731  lr 3.26e-05  5.09s
+step 4430/9701  loss 0.9747  ce 0.1614  kd 0.0804  lr 3.25e-05  5.51s
+step 4440/9701  loss 1.4090  ce 0.3816  kd 0.2934  lr 3.25e-05  6.05s
+step 4450/9701  loss 1.2758  ce 0.3998  kd 0.2316  lr 3.24e-05  5.75s
+step 4460/9701  loss 1.1428  ce 0.2659  kd 0.1531  lr 3.23e-05  5.53s
+step 4470/9701  loss 1.2339  ce 0.3569  kd 0.2174  lr 3.23e-05  7.04s
+step 4480/9701  loss 1.6439  ce 0.4500  kd 0.3543  lr 3.22e-05  4.91s
+step 4490/9701  loss 1.2716  ce 0.3048  kd 0.1903  lr 3.21e-05  5.47s
+step 4500/9701  loss 1.3695  ce 0.1821  kd 0.1615  lr 3.20e-05  5.24s
+step 4510/9701  loss 1.3805  ce 0.3158  kd 0.2227  lr 3.19e-05  5.21s
+step 4520/9701  loss 1.5993  ce 0.5311  kd 0.3871  lr 3.19e-05  5.88s
+step 4530/9701  loss 1.1845  ce 0.3176  kd 0.1917  lr 3.18e-05  5.93s
+step 4540/9701  loss 1.3459  ce 0.5892  kd 0.2817  lr 3.17e-05  6.54s
+step 4550/9701  loss 1.4171  ce 0.4299  kd 0.2974  lr 3.16e-05  6.53s
+step 4560/9701  loss 1.3729  ce 0.4299  kd 0.3088  lr 3.16e-05  6.04s
+step 4570/9701  loss 1.0991  ce 0.3520  kd 0.1759  lr 3.15e-05  6.08s
+step 4580/9701  loss 1.3002  ce 0.3766  kd 0.2204  lr 3.14e-05  5.37s
+step 4590/9701  loss 1.1309  ce 0.2110  kd 0.1251  lr 3.13e-05  5.14s
+step 4600/9701  loss 1.2945  ce 0.4819  kd 0.2847  lr 3.13e-05  6.69s
+step 4610/9701  loss 1.4673  ce 0.2943  kd 0.2401  lr 3.12e-05  5.01s
+step 4620/9701  loss 1.1346  ce 0.3065  kd 0.1693  lr 3.11e-05  5.67s
+step 4630/9701  loss 1.2758  ce 0.3375  kd 0.2297  lr 3.10e-05  5.66s
+step 4640/9701  loss 1.1664  ce 0.2427  kd 0.1771  lr 3.10e-05  5.48s
+step 4650/9701  loss 1.3145  ce 0.2893  kd 0.2040  lr 3.09e-05  5.27s
+step 4660/9701  loss 1.3980  ce 0.4736  kd 0.2705  lr 3.08e-05  6.17s
+step 4670/9701  loss 1.2970  ce 0.3763  kd 0.2573  lr 3.07e-05  6.68s
+step 4680/9701  loss 1.2725  ce 0.3298  kd 0.2321  lr 3.07e-05  5.26s
+step 4690/9701  loss 1.1986  ce 0.2496  kd 0.1816  lr 3.06e-05  5.33s
+step 4700/9701  loss 1.3358  ce 0.3745  kd 0.2509  lr 3.05e-05  5.23s
+step 4710/9701  loss 1.3224  ce 0.4694  kd 0.2664  lr 3.04e-05  6.94s
+step 4720/9701  loss 1.5983  ce 0.3977  kd 0.3336  lr 3.04e-05  5.26s
+step 4730/9701  loss 1.0027  ce 0.1844  kd 0.1068  lr 3.03e-05  6.37s
+step 4740/9701  loss 1.7933  ce 0.6680  kd 0.5377  lr 3.02e-05  5.51s
+step 4750/9701  loss 1.1181  ce 0.2340  kd 0.1530  lr 3.01e-05  6.05s
+step 4760/9701  loss 1.2143  ce 0.4031  kd 0.2257  lr 3.01e-05  6.44s
+step 4770/9701  loss 1.1678  ce 0.3479  kd 0.2138  lr 3.00e-05  6.74s
+step 4780/9701  loss 1.3497  ce 0.3808  kd 0.2532  lr 2.99e-05  6.06s
+step 4790/9701  loss 1.2033  ce 0.3579  kd 0.2160  lr 2.98e-05  6.1s
+step 4800/9701  loss 1.0909  ce 0.1623  kd 0.1088  lr 2.98e-05  5.39s
+step 4810/9701  loss 1.0469  ce 0.2832  kd 0.1651  lr 2.97e-05  6.07s
+step 4820/9701  loss 1.1494  ce 0.2415  kd 0.1525  lr 2.96e-05  5.66s
+step 4830/9701  loss 1.3827  ce 0.3456  kd 0.2410  lr 2.95e-05  5.41s
+step 4840/9701  loss 1.2670  ce 0.3714  kd 0.2572  lr 2.94e-05  6.1s
+eval step 4848: {'val_blocks': 64, 'val_ce': 0.546439, 'val_ppl': 1.7271, 'val_kd': 0.40581, 'val_module': 0.406876, 'val_module_by_point': {'attention': 0.345164, 'ffn': 0.468588}, 'val_module_by_point_layer': {'attention': {'0': 0.034579, '1': 0.1395, '2': 0.168361, '3': 0.184179, '4': 0.22851, '5': 0.189002, '6': 0.301512, '7': 0.285292, '8': 0.359627, '9': 0.382857, '10': 0.420364, '11': 0.393074, '12': 0.336275, '13': 0.322188, '14': 0.415706, '15': 0.437217, '16': 0.514623, '17': 0.400826, '18': 0.414345, '19': 0.386646, '20': 0.474934, '21': 0.457058, '22': 0.470746, '23': 0.385036, '24': 0.332973, '25': 0.387691, '26': 0.413704, '27': 0.410196, '28': 0.421666, '29': 0.398824, '30': 0.36152, '31': 0.406079, '32': 0.362796, '33': 0.365583, '34': 0.250557, '35': 0.211858}, 'ffn': {'0': 0.160099, '1': 0.24341, '2': 0.246345, '3': 0.279137, '4': 0.250215, '5': 0.400834, '6': 0.352365, '7': 0.458681, '8': 0.538489, '9': 0.543076, '10': 0.555332, '11': 0.536574, '12': 0.521958, '13': 0.514324, '14': 0.590009, '15': 0.593332, '16': 0.554614, '17': 0.576533, '18': 0.615061, '19': 0.601579, '20': 0.629335, '21': 0.638201, '22': 0.555578, '23': 0.548351, '24': 0.506243, '25': 0.517477, '26': 0.472647, '27': 0.457723, '28': 0.431546, '29': 0.387504, '30': 0.337674, '31': 0.314519, '32': 0.327913, '33': 0.288775, '34': 0.198285, '35': 0.202433}}, 'val_module_diagnostic': {'rule': 'aux = mos_robust: the optimized term over the built terms, each point weighted 1 / (P |S_p|); mos_robust_weighted = weight x mos_robust is what enters the loss and the backward. excluded (per point the mean over its excluded terms), full (per point the mean over all its terms) and mos_full (every term, each point weighted 1 / (P L_p) over all its layers: the term before excluded_terms) are diagnostics only: measured without a graph, never in the loss, the backward or a refusal', 'terms': {'built': 67, 'diagnosed': 5}, 'diagnosed_terms': {'ffn': [1, 2, 3, 4, 5]}, 'by_point': {'attention': {'retained': 0.345164, 'excluded': None, 'full': 0.345164}, 'ffn': {'retained': 0.468588, 'excluded': 0.283988, 'full': 0.442949}}, 'mos_full': 0.394057, 'mos_robust': 0.406876, 'weight': 2.4, 'mos_robust_weighted': 0.976502}}
+step 4850/9701  loss 1.0223  ce 0.2416  kd 0.1196  lr 2.94e-05  5.33s
+step 4860/9701  loss 1.4255  ce 0.3396  kd 0.2413  lr 2.93e-05  5.87s
+step 4870/9701  loss 1.3725  ce 0.3371  kd 0.2425  lr 2.92e-05  5.43s
+step 4880/9701  loss 1.3353  ce 0.4495  kd 0.3140  lr 2.91e-05  6.24s
+step 4890/9701  loss 1.0915  ce 0.3135  kd 0.1706  lr 2.91e-05  6.27s
+step 4900/9701  loss 1.1176  ce 0.2379  kd 0.1512  lr 2.90e-05  5.57s
+step 4910/9701  loss 1.1849  ce 0.2930  kd 0.1860  lr 2.89e-05  5.74s
+step 4920/9701  loss 1.3147  ce 0.3759  kd 0.2529  lr 2.88e-05  6.7s
+step 4930/9701  loss 1.0867  ce 0.2462  kd 0.1580  lr 2.88e-05  5.76s
+step 4940/9701  loss 1.5109  ce 0.4511  kd 0.3259  lr 2.87e-05  7.71s
+step 4950/9701  loss 1.4275  ce 0.5323  kd 0.3362  lr 2.86e-05  6.0s
+step 4960/9701  loss 1.4752  ce 0.4046  kd 0.3275  lr 2.85e-05  5.19s
+step 4970/9701  loss 1.0407  ce 0.2361  kd 0.1086  lr 2.85e-05  5.78s
+step 4980/9701  loss 1.2751  ce 0.4120  kd 0.2402  lr 2.84e-05  6.05s
+step 4990/9701  loss 1.2063  ce 0.2752  kd 0.1927  lr 2.83e-05  5.53s
+step 5000/9701  loss 1.3192  ce 0.3266  kd 0.2201  lr 2.82e-05  5.46s
+step 5010/9701  loss 1.2577  ce 0.4202  kd 0.2593  lr 2.81e-05  6.25s
+step 5020/9701  loss 1.2307  ce 0.3605  kd 0.1889  lr 2.81e-05  5.52s
+step 5030/9701  loss 1.4808  ce 0.4888  kd 0.3499  lr 2.80e-05  5.58s
+step 5040/9701  loss 1.2724  ce 0.2651  kd 0.2022  lr 2.79e-05  5.1s
+step 5050/9701  loss 1.0977  ce 0.1320  kd 0.0918  lr 2.78e-05  5.08s
+step 5060/9701  loss 1.4217  ce 0.2221  kd 0.1792  lr 2.78e-05  5.08s
+step 5070/9701  loss 1.2150  ce 0.3793  kd 0.2138  lr 2.77e-05  6.47s
+step 5080/9701  loss 1.0620  ce 0.1837  kd 0.1408  lr 2.76e-05  5.77s
+step 5090/9701  loss 0.9579  ce 0.1300  kd 0.0783  lr 2.75e-05  5.11s
+step 5100/9701  loss 1.6968  ce 0.6124  kd 0.5007  lr 2.75e-05  5.48s
+step 5110/9701  loss 1.3055  ce 0.3876  kd 0.2302  lr 2.74e-05  5.37s
+step 5120/9701  loss 0.9099  ce 0.1910  kd 0.0898  lr 2.73e-05  5.49s
+step 5130/9701  loss 1.4997  ce 0.3862  kd 0.2917  lr 2.72e-05  5.17s
+step 5140/9701  loss 1.1849  ce 0.2865  kd 0.1900  lr 2.71e-05  6.16s
+step 5150/9701  loss 1.0589  ce 0.3079  kd 0.1775  lr 2.71e-05  6.3s
+step 5160/9701  loss 0.9354  ce 0.2384  kd 0.1037  lr 2.70e-05  5.93s
+step 5170/9701  loss 1.5778  ce 0.4331  kd 0.3314  lr 2.69e-05  5.38s
+step 5180/9701  loss 1.3141  ce 0.1736  kd 0.1397  lr 2.68e-05  5.28s
+step 5190/9701  loss 1.2291  ce 0.3396  kd 0.1989  lr 2.68e-05  6.35s
+step 5200/9701  loss 1.5251  ce 0.4536  kd 0.3821  lr 2.67e-05  5.4s
+step 5210/9701  loss 1.3184  ce 0.3939  kd 0.2773  lr 2.66e-05  5.91s
+step 5220/9701  loss 1.1922  ce 0.3657  kd 0.1945  lr 2.65e-05  6.24s
+step 5230/9701  loss 1.5531  ce 0.5485  kd 0.4114  lr 2.65e-05  5.66s
+step 5240/9701  loss 1.0113  ce 0.2739  kd 0.1491  lr 2.64e-05  6.26s
+step 5250/9701  loss 1.6763  ce 0.5772  kd 0.4157  lr 2.63e-05  5.33s
+step 5260/9701  loss 1.2869  ce 0.2880  kd 0.2308  lr 2.62e-05  5.53s
+step 5270/9701  loss 1.1710  ce 0.2668  kd 0.1889  lr 2.62e-05  5.79s
+step 5280/9701  loss 1.1550  ce 0.2707  kd 0.1722  lr 2.61e-05  5.6s
+step 5290/9701  loss 1.1687  ce 0.3216  kd 0.1846  lr 2.60e-05  5.72s
+step 5300/9701  loss 1.2538  ce 0.2549  kd 0.1756  lr 2.59e-05  5.19s
+step 5310/9701  loss 1.2151  ce 0.4228  kd 0.2316  lr 2.58e-05  6.05s
+step 5320/9701  loss 1.0636  ce 0.2777  kd 0.1506  lr 2.58e-05  6.77s
+step 5330/9701  loss 1.3902  ce 0.4375  kd 0.2727  lr 2.57e-05  6.18s
+step 5340/9701  loss 1.3581  ce 0.3427  kd 0.2503  lr 2.56e-05  5.19s
+step 5350/9701  loss 1.1074  ce 0.2738  kd 0.1561  lr 2.55e-05  5.92s
+step 5360/9701  loss 1.2127  ce 0.5011  kd 0.2026  lr 2.55e-05  6.55s
+step 5370/9701  loss 1.3087  ce 0.3363  kd 0.2261  lr 2.54e-05  6.31s
+step 5380/9701  loss 0.9296  ce 0.2173  kd 0.1142  lr 2.53e-05  7.33s
+step 5390/9701  loss 1.1020  ce 0.3565  kd 0.1876  lr 2.52e-05  7.47s
+step 5400/9701  loss 1.3751  ce 0.3778  kd 0.2733  lr 2.52e-05  5.3s
+step 5410/9701  loss 0.9999  ce 0.2596  kd 0.1487  lr 2.51e-05  6.95s
+step 5420/9701  loss 1.2773  ce 0.3230  kd 0.2269  lr 2.50e-05  5.89s
+step 5430/9701  loss 1.4209  ce 0.4697  kd 0.2954  lr 2.49e-05  7.01s
+step 5440/9701  loss 1.1421  ce 0.2198  kd 0.1465  lr 2.49e-05  4.99s
+step 5450/9701  loss 1.1361  ce 0.2775  kd 0.1671  lr 2.48e-05  5.78s
+step 5460/9701  loss 1.1308  ce 0.2244  kd 0.1440  lr 2.47e-05  4.99s
+step 5470/9701  loss 1.1621  ce 0.4037  kd 0.2095  lr 2.46e-05  7.16s
+step 5480/9701  loss 1.3587  ce 0.2213  kd 0.1817  lr 2.45e-05  4.89s
+step 5490/9701  loss 1.6651  ce 0.5380  kd 0.4212  lr 2.45e-05  5.28s
+step 5500/9701  loss 0.9283  ce 0.2372  kd 0.1155  lr 2.44e-05  7.15s
+step 5510/9701  loss 1.1451  ce 0.2757  kd 0.1772  lr 2.43e-05  5.54s
+step 5520/9701  loss 1.2355  ce 0.4579  kd 0.2068  lr 2.42e-05  6.11s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:10<00:00, 10.14s/it]Writing model shards: 100%|██████████| 1/1 [00:10<00:00, 10.14s/it]
+step 5530/9701  loss 1.1412  ce 0.3439  kd 0.1863  lr 2.42e-05  7.16s
+step 5540/9701  loss 1.1349  ce 0.2291  kd 0.1459  lr 2.41e-05  5.78s
+step 5550/9701  loss 1.2165  ce 0.2746  kd 0.2017  lr 2.40e-05  5.38s
+step 5560/9701  loss 0.9588  ce 0.2053  kd 0.1011  lr 2.39e-05  6.41s
+step 5570/9701  loss 1.0920  ce 0.2150  kd 0.1128  lr 2.39e-05  5.76s
+step 5580/9701  loss 1.0977  ce 0.2289  kd 0.1613  lr 2.38e-05  5.49s
+step 5590/9701  loss 1.1403  ce 0.3450  kd 0.2165  lr 2.37e-05  6.05s
+step 5600/9701  loss 1.1646  ce 0.2949  kd 0.1803  lr 2.36e-05  5.79s
+step 5610/9701  loss 1.1372  ce 0.2348  kd 0.1603  lr 2.36e-05  5.61s
+step 5620/9701  loss 1.0956  ce 0.2599  kd 0.1814  lr 2.35e-05  5.68s
+step 5630/9701  loss 1.3704  ce 0.4114  kd 0.2834  lr 2.34e-05  5.83s
+step 5640/9701  loss 1.2306  ce 0.3566  kd 0.2185  lr 2.33e-05  6.23s
+step 5650/9701  loss 1.2531  ce 0.3456  kd 0.2197  lr 2.33e-05  6.15s
+step 5660/9701  loss 1.2551  ce 0.3570  kd 0.2151  lr 2.32e-05  5.62s
+step 5670/9701  loss 1.4877  ce 0.4163  kd 0.3220  lr 2.31e-05  5.36s
+step 5680/9701  loss 1.6794  ce 0.4645  kd 0.4163  lr 2.30e-05  5.01s
+step 5690/9701  loss 1.1980  ce 0.2879  kd 0.1867  lr 2.30e-05  5.7s
+step 5700/9701  loss 1.2762  ce 0.3863  kd 0.2303  lr 2.29e-05  5.47s
+step 5710/9701  loss 1.4463  ce 0.4671  kd 0.3254  lr 2.28e-05  5.33s
+step 5720/9701  loss 1.2082  ce 0.3293  kd 0.2283  lr 2.27e-05  5.83s
+step 5730/9701  loss 1.1694  ce 0.3304  kd 0.1763  lr 2.27e-05  6.63s
+step 5740/9701  loss 1.2308  ce 0.3071  kd 0.1748  lr 2.26e-05  5.44s
+step 5750/9701  loss 1.1125  ce 0.2069  kd 0.1306  lr 2.25e-05  5.42s
+step 5760/9701  loss 1.0127  ce 0.2045  kd 0.1085  lr 2.24e-05  5.72s
+step 5770/9701  loss 1.0354  ce 0.2086  kd 0.1128  lr 2.24e-05  5.56s
+step 5780/9701  loss 1.1428  ce 0.3816  kd 0.2117  lr 2.23e-05  6.39s
+step 5790/9701  loss 1.2930  ce 0.3240  kd 0.2361  lr 2.22e-05  5.62s
+step 5800/9701  loss 1.3450  ce 0.3485  kd 0.2361  lr 2.21e-05  5.2s
+step 5810/9701  loss 1.2081  ce 0.3055  kd 0.1739  lr 2.21e-05  5.57s
+step 5820/9701  loss 1.4000  ce 0.2999  kd 0.2238  lr 2.20e-05  5.15s
+step 5830/9701  loss 1.3847  ce 0.3356  kd 0.2277  lr 2.19e-05  5.31s
+step 5840/9701  loss 1.2360  ce 0.2755  kd 0.1825  lr 2.18e-05  5.06s
+step 5850/9701  loss 1.2581  ce 0.3067  kd 0.1954  lr 2.18e-05  5.88s
+step 5860/9701  loss 1.5697  ce 0.4663  kd 0.3929  lr 2.17e-05  5.47s
+step 5870/9701  loss 0.9714  ce 0.1829  kd 0.1095  lr 2.16e-05  6.67s
+step 5880/9701  loss 1.2180  ce 0.3587  kd 0.1427  lr 2.15e-05  4.98s
+step 5890/9701  loss 1.1707  ce 0.3131  kd 0.1833  lr 2.15e-05  5.82s
+step 5900/9701  loss 1.1961  ce 0.3204  kd 0.2132  lr 2.14e-05  6.39s
+step 5910/9701  loss 1.1871  ce 0.4489  kd 0.1905  lr 2.13e-05  6.96s
+step 5920/9701  loss 1.2470  ce 0.3048  kd 0.1961  lr 2.12e-05  5.61s
+step 5930/9701  loss 0.9598  ce 0.1519  kd 0.1017  lr 2.12e-05  5.28s
+step 5940/9701  loss 1.6050  ce 0.6920  kd 0.4616  lr 2.11e-05  5.64s
+step 5950/9701  loss 1.2915  ce 0.2853  kd 0.1725  lr 2.10e-05  5.46s
+step 5960/9701  loss 1.2563  ce 0.2304  kd 0.1549  lr 2.10e-05  5.1s
+step 5970/9701  loss 0.9759  ce 0.2235  kd 0.1013  lr 2.09e-05  5.61s
+step 5980/9701  loss 1.0982  ce 0.2154  kd 0.1290  lr 2.08e-05  5.47s
+step 5990/9701  loss 1.6566  ce 0.6311  kd 0.4566  lr 2.07e-05  6.23s
+step 6000/9701  loss 1.2763  ce 0.3061  kd 0.2224  lr 2.07e-05  5.45s
+step 6010/9701  loss 1.2448  ce 0.2531  kd 0.1630  lr 2.06e-05  5.37s
+step 6020/9701  loss 1.3397  ce 0.4202  kd 0.2674  lr 2.05e-05  6.21s
+step 6030/9701  loss 1.0775  ce 0.3250  kd 0.1767  lr 2.04e-05  6.47s
+step 6040/9701  loss 1.1767  ce 0.3067  kd 0.2180  lr 2.04e-05  5.59s
+step 6050/9701  loss 1.0451  ce 0.2229  kd 0.1218  lr 2.03e-05  6.02s
+step 6060/9701  loss 0.9409  ce 0.2400  kd 0.1146  lr 2.02e-05  5.97s
+eval step 6060: {'val_blocks': 64, 'val_ce': 0.512812, 'val_ppl': 1.67, 'val_kd': 0.369402, 'val_module': 0.389987, 'val_module_by_point': {'attention': 0.327711, 'ffn': 0.452262}, 'val_module_by_point_layer': {'attention': {'0': 0.032504, '1': 0.131987, '2': 0.159304, '3': 0.173723, '4': 0.21566, '5': 0.177658, '6': 0.287132, '7': 0.270703, '8': 0.341383, '9': 0.363888, '10': 0.400819, '11': 0.374522, '12': 0.319211, '13': 0.305419, '14': 0.39503, '15': 0.414721, '16': 0.490283, '17': 0.382855, '18': 0.396488, '19': 0.36624, '20': 0.453709, '21': 0.435993, '22': 0.450091, '23': 0.367087, '24': 0.316706, '25': 0.36765, '26': 0.392652, '27': 0.389204, '28': 0.401295, '29': 0.376654, '30': 0.343202, '31': 0.386811, '32': 0.342348, '33': 0.348799, '34': 0.232602, '35': 0.193275}, 'ffn': {'0': 0.154844, '1': 0.239204, '2': 0.233084, '3': 0.266526, '4': 0.245661, '5': 0.393421, '6': 0.340005, '7': 0.442381, '8': 0.521257, '9': 0.526008, '10': 0.536713, '11': 0.518211, '12': 0.504604, '13': 0.497072, '14': 0.570769, '15': 0.574878, '16': 0.53808, '17': 0.55951, '18': 0.59718, '19': 0.583358, '20': 0.611208, '21': 0.620461, '22': 0.538854, '23': 0.531866, '24': 0.490318, '25': 0.499381, '26': 0.456516, '27': 0.441002, '28': 0.415773, '29': 0.372681, '30': 0.324598, '31': 0.301689, '32': 0.313368, '33': 0.275001, '34': 0.189247, '35': 0.173286}}, 'val_module_diagnostic': {'rule': 'aux = mos_robust: the optimized term over the built terms, each point weighted 1 / (P |S_p|); mos_robust_weighted = weight x mos_robust is what enters the loss and the backward. excluded (per point the mean over its excluded terms), full (per point the mean over all its terms) and mos_full (every term, each point weighted 1 / (P L_p) over all its layers: the term before excluded_terms) are diagnostics only: measured without a graph, never in the loss, the backward or a refusal', 'terms': {'built': 67, 'diagnosed': 5}, 'diagnosed_terms': {'ffn': [1, 2, 3, 4, 5]}, 'by_point': {'attention': {'retained': 0.327711, 'excluded': None, 'full': 0.327711}, 'ffn': {'retained': 0.452262, 'excluded': 0.275579, 'full': 0.427723}}, 'mos_full': 0.377717, 'mos_robust': 0.389987, 'weight': 2.4, 'mos_robust_weighted': 0.935968}}
+step 6070/9701  loss 1.1421  ce 0.3024  kd 0.2019  lr 2.02e-05  6.21s
+step 6080/9701  loss 1.0941  ce 0.2581  kd 0.1449  lr 2.01e-05  5.69s
+step 6090/9701  loss 1.0082  ce 0.2130  kd 0.1167  lr 2.00e-05  5.4s
+step 6100/9701  loss 1.5451  ce 0.5120  kd 0.3760  lr 1.99e-05  6.45s
+step 6110/9701  loss 1.1689  ce 0.2019  kd 0.1404  lr 1.99e-05  5.07s
+step 6120/9701  loss 1.2980  ce 0.3958  kd 0.2547  lr 1.98e-05  6.41s
+step 6130/9701  loss 1.0230  ce 0.2113  kd 0.1224  lr 1.97e-05  5.77s
+step 6140/9701  loss 1.2034  ce 0.3543  kd 0.2302  lr 1.96e-05  6.1s
+step 6150/9701  loss 1.1924  ce 0.3041  kd 0.1962  lr 1.96e-05  5.76s
+step 6160/9701  loss 0.9996  ce 0.2116  kd 0.1319  lr 1.95e-05  5.52s
+step 6170/9701  loss 1.0995  ce 0.2536  kd 0.1634  lr 1.94e-05  5.84s
+step 6180/9701  loss 1.0757  ce 0.3618  kd 0.1740  lr 1.94e-05  7.18s
+step 6190/9701  loss 1.8843  ce 0.5482  kd 0.4353  lr 1.93e-05  5.06s
+step 6200/9701  loss 0.9743  ce 0.2209  kd 0.0963  lr 1.92e-05  5.51s
+step 6210/9701  loss 1.3680  ce 0.4028  kd 0.2585  lr 1.91e-05  6.4s
+step 6220/9701  loss 1.4580  ce 0.3912  kd 0.3021  lr 1.91e-05  5.43s
+step 6230/9701  loss 0.9583  ce 0.1978  kd 0.0904  lr 1.90e-05  6.49s
+step 6240/9701  loss 1.0394  ce 0.3136  kd 0.1383  lr 1.89e-05  6.37s
+step 6250/9701  loss 1.1334  ce 0.2982  kd 0.1927  lr 1.89e-05  5.77s
+step 6260/9701  loss 0.9981  ce 0.2487  kd 0.1256  lr 1.88e-05  6.25s
+step 6270/9701  loss 1.1616  ce 0.3028  kd 0.1786  lr 1.87e-05  6.52s
+step 6280/9701  loss 1.0547  ce 0.2024  kd 0.1331  lr 1.86e-05  5.56s
+step 6290/9701  loss 1.0153  ce 0.2968  kd 0.1503  lr 1.86e-05  6.59s
+step 6300/9701  loss 1.0784  ce 0.2294  kd 0.1326  lr 1.85e-05  5.82s
+step 6310/9701  loss 1.3018  ce 0.3570  kd 0.2359  lr 1.84e-05  5.36s
+step 6320/9701  loss 1.3404  ce 0.3378  kd 0.2536  lr 1.84e-05  5.19s
+step 6330/9701  loss 0.9444  ce 0.2453  kd 0.1138  lr 1.83e-05  6.39s
+step 6340/9701  loss 1.2338  ce 0.3785  kd 0.2283  lr 1.82e-05  6.49s
+step 6350/9701  loss 0.9786  ce 0.2189  kd 0.1276  lr 1.82e-05  5.46s
+step 6360/9701  loss 1.1649  ce 0.2664  kd 0.1485  lr 1.81e-05  5.71s
+step 6370/9701  loss 1.2797  ce 0.2143  kd 0.1597  lr 1.80e-05  5.0s
+step 6380/9701  loss 1.0444  ce 0.2098  kd 0.0804  lr 1.79e-05  5.16s
+step 6390/9701  loss 0.9277  ce 0.2324  kd 0.1008  lr 1.79e-05  6.84s
+step 6400/9701  loss 1.0715  ce 0.3008  kd 0.1631  lr 1.78e-05  6.46s
+step 6410/9701  loss 1.2345  ce 0.3826  kd 0.2195  lr 1.77e-05  6.15s
+step 6420/9701  loss 1.0504  ce 0.2837  kd 0.1366  lr 1.77e-05  5.39s
+step 6430/9701  loss 1.3022  ce 0.2934  kd 0.2023  lr 1.76e-05  4.99s
+step 6440/9701  loss 0.9713  ce 0.2995  kd 0.1418  lr 1.75e-05  6.02s
+step 6450/9701  loss 1.1008  ce 0.4185  kd 0.1848  lr 1.75e-05  8.83s
+step 6460/9701  loss 1.0703  ce 0.3175  kd 0.1602  lr 1.74e-05  6.62s
+step 6470/9701  loss 1.0799  ce 0.1839  kd 0.0897  lr 1.73e-05  5.03s
+step 6480/9701  loss 0.8796  ce 0.1745  kd 0.0717  lr 1.73e-05  5.68s
+step 6490/9701  loss 0.9829  ce 0.1710  kd 0.0774  lr 1.72e-05  5.62s
+step 6500/9701  loss 1.0339  ce 0.2342  kd 0.1183  lr 1.71e-05  6.16s
+step 6510/9701  loss 1.0138  ce 0.3310  kd 0.1364  lr 1.71e-05  6.61s
+step 6520/9701  loss 0.9584  ce 0.2830  kd 0.1147  lr 1.70e-05  6.35s
+step 6530/9701  loss 1.2840  ce 0.2573  kd 0.1569  lr 1.69e-05  5.09s
+step 6540/9701  loss 1.1286  ce 0.1620  kd 0.0971  lr 1.69e-05  5.24s
+step 6550/9701  loss 0.8778  ce 0.1956  kd 0.0620  lr 1.68e-05  5.83s
+step 6560/9701  loss 1.0772  ce 0.1321  kd 0.0613  lr 1.67e-05  5.07s
+step 6570/9701  loss 0.9656  ce 0.1938  kd 0.0792  lr 1.67e-05  5.79s
+step 6580/9701  loss 0.9871  ce 0.2192  kd 0.1037  lr 1.66e-05  6.11s
+step 6590/9701  loss 0.9704  ce 0.1676  kd 0.0889  lr 1.65e-05  5.64s
+step 6600/9701  loss 1.0950  ce 0.2598  kd 0.1108  lr 1.64e-05  5.8s
+step 6610/9701  loss 1.0659  ce 0.3278  kd 0.1538  lr 1.64e-05  7.0s
+step 6620/9701  loss 0.8702  ce 0.1432  kd 0.0638  lr 1.63e-05  5.43s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:10<00:00, 10.48s/it]Writing model shards: 100%|██████████| 1/1 [00:10<00:00, 10.48s/it]
+step 6630/9701  loss 1.2945  ce 0.2929  kd 0.2094  lr 1.63e-05  5.2s
+step 6640/9701  loss 1.2728  ce 0.2078  kd 0.1286  lr 1.62e-05  5.22s
+step 6650/9701  loss 1.0503  ce 0.1659  kd 0.0985  lr 1.61e-05  5.36s
+step 6660/9701  loss 1.2371  ce 0.1983  kd 0.1275  lr 1.61e-05  5.33s
+step 6670/9701  loss 1.4193  ce 0.3729  kd 0.1981  lr 1.60e-05  4.94s
+step 6680/9701  loss 1.0954  ce 0.1972  kd 0.1100  lr 1.59e-05  5.5s
+step 6690/9701  loss 1.0926  ce 0.1932  kd 0.1116  lr 1.59e-05  6.26s
+step 6700/9701  loss 0.9826  ce 0.2736  kd 0.1112  lr 1.58e-05  6.52s
+step 6710/9701  loss 0.7566  ce 0.1449  kd 0.0473  lr 1.57e-05  6.43s
+step 6720/9701  loss 1.0511  ce 0.3413  kd 0.1381  lr 1.57e-05  6.29s
+step 6730/9701  loss 0.9765  ce 0.1928  kd 0.1026  lr 1.56e-05  6.26s
+step 6740/9701  loss 1.3284  ce 0.2251  kd 0.1552  lr 1.55e-05  5.23s
+step 6750/9701  loss 0.7826  ce 0.0903  kd 0.0410  lr 1.55e-05  5.45s
+step 6760/9701  loss 0.8977  ce 0.2289  kd 0.0838  lr 1.54e-05  6.36s
+step 6770/9701  loss 1.1396  ce 0.2190  kd 0.1289  lr 1.53e-05  5.34s
+step 6780/9701  loss 1.1801  ce 0.2497  kd 0.1377  lr 1.53e-05  5.48s
+step 6790/9701  loss 1.0057  ce 0.2298  kd 0.1108  lr 1.52e-05  5.78s
+step 6800/9701  loss 1.2087  ce 0.2712  kd 0.1461  lr 1.51e-05  6.28s
+step 6810/9701  loss 0.9541  ce 0.1791  kd 0.0976  lr 1.51e-05  6.03s
+step 6820/9701  loss 1.0913  ce 0.2129  kd 0.1272  lr 1.50e-05  5.36s
+step 6830/9701  loss 1.0543  ce 0.3227  kd 0.1358  lr 1.49e-05  7.09s
+step 6840/9701  loss 0.8411  ce 0.1696  kd 0.0741  lr 1.49e-05  7.23s
+step 6850/9701  loss 0.9850  ce 0.1817  kd 0.0894  lr 1.48e-05  5.64s
+step 6860/9701  loss 0.8870  ce 0.2797  kd 0.0977  lr 1.48e-05  6.32s
+step 6870/9701  loss 1.1551  ce 0.2464  kd 0.1460  lr 1.47e-05  5.44s
+step 6880/9701  loss 0.9688  ce 0.1716  kd 0.0838  lr 1.46e-05  5.5s
+step 6890/9701  loss 0.9380  ce 0.1747  kd 0.0763  lr 1.46e-05  5.62s
+step 6900/9701  loss 1.0292  ce 0.2340  kd 0.1081  lr 1.45e-05  6.03s
+step 6910/9701  loss 1.0836  ce 0.2049  kd 0.1002  lr 1.44e-05  5.53s
+step 6920/9701  loss 0.9118  ce 0.1905  kd 0.0859  lr 1.44e-05  5.61s
+step 6930/9701  loss 1.2066  ce 0.1964  kd 0.1400  lr 1.43e-05  5.08s
+step 6940/9701  loss 1.0137  ce 0.1788  kd 0.0910  lr 1.43e-05  5.37s
+step 6950/9701  loss 1.1065  ce 0.2816  kd 0.1384  lr 1.42e-05  5.93s
+step 6960/9701  loss 1.2212  ce 0.3384  kd 0.1839  lr 1.41e-05  6.58s
+step 6970/9701  loss 1.1505  ce 0.1677  kd 0.1049  lr 1.41e-05  5.75s
+step 6980/9701  loss 1.1059  ce 0.1418  kd 0.0886  lr 1.40e-05  5.51s
+step 6990/9701  loss 1.0194  ce 0.2586  kd 0.1057  lr 1.39e-05  5.87s
+step 7000/9701  loss 1.1186  ce 0.2184  kd 0.1054  lr 1.39e-05  5.27s
+step 7010/9701  loss 1.0169  ce 0.2407  kd 0.0937  lr 1.38e-05  5.79s
+step 7020/9701  loss 0.9314  ce 0.2927  kd 0.1246  lr 1.38e-05  7.24s
+step 7030/9701  loss 1.0424  ce 0.1963  kd 0.0895  lr 1.37e-05  5.32s
+step 7040/9701  loss 1.1700  ce 0.2688  kd 0.1752  lr 1.36e-05  5.27s
+step 7050/9701  loss 1.4178  ce 0.3348  kd 0.2619  lr 1.36e-05  5.83s
+step 7060/9701  loss 1.3031  ce 0.2518  kd 0.1404  lr 1.35e-05  5.15s
+step 7070/9701  loss 1.0948  ce 0.2357  kd 0.1102  lr 1.35e-05  5.64s
+step 7080/9701  loss 1.0332  ce 0.1676  kd 0.0986  lr 1.34e-05  5.28s
+step 7090/9701  loss 0.9557  ce 0.2350  kd 0.1057  lr 1.33e-05  6.5s
+step 7100/9701  loss 0.8947  ce 0.2387  kd 0.0796  lr 1.33e-05  6.56s
+step 7110/9701  loss 0.9300  ce 0.1496  kd 0.0753  lr 1.32e-05  5.5s
+step 7120/9701  loss 1.0354  ce 0.1744  kd 0.0957  lr 1.32e-05  5.3s
+step 7130/9701  loss 1.0525  ce 0.1486  kd 0.0881  lr 1.31e-05  5.72s
+step 7140/9701  loss 0.9452  ce 0.2450  kd 0.1211  lr 1.30e-05  7.22s
+step 7150/9701  loss 1.2357  ce 0.2174  kd 0.1251  lr 1.30e-05  5.44s
+step 7160/9701  loss 1.3613  ce 0.2255  kd 0.1827  lr 1.29e-05  5.29s
+step 7170/9701  loss 0.9462  ce 0.1476  kd 0.0669  lr 1.29e-05  6.03s
+step 7180/9701  loss 0.8623  ce 0.1001  kd 0.0564  lr 1.28e-05  5.31s
+step 7190/9701  loss 1.0358  ce 0.2057  kd 0.1011  lr 1.28e-05  5.47s
+step 7200/9701  loss 1.1860  ce 0.2040  kd 0.1114  lr 1.27e-05  4.96s
+step 7210/9701  loss 0.9684  ce 0.1808  kd 0.0743  lr 1.26e-05  5.34s
+step 7220/9701  loss 0.8899  ce 0.1534  kd 0.0652  lr 1.26e-05  5.4s
+step 7230/9701  loss 1.0058  ce 0.2460  kd 0.1106  lr 1.25e-05  6.73s
+step 7240/9701  loss 1.1668  ce 0.2289  kd 0.1156  lr 1.25e-05  5.33s
+step 7250/9701  loss 0.9054  ce 0.1576  kd 0.0623  lr 1.24e-05  5.2s
+step 7260/9701  loss 1.0153  ce 0.1665  kd 0.0957  lr 1.24e-05  5.69s
+step 7270/9701  loss 0.8423  ce 0.1772  kd 0.0612  lr 1.23e-05  6.12s
+eval step 7272: {'val_blocks': 64, 'val_ce': 0.502214, 'val_ppl': 1.6524, 'val_kd': 0.361576, 'val_module': 0.376163, 'val_module_by_point': {'attention': 0.312694, 'ffn': 0.439633}, 'val_module_by_point_layer': {'attention': {'0': 0.03034, '1': 0.12535, '2': 0.150607, '3': 0.164246, '4': 0.206127, '5': 0.168161, '6': 0.275002, '7': 0.257932, '8': 0.326622, '9': 0.348144, '10': 0.384216, '11': 0.358433, '12': 0.304191, '13': 0.289958, '14': 0.377983, '15': 0.396969, '16': 0.471472, '17': 0.366709, '18': 0.378651, '19': 0.348484, '20': 0.434244, '21': 0.417524, '22': 0.431511, '23': 0.350941, '24': 0.302544, '25': 0.35178, '26': 0.376089, '27': 0.372099, '28': 0.383645, '29': 0.357074, '30': 0.326634, '31': 0.370649, '32': 0.325279, '33': 0.333193, '34': 0.216708, '35': 0.177458}, 'ffn': {'0': 0.150429, '1': 0.223942, '2': 0.219582, '3': 0.255706, '4': 0.240133, '5': 0.384283, '6': 0.329898, '7': 0.428792, '8': 0.507545, '9': 0.511954, '10': 0.52212, '11': 0.503668, '12': 0.490922, '13': 0.483335, '14': 0.556184, '15': 0.560546, '16': 0.525229, '17': 0.546672, '18': 0.583976, '19': 0.570209, '20': 0.599274, '21': 0.608813, '22': 0.526095, '23': 0.518938, '24': 0.480616, '25': 0.489348, '26': 0.447473, '27': 0.431015, '28': 0.406122, '29': 0.364385, '30': 0.317369, '31': 0.293809, '32': 0.301559, '33': 0.261944, '34': 0.176116, '35': 0.134266}}, 'val_module_diagnostic': {'rule': 'aux = mos_robust: the optimized term over the built terms, each point weighted 1 / (P |S_p|); mos_robust_weighted = weight x mos_robust is what enters the loss and the backward. excluded (per point the mean over its excluded terms), full (per point the mean over all its terms) and mos_full (every term, each point weighted 1 / (P L_p) over all its layers: the term before excluded_terms) are diagnostics only: measured without a graph, never in the loss, the backward or a refusal', 'terms': {'built': 67, 'diagnosed': 5}, 'diagnosed_terms': {'ffn': [1, 2, 3, 4, 5]}, 'by_point': {'attention': {'retained': 0.312694, 'excluded': None, 'full': 0.312694}, 'ffn': {'retained': 0.439633, 'excluded': 0.264729, 'full': 0.415341}}, 'mos_full': 0.364017, 'mos_robust': 0.376163, 'weight': 2.4, 'mos_robust_weighted': 0.902792}}
+step 7280/9701  loss 1.0032  ce 0.1255  kd 0.0534  lr 1.22e-05  4.86s
+step 7290/9701  loss 1.0361  ce 0.2068  kd 0.1104  lr 1.22e-05  5.67s
+step 7300/9701  loss 0.9347  ce 0.2029  kd 0.0887  lr 1.21e-05  6.34s
+step 7310/9701  loss 0.8525  ce 0.1805  kd 0.0706  lr 1.21e-05  5.77s
+step 7320/9701  loss 1.0066  ce 0.2220  kd 0.0991  lr 1.20e-05  5.61s
+step 7330/9701  loss 0.9596  ce 0.2154  kd 0.0902  lr 1.20e-05  5.69s
+step 7340/9701  loss 1.0795  ce 0.2572  kd 0.1282  lr 1.19e-05  5.32s
+step 7350/9701  loss 1.0977  ce 0.3126  kd 0.1622  lr 1.19e-05  6.68s
+step 7360/9701  loss 0.9419  ce 0.2198  kd 0.0821  lr 1.18e-05  5.64s
+step 7370/9701  loss 0.9036  ce 0.1371  kd 0.0634  lr 1.17e-05  5.4s
+step 7380/9701  loss 0.8131  ce 0.1129  kd 0.0398  lr 1.17e-05  5.33s
+step 7390/9701  loss 1.0285  ce 0.3412  kd 0.1214  lr 1.16e-05  7.38s
+step 7400/9701  loss 1.1104  ce 0.2659  kd 0.1464  lr 1.16e-05  5.67s
+step 7410/9701  loss 1.1012  ce 0.2588  kd 0.1506  lr 1.15e-05  5.93s
+step 7420/9701  loss 1.0013  ce 0.1329  kd 0.0781  lr 1.15e-05  5.24s
+step 7430/9701  loss 1.1282  ce 0.1643  kd 0.0823  lr 1.14e-05  5.6s
+step 7440/9701  loss 1.2603  ce 0.3520  kd 0.2387  lr 1.14e-05  5.49s
+step 7450/9701  loss 1.0213  ce 0.2358  kd 0.1089  lr 1.13e-05  6.56s
+step 7460/9701  loss 1.0998  ce 0.2170  kd 0.0998  lr 1.13e-05  5.76s
+step 7470/9701  loss 1.2727  ce 0.2522  kd 0.1727  lr 1.12e-05  5.63s
+step 7480/9701  loss 1.0412  ce 0.2085  kd 0.1054  lr 1.12e-05  6.1s
+step 7490/9701  loss 1.4876  ce 0.4365  kd 0.3150  lr 1.11e-05  5.68s
+step 7500/9701  loss 1.1671  ce 0.3360  kd 0.1641  lr 1.10e-05  5.75s
+step 7510/9701  loss 1.1800  ce 0.2659  kd 0.1373  lr 1.10e-05  5.94s
+step 7520/9701  loss 1.0074  ce 0.2190  kd 0.1052  lr 1.09e-05  5.47s
+step 7530/9701  loss 1.4288  ce 0.3594  kd 0.2643  lr 1.09e-05  5.13s
+step 7540/9701  loss 0.8825  ce 0.2384  kd 0.0890  lr 1.08e-05  6.69s
+step 7550/9701  loss 1.1798  ce 0.2732  kd 0.1767  lr 1.08e-05  5.65s
+step 7560/9701  loss 0.7714  ce 0.1276  kd 0.0382  lr 1.07e-05  5.21s
+step 7570/9701  loss 1.1128  ce 0.2069  kd 0.1182  lr 1.07e-05  5.52s
+step 7580/9701  loss 1.0619  ce 0.2818  kd 0.1308  lr 1.06e-05  6.61s
+step 7590/9701  loss 0.9332  ce 0.2205  kd 0.0914  lr 1.06e-05  5.73s
+step 7600/9701  loss 1.2327  ce 0.3096  kd 0.1724  lr 1.05e-05  7.25s
+step 7610/9701  loss 0.8759  ce 0.1083  kd 0.0475  lr 1.05e-05  5.18s
+step 7620/9701  loss 1.0151  ce 0.2185  kd 0.1030  lr 1.04e-05  5.56s
+step 7630/9701  loss 1.2076  ce 0.1712  kd 0.1169  lr 1.04e-05  5.12s
+step 7640/9701  loss 1.0296  ce 0.2001  kd 0.1219  lr 1.03e-05  5.87s
+step 7650/9701  loss 1.2553  ce 0.3407  kd 0.1938  lr 1.03e-05  6.27s
+step 7660/9701  loss 1.3334  ce 0.2452  kd 0.1785  lr 1.02e-05  5.61s
+step 7670/9701  loss 1.0688  ce 0.3249  kd 0.1444  lr 1.02e-05  6.38s
+step 7680/9701  loss 1.1523  ce 0.2597  kd 0.1326  lr 1.01e-05  5.56s
+step 7690/9701  loss 0.9778  ce 0.3175  kd 0.1131  lr 1.01e-05  5.82s
+step 7700/9701  loss 1.1835  ce 0.2261  kd 0.1362  lr 1.00e-05  5.56s
+step 7710/9701  loss 0.9030  ce 0.2371  kd 0.0951  lr 9.99e-06  7.45s
+step 7720/9701  loss 1.0824  ce 0.2118  kd 0.1027  lr 9.94e-06  5.44s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:08<00:00,  8.59s/it]Writing model shards: 100%|██████████| 1/1 [00:08<00:00,  8.59s/it]
+step 7730/9701  loss 0.9027  ce 0.2342  kd 0.0900  lr 9.90e-06  6.39s
+step 7740/9701  loss 1.1200  ce 0.2283  kd 0.1289  lr 9.85e-06  5.73s
+step 7750/9701  loss 0.9721  ce 0.2829  kd 0.1246  lr 9.80e-06  6.26s
+step 7760/9701  loss 0.9495  ce 0.2003  kd 0.0920  lr 9.75e-06  5.55s
+step 7770/9701  loss 0.9003  ce 0.2079  kd 0.0807  lr 9.71e-06  6.04s
+step 7780/9701  loss 0.9142  ce 0.2667  kd 0.1044  lr 9.66e-06  6.99s
+step 7790/9701  loss 0.9719  ce 0.1712  kd 0.0763  lr 9.61e-06  5.5s
+step 7800/9701  loss 1.0001  ce 0.1866  kd 0.0910  lr 9.57e-06  5.87s
+step 7810/9701  loss 0.8751  ce 0.2432  kd 0.1017  lr 9.52e-06  6.52s
+step 7820/9701  loss 1.2353  ce 0.2787  kd 0.1836  lr 9.47e-06  5.53s
+step 7830/9701  loss 0.9843  ce 0.2165  kd 0.1119  lr 9.43e-06  5.87s
+step 7840/9701  loss 0.8519  ce 0.1424  kd 0.0623  lr 9.38e-06  6.14s
+step 7850/9701  loss 1.0436  ce 0.2695  kd 0.1398  lr 9.34e-06  6.61s
+step 7860/9701  loss 0.9462  ce 0.1906  kd 0.0682  lr 9.29e-06  5.21s
+step 7870/9701  loss 1.2524  ce 0.3483  kd 0.2076  lr 9.25e-06  5.72s
+step 7880/9701  loss 0.8488  ce 0.1613  kd 0.0622  lr 9.20e-06  5.41s
+step 7890/9701  loss 1.0423  ce 0.2374  kd 0.1189  lr 9.16e-06  5.66s
+step 7900/9701  loss 0.7731  ce 0.0635  kd 0.0285  lr 9.11e-06  5.47s
+step 7910/9701  loss 0.9825  ce 0.1431  kd 0.0736  lr 9.07e-06  5.46s
+step 7920/9701  loss 1.2408  ce 0.2181  kd 0.1336  lr 9.03e-06  5.77s
+step 7930/9701  loss 0.9634  ce 0.3158  kd 0.1370  lr 8.98e-06  6.88s
+step 7940/9701  loss 1.1211  ce 0.1801  kd 0.0844  lr 8.94e-06  5.08s
+step 7950/9701  loss 1.0419  ce 0.2301  kd 0.1068  lr 8.89e-06  6.1s
+step 7960/9701  loss 1.1625  ce 0.2780  kd 0.1585  lr 8.85e-06  6.4s
+step 7970/9701  loss 1.0572  ce 0.1941  kd 0.1030  lr 8.81e-06  4.99s
+step 7980/9701  loss 0.9364  ce 0.2138  kd 0.0885  lr 8.77e-06  6.03s
+step 7990/9701  loss 1.0606  ce 0.2129  kd 0.1058  lr 8.72e-06  5.92s
+step 8000/9701  loss 0.9434  ce 0.1813  kd 0.0664  lr 8.68e-06  5.47s
+step 8010/9701  loss 1.1762  ce 0.1750  kd 0.0944  lr 8.64e-06  5.39s
+step 8020/9701  loss 0.9181  ce 0.2554  kd 0.1038  lr 8.60e-06  6.58s
+step 8030/9701  loss 1.5395  ce 0.3929  kd 0.2934  lr 8.56e-06  5.4s
+step 8040/9701  loss 1.2510  ce 0.1640  kd 0.1019  lr 8.52e-06  5.02s
+step 8050/9701  loss 1.0889  ce 0.2417  kd 0.1001  lr 8.47e-06  5.5s
+step 8060/9701  loss 0.8951  ce 0.1811  kd 0.0831  lr 8.43e-06  6.29s
+step 8070/9701  loss 0.8364  ce 0.1736  kd 0.0669  lr 8.39e-06  5.89s
+step 8080/9701  loss 1.0923  ce 0.2403  kd 0.1576  lr 8.35e-06  5.85s
+step 8090/9701  loss 0.8597  ce 0.1743  kd 0.0755  lr 8.31e-06  5.5s
+step 8100/9701  loss 0.9762  ce 0.3250  kd 0.1200  lr 8.27e-06  7.5s
+step 8110/9701  loss 1.0072  ce 0.2180  kd 0.1031  lr 8.23e-06  6.7s
+step 8120/9701  loss 1.1433  ce 0.1896  kd 0.1343  lr 8.19e-06  5.73s
+step 8130/9701  loss 1.0655  ce 0.2272  kd 0.1318  lr 8.15e-06  5.54s
+step 8140/9701  loss 0.9623  ce 0.2577  kd 0.1028  lr 8.11e-06  6.34s
+step 8150/9701  loss 1.0252  ce 0.2092  kd 0.0907  lr 8.08e-06  5.48s
+step 8160/9701  loss 0.9596  ce 0.2429  kd 0.1041  lr 8.04e-06  5.76s
+step 8170/9701  loss 0.9952  ce 0.2568  kd 0.1085  lr 8.00e-06  6.31s
+step 8180/9701  loss 1.1760  ce 0.2941  kd 0.1600  lr 7.96e-06  5.71s
+step 8190/9701  loss 0.9028  ce 0.2072  kd 0.0802  lr 7.92e-06  5.67s
+step 8200/9701  loss 1.1299  ce 0.2567  kd 0.1131  lr 7.89e-06  5.49s
+step 8210/9701  loss 1.0897  ce 0.2463  kd 0.1144  lr 7.85e-06  5.45s
+step 8220/9701  loss 1.1324  ce 0.2300  kd 0.1318  lr 7.81e-06  5.83s
+step 8230/9701  loss 1.1648  ce 0.2393  kd 0.1415  lr 7.77e-06  5.3s
+step 8240/9701  loss 1.0308  ce 0.1717  kd 0.0954  lr 7.74e-06  5.82s
+step 8250/9701  loss 1.1144  ce 0.1667  kd 0.1027  lr 7.70e-06  5.2s
+step 8260/9701  loss 0.9940  ce 0.1062  kd 0.0625  lr 7.66e-06  5.34s
+step 8270/9701  loss 1.1578  ce 0.3373  kd 0.1818  lr 7.63e-06  7.2s
+step 8280/9701  loss 1.2029  ce 0.3263  kd 0.1961  lr 7.59e-06  5.96s
+step 8290/9701  loss 1.5022  ce 0.3884  kd 0.2634  lr 7.56e-06  5.35s
+step 8300/9701  loss 1.2211  ce 0.3533  kd 0.1830  lr 7.52e-06  6.2s
+step 8310/9701  loss 0.9111  ce 0.0789  kd 0.0448  lr 7.49e-06  5.35s
+step 8320/9701  loss 0.8420  ce 0.1507  kd 0.0567  lr 7.45e-06  5.84s
+step 8330/9701  loss 0.8786  ce 0.2065  kd 0.0799  lr 7.42e-06  5.93s
+step 8340/9701  loss 1.0052  ce 0.2315  kd 0.0969  lr 7.38e-06  5.59s
+step 8350/9701  loss 0.9951  ce 0.2814  kd 0.1073  lr 7.35e-06  6.68s
+step 8360/9701  loss 1.1520  ce 0.1870  kd 0.1165  lr 7.31e-06  5.64s
+step 8370/9701  loss 1.2837  ce 0.2640  kd 0.1659  lr 7.28e-06  5.4s
+step 8380/9701  loss 0.9708  ce 0.2266  kd 0.1068  lr 7.25e-06  6.0s
+step 8390/9701  loss 1.0657  ce 0.1982  kd 0.0992  lr 7.21e-06  6.04s
+step 8400/9701  loss 1.0139  ce 0.1752  kd 0.0970  lr 7.18e-06  5.34s
+step 8410/9701  loss 0.9675  ce 0.1705  kd 0.0794  lr 7.15e-06  5.91s
+step 8420/9701  loss 1.0090  ce 0.1829  kd 0.1045  lr 7.11e-06  5.53s
+step 8430/9701  loss 0.8906  ce 0.1573  kd 0.0632  lr 7.08e-06  5.78s
+step 8440/9701  loss 0.7858  ce 0.1658  kd 0.0529  lr 7.05e-06  6.04s
+step 8450/9701  loss 0.9367  ce 0.1832  kd 0.0750  lr 7.02e-06  6.18s
+step 8460/9701  loss 0.8688  ce 0.1593  kd 0.0566  lr 6.99e-06  5.44s
+step 8470/9701  loss 0.9170  ce 0.2354  kd 0.0961  lr 6.96e-06  6.57s
+step 8480/9701  loss 1.0828  ce 0.1441  kd 0.0713  lr 6.92e-06  5.07s
+eval step 8484: {'val_blocks': 64, 'val_ce': 0.48926, 'val_ppl': 1.6311, 'val_kd': 0.347038, 'val_module': 0.36805, 'val_module_by_point': {'attention': 0.304255, 'ffn': 0.431845}, 'val_module_by_point_layer': {'attention': {'0': 0.029054, '1': 0.121722, '2': 0.146311, '3': 0.159462, '4': 0.200471, '5': 0.163345, '6': 0.267776, '7': 0.251027, '8': 0.318325, '9': 0.34001, '10': 0.375345, '11': 0.350252, '12': 0.296473, '13': 0.282022, '14': 0.368122, '15': 0.387452, '16': 0.460511, '17': 0.358067, '18': 0.36923, '19': 0.339136, '20': 0.424334, '21': 0.407457, '22': 0.420977, '23': 0.341281, '24': 0.293001, '25': 0.342382, '26': 0.365653, '27': 0.362633, '28': 0.373097, '29': 0.346701, '30': 0.317302, '31': 0.36152, '32': 0.315266, '33': 0.323032, '34': 0.207559, '35': 0.166867}, 'ffn': {'0': 0.147969, '1': 0.214447, '2': 0.212932, '3': 0.248979, '4': 0.236945, '5': 0.380125, '6': 0.324038, '7': 0.42106, '8': 0.499435, '9': 0.503892, '10': 0.513856, '11': 0.495371, '12': 0.482929, '13': 0.47532, '14': 0.547406, '15': 0.551909, '16': 0.517693, '17': 0.538662, '18': 0.575624, '19': 0.561587, '20': 0.590201, '21': 0.600295, '22': 0.518206, '23': 0.511083, '24': 0.471742, '25': 0.481253, '26': 0.440174, '27': 0.423368, '28': 0.39882, '29': 0.358044, '30': 0.312024, '31': 0.288008, '32': 0.294405, '33': 0.255155, '34': 0.168509, '35': 0.119155}}, 'val_module_diagnostic': {'rule': 'aux = mos_robust: the optimized term over the built terms, each point weighted 1 / (P |S_p|); mos_robust_weighted = weight x mos_robust is what enters the loss and the backward. excluded (per point the mean over its excluded terms), full (per point the mean over all its terms) and mos_full (every term, each point weighted 1 / (P L_p) over all its layers: the term before excluded_terms) are diagnostics only: measured without a graph, never in the loss, the backward or a refusal', 'terms': {'built': 67, 'diagnosed': 5}, 'diagnosed_terms': {'ffn': [1, 2, 3, 4, 5]}, 'by_point': {'attention': {'retained': 0.304255, 'excluded': None, 'full': 0.304255}, 'ffn': {'retained': 0.431845, 'excluded': 0.258686, 'full': 0.407795}}, 'mos_full': 0.356025, 'mos_robust': 0.36805, 'weight': 2.4, 'mos_robust_weighted': 0.88332}}
+step 8490/9701  loss 0.9683  ce 0.2591  kd 0.1098  lr 6.89e-06  6.42s
+step 8500/9701  loss 1.1234  ce 0.3052  kd 0.1576  lr 6.86e-06  6.49s
+step 8510/9701  loss 0.8601  ce 0.1861  kd 0.0683  lr 6.83e-06  5.85s
+step 8520/9701  loss 1.0077  ce 0.2238  kd 0.0908  lr 6.80e-06  5.48s
+step 8530/9701  loss 1.0342  ce 0.2862  kd 0.1289  lr 6.77e-06  6.37s
+step 8540/9701  loss 1.1027  ce 0.3514  kd 0.1402  lr 6.74e-06  6.7s
+step 8550/9701  loss 1.4122  ce 0.4152  kd 0.2718  lr 6.71e-06  5.19s
+step 8560/9701  loss 0.9159  ce 0.2043  kd 0.0938  lr 6.68e-06  5.77s
+step 8570/9701  loss 0.9928  ce 0.1564  kd 0.0695  lr 6.65e-06  5.2s
+step 8580/9701  loss 1.1022  ce 0.1603  kd 0.0924  lr 6.63e-06  5.09s
+step 8590/9701  loss 0.8661  ce 0.1476  kd 0.0467  lr 6.60e-06  6.23s
+step 8600/9701  loss 1.2097  ce 0.2708  kd 0.1890  lr 6.57e-06  5.67s
+step 8610/9701  loss 1.2610  ce 0.3638  kd 0.2385  lr 6.54e-06  5.53s
+step 8620/9701  loss 0.8874  ce 0.2825  kd 0.0861  lr 6.51e-06  6.22s
+step 8630/9701  loss 0.9114  ce 0.1937  kd 0.0629  lr 6.49e-06  5.81s
+step 8640/9701  loss 0.9338  ce 0.1707  kd 0.0737  lr 6.46e-06  5.68s
+step 8650/9701  loss 1.0588  ce 0.2001  kd 0.1006  lr 6.43e-06  5.77s
+step 8660/9701  loss 1.0308  ce 0.1816  kd 0.0936  lr 6.40e-06  5.65s
+step 8670/9701  loss 0.9598  ce 0.2673  kd 0.1271  lr 6.38e-06  6.93s
+step 8680/9701  loss 0.9586  ce 0.2143  kd 0.0867  lr 6.35e-06  5.9s
+step 8690/9701  loss 1.2707  ce 0.2235  kd 0.1772  lr 6.33e-06  5.2s
+step 8700/9701  loss 0.9510  ce 0.1689  kd 0.0761  lr 6.30e-06  6.19s
+step 8710/9701  loss 0.8665  ce 0.1924  kd 0.0770  lr 6.27e-06  6.64s
+step 8720/9701  loss 1.0065  ce 0.2139  kd 0.0929  lr 6.25e-06  5.37s
+step 8730/9701  loss 1.0318  ce 0.2346  kd 0.1082  lr 6.22e-06  6.05s
+step 8740/9701  loss 0.8963  ce 0.1593  kd 0.0579  lr 6.20e-06  5.44s
+step 8750/9701  loss 1.0507  ce 0.2260  kd 0.1127  lr 6.17e-06  5.16s
+step 8760/9701  loss 1.0247  ce 0.2342  kd 0.1142  lr 6.15e-06  5.7s
+step 8770/9701  loss 0.8936  ce 0.1472  kd 0.0617  lr 6.13e-06  5.7s
+step 8780/9701  loss 0.9406  ce 0.1589  kd 0.0719  lr 6.10e-06  5.45s
+step 8790/9701  loss 1.1127  ce 0.2390  kd 0.1543  lr 6.08e-06  5.49s
+step 8800/9701  loss 1.0670  ce 0.2008  kd 0.1103  lr 6.06e-06  5.64s
+step 8810/9701  loss 0.8184  ce 0.1400  kd 0.0573  lr 6.03e-06  5.79s
+step 8820/9701  loss 1.0922  ce 0.3326  kd 0.1437  lr 6.01e-06  5.75s
+step 8830/9701  loss 0.8824  ce 0.1388  kd 0.0705  lr 5.99e-06  5.66s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:09<00:00,  9.05s/it]Writing model shards: 100%|██████████| 1/1 [00:09<00:00,  9.05s/it]
+step 8840/9701  loss 0.9690  ce 0.2487  kd 0.1021  lr 5.96e-06  5.45s
+step 8850/9701  loss 0.9237  ce 0.1625  kd 0.0757  lr 5.94e-06  5.29s
+step 8860/9701  loss 0.9760  ce 0.2771  kd 0.1147  lr 5.92e-06  6.41s
+step 8870/9701  loss 1.2203  ce 0.2576  kd 0.1556  lr 5.90e-06  5.37s
+step 8880/9701  loss 0.9662  ce 0.1636  kd 0.0702  lr 5.88e-06  5.31s
+step 8890/9701  loss 0.8633  ce 0.1444  kd 0.0552  lr 5.86e-06  6.01s
+step 8900/9701  loss 0.8107  ce 0.1999  kd 0.0715  lr 5.84e-06  6.49s
+step 8910/9701  loss 0.7413  ce 0.1373  kd 0.0435  lr 5.82e-06  6.33s
+step 8920/9701  loss 1.0127  ce 0.1863  kd 0.0564  lr 5.79e-06  5.06s
+step 8930/9701  loss 0.8965  ce 0.1310  kd 0.0624  lr 5.77e-06  5.39s
+step 8940/9701  loss 0.7785  ce 0.1051  kd 0.0394  lr 5.75e-06  5.45s
+step 8950/9701  loss 1.0431  ce 0.1636  kd 0.1061  lr 5.74e-06  5.35s
+step 8960/9701  loss 0.9161  ce 0.1252  kd 0.0578  lr 5.72e-06  6.25s
+step 8970/9701  loss 1.1640  ce 0.2380  kd 0.1302  lr 5.70e-06  5.97s
+step 8980/9701  loss 0.9993  ce 0.1692  kd 0.0779  lr 5.68e-06  5.33s
+step 8990/9701  loss 0.8981  ce 0.1262  kd 0.0421  lr 5.66e-06  5.16s
+step 9000/9701  loss 1.0017  ce 0.1798  kd 0.0757  lr 5.64e-06  5.39s
+step 9010/9701  loss 0.8574  ce 0.1690  kd 0.0580  lr 5.62e-06  5.42s
+step 9020/9701  loss 1.2747  ce 0.1839  kd 0.1335  lr 5.61e-06  5.11s
+step 9030/9701  loss 0.9761  ce 0.2123  kd 0.1008  lr 5.59e-06  6.13s
+step 9040/9701  loss 1.0965  ce 0.1560  kd 0.1030  lr 5.57e-06  5.34s
+step 9050/9701  loss 0.7875  ce 0.1313  kd 0.0350  lr 5.55e-06  5.32s
+step 9060/9701  loss 1.0470  ce 0.1679  kd 0.0856  lr 5.54e-06  5.35s
+step 9070/9701  loss 1.0153  ce 0.2629  kd 0.1022  lr 5.52e-06  5.71s
+step 9080/9701  loss 1.0890  ce 0.3718  kd 0.1489  lr 5.50e-06  5.49s
+step 9090/9701  loss 1.1516  ce 0.1921  kd 0.1007  lr 5.49e-06  5.44s
+step 9100/9701  loss 1.0773  ce 0.3509  kd 0.1320  lr 5.47e-06  5.55s
+step 9110/9701  loss 1.0279  ce 0.2194  kd 0.1128  lr 5.46e-06  5.82s
+step 9120/9701  loss 1.0803  ce 0.1924  kd 0.1031  lr 5.44e-06  5.29s
+step 9130/9701  loss 0.8906  ce 0.1423  kd 0.0640  lr 5.43e-06  5.8s
+step 9140/9701  loss 1.0351  ce 0.2921  kd 0.1373  lr 5.41e-06  5.83s
+step 9150/9701  loss 0.9861  ce 0.3649  kd 0.1243  lr 5.40e-06  6.98s
+step 9160/9701  loss 0.8488  ce 0.2323  kd 0.0728  lr 5.38e-06  6.54s
+step 9170/9701  loss 0.9133  ce 0.1738  kd 0.0676  lr 5.37e-06  5.52s
+step 9180/9701  loss 0.8606  ce 0.2241  kd 0.0738  lr 5.36e-06  6.53s
+step 9190/9701  loss 1.1433  ce 0.1318  kd 0.0896  lr 5.34e-06  5.0s
+step 9200/9701  loss 0.9831  ce 0.2979  kd 0.1285  lr 5.33e-06  6.31s
+step 9210/9701  loss 0.9171  ce 0.2836  kd 0.0956  lr 5.32e-06  5.81s
+step 9220/9701  loss 0.9305  ce 0.2042  kd 0.0759  lr 5.30e-06  6.18s
+step 9230/9701  loss 1.0406  ce 0.1577  kd 0.0842  lr 5.29e-06  5.63s
+step 9240/9701  loss 0.9481  ce 0.2189  kd 0.1033  lr 5.28e-06  5.92s
+step 9250/9701  loss 0.8332  ce 0.1062  kd 0.0402  lr 5.27e-06  5.49s
+step 9260/9701  loss 1.0510  ce 0.2211  kd 0.0788  lr 5.25e-06  5.07s
+step 9270/9701  loss 1.1459  ce 0.1784  kd 0.0898  lr 5.24e-06  5.02s
+step 9280/9701  loss 0.9486  ce 0.2396  kd 0.1112  lr 5.23e-06  7.33s
+step 9290/9701  loss 0.9712  ce 0.1067  kd 0.0567  lr 5.22e-06  5.37s
+step 9300/9701  loss 0.8996  ce 0.2819  kd 0.1127  lr 5.21e-06  6.55s
+step 9310/9701  loss 0.8915  ce 0.1559  kd 0.0671  lr 5.20e-06  5.55s
+step 9320/9701  loss 1.0597  ce 0.2284  kd 0.0948  lr 5.19e-06  5.5s
+step 9330/9701  loss 0.8032  ce 0.1720  kd 0.0551  lr 5.18e-06  5.87s
+step 9340/9701  loss 1.2179  ce 0.4008  kd 0.2083  lr 5.17e-06  6.74s
+step 9350/9701  loss 0.8379  ce 0.1500  kd 0.0565  lr 5.16e-06  5.66s
+step 9360/9701  loss 0.7868  ce 0.2011  kd 0.0693  lr 5.15e-06  6.61s
+step 9370/9701  loss 1.0704  ce 0.1266  kd 0.0815  lr 5.14e-06  5.24s
+step 9380/9701  loss 1.1525  ce 0.1959  kd 0.0988  lr 5.14e-06  4.88s
+step 9390/9701  loss 1.0758  ce 0.2232  kd 0.1086  lr 5.13e-06  5.76s
+step 9400/9701  loss 1.1025  ce 0.1524  kd 0.0627  lr 5.12e-06  5.01s
+step 9410/9701  loss 1.0152  ce 0.1684  kd 0.0854  lr 5.11e-06  5.3s
+step 9420/9701  loss 1.1130  ce 0.3082  kd 0.1519  lr 5.10e-06  5.91s
+step 9430/9701  loss 0.9332  ce 0.1790  kd 0.0748  lr 5.10e-06  5.15s
+step 9440/9701  loss 0.7939  ce 0.1692  kd 0.0504  lr 5.09e-06  6.65s
+step 9450/9701  loss 0.8521  ce 0.2243  kd 0.0874  lr 5.08e-06  6.48s
+step 9460/9701  loss 0.8987  ce 0.2143  kd 0.0807  lr 5.08e-06  6.2s
+step 9470/9701  loss 0.7852  ce 0.1458  kd 0.0526  lr 5.07e-06  6.74s
+step 9480/9701  loss 1.0519  ce 0.2856  kd 0.1292  lr 5.06e-06  7.56s
+step 9490/9701  loss 0.8647  ce 0.2053  kd 0.0803  lr 5.06e-06  5.91s
+step 9500/9701  loss 0.8038  ce 0.2296  kd 0.0717  lr 5.05e-06  7.16s
+step 9510/9701  loss 0.9656  ce 0.2578  kd 0.1012  lr 5.05e-06  5.84s
+step 9520/9701  loss 1.0762  ce 0.2443  kd 0.1132  lr 5.04e-06  5.31s
+step 9530/9701  loss 1.0992  ce 0.2681  kd 0.1369  lr 5.04e-06  5.86s
+step 9540/9701  loss 1.0542  ce 0.1779  kd 0.0896  lr 5.03e-06  5.83s
+step 9550/9701  loss 1.0227  ce 0.1904  kd 0.1022  lr 5.03e-06  5.43s
+step 9560/9701  loss 0.8063  ce 0.1372  kd 0.0496  lr 5.03e-06  5.52s
+step 9570/9701  loss 0.8803  ce 0.1428  kd 0.0479  lr 5.02e-06  5.43s
+step 9580/9701  loss 0.9461  ce 0.2901  kd 0.1325  lr 5.02e-06  7.04s
+step 9590/9701  loss 0.9745  ce 0.1886  kd 0.0784  lr 5.02e-06  5.38s
+step 9600/9701  loss 0.8730  ce 0.2590  kd 0.0832  lr 5.01e-06  7.16s
+step 9610/9701  loss 0.8377  ce 0.2259  kd 0.0750  lr 5.01e-06  6.87s
+step 9620/9701  loss 0.8084  ce 0.1411  kd 0.0516  lr 5.01e-06  5.95s
+step 9630/9701  loss 0.8349  ce 0.1238  kd 0.0462  lr 5.01e-06  5.62s
+step 9640/9701  loss 1.0698  ce 0.1620  kd 0.0782  lr 5.01e-06  5.11s
+step 9650/9701  loss 1.1459  ce 0.2510  kd 0.1282  lr 5.00e-06  5.5s
+step 9660/9701  loss 0.9836  ce 0.1529  kd 0.0814  lr 5.00e-06  5.61s
+step 9670/9701  loss 0.8348  ce 0.1993  kd 0.0572  lr 5.00e-06  6.45s
+step 9680/9701  loss 0.9415  ce 0.2001  kd 0.0852  lr 5.00e-06  6.15s
+step 9690/9701  loss 1.1916  ce 0.2112  kd 0.1036  lr 5.00e-06  5.18s
+eval step 9696: {'val_blocks': 64, 'val_ce': 0.483281, 'val_ppl': 1.6214, 'val_kd': 0.341999, 'val_module': 0.363568, 'val_module_by_point': {'attention': 0.299813, 'ffn': 0.427322}, 'val_module_by_point_layer': {'attention': {'0': 0.028473, '1': 0.119621, '2': 0.143924, '3': 0.156981, '4': 0.197682, '5': 0.160974, '6': 0.264297, '7': 0.247591, '8': 0.313741, '9': 0.335546, '10': 0.370307, '11': 0.345547, '12': 0.29206, '13': 0.277426, '14': 0.363071, '15': 0.382197, '16': 0.454971, '17': 0.353337, '18': 0.363825, '19': 0.333841, '20': 0.418379, '21': 0.401967, '22': 0.415171, '23': 0.336198, '24': 0.288544, '25': 0.337404, '26': 0.360474, '27': 0.357323, '28': 0.367762, '29': 0.341225, '30': 0.312855, '31': 0.356454, '32': 0.310655, '33': 0.318706, '34': 0.202829, '35': 0.161902}, 'ffn': {'0': 0.146355, '1': 0.209799, '2': 0.208846, '3': 0.244993, '4': 0.225452, '5': 0.378443, '6': 0.320749, '7': 0.416793, '8': 0.494879, '9': 0.499462, '10': 0.509277, '11': 0.490957, '12': 0.478563, '13': 0.471014, '14': 0.542955, '15': 0.547551, '16': 0.5138, '17': 0.533974, '18': 0.570809, '19': 0.556736, '20': 0.585135, '21': 0.594859, '22': 0.513863, '23': 0.506173, '24': 0.466397, '25': 0.476185, '26': 0.435289, '27': 0.417878, '28': 0.394484, '29': 0.35348, '30': 0.308156, '31': 0.283853, '32': 0.29064, '33': 0.251709, '34': 0.165943, '35': 0.109073}}, 'val_module_diagnostic': {'rule': 'aux = mos_robust: the optimized term over the built terms, each point weighted 1 / (P |S_p|); mos_robust_weighted = weight x mos_robust is what enters the loss and the backward. excluded (per point the mean over its excluded terms), full (per point the mean over all its terms) and mos_full (every term, each point weighted 1 / (P L_p) over all its layers: the term before excluded_terms) are diagnostics only: measured without a graph, never in the loss, the backward or a refusal', 'terms': {'built': 67, 'diagnosed': 5}, 'diagnosed_terms': {'ffn': [1, 2, 3, 4, 5]}, 'by_point': {'attention': {'retained': 0.299813, 'excluded': None, 'full': 0.299813}, 'ffn': {'retained': 0.427322, 'excluded': 0.253507, 'full': 0.403181}}, 'mos_full': 0.351497, 'mos_robust': 0.363568, 'weight': 2.4, 'mos_robust_weighted': 0.872562}}
+step 9700/9701  loss 1.0082  ce 0.1259  kd 0.0644  lr 5.00e-06  5.46s
+eval step 9701 (final): {'val_blocks': 64, 'val_ce': 0.483232, 'val_ppl': 1.6213, 'val_kd': 0.342529, 'val_module': 0.363466, 'val_module_by_point': {'attention': 0.299742, 'ffn': 0.427189}, 'val_module_by_point_layer': {'attention': {'0': 0.028465, '1': 0.119605, '2': 0.143889, '3': 0.156952, '4': 0.197673, '5': 0.16094, '6': 0.264271, '7': 0.247539, '8': 0.313734, '9': 0.335557, '10': 0.370311, '11': 0.345572, '12': 0.292085, '13': 0.277444, '14': 0.36305, '15': 0.382099, '16': 0.455009, '17': 0.353198, '18': 0.363647, '19': 0.333676, '20': 0.418131, '21': 0.401778, '22': 0.41486, '23': 0.335932, '24': 0.288313, '25': 0.337291, '26': 0.36046, '27': 0.357199, '28': 0.367567, '29': 0.341116, '30': 0.312838, '31': 0.356496, '32': 0.310648, '33': 0.318791, '34': 0.203005, '35': 0.161586}, 'ffn': {'0': 0.146353, '1': 0.20961, '2': 0.208955, '3': 0.245016, '4': 0.225466, '5': 0.378349, '6': 0.320725, '7': 0.416767, '8': 0.494861, '9': 0.499428, '10': 0.509257, '11': 0.49093, '12': 0.478583, '13': 0.471013, '14': 0.542962, '15': 0.54749, '16': 0.513754, '17': 0.533817, '18': 0.570643, '19': 0.556545, '20': 0.584906, '21': 0.594603, '22': 0.513656, '23': 0.505929, '24': 0.466098, '25': 0.475845, '26': 0.434993, '27': 0.417592, '28': 0.394209, '29': 0.353244, '30': 0.307995, '31': 0.283714, '32': 0.290653, '33': 0.251724, '34': 0.165648, '35': 0.10893}}, 'val_module_diagnostic': {'rule': 'aux = mos_robust: the optimized term over the built terms, each point weighted 1 / (P |S_p|); mos_robust_weighted = weight x mos_robust is what enters the loss and the backward. excluded (per point the mean over its excluded terms), full (per point the mean over all its terms) and mos_full (every term, each point weighted 1 / (P L_p) over all its layers: the term before excluded_terms) are diagnostics only: measured without a graph, never in the loss, the backward or a refusal', 'terms': {'built': 67, 'diagnosed': 5}, 'diagnosed_terms': {'ffn': [1, 2, 3, 4, 5]}, 'by_point': {'attention': {'retained': 0.299742, 'excluded': None, 'full': 0.299742}, 'ffn': {'retained': 0.427189, 'excluded': 0.253479, 'full': 0.403063}}, 'mos_full': 0.351403, 'mos_robust': 0.363466, 'weight': 2.4, 'mos_robust_weighted': 0.872318}}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:09<00:00,  9.72s/it]Writing model shards: 100%|██████████| 1/1 [00:09<00:00,  9.73s/it]
+{
+  "steps": 9701,
+  "final_eval": {
+    "val_blocks": 64,
+    "val_ce": 0.483232,
+    "val_ppl": 1.6213,
+    "val_kd": 0.342529,
+    "val_module": 0.363466,
+    "val_module_by_point": {
+      "attention": 0.299742,
+      "ffn": 0.427189
+    },
+    "val_module_by_point_layer": {
+      "attention": {
+        "0": 0.028465,
+        "1": 0.119605,
+        "2": 0.143889,
+        "3": 0.156952,
+        "4": 0.197673,
+        "5": 0.16094,
+        "6": 0.264271,
+        "7": 0.247539,
+        "8": 0.313734,
+        "9": 0.335557,
+        "10": 0.370311,
+        "11": 0.345572,
+        "12": 0.292085,
+        "13": 0.277444,
+        "14": 0.36305,
+        "15": 0.382099,
+        "16": 0.455009,
+        "17": 0.353198,
+        "18": 0.363647,
+        "19": 0.333676,
+        "20": 0.418131,
+        "21": 0.401778,
+        "22": 0.41486,
+        "23": 0.335932,
+        "24": 0.288313,
+        "25": 0.337291,
+        "26": 0.36046,
+        "27": 0.357199,
+        "28": 0.367567,
+        "29": 0.341116,
+        "30": 0.312838,
+        "31": 0.356496,
+        "32": 0.310648,
+        "33": 0.318791,
+        "34": 0.203005,
+        "35": 0.161586
+      },
+      "ffn": {
+        "0": 0.146353,
+        "1": 0.20961,
+        "2": 0.208955,
+        "3": 0.245016,
+        "4": 0.225466,
+        "5": 0.378349,
+        "6": 0.320725,
+        "7": 0.416767,
+        "8": 0.494861,
+        "9": 0.499428,
+        "10": 0.509257,
+        "11": 0.49093,
+        "12": 0.478583,
+        "13": 0.471013,
+        "14": 0.542962,
+        "15": 0.54749,
+        "16": 0.513754,
+        "17": 0.533817,
+        "18": 0.570643,
+        "19": 0.556545,
+        "20": 0.584906,
+        "21": 0.594603,
+        "22": 0.513656,
+        "23": 0.505929,
+        "24": 0.466098,
+        "25": 0.475845,
+        "26": 0.434993,
+        "27": 0.417592,
+        "28": 0.394209,
+        "29": 0.353244,
+        "30": 0.307995,
+        "31": 0.283714,
+        "32": 0.290653,
+        "33": 0.251724,
+        "34": 0.165648,
+        "35": 0.10893
+      }
+    },
+    "val_module_diagnostic": {
+      "rule": "aux = mos_robust: the optimized term over the built terms, each point weighted 1 / (P |S_p|); mos_robust_weighted = weight x mos_robust is what enters the loss and the backward. excluded (per point the mean over its excluded terms), full (per point the mean over all its terms) and mos_full (every term, each point weighted 1 / (P L_p) over all its layers: the term before excluded_terms) are diagnostics only: measured without a graph, never in the loss, the backward or a refusal",
+      "terms": {
+        "built": 67,
+        "diagnosed": 5
+      },
+      "diagnosed_terms": {
+        "ffn": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "by_point": {
+        "attention": {
+          "retained": 0.299742,
+          "excluded": null,
+          "full": 0.299742
+        },
+        "ffn": {
+          "retained": 0.427189,
+          "excluded": 0.253479,
+          "full": 0.403063
+        }
+      },
+      "mos_full": 0.351403,
+      "mos_robust": 0.363466,
+      "weight": 2.4,
+      "mos_robust_weighted": 0.872318
+    }
+  },
+  "checkpoint": "/workspace/multi_operator_initialization/units/moi_r2_ffn2560_q16-s20260726/train/checkpoints/step_009701"
+}

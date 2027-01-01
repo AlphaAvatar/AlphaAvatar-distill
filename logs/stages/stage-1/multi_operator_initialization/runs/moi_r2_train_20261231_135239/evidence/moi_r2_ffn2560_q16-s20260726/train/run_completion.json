@@ -1,0 +1,353 @@
+{
+  "finished_utc": "2027-01-01T06:00:20.278876+00:00",
+  "config_sha256": "ccf090b324e1f267c0ecabe1b062dae79cb099ba9d2ad26f22031115f31be575",
+  "summary": {
+    "steps": 9701,
+    "final_eval": {
+      "val_blocks": 64,
+      "val_ce": 0.483232,
+      "val_ppl": 1.6213,
+      "val_kd": 0.342529,
+      "val_module": 0.363466,
+      "val_module_by_point": {
+        "attention": 0.299742,
+        "ffn": 0.427189
+      },
+      "val_module_by_point_layer": {
+        "attention": {
+          "0": 0.028465,
+          "1": 0.119605,
+          "2": 0.143889,
+          "3": 0.156952,
+          "4": 0.197673,
+          "5": 0.16094,
+          "6": 0.264271,
+          "7": 0.247539,
+          "8": 0.313734,
+          "9": 0.335557,
+          "10": 0.370311,
+          "11": 0.345572,
+          "12": 0.292085,
+          "13": 0.277444,
+          "14": 0.36305,
+          "15": 0.382099,
+          "16": 0.455009,
+          "17": 0.353198,
+          "18": 0.363647,
+          "19": 0.333676,
+          "20": 0.418131,
+          "21": 0.401778,
+          "22": 0.41486,
+          "23": 0.335932,
+          "24": 0.288313,
+          "25": 0.337291,
+          "26": 0.36046,
+          "27": 0.357199,
+          "28": 0.367567,
+          "29": 0.341116,
+          "30": 0.312838,
+          "31": 0.356496,
+          "32": 0.310648,
+          "33": 0.318791,
+          "34": 0.203005,
+          "35": 0.161586
+        },
+        "ffn": {
+          "0": 0.146353,
+          "1": 0.20961,
+          "2": 0.208955,
+          "3": 0.245016,
+          "4": 0.225466,
+          "5": 0.378349,
+          "6": 0.320725,
+          "7": 0.416767,
+          "8": 0.494861,
+          "9": 0.499428,
+          "10": 0.509257,
+          "11": 0.49093,
+          "12": 0.478583,
+          "13": 0.471013,
+          "14": 0.542962,
+          "15": 0.54749,
+          "16": 0.513754,
+          "17": 0.533817,
+          "18": 0.570643,
+          "19": 0.556545,
+          "20": 0.584906,
+          "21": 0.594603,
+          "22": 0.513656,
+          "23": 0.505929,
+          "24": 0.466098,
+          "25": 0.475845,
+          "26": 0.434993,
+          "27": 0.417592,
+          "28": 0.394209,
+          "29": 0.353244,
+          "30": 0.307995,
+          "31": 0.283714,
+          "32": 0.290653,
+          "33": 0.251724,
+          "34": 0.165648,
+          "35": 0.10893
+        }
+      },
+      "val_module_diagnostic": {
+        "rule": "aux = mos_robust: the optimized term over the built terms, each point weighted 1 / (P |S_p|); mos_robust_weighted = weight x mos_robust is what enters the loss and the backward. excluded (per point the mean over its excluded terms), full (per point the mean over all its terms) and mos_full (every term, each point weighted 1 / (P L_p) over all its layers: the term before excluded_terms) are diagnostics only: measured without a graph, never in the loss, the backward or a refusal",
+        "terms": {
+          "built": 67,
+          "diagnosed": 5
+        },
+        "diagnosed_terms": {
+          "ffn": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "by_point": {
+          "attention": {
+            "retained": 0.299742,
+            "excluded": null,
+            "full": 0.299742
+          },
+          "ffn": {
+            "retained": 0.427189,
+            "excluded": 0.253479,
+            "full": 0.403063
+          }
+        },
+        "mos_full": 0.351403,
+        "mos_robust": 0.363466,
+        "weight": 2.4,
+        "mos_robust_weighted": 0.872318
+      }
+    },
+    "checkpoint": "/workspace/multi_operator_initialization/units/moi_r2_ffn2560_q16-s20260726/train/checkpoints/step_009701"
+  },
+  "final_step": 9701,
+  "planned_total_steps": 9701,
+  "completed_all_steps": true,
+  "consumed_blocks": 19402,
+  "execution": {
+    "record_version": 1,
+    "optimizer": "AdamW",
+    "optimizer_defaults": {
+      "lr": 5e-05,
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.01
+    },
+    "optimizer_param_groups": 1,
+    "grad_clip": 1.0,
+    "lr_schedule": "cosine to min_lr_frac",
+    "total_steps": 9701,
+    "warmup_steps": 485,
+    "min_lr_frac": 0.1,
+    "block_ordering": "per-epoch torch.randperm(n_blocks, seed*1000003 + epoch) over the rung's blocks, walked by the global consumed-block counter",
+    "resume_semantics": "step counter + RNG state + consumed-block position, asserted on restore",
+    "ce_weight": 0.25,
+    "kd_weight": 1.0,
+    "kd_temperature": 1.0,
+    "kd_scope": "assistant",
+    "kd_chunk": 512,
+    "kd_chunk_source": "trainer default KD_CHUNK_DEFAULT",
+    "kd_objective": {
+      "objective": "target_rows_reference_topk_tail_forward_kl/v1",
+      "support": {
+        "support_id": "reference_topk_tail_v1",
+        "top_k": 200
+      },
+      "support_selection": "torch.topk of the teacher's float32-widened logits / T",
+      "tail": "complement_logsumexp/v1",
+      "rows": "final hidden states at the loss's prediction positions, before the output head",
+      "position_policy": "kd_scope 'assistant'",
+      "temperature": 1.0,
+      "reduction": "sum over the step's KD positions of tau^2 * KL, divided by that step's KD position count (the trainer's normalizer); CE likewise over its own positions",
+      "is_full_vocabulary_kl": false
+    },
+    "module_output_objective": {
+      "objective": "module_output_relative_squared_error/v1",
+      "points": {
+        "attention": "the attention sublayer's output, after its output projection, before the first residual add",
+        "ffn": "the FFN sublayer's output, after its down projection, before the second residual add"
+      },
+      "layers": "logical_position",
+      "rows": "kd",
+      "error": "relative_squared_error_v1",
+      "combine": "point_mean_of_layer_means",
+      "weight": 2.4,
+      "reduction": "per (block, point, KD row) ||s - t||^2 / ||t||^2 (float32; target stop-gradient); summed over the rows, weighted 1 / (P x L_p) per point (P points, L_p blocks carrying point p), summed over blocks and points, and the optimizer step's sum divided by the step's KD row count; rows in blocks of 1024",
+      "row_chunk": 1024,
+      "teacher_outputs": "forward hooks on the family adapter's residual-write modules in the teacher's no-graph forward; gathered at the KD rows, held in host memory",
+      "student_outputs": "forward hooks on the same modules for the student's forward call only; one autograd function per module that saves no tensor through the saved-tensor hooks (nothing for activation checkpointing to pack or recompute)",
+      "layer_map": "student logical layer p (the p-th block call of its forward, config.layer_to_block[p] under a schedule) against teacher block p; a block executed at several logical layers is supervised at each call, its gradient the sum over its calls",
+      "student_calls": "one hook per distinct module and point; its k-th call in a forward is the k-th logical layer of the schedule that executes the module",
+      "excluded_terms": {
+        "ffn": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "excluded_rule": "the excluded (logical layer, point) terms are not built; each point re-averaged over the layers it still supervises (1 / (P |S_p|)); no parameter frozen, no gradient path cut",
+      "blocks": 36,
+      "terms": 67,
+      "width": 2560,
+      "point_weights": {
+        "attention": 0.013888888888888888,
+        "ffn": 0.016129032258064516
+      },
+      "families": [
+        "qwen3",
+        "qwen3"
+      ],
+      "logical_layers": 36,
+      "schedule": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ]
+    },
+    "resume_identity": {
+      "data": "a3388ef3abdb22d95d080eba55a4ca9755b3a2b3d18bfb6471c7ac103e5c4d23",
+      "initialization": "6f65b780c55bb474a6a1cc14ea8ba1f21c039d1ec9b6b44ea40da72c35f999dc",
+      "lineage": {
+        "lineage_sha256": "bfa1372e55420e18b98c273c8ee6a0f539f3382c43398682cf4602958b378f2a",
+        "teacher": {
+          "model_id": "Qwen/Qwen3-4B",
+          "revision": "1cfa9a7208912126459214e8b04321603b3df60c"
+        },
+        "mode": null,
+        "initialization_sha256": "b126ec45958740554b5d4e09b1701c1d9a66b63aa1626dcb23906fa418c06bf0",
+        "modes": [
+          "thinking",
+          "non_thinking"
+        ]
+      },
+      "module_output": {
+        "objective": "module_output_relative_squared_error/v1",
+        "reduction": "per (block, point, KD row) ||s - t||^2 / ||t||^2 (float32; target stop-gradient); summed over the rows, weighted 1 / (P x L_p) per point (P points, L_p blocks carrying point p), summed over blocks and points, and the optimizer step's sum divided by the step's KD row count; rows in blocks of 1024",
+        "row_chunk": 1024,
+        "terms": 67,
+        "families": [
+          "qwen3",
+          "qwen3"
+        ],
+        "source_sha256": "0c5061184588689d2291da3487063fded421d3c63649dd74eebe0efa877be8ea",
+        "layers": "logical_position",
+        "schedule": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "excluded_terms": {
+          "ffn": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "diagnosed_terms": {
+          "ffn": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "blocks_per_step": 2,
+    "micro_blocks": 1,
+    "train_blocks_available": 6467,
+    "block_len": 8192,
+    "dtype": "float32",
+    "autocast_bf16": true,
+    "gradient_checkpointing": true,
+    "gradient_checkpointing_applied": true,
+    "device": "cuda",
+    "student_attn_implementation": "sdpa",
+    "teacher_attn_implementation": "sdpa",
+    "seed": 20260726,
+    "step_at_record": 9701,
+    "consumed_blocks_at_record": 19402,
+    "trainable_params": 1274215936,
+    "cuda_alloc_conf": "expandable_segments:True"
+  }
+}

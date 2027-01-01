@@ -54,6 +54,24 @@
       "setup_to_train_start_minutes_measured": 0.62
      }
     }
+   },
+   "closed": {
+    "status": "CLOSED",
+    "utc": "2027-01-01T09:29:59Z",
+    "by": "the maintainer's third review of 2026-12-31 (three independent single-L40S pods; per candidate cumulative caps $28.7668 / $25.8723 / $29.8490, each + $1.00 reserve): every candidate's formal training reached its terminal state -- trained 9,701 steps, its final durable, evaluated in both modes, its session COMPLETE and its pod confirmed gone; closed by the existing rule (each unused allowance void, never an authorization of new work); recorded by the agent",
+    "record": "W24 moi_r2_train_20261231_135150, W16 moi_r2_train_20261231_135239, D24 moi_r2_train_20261231_135338 COMPLETE (attempt 2); attempt 1 (130559 $0.4269, 130651 $0.1386, 130753 $0) FAILED and repaired at $0; three artifacts issued 12:41-12:43Z closed out at $0 before any launch",
+    "spent_usd": {
+     "moi_r2_ffn1920_q24": 22.0767,
+     "moi_r2_ffn2560_q16": 19.4588,
+     "moi_r2_ffn3200_q24_u28": 21.4682
+    },
+    "spent_total_usd": 63.0037,
+    "void_remainder_usd": {
+     "moi_r2_ffn1920_q24": 6.6901,
+     "moi_r2_ffn2560_q16": 6.4135,
+     "moi_r2_ffn3200_q24_u28": 8.3808
+    },
+    "billing": "W16 RECONCILED; W24 and D24 PROVISIONAL_UNTIL_POSTED (each run's closeout/billing.json)"
    }
   }
  },

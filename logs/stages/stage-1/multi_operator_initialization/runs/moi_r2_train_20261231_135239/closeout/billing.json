@@ -1,0 +1,34 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.billing_reconciliation/v1",
+ "run_id": "moi_r2_train_20261231_135239",
+ "pods": [
+  "1f3z7bax6ym9yx"
+ ],
+ "recorded_all_in_usd": 19.3202,
+ "recorded_basis": "closeout/outcome.json :: money (GPU at $1.09/h over the runner's clock plus Container Disk at 150 GB)",
+ "provider_billing_row": {
+  "read_utc": "2027-01-01T09:29:08+00:00",
+  "snapshot": "logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2027-01-01T0929Z.json",
+  "usd": 19.3208,
+  "time_billed_minutes": 1043.65,
+  "posted": "complete",
+  "note": "both days' rows posted; the bill equals the record within $0.001"
+ },
+ "earlier_attempt_pods": {
+  "zabp7rbfnu5lvw": {
+   "usd": 0.1345,
+   "time_billed_minutes": 7.31
+  }
+ },
+ "position_rule": "mixed_governance.position: per pod the larger of the provider's posted rows and the record inside the posting window, once",
+ "provider_balance": {
+  "after_usd": 38.9137115112,
+  "after_utc": "2027-01-01T09:29:08+00:00",
+  "before_usd": 101.9130932614,
+  "before_utc": "2026-12-31T13:11:22+00:00",
+  "before_source": "moi_r2_train_20261231_130651 runtime/session.json :: live_position (before every round-2 training pod)",
+  "other_resources_in_window": "none but the round's own six pods (three per attempt: attempt 1's three, attempt 2's three); no volume"
+ },
+ "status": "RECONCILED",
+ "reading": "billed as recorded"
+}

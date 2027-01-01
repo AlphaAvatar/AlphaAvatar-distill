@@ -1,14 +1,103 @@
 {
  "schema": "aadistill.stage1.single_operator_budget.local/v1",
  "store": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r2",
- "products": {},
- "status": "INCOMPLETE",
- "missing": {
-  "moi_r2_ffn1920_q24-s20260726/final": "no verified final record with its files in the secured evidence"
+ "products": {
+  "moi_r2_ffn1920_q24-s20260726/final": {
+   "kept_on": "dev_box",
+   "path": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e",
+   "files_sha256": {
+    "model.safetensors": "4a9df188e5912e7ed6af2a10d42c180da4c143ee8484a2c3472da42031141df2",
+    "config.json": "c942c00af35be676d98b51a2b77e450f34486476100c3c16bee80ae2c929a761",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "e284c09029d57bc36212c3d078a984a59d9a72473abf5fd2452fe50203df3b96"
+   },
+   "files_on_disk_sha256": {
+    "model.safetensors": "4a9df188e5912e7ed6af2a10d42c180da4c143ee8484a2c3472da42031141df2",
+    "config.json": "c942c00af35be676d98b51a2b77e450f34486476100c3c16bee80ae2c929a761",
+    "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "run_completion.json": "e284c09029d57bc36212c3d078a984a59d9a72473abf5fd2452fe50203df3b96"
+   },
+   "verified": true,
+   "relay": "AlphaAvatar/aadistill-artifacts",
+   "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e",
+   "producer_run": "moi_r2_train_20261231_135150",
+   "fetched": {
+    "from": "AlphaAvatar/aadistill-artifacts:durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e",
+    "files": {
+     "config.json": "downloaded",
+     "generation_config.json": "downloaded",
+     "model.safetensors": "downloaded",
+     "run_completion.json": "downloaded"
+    },
+    "utc": "2027-01-01T09:55:09Z",
+    "seconds": 479.7,
+    "free_bytes_before": 14511308800,
+    "fetched_bytes": 6699932170
+   },
+   "readable": {
+    "sha256_match": true,
+    "n_tensors": 398,
+    "n_elements": 1674968576,
+    "dtypes": [
+     "F32"
+    ],
+    "probe_tensor": "model.layers.0.self_attn.k_norm.weight",
+    "probe_finite": true,
+    "config": {
+     "model_type": "qwen3",
+     "num_hidden_layers": 36,
+     "hidden_size": 2560,
+     "torch_dtype": null
+    },
+    "utc": "2027-01-01T09:55:14Z",
+    "ok": true,
+    "structure": {
+     "model_class": "Qwen3ForCausalLM",
+     "model_type": "qwen3",
+     "tensors": 398,
+     "missing": [],
+     "unexpected": [],
+     "shape_mismatch": [],
+     "n_parameters": 1674968576,
+     "dtypes": [
+      "F32"
+     ],
+     "num_hidden_layers": 36,
+     "head_tied": true,
+     "expected": {
+      "n_parameters": 1674968576,
+      "dtype": "F32",
+      "num_hidden_layers": 36
+     },
+     "ok": true
+    }
+   },
+   "relocated": {
+    "from": "relay",
+    "decision": "maintainer brief 2026-12-31 (UTC), section 6: \u300c\u540e\u7eed\u6bcf\u4e2a\u5019\u9009\u5b8c\u6210\u8bad\u7ec3\u53ca\u8bc4\u6d4b\u540e\uff0c\u4f18\u5148\u5c06\u6b63\u5f0f final \u8fc1\u79fb\u5230\u5f00\u53d1\u673a\uff0c\u91cd\u65b0\u6838\u5bf9\u5b8c\u6574\u6587\u4ef6\u54c8\u5e0c\u3001\u6a21\u578b\u8eab\u4efd\u53ca\u53ef\u7528\u6027\uff0c\u518d\u5220\u9664\u5df2\u6838\u9a8c\u8fc1\u79fb\u7684 relay \u526f\u672c\u3002\u66f4\u65b0\u5b58\u50a8\u767b\u8bb0\u3001finals \u8bb0\u5f55\u53ca\u76f8\u5173\u6d88\u8d39\u8005\uff0c\u4fdd\u8bc1\u540e\u7eed\u8bc4\u6d4b\u3001\u5206\u6790\u548c\u5b9e\u9a8c\u590d\u7528\u80fd\u591f\u6b63\u786e\u627e\u5230\u8fc1\u79fb\u540e\u7684\u6a21\u578b\u3002\u300d",
+    "relay_check_before": {
+     "paths": 4,
+     "present": 4,
+     "weights_lfs_sha256_match": true,
+     "problems": [],
+     "utc": "2027-01-01T09:47:16Z"
+    },
+    "utc": "2027-01-01T09:55:16Z",
+    "relay_copy": {
+     "retired": true,
+     "tombstone": "relay_moi_r2_final_w24_4a9df188e5912e7e",
+     "freed_bytes": 6699919816,
+     "utc": "2027-01-01T09:58:20Z"
+    }
+   },
+   "checked": "every file of the sealed manifest re-hashed on the dev box's disk; the safetensors header and one tensor read back; the config parsed"
+  }
  },
+ "status": "COMPLETE",
+ "missing": {},
  "expected_products": [
   "moi_r2_ffn1920_q24-s20260726/final"
  ],
- "last_run": "moi_r2_train_20261231_130559",
- "checked_utc": "2026-12-31T13:43:35Z"
+ "last_run": "moi_r2_train_20261231_135150",
+ "checked_utc": "2027-01-01T09:58:20Z"
 }

@@ -738,3 +738,30 @@
   the venvs (a prune freed 0.3 GiB on 2026-12-01). Re-derivable own scratch: 15 staged code bundles (1.06 GiB, their
   commits pushed) -- freed when the finals move, after the pods end. The finals' move needs about 24.9 GiB (18.6 GiB
   of finals + one 6.2 GiB temporary copy); measured again then, and a final stays on the relay if it does not fit.
+
+## 2027-01-01 (UTC) -- moi_r2_train COMPLETE: three trainings in parallel, evaluated in both modes, every thinking-mode pair NOT_DISTINGUISHED; kind closed ($63.0037); for the result review
+
+- Executed (attempt 2): W24 `moi_r2_train_20261231_135150` (pod r6idhgaoynt2lm, EUR-IS-1, 1,169.7 min, $21.6498),
+  W16 `moi_r2_train_20261231_135239` (1f3z7bax6ym9yx, EUR-IS-1, 1,043.8 min, $19.3202), D24
+  `moi_r2_train_20261231_135338` (daqz7wpuz4qen4, 1,159.9 min, $21.4682); each 9,701 steps, final durable, both modes
+  evaluated, COMPLETE, pod confirmed gone (W16 07:20Z, D24 09:17Z, W24 09:26Z). With attempt 1 every candidate inside
+  its cumulative cap: W24 $22.0767 / $28.7668, W16 $19.4588 / $25.8723, D24 $21.4682 / $29.8490; void remainders
+  $6.6901 / $6.4135 / $8.3808; kind closed in its grant. Balance fell $62.9994 since 13:11Z (records $63.0037); W16's
+  bill posted and RECONCILED, W24 / D24 PROVISIONAL_UNTIL_POSTED (each run's `closeout/billing.json`).
+- Allocator (`storage/relay_allocator_round2.json`): 24 grants / 24 reclaims (21 save-point swaps, 3 finals), each
+  199-344 s; the longest wait behind another swap 2.5 min, the largest recovery-point lag about 7 min; training never
+  waited; two coordinator rounds failed at 14:03-14:04Z (a launch-log decode error, fixed at $0, restarted), the pod
+  ledgers bounding uploads meanwhile; stopped by itself at 09:26:54Z.
+- Registered decision (`results/moi_round2_analysis.json`; report `docs/stages/stage-1/multi_operator_initialization/
+  ROUND2_RESULT.md`): thinking W24 217, W16 195, D24 205 of 570; W24 - W16 +3.86 pp [+0.17, +7.64] p 0.0566 Holm
+  0.170, D24 - W24 -2.11 pp p 0.337 Holm 0.673, D24 - W16 +1.75 pp p 0.411 Holm 0.673: all NOT_DISTINGUISHED; the
+  non-thinking family descriptive only by the serial gate (183 / 173 / 181). All three below the ~2B Q24 + MOS
+  reference (294 / 243), descriptive. D24's excluded FFN terms at the second executions of shared blocks (3, 7, 13,
+  16) did not recover under CE + KD (0.74-1.41 vs 0.357 retained); W24's and W16's did.
+- Not done here: nothing follows automatically; the next step is the maintainer's review.
+- Finals moved after every pod ended (the brief's order; `storage/relocation_round2_finals.json`, retention records
+  `storage/finals_moi_r2_*.json`): W16 `294a6ee2...`, D24 `9d110f29...`, W24 `4a9df188...` fetched to the dev box
+  (`~/aad-artifacts/stage1_multi_operator_initialization_r2/<unit>/final/`), re-hashed, then each relay copy retired
+  behind its tombstone (`relay_moi_r2_final_{w16,d24,w24}_*`, KEPT on the dev box); relay used 23.01 GiB after (the
+  round's start plus three code bundles). Dev box: 15 staged code bundles of pushed commits removed (own re-derivable
+  scratch, 1.1 GiB); `/` 8.3 GiB free of 197 GiB (shared with another project).

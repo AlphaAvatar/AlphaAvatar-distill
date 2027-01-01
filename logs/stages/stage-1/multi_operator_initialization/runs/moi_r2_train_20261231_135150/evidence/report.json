@@ -1,0 +1,843 @@
+{
+ "schema": "aadistill.dmr1.train_units/v1",
+ "started_utc": "2026-12-31T14:02:37Z",
+ "attempt": "moi_r2_train_20261231_135150",
+ "units": {
+  "moi_r2_ffn1920_q24-s20260726": {
+   "pending_removals_at_takeover": {
+    "freed": [],
+    "freed_bytes": 0,
+    "pending": [],
+    "waiting": [],
+    "given_up": [],
+    "utc": "2026-12-31T14:02:38Z"
+   },
+   "final_at_takeover": null,
+   "at_start": {
+    "final": null,
+    "final_problems": [
+     "moi_r2_ffn1920_q24-s20260726: no final.json (no final weights secured)"
+    ],
+    "sets": {
+     "H-T": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ],
+       "model_identity": [
+        "moi_r2_ffn1920_q24_s20260726 has no verified final weights in /workspace/aad/artifacts/audit/stage1_multi_operator_initialization/moi_r2_train_20261231_135150"
+       ]
+      }
+     },
+     "H-N": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ],
+       "model_identity": [
+        "moi_r2_ffn1920_q24_s20260726 has no verified final weights in /workspace/aad/artifacts/audit/stage1_multi_operator_initialization/moi_r2_train_20261231_135150"
+       ]
+      }
+     }
+    }
+   },
+   "state_at_start": "train",
+   "init": {
+    "path": "/workspace/multi_operator_initialization/init/moi_r2_ffn1920_q24",
+    "from": "AlphaAvatar/aadistill-artifacts:durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/init/99935bbef48fc54a/init",
+    "utc": "2026-12-31T14:03:01Z",
+    "run_config": {
+     "config": "/workspace/multi_operator_initialization/init/moi_r2_ffn1920_q24/config.json",
+     "sha256": "2b435b5c32f474bdd2d229071914bff490e4aa4104288099d7963a9e5a953322",
+     "from": "configs/stages/stage-1/multi_operator_initialization/round2/config_moi_r2_ffn1920_q24.json"
+    }
+   },
+   "admitted_utc": "2026-12-31T14:03:12Z",
+   "training_deadline": {
+    "seconds": 72720.0,
+    "session_deadline_utc": "2027-01-01T14:58:34Z",
+    "reserve_seconds": 13435.1,
+    "session_left_after_reserve_s": 76286.7,
+    "rule": "min(the unit's deadline, the session's hard deadline - now - the floor-rate copy of one save point and the final - the closeout reserve)"
+   },
+   "start_gate": {
+    "from_step": 0,
+    "need_seconds": 64389.6,
+    "window_seconds": 72720.0,
+    "fits": true,
+    "why": null
+   },
+   "resume_source": {
+    "event": "resume_source",
+    "utc": "2026-12-31T14:03:12Z",
+    "attempt": "moi_r2_train_20261231_135150",
+    "step": 0,
+    "source": "initialization"
+   },
+   "start_timing": {
+    "trainer_start_utc": "2026-12-31T14:03:12Z",
+    "first_logged_step": {
+     "step": 10,
+     "time": "2026-12-31T14:06:20+00:00"
+    }
+   },
+   "trainer_env": {
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   },
+   "savepoint_mirror_closed": {
+    "stopped": true,
+    "waited_seconds": 0.0
+   },
+   "train_rc": 0,
+   "train_seconds": 65164.6,
+   "telemetry": {
+    "logged_steps": 970,
+    "median_seconds_per_step": 6.45,
+    "p95_seconds_per_step": 7.67,
+    "kd_positions_per_step_median": 3532.5,
+    "peak_gpu_mem_gb": 33.81,
+    "peak_gpu_mem_reserved_gb": 36.75,
+    "save_points": [
+     1104,
+     2208,
+     3312,
+     4416,
+     5520,
+     6624,
+     7728,
+     8832,
+     9701
+    ],
+    "resumed_at": [],
+    "context_strategies": [
+     "cross_context"
+    ],
+    "trajectory": {
+     "segments": [
+      {
+       "attempt": "moi_r2_train_20261231_135150",
+       "from_step": 0
+      }
+     ],
+     "abandoned_step_rows": 0,
+     "gaps": []
+    }
+   },
+   "memory": {
+    "probes": [
+     {
+      "step": 1,
+      "peak_allocated_gib": 32.911,
+      "peak_reserved_gib": 33.311,
+      "min_device_free_gib": 10.552,
+      "device_total_gib": 44.394,
+      "phases": [
+       {
+        "after": "forward_loss",
+        "micro": 0,
+        "allocated_gib": 16.728,
+        "peak_allocated_gib": 19.416,
+        "reserved_gib": 20.283,
+        "peak_reserved_gib": 20.283,
+        "device_free_gib": 23.589,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 0,
+        "allocated_gib": 18.695,
+        "peak_allocated_gib": 19.615,
+        "reserved_gib": 21.592,
+        "peak_reserved_gib": 21.592,
+        "device_free_gib": 22.271,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "forward_loss",
+        "micro": 1,
+        "allocated_gib": 21.56,
+        "peak_allocated_gib": 24.222,
+        "reserved_gib": 25.205,
+        "peak_reserved_gib": 25.205,
+        "device_free_gib": 18.658,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 1,
+        "allocated_gib": 18.696,
+        "peak_allocated_gib": 24.222,
+        "reserved_gib": 26.494,
+        "peak_reserved_gib": 26.494,
+        "device_free_gib": 17.368,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "clip",
+        "micro": null,
+        "allocated_gib": 18.539,
+        "peak_allocated_gib": 24.222,
+        "reserved_gib": 26.494,
+        "peak_reserved_gib": 26.494,
+        "device_free_gib": 17.368,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "optimizer_step",
+        "micro": null,
+        "allocated_gib": 28.12,
+        "peak_allocated_gib": 32.911,
+        "reserved_gib": 33.311,
+        "peak_reserved_gib": 33.311,
+        "device_free_gib": 10.552,
+        "device_total_gib": 44.394
+       }
+      ]
+     },
+     {
+      "step": 2,
+      "peak_allocated_gib": 33.8,
+      "peak_reserved_gib": 36.143,
+      "min_device_free_gib": 7.72,
+      "device_total_gib": 44.394,
+      "phases": [
+       {
+        "after": "forward_loss",
+        "micro": 0,
+        "allocated_gib": 26.318,
+        "peak_allocated_gib": 32.911,
+        "reserved_gib": 33.311,
+        "peak_reserved_gib": 33.311,
+        "device_free_gib": 10.552,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 0,
+        "allocated_gib": 28.277,
+        "peak_allocated_gib": 32.911,
+        "reserved_gib": 33.311,
+        "peak_reserved_gib": 33.311,
+        "device_free_gib": 10.552,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "forward_loss",
+        "micro": 1,
+        "allocated_gib": 31.129,
+        "peak_allocated_gib": 33.8,
+        "reserved_gib": 34.854,
+        "peak_reserved_gib": 34.854,
+        "device_free_gib": 9.009,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 1,
+        "allocated_gib": 28.277,
+        "peak_allocated_gib": 33.8,
+        "reserved_gib": 36.143,
+        "peak_reserved_gib": 36.143,
+        "device_free_gib": 7.72,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "clip",
+        "micro": null,
+        "allocated_gib": 28.12,
+        "peak_allocated_gib": 33.8,
+        "reserved_gib": 36.143,
+        "peak_reserved_gib": 36.143,
+        "device_free_gib": 7.72,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "optimizer_step",
+        "micro": null,
+        "allocated_gib": 28.12,
+        "peak_allocated_gib": 33.8,
+        "reserved_gib": 36.143,
+        "peak_reserved_gib": 36.143,
+        "device_free_gib": 7.72,
+        "device_total_gib": 44.394
+       }
+      ]
+     },
+     {
+      "step": 3,
+      "peak_allocated_gib": 33.8,
+      "peak_reserved_gib": 36.143,
+      "min_device_free_gib": 7.72,
+      "device_total_gib": 44.394,
+      "phases": [
+       {
+        "after": "forward_loss",
+        "micro": 0,
+        "allocated_gib": 26.315,
+        "peak_allocated_gib": 33.8,
+        "reserved_gib": 36.143,
+        "peak_reserved_gib": 36.143,
+        "device_free_gib": 7.72,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 0,
+        "allocated_gib": 28.277,
+        "peak_allocated_gib": 33.8,
+        "reserved_gib": 36.143,
+        "peak_reserved_gib": 36.143,
+        "device_free_gib": 7.72,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "forward_loss",
+        "micro": 1,
+        "allocated_gib": 31.101,
+        "peak_allocated_gib": 33.8,
+        "reserved_gib": 36.143,
+        "peak_reserved_gib": 36.143,
+        "device_free_gib": 7.72,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 1,
+        "allocated_gib": 28.277,
+        "peak_allocated_gib": 33.8,
+        "reserved_gib": 36.143,
+        "peak_reserved_gib": 36.143,
+        "device_free_gib": 7.72,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "clip",
+        "micro": null,
+        "allocated_gib": 28.12,
+        "peak_allocated_gib": 33.8,
+        "reserved_gib": 36.143,
+        "peak_reserved_gib": 36.143,
+        "device_free_gib": 7.72,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "optimizer_step",
+        "micro": null,
+        "allocated_gib": 28.12,
+        "peak_allocated_gib": 33.8,
+        "reserved_gib": 36.143,
+        "peak_reserved_gib": 36.143,
+        "device_free_gib": 7.72,
+        "device_total_gib": 44.394
+       }
+      ]
+     },
+     {
+      "step": 4,
+      "peak_allocated_gib": 33.8,
+      "peak_reserved_gib": 36.143,
+      "min_device_free_gib": 7.72,
+      "device_total_gib": 44.394,
+      "phases": [
+       {
+        "after": "forward_loss",
+        "micro": 0,
+        "allocated_gib": 26.32,
+        "peak_allocated_gib": 33.8,
+        "reserved_gib": 36.143,
+        "peak_reserved_gib": 36.143,
+        "device_free_gib": 7.72,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 0,
+        "allocated_gib": 28.277,
+        "peak_allocated_gib": 33.8,
+        "reserved_gib": 36.143,
+        "peak_reserved_gib": 36.143,
+        "device_free_gib": 7.72,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "forward_loss",
+        "micro": 1,
+        "allocated_gib": 31.115,
+        "peak_allocated_gib": 33.8,
+        "reserved_gib": 36.143,
+        "peak_reserved_gib": 36.143,
+        "device_free_gib": 7.72,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "backward",
+        "micro": 1,
+        "allocated_gib": 28.277,
+        "peak_allocated_gib": 33.8,
+        "reserved_gib": 36.143,
+        "peak_reserved_gib": 36.143,
+        "device_free_gib": 7.72,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "clip",
+        "micro": null,
+        "allocated_gib": 28.12,
+        "peak_allocated_gib": 33.8,
+        "reserved_gib": 36.143,
+        "peak_reserved_gib": 36.143,
+        "device_free_gib": 7.72,
+        "device_total_gib": 44.394
+       },
+       {
+        "after": "optimizer_step",
+        "micro": null,
+        "allocated_gib": 28.12,
+        "peak_allocated_gib": 33.8,
+        "reserved_gib": 36.143,
+        "peak_reserved_gib": 36.143,
+        "device_free_gib": 7.72,
+        "device_total_gib": 44.394
+       }
+      ]
+     }
+    ],
+    "oom": [],
+    "oom_phase": null
+   },
+   "final_check": {
+    "problems": []
+   },
+   "final_timing": {
+    "terms": {
+     "final_room_wait_s": 9425.0,
+     "after_the_wait_seconds": 5690.9,
+     "rule": "min(start + final_room_wait_s, the session's hard deadline - the final's floor-rate copy - one listing read - the closeout reserve); no copy starts after the latest start",
+     "session_deadline_epoch": 1798815514.0,
+     "latest_start_epoch": 1798809823.1,
+     "wait_until_epoch": 1798800381.9,
+     "latest_handoff_start_epoch": 1798813114.0
+    },
+    "lock_wait_seconds": 0.0,
+    "room_wait_seconds": 120.0,
+    "upload_tries": 0,
+    "upload_seconds": 60.1,
+    "verify_seconds": 28.0,
+    "handoff_seconds": 20.0
+   },
+   "completion_record": "run_completion.json",
+   "final_model_safetensors_sha256": "4a9df188e5912e7ed6af2a10d42c180da4c143ee8484a2c3472da42031141df2",
+   "removals_before_final": {
+    "freed": [],
+    "freed_bytes": 0,
+    "pending": [],
+    "waiting": [],
+    "given_up": [],
+    "utc": "2027-01-01T08:11:27Z"
+   },
+   "final_room_made": {
+    "kept": "step_008832",
+    "freed": [],
+    "pending": [],
+    "uncertain": [],
+    "utc": "2027-01-01T08:09:22Z"
+   },
+   "final_ledger": {
+    "utc": "2027-01-01T08:11:27Z",
+    "bytes": 6699932170,
+    "asked_bytes": 6699932170,
+    "added_bytes": 16988396050,
+    "after_bytes": 23688328220,
+    "capacity_bytes": 33980141568,
+    "fits": true
+   },
+   "final_room_waits": [
+    {
+     "utc": "2027-01-01T08:09:22Z",
+     "why": "16988396050 + 6699932170 bytes > the allowance 16990070784"
+    }
+   ],
+   "final_relay": {
+    "relay": "AlphaAvatar/aadistill-artifacts",
+    "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e",
+    "verified": true
+   },
+   "final_relay_lock": {
+    "waited_seconds": 0.0,
+    "acquired": true,
+    "released_seconds": 90.0,
+    "reacquire_wait_seconds": 0.0,
+    "held_seconds": 115.2
+   },
+   "evaluations": {
+    "H-T": {
+     "at_start": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ]
+      }
+     },
+     "binding": {
+      "target": "moi_r2_ffn1920_q24_s20260726",
+      "arm": "moi_r2_ffn1920_q24",
+      "seed": 20260726,
+      "unit": "moi_r2_ffn1920_q24-s20260726",
+      "mode": "H-T",
+      "protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+      "weights_sha256": {
+       "model.safetensors": "4a9df188e5912e7ed6af2a10d42c180da4c143ee8484a2c3472da42031141df2"
+      }
+     },
+     "repairs": [
+      []
+     ],
+     "runs": [
+      {
+       "generation": "moi_r2_train_20261231_135150-moi_r2_ffn1920_q24_s20260726-H-T-g1",
+       "fluid": {
+        "status": "complete",
+        "runs": 1
+       },
+       "capability": {
+        "withheld": [],
+        "units": [
+         "stage3_capability_846__answerability_paired",
+         "stage3_capability_846__eval_behavior_v0",
+         "stage3_capability_846__gsm8k",
+         "stage3_capability_846__knowledge",
+         "stage3_capability_846__math_verified",
+         "stage3_capability_846__multihop",
+         "stage3_capability_846__rag",
+         "stage3_capability_846__safety_paired",
+         "stage3_legacy_150__items"
+        ],
+        "missing_at_start": [
+         "stage3_capability_846__answerability_paired",
+         "stage3_capability_846__eval_behavior_v0",
+         "stage3_capability_846__gsm8k",
+         "stage3_capability_846__knowledge",
+         "stage3_capability_846__math_verified",
+         "stage3_capability_846__multihop",
+         "stage3_capability_846__rag",
+         "stage3_capability_846__safety_paired",
+         "stage3_legacy_150__items"
+        ],
+        "sealed_samples_taken": {},
+        "status": "complete",
+        "seconds": 1080.4,
+        "attempt": "moi_r2_train_20261231_135150-moi_r2_ffn1920_q24_s20260726-H-T-g1"
+       }
+      }
+     ],
+     "status": "complete",
+     "generated": true,
+     "eval_seconds": 3745.5
+    },
+    "H-N": {
+     "at_start": {
+      "complete": false,
+      "problems": {
+       "coverage": [
+        "fluid_reasoning_720__dev_v1: no generations",
+        "stage3_capability_846__math_verified: no generations",
+        "stage3_capability_846__gsm8k: no generations",
+        "stage3_capability_846__multihop: no generations",
+        "stage3_capability_846__rag: no generations",
+        "stage3_capability_846__answerability_paired: no generations",
+        "stage3_capability_846__safety_paired: no generations",
+        "stage3_capability_846__knowledge: no generations",
+        "stage3_capability_846__eval_behavior_v0: no generations",
+        "stage3_legacy_150__items: no generations"
+       ],
+       "formal_report": [
+        "not scorable: units without generations"
+       ]
+      }
+     },
+     "binding": {
+      "target": "moi_r2_ffn1920_q24_s20260726",
+      "arm": "moi_r2_ffn1920_q24",
+      "seed": 20260726,
+      "unit": "moi_r2_ffn1920_q24-s20260726",
+      "mode": "H-N",
+      "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+      "weights_sha256": {
+       "model.safetensors": "4a9df188e5912e7ed6af2a10d42c180da4c143ee8484a2c3472da42031141df2"
+      }
+     },
+     "repairs": [
+      []
+     ],
+     "runs": [
+      {
+       "generation": "moi_r2_train_20261231_135150-moi_r2_ffn1920_q24_s20260726-H-N-g1",
+       "fluid": {
+        "status": "complete",
+        "runs": 1
+       },
+       "capability": {
+        "withheld": [],
+        "units": [
+         "stage3_capability_846__answerability_paired",
+         "stage3_capability_846__eval_behavior_v0",
+         "stage3_capability_846__gsm8k",
+         "stage3_capability_846__knowledge",
+         "stage3_capability_846__math_verified",
+         "stage3_capability_846__multihop",
+         "stage3_capability_846__rag",
+         "stage3_capability_846__safety_paired",
+         "stage3_legacy_150__items"
+        ],
+        "missing_at_start": [
+         "stage3_capability_846__answerability_paired",
+         "stage3_capability_846__eval_behavior_v0",
+         "stage3_capability_846__gsm8k",
+         "stage3_capability_846__knowledge",
+         "stage3_capability_846__math_verified",
+         "stage3_capability_846__multihop",
+         "stage3_capability_846__rag",
+         "stage3_capability_846__safety_paired",
+         "stage3_legacy_150__items"
+        ],
+        "sealed_samples_taken": {},
+        "status": "complete",
+        "seconds": 150.1,
+        "attempt": "moi_r2_train_20261231_135150-moi_r2_ffn1920_q24_s20260726-H-N-g1"
+       }
+      }
+     ],
+     "status": "complete",
+     "generated": true,
+     "eval_seconds": 436.3
+    }
+   },
+   "relay_upkeep": {
+    "rounds": 13
+   },
+   "relay_upkeep_after_evaluations": {
+    "utc": "2027-01-01T09:22:59Z",
+    "removals": {
+     "freed": [],
+     "freed_bytes": 0,
+     "pending": [],
+     "waiting": [],
+     "given_up": [],
+     "utc": "2027-01-01T09:22:59Z"
+    },
+    "uncertain": [],
+    "adopted_removed": []
+   }
+  }
+ },
+ "vllm_plugin_on_pythonpath": false,
+ "authorization": "stage1.multi_operator_initialization.moi_r2_train_20261231_135150",
+ "authorized_plan": {
+  "problems": [],
+  "plan": "/workspace/aad/logs/stages/stage-1/multi_operator_initialization/plans/training_plan_moi_r2_ffn1920_q24.json",
+  "arm": "moi_r2_ffn1920_q24"
+ },
+ "plan": "/workspace/aad/logs/stages/stage-1/multi_operator_initialization/plans/training_plan_moi_r2_ffn1920_q24.json",
+ "plan_sha256": "43c1857410927611dd29e45944d43d3c05427efba93441fd3506db108dfb730e",
+ "arm": "moi_r2_ffn1920_q24",
+ "prefix_root": "durable/stage1_multi_operator_initialization_r2",
+ "durability": {
+  "listing_attempts": 5,
+  "listing_wait_seconds": 60,
+  "listing_timeout_seconds": 600,
+  "handoff_attempts": 4,
+  "handoff_wait_seconds": 120,
+  "upload_floor_bytes_per_second": 120000000.0,
+  "download_floor_bytes_per_second": 2600000.0,
+  "transfer_margin": 1.25,
+  "closeout_reserve_seconds": 1800,
+  "memory_probe_steps": 4,
+  "basis": "TPI1's 20 save points and finals: uploads 121-161 MB/s; verifying downloads 128-386 MB/s, with an episode of 2.6-4.6 MB/s on the private-repo download path (2026-11-17/18). A 2B save point is 20.9-22.6 GB, so a floor-rate verify takes up to 2.4 h: copies get their time from their bytes, and a session stops training early enough to secure its last save point and the final before its hard deadline",
+  "rules": [
+   "an unreadable relay listing is retried and never read as empty: a unit goes back to step 0 only when a listing that WAS read holds no save point (train_driver.restore_savepoint)",
+   "weights uploaded and verified are never sent again: only their record's publication (the handoff) is retried (SavepointMirror.mirror_once, hand_off_with_retries)",
+   "a save point is retired only after the next one hands off; save points only after the final hands off"
+  ],
+  "final_room_wait_s": 9425.0
+ },
+ "recurrent": false,
+ "tokenizer": {
+  "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+  "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+  "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+  "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+ },
+ "container_memory": {
+  "file": "container_memory.json",
+  "stopped_utc": "2027-01-01T09:23:07Z",
+  "samples": 1181,
+  "cgroup": {
+   "status": "read",
+   "version": "v2",
+   "dir": "/sys/fs/cgroup"
+  },
+  "limit": {
+   "bytes": 124999999488,
+   "status": "read"
+  },
+  "peak_last": {
+   "bytes": 94377209856,
+   "status": "read"
+  },
+  "max_current": {
+   "bytes": 86699577344,
+   "utc": "2026-12-31T22:16:39Z",
+   "phase": "train:moi_r2_ffn1920_q24-s20260726"
+  },
+  "events_last": {
+   "status": "read",
+   "counts": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+   }
+  },
+  "phases": {
+   "prepare": {
+    "max_current_bytes": 46767607808,
+    "peak_at_end_bytes": 47139876864
+   },
+   "train:moi_r2_ffn1920_q24-s20260726": {
+    "max_current_bytes": 86699577344,
+    "peak_at_end_bytes": 94377209856
+   },
+   "persist_final:moi_r2_ffn1920_q24-s20260726": {
+    "max_current_bytes": 35478867968,
+    "peak_at_end_bytes": 94377209856
+   },
+   "final_durable:moi_r2_ffn1920_q24-s20260726": {
+    "max_current_bytes": 28876136448,
+    "peak_at_end_bytes": 94377209856
+   },
+   "eval:moi_r2_ffn1920_q24-s20260726:H-T": {
+    "max_current_bytes": 34429546496,
+    "peak_at_end_bytes": 94377209856
+   },
+   "after_eval:moi_r2_ffn1920_q24-s20260726:H-T": {
+    "max_current_bytes": 30615035904,
+    "peak_at_end_bytes": 94377209856
+   },
+   "eval:moi_r2_ffn1920_q24-s20260726:H-N": {
+    "max_current_bytes": 34494103552,
+    "peak_at_end_bytes": 94377209856
+   },
+   "after_eval:moi_r2_ffn1920_q24-s20260726:H-N": {
+    "max_current_bytes": 30742454272,
+    "peak_at_end_bytes": 94377209856
+   },
+   "after_unit:moi_r2_ffn1920_q24-s20260726": {
+    "max_current_bytes": 30763679744,
+    "peak_at_end_bytes": 94377209856
+   },
+   "closeout": {
+    "max_current_bytes": 30763679744,
+    "peak_at_end_bytes": 94377209856
+   }
+  },
+  "errors": 0
+ },
+ "plan_engine_validation": {
+  "required": false
+ },
+ "relay_ledger": "/workspace/aad/artifacts/audit/stage1_multi_operator_initialization/relay_ledger_moi_r2_train_20261231_135150.json",
+ "relay_lock": "/workspace/aad/artifacts/audit/stage1_multi_operator_initialization/relay_ledger_moi_r2_train_20261231_135150.json.lock",
+ "attempt_terms_bound": true,
+ "start_barrier": null,
+ "completion": {
+  "schema": "aadistill.stage1.single_operator_budget.phase2_session_completion/v1",
+  "arm": "moi_r2_ffn1920_q24",
+  "complete": true,
+  "finals": {
+   "moi_r2_ffn1920_q24-s20260726": {
+    "problems": [],
+    "model_safetensors_sha256": "4a9df188e5912e7ed6af2a10d42c180da4c143ee8484a2c3472da42031141df2"
+   }
+  },
+  "sets": {
+   "moi_r2_ffn1920_q24_s20260726/H-T": {
+    "complete": true,
+    "problems": {},
+    "binding": {
+     "target": "moi_r2_ffn1920_q24_s20260726",
+     "arm": "moi_r2_ffn1920_q24",
+     "seed": 20260726,
+     "unit": "moi_r2_ffn1920_q24-s20260726",
+     "mode": "H-T",
+     "protocol_sha256": "2db89a2590b7f27434613656b0a39c1f3563098afbd9ac97454adbefab1744b0",
+     "weights_sha256": {
+      "model.safetensors": "4a9df188e5912e7ed6af2a10d42c180da4c143ee8484a2c3472da42031141df2"
+     }
+    },
+    "protocol_digest": "030ba2acc585c3a02e09c843e148a13dce09452f47160edc8e921d0344721fa2"
+   },
+   "moi_r2_ffn1920_q24_s20260726/H-N": {
+    "complete": true,
+    "problems": {},
+    "binding": {
+     "target": "moi_r2_ffn1920_q24_s20260726",
+     "arm": "moi_r2_ffn1920_q24",
+     "seed": 20260726,
+     "unit": "moi_r2_ffn1920_q24-s20260726",
+     "mode": "H-N",
+     "protocol_sha256": "af020e83f6d9dfc8c3e2bd085d8c9dadcf57bb2618baa2c55bf6c8afa60c6dc6",
+     "weights_sha256": {
+      "model.safetensors": "4a9df188e5912e7ed6af2a10d42c180da4c143ee8484a2c3472da42031141df2"
+     }
+    },
+    "protocol_digest": "fa18466858f0d0d5301dfa4b0316df1c51e0d637671d5219e9ce3282193c261f"
+   }
+  },
+  "modes": [],
+  "n_sets": 2,
+  "n_complete": 2
+ },
+ "finished_utc": "2027-01-01T09:23:07Z",
+ "terminal": "ALL_DONE"
+}

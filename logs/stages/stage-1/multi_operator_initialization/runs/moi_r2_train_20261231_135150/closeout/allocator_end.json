@@ -1,0 +1,14 @@
+{
+ "run_id": "moi_r2_train_20261231_135150",
+ "arm": "moi_r2_ffn1920_q24",
+ "pod_gone": true,
+ "slot_holder": null,
+ "member": {
+  "active_run": null,
+  "reading": {
+   "utc": "2027-01-01T09:26:07Z",
+   "source": "secured records at the session's end",
+   "held_bytes": 6699919816
+  }
+ }
+}

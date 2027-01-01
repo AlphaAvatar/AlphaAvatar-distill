@@ -1,0 +1,88 @@
+{
+ "state": "verified",
+ "planned_bytes": 6652746363,
+ "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6",
+ "relay": "AlphaAvatar/aadistill-artifacts",
+ "files_sha256": {
+  "model.safetensors": "294a6ee2bd0de4c6a84374d2c34dabd47d25d0c57029d5f14fd417a3d2a5fa1e",
+  "config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+  "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+  "run_completion.json": "7f433d20b29b10b0603fa2692eece4f5bf4aa8f0bfaa8eff82bc7d4b19836510"
+ },
+ "bytes": {
+  "model.safetensors": 6652733896,
+  "config.json": 1593,
+  "generation_config.json": 143,
+  "run_completion.json": 10731
+ },
+ "intent_utc": "2027-01-01T06:02:36Z",
+ "intent_epoch": 1798783356.4151301,
+ "present": [],
+ "quota": "4 object(s), 6.20 GiB: ACCEPTED (200) 4/4 granted an upload action",
+ "uploaded": [
+  "config.json",
+  "generation_config.json",
+  "model.safetensors",
+  "run_completion.json"
+ ],
+ "upload_seconds": 52.7,
+ "downloaded_sha256": {
+  "config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+  "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+  "model.safetensors": "294a6ee2bd0de4c6a84374d2c34dabd47d25d0c57029d5f14fd417a3d2a5fa1e",
+  "run_completion.json": "7f433d20b29b10b0603fa2692eece4f5bf4aa8f0bfaa8eff82bc7d4b19836510"
+ },
+ "verified": true,
+ "verify_seconds": 20.7,
+ "utc": "2027-01-01T06:03:51Z",
+ "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+ "upload_complete": true,
+ "watch": {
+  "stalled": false,
+  "timed_out": false,
+  "stall_seconds": 900.0,
+  "poll_seconds": 15.0,
+  "swept": [],
+  "phase": "verify",
+  "uploaded": [
+   "config.json",
+   "generation_config.json",
+   "model.safetensors",
+   "run_completion.json"
+  ],
+  "hashed": {
+   "config.json": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+   "generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model.safetensors": "294a6ee2bd0de4c6a84374d2c34dabd47d25d0c57029d5f14fd417a3d2a5fa1e",
+   "run_completion.json": "7f433d20b29b10b0603fa2692eece4f5bf4aa8f0bfaa8eff82bc7d4b19836510"
+  },
+  "seconds": 90.0,
+  "returncode": 0
+ },
+ "ended_utc": "2027-01-01T06:04:06Z",
+ "ended_epoch": 1798783446.4350688,
+ "handoff": {
+  "pointer": {
+   "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6",
+   "files_sha256": {
+    "record.json": "f087a498a9e5e5e69601dd89e7fff24139f76e354494c661b74f20ac4ac5c817"
+   },
+   "verified": true,
+   "utc": "2027-01-01T06:04:08Z",
+   "error": null,
+   "refused": null
+  },
+  "listing": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final",
+  "listed_present": 1,
+  "verified": true,
+  "utc": "2027-01-01T06:04:09Z",
+  "why": null,
+  "attempts": [
+   {
+    "verified": true,
+    "why": null,
+    "utc": "2027-01-01T06:04:09Z"
+   }
+  ]
+ }
+}

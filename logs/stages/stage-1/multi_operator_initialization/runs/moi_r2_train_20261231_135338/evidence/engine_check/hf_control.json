@@ -1,0 +1,21 @@
+{
+ "model": "/workspace/multi_operator_initialization/init/.moi_r2_ffn3200_q24_u28.engine_check_control/control",
+ "device": "cuda",
+ "load_seconds": 3.5,
+ "hf_cache": {
+  "positions": 256,
+  "top1_agreement": 0.93359375,
+  "mean_abs_dlogp": 0.12458713352680206,
+  "max_abs_dlogp": 0.7540664672851562,
+  "cache_entries": 36,
+  "logical_layers": 36
+ },
+ "vllm_rescore": {
+  "positions": 256,
+  "top1_agreement": 0.81640625,
+  "mean_abs_dlogp": 0.12747500138357282,
+  "max_abs_dlogp": 0.8217167854309082
+ },
+ "peak_allocated_gib": 5.25,
+ "seconds": 9.1
+}

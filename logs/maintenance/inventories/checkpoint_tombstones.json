@@ -55,10 +55,10 @@
  "note": "A tombstone is the precondition for deletion. Every entry carries the hash, the reason, whether reconstruction is possible, the recipe and its cost, and where the frozen results live. A scientific conclusion must never depend on a file still happening to exist at some path.",
  "totals": {
   "_owner": "the active-tombstone accounting. Derive counts and bytes from here, not by summing the list and hoping the caller remembered to skip withdrawals.",
-  "tombstones_total": 226,
-  "active": 223,
-  "active_retired_bytes": 1073831142646,
-  "active_retired_human": "1000.083 GiB",
+  "tombstones_total": 229,
+  "active": 226,
+  "active_retired_bytes": 1093841628783,
+  "active_retired_human": "1018.719 GiB",
   "withdrawn": 3,
   "withdrawn_ids": [
    "devbox_20261201_sob1_depth_only_init_copy",
@@ -16124,6 +16124,240 @@
      "paths_left": [],
      "shared_oids_kept": [],
      "freed_bytes": 4057771816,
+     "error": null
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_moi_r2_final_w16_294a6ee2bd0de4c6",
+   "historical_paths": [
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6/config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6/generation_config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6/model.safetensors",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6/run_completion.json"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6",
+   "retention_tier": "REDUNDANT_REMOTE_COPY",
+   "experiment": "multi_operator_initialization (round 2)",
+   "scientific_role": "MOI round 2 W16 final (moi_r2_ffn2560_q16-s20260726; fp32): the relay COPY; the dev box keeps the copy",
+   "weights_sha256": "294a6ee2bd0de4c6a84374d2c34dabd47d25d0c57029d5f14fd417a3d2a5fa1e",
+   "config_sha256": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2",
+   "architecture": null,
+   "size_bytes": 6652746363,
+   "size_human": "6.196 GiB",
+   "n_files": 4,
+   "members": [
+    {
+     "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6/config.json",
+     "sha256": "bf2d9c0287a1b2cd104b84af8e8fe8e48434d9b983488ca4927cfe000765bbd2"
+    },
+    {
+     "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6/generation_config.json",
+     "sha256": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0"
+    },
+    {
+     "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6/model.safetensors",
+     "sha256": "294a6ee2bd0de4c6a84374d2c34dabd47d25d0c57029d5f14fd417a3d2a5fa1e"
+    },
+    {
+     "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6/run_completion.json",
+     "sha256": "7f433d20b29b10b0603fa2692eece4f5bf4aa8f0bfaa8eff82bc7d4b19836510"
+    }
+   ],
+   "deletion_criterion": "byte_identical_duplicate",
+   "deletion_criterion_meaning": "byte-identical to a copy that survives",
+   "same_hash_copies": [
+    {
+     "location": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6",
+     "kind": "local",
+     "verified": "every file re-hashed to the sealed record just before the removal"
+    }
+   ],
+   "canonical_surviving_evidence": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6",
+   "frozen_results_location": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135239/closeout/session_completion.json",
+   "reason_physical_weights_deleted": "relocation to the dev box (MOI round 2, maintainer brief 2026-12-31): the candidate's final, trained and evaluated in both modes, is kept on the dev box, verified file by file and structurally, and registered; the relay copy is redundant and its room is the next candidate's save-point rotation",
+   "maintainer_decision": "maintainer brief 2026-12-31 (UTC), section 6: 「后续每个候选完成训练及评测后，优先将正式 final 迁移到开发机，重新核对完整文件哈希、模型身份及可用性，再删除已核验迁移的 relay 副本。更新存储登记、finals 记录及相关消费者，保证后续评测、分析和实验复用能够正确找到迁移后的模型。」",
+   "tombstone_written_utc": "2027-01-01T09:56:19Z",
+   "deleted_utc": "2027-01-01T09:56:43Z",
+   "deletion": {
+    "status": "DELETED",
+    "attempts": [
+     {
+      "utc": "2027-01-01T09:56:43Z",
+      "verified_absent": true,
+      "relay_paths_present_after": 0,
+      "error": null
+     }
+    ],
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6/config.json",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6/generation_config.json",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6/model.safetensors",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6/record.json",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn2560_q16/moi_r2_ffn2560_q16-s20260726/final/294a6ee2bd0de4c6/run_completion.json"
+     ],
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 6652733896,
+     "error": null
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_moi_r2_final_d24_9d110f299b03c879",
+   "historical_paths": [
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879/config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879/generation_config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879/model.safetensors",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879/run_completion.json"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879",
+   "retention_tier": "REDUNDANT_REMOTE_COPY",
+   "experiment": "multi_operator_initialization (round 2)",
+   "scientific_role": "MOI round 2 D24 final (moi_r2_ffn3200_q24_u28-s20260726; fp32): the relay COPY; the dev box keeps the copy",
+   "weights_sha256": "9d110f299b03c879fcf6671344be0d227ad8715f8b990a7d59fdb999dc1afbbd",
+   "config_sha256": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+   "architecture": null,
+   "size_bytes": 6657807604,
+   "size_human": "6.201 GiB",
+   "n_files": 4,
+   "members": [
+    {
+     "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879/config.json",
+     "sha256": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a"
+    },
+    {
+     "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879/generation_config.json",
+     "sha256": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0"
+    },
+    {
+     "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879/model.safetensors",
+     "sha256": "9d110f299b03c879fcf6671344be0d227ad8715f8b990a7d59fdb999dc1afbbd"
+    },
+    {
+     "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879/run_completion.json",
+     "sha256": "5eacad348eecf7746666ae45bb5e0b87fa33826f37d0e1fe5a1bc7b6012bc5b5"
+    }
+   ],
+   "deletion_criterion": "byte_identical_duplicate",
+   "deletion_criterion_meaning": "byte-identical to a copy that survives",
+   "same_hash_copies": [
+    {
+     "location": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879",
+     "kind": "local",
+     "verified": "every file re-hashed to the sealed record just before the removal"
+    }
+   ],
+   "canonical_surviving_evidence": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879",
+   "frozen_results_location": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135338/closeout/session_completion.json",
+   "reason_physical_weights_deleted": "relocation to the dev box (MOI round 2, maintainer brief 2026-12-31): the candidate's final, trained and evaluated in both modes, is kept on the dev box, verified file by file and structurally, and registered; the relay copy is redundant and its room is the next candidate's save-point rotation",
+   "maintainer_decision": "maintainer brief 2026-12-31 (UTC), section 6: 「后续每个候选完成训练及评测后，优先将正式 final 迁移到开发机，重新核对完整文件哈希、模型身份及可用性，再删除已核验迁移的 relay 副本。更新存储登记、finals 记录及相关消费者，保证后续评测、分析和实验复用能够正确找到迁移后的模型。」",
+   "tombstone_written_utc": "2027-01-01T09:57:20Z",
+   "deleted_utc": "2027-01-01T09:57:43Z",
+   "deletion": {
+    "status": "DELETED",
+    "attempts": [
+     {
+      "utc": "2027-01-01T09:57:43Z",
+      "verified_absent": true,
+      "relay_paths_present_after": 0,
+      "error": null
+     }
+    ],
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879/config.json",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879/generation_config.json",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879/model.safetensors",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879/record.json",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/final/9d110f299b03c879/run_completion.json"
+     ],
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 6657794656,
+     "error": null
+    }
+   }
+  },
+  {
+   "canonical_id": "relay_moi_r2_final_w24_4a9df188e5912e7e",
+   "historical_paths": [
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e/config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e/generation_config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e/model.safetensors",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e/run_completion.json"
+   ],
+   "store": "relay",
+   "relay_path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e",
+   "retention_tier": "REDUNDANT_REMOTE_COPY",
+   "experiment": "multi_operator_initialization (round 2)",
+   "scientific_role": "MOI round 2 W24 final (moi_r2_ffn1920_q24-s20260726; fp32): the relay COPY; the dev box keeps the copy",
+   "weights_sha256": "4a9df188e5912e7ed6af2a10d42c180da4c143ee8484a2c3472da42031141df2",
+   "config_sha256": "c942c00af35be676d98b51a2b77e450f34486476100c3c16bee80ae2c929a761",
+   "architecture": null,
+   "size_bytes": 6699932170,
+   "size_human": "6.240 GiB",
+   "n_files": 4,
+   "members": [
+    {
+     "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e/config.json",
+     "sha256": "c942c00af35be676d98b51a2b77e450f34486476100c3c16bee80ae2c929a761"
+    },
+    {
+     "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e/generation_config.json",
+     "sha256": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0"
+    },
+    {
+     "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e/model.safetensors",
+     "sha256": "4a9df188e5912e7ed6af2a10d42c180da4c143ee8484a2c3472da42031141df2"
+    },
+    {
+     "path": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e/run_completion.json",
+     "sha256": "e284c09029d57bc36212c3d078a984a59d9a72473abf5fd2452fe50203df3b96"
+    }
+   ],
+   "deletion_criterion": "byte_identical_duplicate",
+   "deletion_criterion_meaning": "byte-identical to a copy that survives",
+   "same_hash_copies": [
+    {
+     "location": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e",
+     "kind": "local",
+     "verified": "every file re-hashed to the sealed record just before the removal"
+    }
+   ],
+   "canonical_surviving_evidence": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e",
+   "frozen_results_location": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135150/closeout/session_completion.json",
+   "reason_physical_weights_deleted": "relocation to the dev box (MOI round 2, maintainer brief 2026-12-31): the candidate's final, trained and evaluated in both modes, is kept on the dev box, verified file by file and structurally, and registered; the relay copy is redundant and its room is the next candidate's save-point rotation",
+   "maintainer_decision": "maintainer brief 2026-12-31 (UTC), section 6: 「后续每个候选完成训练及评测后，优先将正式 final 迁移到开发机，重新核对完整文件哈希、模型身份及可用性，再删除已核验迁移的 relay 副本。更新存储登记、finals 记录及相关消费者，保证后续评测、分析和实验复用能够正确找到迁移后的模型。」",
+   "tombstone_written_utc": "2027-01-01T09:57:56Z",
+   "deleted_utc": "2027-01-01T09:58:20Z",
+   "deletion": {
+    "status": "DELETED",
+    "attempts": [
+     {
+      "utc": "2027-01-01T09:58:20Z",
+      "verified_absent": true,
+      "relay_paths_present_after": 0,
+      "error": null
+     }
+    ],
+    "relay_remove": {
+     "removed_paths": [
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e/config.json",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e/generation_config.json",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e/model.safetensors",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e/record.json",
+      "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn1920_q24/moi_r2_ffn1920_q24-s20260726/final/4a9df188e5912e7e/run_completion.json"
+     ],
+     "lfs_left": [],
+     "paths_left": [],
+     "shared_oids_kept": [],
+     "freed_bytes": 6699919816,
      "error": null
     }
    }

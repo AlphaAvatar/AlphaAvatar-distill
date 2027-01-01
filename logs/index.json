@@ -3894,25 +3894,25 @@
    "experiment_id": "multi_operator_initialization",
    "run_id": "moi_r2_train_20261231_135150",
    "root": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135150",
-   "n_files": 3,
-   "digest": "ba5c03a18e1de0dc375160bf3e4c4301ffdbe1cc8786f5ff34bc0c36e92132e9",
-   "why": "no valid run manifest; predates the run-manifest convention or the launcher did not reach its closeout"
+   "n_files": 26,
+   "digest": "37c53a035060a95c90e889ff74c89e9176f13911be711775c0f230a5591f6fa5",
+   "why": "no run manifest; its closeout states: COMPLETE"
   },
   {
    "experiment_id": "multi_operator_initialization",
    "run_id": "moi_r2_train_20261231_135239",
    "root": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135239",
-   "n_files": 3,
-   "digest": "efe4cd97d1f83c032a53357598e19d41e5626ea4490012afbdb569ffdf7645f1",
-   "why": "no valid run manifest; predates the run-manifest convention or the launcher did not reach its closeout"
+   "n_files": 26,
+   "digest": "9ce4234970d7ca41aab03859b2be90a640093d9414635adc907c49a1cc8b13f5",
+   "why": "no run manifest; its closeout states: COMPLETE"
   },
   {
    "experiment_id": "multi_operator_initialization",
    "run_id": "moi_r2_train_20261231_135338",
    "root": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_train_20261231_135338",
-   "n_files": 3,
-   "digest": "1b149ba5e6e67aad232e6cb8f01e018da53eb5720283a9b55dc54d7339c82103",
-   "why": "no valid run manifest; predates the run-manifest convention or the launcher did not reach its closeout"
+   "n_files": 34,
+   "digest": "f7f01e9f87b26344a3af9ac8917c509bc7336ea2a1f997618df57ee3c1d6cd5b",
+   "why": "no run manifest; its closeout states: COMPLETE"
   },
   {
    "experiment_id": "multi_operator_initialization",

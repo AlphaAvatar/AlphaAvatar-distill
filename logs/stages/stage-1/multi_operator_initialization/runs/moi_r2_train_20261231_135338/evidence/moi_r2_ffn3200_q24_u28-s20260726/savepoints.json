@@ -1,0 +1,1162 @@
+[
+ {
+  "tag": "step_001104",
+  "step": 1104,
+  "state": "verified",
+  "planned_bytes": 16861959726,
+  "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_001104",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "cc484e530a2b9ca6b45cd463019f5c940135b87e9dae3f8a6783028cda956da4",
+   "trainer_state.pt": "fc40f9ce8924c18e44330d3f019bfa1fbc44e0929596afee2505a1b6811024b1",
+   "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736"
+  },
+  "bytes": {
+   "model/config.json": 1947,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 6657794656,
+   "trainer_state.pt": 10204161391,
+   "resume_identity.json": 1589
+  },
+  "local_stat": {
+   "model/config.json": [
+    1947,
+    1798733236938432028
+   ],
+   "model/generation_config.json": [
+    143,
+    1798733236938432028
+   ],
+   "model/model.safetensors": [
+    6657794656,
+    1798733241370463936
+   ],
+   "trainer_state.pt": [
+    10204161391,
+    1798733246352499805
+   ],
+   "resume_identity.json": [
+    1589,
+    1798733246353499812
+   ]
+  },
+  "attempt": "moi_r2_train_20261231_135338",
+  "intent_utc": "2026-12-31T16:07:38Z",
+  "intent_epoch": 1798733258.6449127,
+  "upload_tries": [
+   {
+    "utc": "2026-12-31T16:07:38Z",
+    "attempt": "moi_r2_train_20261231_135338"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 15.70 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 96.9,
+  "downloaded_sha256": {
+   "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "cc484e530a2b9ca6b45cd463019f5c940135b87e9dae3f8a6783028cda956da4",
+   "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736",
+   "trainer_state.pt": "fc40f9ce8924c18e44330d3f019bfa1fbc44e0929596afee2505a1b6811024b1"
+  },
+  "verified": true,
+  "verify_seconds": 56.9,
+  "utc": "2026-12-31T16:10:14Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "upload_complete": true,
+  "watch": {
+   "stalled": false,
+   "timed_out": false,
+   "stall_seconds": 900.0,
+   "poll_seconds": 15.0,
+   "swept": [],
+   "phase": "verify",
+   "uploaded": [
+    "model/config.json",
+    "model/generation_config.json",
+    "model/model.safetensors",
+    "resume_identity.json",
+    "trainer_state.pt"
+   ],
+   "hashed": {
+    "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+    "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "model/model.safetensors": "cc484e530a2b9ca6b45cd463019f5c940135b87e9dae3f8a6783028cda956da4",
+    "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736",
+    "trainer_state.pt": "fc40f9ce8924c18e44330d3f019bfa1fbc44e0929596afee2505a1b6811024b1"
+   },
+   "seconds": 165.0,
+   "returncode": 0
+  },
+  "latest_txt": "step_001104",
+  "ended_utc": "2026-12-31T16:10:23Z",
+  "ended_epoch": 1798733423.6649935,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_001104",
+    "files_sha256": {
+     "record.json": "f90ef8f5a09d2e75b896d17b5fc722bbc29e00d47c8e18713b6b37ef5d7f29e0"
+    },
+    "verified": true,
+    "utc": "2026-12-31T16:10:25Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints",
+   "listed_present": 1,
+   "verified": true,
+   "utc": "2026-12-31T16:10:26Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-31T18:13:25Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_001104/model/config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_001104/model/generation_config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_001104/model/model.safetensors",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_001104/record.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_001104/resume_identity.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_001104/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 16861956047,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-31T18:13:25Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_002208",
+  "step": 2208,
+  "state": "verified",
+  "planned_bytes": 16861959726,
+  "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_002208",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "c01aff19baa5ed66902c15b35d4fb264e9a3ec4ec24f7716aaf1e0c572891550",
+   "trainer_state.pt": "648d450eb477617fa9fc8ed8fcf9c6b8e9b2c5afbcb79ee56bd1cc98101df8e6",
+   "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736"
+  },
+  "bytes": {
+   "model/config.json": 1947,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 6657794656,
+   "trainer_state.pt": 10204161391,
+   "resume_identity.json": 1589
+  },
+  "local_stat": {
+   "model/config.json": [
+    1947,
+    1798740498664786292
+   ],
+   "model/generation_config.json": [
+    143,
+    1798740498664786292
+   ],
+   "model/model.safetensors": [
+    6657794656,
+    1798740504923851929
+   ],
+   "trainer_state.pt": [
+    10204161391,
+    1798740511647922443
+   ],
+   "resume_identity.json": [
+    1589,
+    1798740511647922443
+   ]
+  },
+  "attempt": "moi_r2_train_20261231_135338",
+  "intent_utc": "2026-12-31T18:10:35Z",
+  "intent_epoch": 1798740635.2299843,
+  "upload_tries": [
+   {
+    "utc": "2026-12-31T18:10:35Z",
+    "attempt": "moi_r2_train_20261231_135338"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 15.70 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 97.4,
+  "downloaded_sha256": {
+   "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "c01aff19baa5ed66902c15b35d4fb264e9a3ec4ec24f7716aaf1e0c572891550",
+   "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736",
+   "trainer_state.pt": "648d450eb477617fa9fc8ed8fcf9c6b8e9b2c5afbcb79ee56bd1cc98101df8e6"
+  },
+  "verified": true,
+  "verify_seconds": 43.5,
+  "utc": "2026-12-31T18:12:58Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "upload_complete": true,
+  "watch": {
+   "stalled": false,
+   "timed_out": false,
+   "stall_seconds": 900.0,
+   "poll_seconds": 15.0,
+   "swept": [],
+   "phase": "verify",
+   "uploaded": [
+    "model/config.json",
+    "model/generation_config.json",
+    "model/model.safetensors",
+    "resume_identity.json",
+    "trainer_state.pt"
+   ],
+   "hashed": {
+    "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+    "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "model/model.safetensors": "c01aff19baa5ed66902c15b35d4fb264e9a3ec4ec24f7716aaf1e0c572891550",
+    "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736",
+    "trainer_state.pt": "648d450eb477617fa9fc8ed8fcf9c6b8e9b2c5afbcb79ee56bd1cc98101df8e6"
+   },
+   "seconds": 150.0,
+   "returncode": 0
+  },
+  "latest_txt": "step_002208",
+  "ended_utc": "2026-12-31T18:13:05Z",
+  "ended_epoch": 1798740785.2488542,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_002208",
+    "files_sha256": {
+     "record.json": "17f4f4782e995b1218c955d2dcc87f2585999946ee1a2466934f97d660d85526"
+    },
+    "verified": true,
+    "utc": "2026-12-31T18:13:06Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-31T18:13:08Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-31T20:15:09Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_002208/model/config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_002208/model/generation_config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_002208/model/model.safetensors",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_002208/record.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_002208/resume_identity.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_002208/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 16861956047,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-31T20:15:09Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_003312",
+  "step": 3312,
+  "state": "verified",
+  "planned_bytes": 16861959726,
+  "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_003312",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "a5034f3f79aaeb4c505a64e95120d03170b3becd665e96906f72e34711ddc3ae",
+   "trainer_state.pt": "9cb7681c278dd7a6de8906de994b28b29809a6c91ab69b71c914c825b1cf9416",
+   "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736"
+  },
+  "bytes": {
+   "model/config.json": 1947,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 6657794656,
+   "trainer_state.pt": 10204161391,
+   "resume_identity.json": 1589
+  },
+  "local_stat": {
+   "model/config.json": [
+    1947,
+    1798747756562789029
+   ],
+   "model/generation_config.json": [
+    143,
+    1798747756563789036
+   ],
+   "model/model.safetensors": [
+    6657794656,
+    1798747761725824840
+   ],
+   "trainer_state.pt": [
+    10204161391,
+    1798747767229863016
+   ],
+   "resume_identity.json": [
+    1589,
+    1798747767230863023
+   ]
+  },
+  "attempt": "moi_r2_train_20261231_135338",
+  "intent_utc": "2026-12-31T20:11:34Z",
+  "intent_epoch": 1798747894.417657,
+  "upload_tries": [
+   {
+    "utc": "2026-12-31T20:11:34Z",
+    "attempt": "moi_r2_train_20261231_135338"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 15.70 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 98.8,
+  "downloaded_sha256": {
+   "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "a5034f3f79aaeb4c505a64e95120d03170b3becd665e96906f72e34711ddc3ae",
+   "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736",
+   "trainer_state.pt": "9cb7681c278dd7a6de8906de994b28b29809a6c91ab69b71c914c825b1cf9416"
+  },
+  "verified": true,
+  "verify_seconds": 91.1,
+  "utc": "2026-12-31T20:14:46Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "upload_complete": true,
+  "watch": {
+   "stalled": false,
+   "timed_out": false,
+   "stall_seconds": 900.0,
+   "poll_seconds": 15.0,
+   "swept": [],
+   "phase": "verify",
+   "uploaded": [
+    "model/config.json",
+    "model/generation_config.json",
+    "model/model.safetensors",
+    "resume_identity.json",
+    "trainer_state.pt"
+   ],
+   "hashed": {
+    "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+    "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "model/model.safetensors": "a5034f3f79aaeb4c505a64e95120d03170b3becd665e96906f72e34711ddc3ae",
+    "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736",
+    "trainer_state.pt": "9cb7681c278dd7a6de8906de994b28b29809a6c91ab69b71c914c825b1cf9416"
+   },
+   "seconds": 195.0,
+   "returncode": 0
+  },
+  "latest_txt": "step_003312",
+  "ended_utc": "2026-12-31T20:14:49Z",
+  "ended_epoch": 1798748089.4461017,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_003312",
+    "files_sha256": {
+     "record.json": "48a3a2cec9f4fa280e2a64cd993eedfd62a8ba415dd1214aeae2a417ae6bed89"
+    },
+    "verified": true,
+    "utc": "2026-12-31T20:14:51Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-31T20:14:52Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2026-12-31T22:16:38Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_003312/model/config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_003312/model/generation_config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_003312/model/model.safetensors",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_003312/record.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_003312/resume_identity.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_003312/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 16861956047,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2026-12-31T22:16:38Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_004416",
+  "step": 4416,
+  "state": "verified",
+  "planned_bytes": 16861959726,
+  "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_004416",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "f753e8e054c80edc5e237d60c83b83bf7dd40643337e371909c7593406802242",
+   "trainer_state.pt": "05389d7ae98f5a268169e11bb6035d46521885f7eaaa92f6a4d7ae29b045dd87",
+   "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736"
+  },
+  "bytes": {
+   "model/config.json": 1947,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 6657794656,
+   "trainer_state.pt": 10204161391,
+   "resume_identity.json": 1589
+  },
+  "local_stat": {
+   "model/config.json": [
+    1947,
+    1798755019293839460
+   ],
+   "model/generation_config.json": [
+    143,
+    1798755019293839460
+   ],
+   "model/model.safetensors": [
+    6657794656,
+    1798755023606870886
+   ],
+   "trainer_state.pt": [
+    10204161391,
+    1798755031141925791
+   ],
+   "resume_identity.json": [
+    1589,
+    1798755031141925791
+   ]
+  },
+  "attempt": "moi_r2_train_20261231_135338",
+  "intent_utc": "2026-12-31T22:12:18Z",
+  "intent_epoch": 1798755138.6926823,
+  "upload_tries": [
+   {
+    "utc": "2026-12-31T22:12:18Z",
+    "attempt": "moi_r2_train_20261231_135338"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 15.70 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 99.7,
+  "downloaded_sha256": {
+   "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "f753e8e054c80edc5e237d60c83b83bf7dd40643337e371909c7593406802242",
+   "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736",
+   "trainer_state.pt": "05389d7ae98f5a268169e11bb6035d46521885f7eaaa92f6a4d7ae29b045dd87"
+  },
+  "verified": true,
+  "verify_seconds": 128.1,
+  "utc": "2026-12-31T22:16:09Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "upload_complete": true,
+  "watch": {
+   "stalled": false,
+   "timed_out": false,
+   "stall_seconds": 900.0,
+   "poll_seconds": 15.0,
+   "swept": [],
+   "phase": "verify",
+   "uploaded": [
+    "model/config.json",
+    "model/generation_config.json",
+    "model/model.safetensors",
+    "resume_identity.json",
+    "trainer_state.pt"
+   ],
+   "hashed": {
+    "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+    "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "model/model.safetensors": "f753e8e054c80edc5e237d60c83b83bf7dd40643337e371909c7593406802242",
+    "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736",
+    "trainer_state.pt": "05389d7ae98f5a268169e11bb6035d46521885f7eaaa92f6a4d7ae29b045dd87"
+   },
+   "seconds": 240.0,
+   "returncode": 0
+  },
+  "latest_txt": "step_004416",
+  "ended_utc": "2026-12-31T22:16:18Z",
+  "ended_epoch": 1798755378.730194,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_004416",
+    "files_sha256": {
+     "record.json": "c39f0b5adcfc8ef2aebeccd6994e6547e80e4b06340c46cb53e5af5d80c17608"
+    },
+    "verified": true,
+    "utc": "2026-12-31T22:16:20Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2026-12-31T22:16:21Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2027-01-01T00:16:54Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_004416/model/config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_004416/model/generation_config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_004416/model/model.safetensors",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_004416/record.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_004416/resume_identity.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_004416/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 16861956047,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2027-01-01T00:16:54Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_005520",
+  "step": 5520,
+  "state": "verified",
+  "planned_bytes": 16861959726,
+  "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_005520",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "8446e55b5c2b03e12a3de93a14f61988243c88c290d51bf1c72f0e7847411f3a",
+   "trainer_state.pt": "15ba434a318f0b5465bfa9eb4ad69a0e9e644ee806441230b26b2b2d1eb6bb0b",
+   "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736"
+  },
+  "bytes": {
+   "model/config.json": 1947,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 6657794656,
+   "trainer_state.pt": 10204161391,
+   "resume_identity.json": 1589
+  },
+  "local_stat": {
+   "model/config.json": [
+    1947,
+    1798762295996805975
+   ],
+   "model/generation_config.json": [
+    143,
+    1798762295997805983
+   ],
+   "model/model.safetensors": [
+    6657794656,
+    1798762301274846580
+   ],
+   "trainer_state.pt": [
+    10204161391,
+    1798762308755904133
+   ],
+   "resume_identity.json": [
+    1589,
+    1798762308755904133
+   ]
+  },
+  "attempt": "moi_r2_train_20261231_135338",
+  "intent_utc": "2027-01-01T00:13:48Z",
+  "intent_epoch": 1798762428.5468676,
+  "upload_tries": [
+   {
+    "utc": "2027-01-01T00:13:48Z",
+    "attempt": "moi_r2_train_20261231_135338"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 15.70 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 100.2,
+  "downloaded_sha256": {
+   "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "8446e55b5c2b03e12a3de93a14f61988243c88c290d51bf1c72f0e7847411f3a",
+   "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736",
+   "trainer_state.pt": "15ba434a318f0b5465bfa9eb4ad69a0e9e644ee806441230b26b2b2d1eb6bb0b"
+  },
+  "verified": true,
+  "verify_seconds": 57.3,
+  "utc": "2027-01-01T00:16:28Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "upload_complete": true,
+  "watch": {
+   "stalled": false,
+   "timed_out": false,
+   "stall_seconds": 900.0,
+   "poll_seconds": 15.0,
+   "swept": [],
+   "phase": "verify",
+   "uploaded": [
+    "model/config.json",
+    "model/generation_config.json",
+    "model/model.safetensors",
+    "resume_identity.json",
+    "trainer_state.pt"
+   ],
+   "hashed": {
+    "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+    "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "model/model.safetensors": "8446e55b5c2b03e12a3de93a14f61988243c88c290d51bf1c72f0e7847411f3a",
+    "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736",
+    "trainer_state.pt": "15ba434a318f0b5465bfa9eb4ad69a0e9e644ee806441230b26b2b2d1eb6bb0b"
+   },
+   "seconds": 165.0,
+   "returncode": 0
+  },
+  "latest_txt": "step_005520",
+  "ended_utc": "2027-01-01T00:16:33Z",
+  "ended_epoch": 1798762593.5715864,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_005520",
+    "files_sha256": {
+     "record.json": "3f18b956a4e11cec5ca7ecd16e2d9c6255df3b2d81a9f686846429d87c0968c1"
+    },
+    "verified": true,
+    "utc": "2027-01-01T00:16:35Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2027-01-01T00:16:36Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2027-01-01T02:17:12Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_005520/model/config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_005520/model/generation_config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_005520/model/model.safetensors",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_005520/record.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_005520/resume_identity.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_005520/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 16861956047,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2027-01-01T02:17:12Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_006624",
+  "step": 6624,
+  "state": "verified",
+  "planned_bytes": 16861959726,
+  "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_006624",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "94cda57c86fed3eb9bc127539044e439640cec05108ef02a27a645dd27b142ae",
+   "trainer_state.pt": "2c57732be94fe0fb4ac31f278e7f1ac1815e55638bbc7636ac294ee5d094fa22",
+   "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736"
+  },
+  "bytes": {
+   "model/config.json": 1947,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 6657794656,
+   "trainer_state.pt": 10204161391,
+   "resume_identity.json": 1589
+  },
+  "local_stat": {
+   "model/config.json": [
+    1947,
+    1798769532407407600
+   ],
+   "model/generation_config.json": [
+    143,
+    1798769532408407607
+   ],
+   "model/model.safetensors": [
+    6657794656,
+    1798769537742445837
+   ],
+   "trainer_state.pt": [
+    10204161391,
+    1798769545303500029
+   ],
+   "resume_identity.json": [
+    1589,
+    1798769545303500029
+   ]
+  },
+  "attempt": "moi_r2_train_20261231_135338",
+  "intent_utc": "2027-01-01T02:14:04Z",
+  "intent_epoch": 1798769644.257185,
+  "upload_tries": [
+   {
+    "utc": "2027-01-01T02:14:04Z",
+    "attempt": "moi_r2_train_20261231_135338"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 15.70 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 96.0,
+  "downloaded_sha256": {
+   "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "94cda57c86fed3eb9bc127539044e439640cec05108ef02a27a645dd27b142ae",
+   "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736",
+   "trainer_state.pt": "2c57732be94fe0fb4ac31f278e7f1ac1815e55638bbc7636ac294ee5d094fa22"
+  },
+  "verified": true,
+  "verify_seconds": 60.6,
+  "utc": "2027-01-01T02:16:42Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "upload_complete": true,
+  "watch": {
+   "stalled": false,
+   "timed_out": false,
+   "stall_seconds": 900.0,
+   "poll_seconds": 15.0,
+   "swept": [],
+   "phase": "verify",
+   "uploaded": [
+    "model/config.json",
+    "model/generation_config.json",
+    "model/model.safetensors",
+    "resume_identity.json",
+    "trainer_state.pt"
+   ],
+   "hashed": {
+    "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+    "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "model/model.safetensors": "94cda57c86fed3eb9bc127539044e439640cec05108ef02a27a645dd27b142ae",
+    "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736",
+    "trainer_state.pt": "2c57732be94fe0fb4ac31f278e7f1ac1815e55638bbc7636ac294ee5d094fa22"
+   },
+   "seconds": 165.0,
+   "returncode": 0
+  },
+  "latest_txt": "step_006624",
+  "ended_utc": "2027-01-01T02:16:49Z",
+  "ended_epoch": 1798769809.280007,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_006624",
+    "files_sha256": {
+     "record.json": "cdf8a85225777d394f71a03cc71bfcb9a66512c4381e969069e3488e007c0c15"
+    },
+    "verified": true,
+    "utc": "2027-01-01T02:16:51Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2027-01-01T02:16:54Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2027-01-01T04:18:12Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_006624/model/config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_006624/model/generation_config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_006624/model/model.safetensors",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_006624/record.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_006624/resume_identity.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_006624/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 16861956047,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2027-01-01T04:18:12Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_007728",
+  "step": 7728,
+  "state": "verified",
+  "planned_bytes": 16861959726,
+  "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_007728",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "54af23cd6a8f5371a5f582f1fbe9781a2d39aca55077c233a6f8f0ab1febabb1",
+   "trainer_state.pt": "361102bce916e1bb1f09b59bca2c17c4ab1cacf757e7028361d1378bb4879f3c",
+   "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736"
+  },
+  "bytes": {
+   "model/config.json": 1947,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 6657794656,
+   "trainer_state.pt": 10204161391,
+   "resume_identity.json": 1589
+  },
+  "local_stat": {
+   "model/config.json": [
+    1947,
+    1798776786890521657
+   ],
+   "model/generation_config.json": [
+    143,
+    1798776786891521664
+   ],
+   "model/model.safetensors": [
+    6657794656,
+    1798776792191560170
+   ],
+   "trainer_state.pt": [
+    10204161391,
+    1798776799021609793
+   ],
+   "resume_identity.json": [
+    1589,
+    1798776799022609800
+   ]
+  },
+  "attempt": "moi_r2_train_20261231_135338",
+  "intent_utc": "2027-01-01T04:15:22Z",
+  "intent_epoch": 1798776922.2918148,
+  "upload_tries": [
+   {
+    "utc": "2027-01-01T04:15:22Z",
+    "attempt": "moi_r2_train_20261231_135338"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 15.70 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 99.2,
+  "downloaded_sha256": {
+   "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "54af23cd6a8f5371a5f582f1fbe9781a2d39aca55077c233a6f8f0ab1febabb1",
+   "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736",
+   "trainer_state.pt": "361102bce916e1bb1f09b59bca2c17c4ab1cacf757e7028361d1378bb4879f3c"
+  },
+  "verified": true,
+  "verify_seconds": 46.0,
+  "utc": "2027-01-01T04:17:49Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "upload_complete": true,
+  "watch": {
+   "stalled": false,
+   "timed_out": false,
+   "stall_seconds": 900.0,
+   "poll_seconds": 15.0,
+   "swept": [],
+   "phase": "verify",
+   "uploaded": [
+    "model/config.json",
+    "model/generation_config.json",
+    "model/model.safetensors",
+    "resume_identity.json",
+    "trainer_state.pt"
+   ],
+   "hashed": {
+    "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+    "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "model/model.safetensors": "54af23cd6a8f5371a5f582f1fbe9781a2d39aca55077c233a6f8f0ab1febabb1",
+    "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736",
+    "trainer_state.pt": "361102bce916e1bb1f09b59bca2c17c4ab1cacf757e7028361d1378bb4879f3c"
+   },
+   "seconds": 150.0,
+   "returncode": 0
+  },
+  "latest_txt": "step_007728",
+  "ended_utc": "2027-01-01T04:17:52Z",
+  "ended_epoch": 1798777072.3110735,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_007728",
+    "files_sha256": {
+     "record.json": "7a1968f125e8602b5aaa86d7ac6b6b4c481020ec5e300305642f0a139d71f70d"
+    },
+    "verified": true,
+    "utc": "2027-01-01T04:17:53Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2027-01-01T04:17:54Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2027-01-01T06:18:12Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_007728/model/config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_007728/model/generation_config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_007728/model/model.safetensors",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_007728/record.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_007728/resume_identity.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_007728/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 16861956047,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2027-01-01T06:18:12Z",
+   "verified": true
+  }
+ },
+ {
+  "tag": "step_008832",
+  "step": 8832,
+  "state": "verified",
+  "planned_bytes": 16861959726,
+  "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_008832",
+  "relay": "AlphaAvatar/aadistill-artifacts",
+  "files_sha256": {
+   "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "0161700bf51a875bece536d630f4128536557d756c96b94d66f4d375543b7fe1",
+   "trainer_state.pt": "717994153e98fa162ec89196c96b2869bbf6b52a41759d624ed48df0080afaff",
+   "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736"
+  },
+  "bytes": {
+   "model/config.json": 1947,
+   "model/generation_config.json": 143,
+   "model/model.safetensors": 6657794656,
+   "trainer_state.pt": 10204161391,
+   "resume_identity.json": 1589
+  },
+  "local_stat": {
+   "model/config.json": [
+    1947,
+    1798784013676515221
+   ],
+   "model/generation_config.json": [
+    143,
+    1798784013676515221
+   ],
+   "model/model.safetensors": [
+    6657794656,
+    1798784018430546377
+   ],
+   "trainer_state.pt": [
+    10204161391,
+    1798784024539586413
+   ],
+   "resume_identity.json": [
+    1589,
+    1798784024540586420
+   ]
+  },
+  "attempt": "moi_r2_train_20261231_135338",
+  "intent_utc": "2027-01-01T06:15:21Z",
+  "intent_epoch": 1798784121.8093853,
+  "upload_tries": [
+   {
+    "utc": "2027-01-01T06:15:21Z",
+    "attempt": "moi_r2_train_20261231_135338"
+   }
+  ],
+  "present": [],
+  "quota": "5 object(s), 15.70 GiB: ACCEPTED (200) 5/5 granted an upload action",
+  "uploaded": [
+   "model/config.json",
+   "model/generation_config.json",
+   "model/model.safetensors",
+   "resume_identity.json",
+   "trainer_state.pt"
+  ],
+  "upload_seconds": 93.5,
+  "downloaded_sha256": {
+   "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+   "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+   "model/model.safetensors": "0161700bf51a875bece536d630f4128536557d756c96b94d66f4d375543b7fe1",
+   "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736",
+   "trainer_state.pt": "717994153e98fa162ec89196c96b2869bbf6b52a41759d624ed48df0080afaff"
+  },
+  "verified": true,
+  "verify_seconds": 43.4,
+  "utc": "2027-01-01T06:17:40Z",
+  "rule": "uploaded, downloaded again into a fresh cache and re-hashed",
+  "upload_complete": true,
+  "watch": {
+   "stalled": false,
+   "timed_out": false,
+   "stall_seconds": 900.0,
+   "poll_seconds": 15.0,
+   "swept": [],
+   "phase": "verify",
+   "uploaded": [
+    "model/config.json",
+    "model/generation_config.json",
+    "model/model.safetensors",
+    "resume_identity.json",
+    "trainer_state.pt"
+   ],
+   "hashed": {
+    "model/config.json": "ee1e604c02719228678bbb1067885f3786907628658c20b0edc0c7941884373a",
+    "model/generation_config.json": "5599cb300341fdfd678ed3e6eb392a6e1489be92cf836b3163c33f200bd5b5b0",
+    "model/model.safetensors": "0161700bf51a875bece536d630f4128536557d756c96b94d66f4d375543b7fe1",
+    "resume_identity.json": "2e3c671c127e6612c6cd6881c9fb5cd479e761a49aeed491105f71c3aa839736",
+    "trainer_state.pt": "717994153e98fa162ec89196c96b2869bbf6b52a41759d624ed48df0080afaff"
+   },
+   "seconds": 150.0,
+   "returncode": 0
+  },
+  "latest_txt": "step_008832",
+  "ended_utc": "2027-01-01T06:17:51Z",
+  "ended_epoch": 1798784271.8271117,
+  "handoff_tries": 1,
+  "handoff": {
+   "pointer": {
+    "prefix": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_008832",
+    "files_sha256": {
+     "record.json": "1c26c896013bda149b029274611f2f128ca5e2b021f1a99edb6d7f515ea90e87"
+    },
+    "verified": true,
+    "utc": "2027-01-01T06:17:53Z",
+    "error": null,
+    "refused": null
+   },
+   "listing": "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints",
+   "listed_present": 2,
+   "verified": true,
+   "utc": "2027-01-01T06:17:54Z",
+   "why": null
+  },
+  "remove_attempts": [
+   {
+    "verified_absent": true,
+    "error": null,
+    "utc": "2027-01-01T07:54:40Z"
+   }
+  ],
+  "removed": {
+   "removed_paths": [
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_008832/model/config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_008832/model/generation_config.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_008832/model/model.safetensors",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_008832/record.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_008832/resume_identity.json",
+    "durable/stage1_multi_operator_initialization_r2/moi_r2_ffn3200_q24_u28/moi_r2_ffn3200_q24_u28-s20260726/savepoints/step_008832/trainer_state.pt"
+   ],
+   "lfs_objects_deleted": 2,
+   "lfs_left": [],
+   "shared_oids_kept": [],
+   "freed_bytes": 16861956047,
+   "paths_left": [],
+   "verified_absent": true,
+   "utc": "2027-01-01T07:54:40Z",
+   "verified": true
+  }
+ }
+]

@@ -1,6 +1,6 @@
 {
  "schema": "aadistill.stage1.multi_operator_initialization.relay_allocator_record/v1",
- "recorded_utc": "2026-12-31T12:33:52Z",
+ "recorded_utc": "2027-01-01T09:26:54Z",
  "live_path": "/home/ecs-user/aad-artifacts/stage1_multi_operator_initialization_r2/relay_allocator.json",
  "state": {
   "schema": "aadistill.relay_allocator/v1",
@@ -24,28 +24,55 @@
   "members": {
    "moi_r2_ffn1920_q24": {
     "base_bytes": 16990070784,
-    "runs": [],
+    "runs": [
+     "moi_r2_train_20261231_130559",
+     "moi_r2_train_20261231_135150"
+    ],
     "active_run": null,
     "waiting_since": null,
-    "reading": null
+    "reading": {
+     "utc": "2027-01-01T09:26:07Z",
+     "source": "secured records at the session's end",
+     "held_bytes": 6699919816
+    },
+    "active": null,
+    "waiting_what": null
    },
    "moi_r2_ffn2560_q16": {
     "base_bytes": 16848513024,
-    "runs": [],
+    "runs": [
+     "moi_r2_train_20261231_130651",
+     "moi_r2_train_20261231_135239"
+    ],
     "active_run": null,
     "waiting_since": null,
-    "reading": null
+    "reading": {
+     "utc": "2027-01-01T07:20:47Z",
+     "source": "secured records at the session's end",
+     "held_bytes": 6652733896
+    },
+    "active": null,
+    "waiting_what": null
    },
    "moi_r2_ffn3200_q24_u28": {
     "base_bytes": 16863725568,
-    "runs": [],
+    "runs": [
+     "moi_r2_train_20261231_135338"
+    ],
     "active_run": null,
     "waiting_since": null,
-    "reading": null
+    "reading": {
+     "utc": "2027-01-01T09:17:19Z",
+     "source": "secured records at the session's end",
+     "held_bytes": 6657794656
+    },
+    "active": null,
+    "waiting_what": null
    }
-  }
+  },
+  "slot_used": false
  },
- "log_rows": 1,
+ "log_rows": 177,
  "log": [
   {
    "utc": "2026-12-31T12:33:52Z",
@@ -58,6 +85,1566 @@
     "moi_r2_ffn3200_q24_u28": 16863725568
    },
    "static_reserved_bytes": 702653184
+  },
+  {
+   "utc": "2026-12-31T12:51:52Z",
+   "event": "ended",
+   "key": "moi_r2_ffn1920_q24",
+   "run_id": "moi_r2_train_20261231_124149",
+   "held_bytes": 0,
+   "slot_released": false
+  },
+  {
+   "utc": "2026-12-31T12:51:53Z",
+   "event": "ended",
+   "key": "moi_r2_ffn2560_q16",
+   "run_id": "moi_r2_train_20261231_124244",
+   "held_bytes": 0,
+   "slot_released": false
+  },
+  {
+   "utc": "2026-12-31T12:51:54Z",
+   "event": "ended",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "run_id": "moi_r2_train_20261231_124344",
+   "held_bytes": 0,
+   "slot_released": false
+  },
+  {
+   "utc": "2026-12-31T13:10:24Z",
+   "event": "joined",
+   "key": "moi_r2_ffn1920_q24",
+   "run_id": "moi_r2_train_20261231_130559",
+   "limit_bytes": 16990070784
+  },
+  {
+   "utc": "2026-12-31T13:11:25Z",
+   "event": "joined",
+   "key": "moi_r2_ffn2560_q16",
+   "run_id": "moi_r2_train_20261231_130651",
+   "limit_bytes": 16848513024
+  },
+  {
+   "utc": "2026-12-31T13:13:00Z",
+   "event": "ended",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "run_id": "moi_r2_train_20261231_130753",
+   "held_bytes": 0,
+   "slot_released": false
+  },
+  {
+   "utc": "2026-12-31T13:19:00Z",
+   "event": "ended",
+   "key": "moi_r2_ffn2560_q16",
+   "run_id": "moi_r2_train_20261231_130651",
+   "held_bytes": 0,
+   "slot_released": false
+  },
+  {
+   "utc": "2026-12-31T13:43:35Z",
+   "event": "ended",
+   "key": "moi_r2_ffn1920_q24",
+   "run_id": "moi_r2_train_20261231_130559",
+   "held_bytes": 0,
+   "slot_released": false
+  },
+  {
+   "utc": "2026-12-31T13:56:14Z",
+   "event": "joined",
+   "key": "moi_r2_ffn1920_q24",
+   "run_id": "moi_r2_train_20261231_135150",
+   "limit_bytes": 16990070784
+  },
+  {
+   "utc": "2026-12-31T13:56:45Z",
+   "event": "joined",
+   "key": "moi_r2_ffn2560_q16",
+   "run_id": "moi_r2_train_20261231_135239",
+   "limit_bytes": 16848513024
+  },
+  {
+   "utc": "2026-12-31T13:57:14Z",
+   "event": "joined",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "run_id": "moi_r2_train_20261231_135338",
+   "limit_bytes": 16863725568
+  },
+  {
+   "utc": "2026-12-31T13:59:47Z",
+   "event": "unreadable",
+   "key": "moi_r2_ffn1920_q24",
+   "error": "rc 1: Warning: Permanently added '[185.226.156.222]:14530' (ECDSA) to the list of known hosts.\nbash: line 1: cd: /workspace/aad: No such file or directory\n"
+  },
+  {
+   "utc": "2026-12-31T13:59:47Z",
+   "event": "unreadable",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "error": "rc 1: Warning: Permanently added '[202.181.159.228]:13923' (ECDSA) to the list of known hosts.\nbash: line 1: cd: /workspace/aad: No such file or directory\n"
+  },
+  {
+   "utc": "2026-12-31T13:59:47Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2026-12-31T14:00:55Z",
+   "event": "unreadable",
+   "key": "moi_r2_ffn1920_q24",
+   "error": "rc 127: Warning: Permanently added '[185.226.156.222]:14530' (ECDSA) to the list of known hosts.\nbash: line 1: /opt/train/bin/python: No such file or directory\n"
+  },
+  {
+   "utc": "2026-12-31T14:00:55Z",
+   "event": "unreadable",
+   "key": "moi_r2_ffn2560_q16",
+   "error": "rc 127: Warning: Permanently added '[185.226.157.222]:32017' (ECDSA) to the list of known hosts.\nbash: line 1: /opt/train/bin/python: No such file or directory\n"
+  },
+  {
+   "utc": "2026-12-31T14:00:55Z",
+   "event": "unreadable",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "error": "rc 127: Warning: Permanently added '[202.181.159.228]:13923' (ECDSA) to the list of known hosts.\nbash: line 1: /opt/train/bin/python: No such file or directory\n"
+  },
+  {
+   "utc": "2026-12-31T14:00:55Z",
+   "event": "round",
+   "actions": 3,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2026-12-31T14:02:03Z",
+   "event": "unreadable",
+   "key": "moi_r2_ffn1920_q24",
+   "error": "ValueError: /workspace/aad/artifacts/audit/stage1_multi_operator_initialization/relay_ledger_moi_r2_train_20261231_135150.json is not a relay ledger"
+  },
+  {
+   "utc": "2026-12-31T14:02:03Z",
+   "event": "unreadable",
+   "key": "moi_r2_ffn2560_q16",
+   "error": "ValueError: /workspace/aad/artifacts/audit/stage1_multi_operator_initialization/relay_ledger_moi_r2_train_20261231_135239.json is not a relay ledger"
+  },
+  {
+   "utc": "2026-12-31T14:02:03Z",
+   "event": "unreadable",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "error": "ValueError: /workspace/aad/artifacts/audit/stage1_multi_operator_initialization/relay_ledger_moi_r2_train_20261231_135338.json is not a relay ledger"
+  },
+  {
+   "utc": "2026-12-31T14:02:03Z",
+   "event": "round",
+   "actions": 3,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2026-12-31T14:03:03Z",
+   "event": "round_failed",
+   "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0x80 in position 2866: invalid start byte"
+  },
+  {
+   "utc": "2026-12-31T14:04:03Z",
+   "event": "round_failed",
+   "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0x80 in position 2828: invalid start byte"
+  },
+  {
+   "utc": "2026-12-31T14:05:11Z",
+   "event": "unreadable",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "error": "ValueError: /workspace/aad/artifacts/audit/stage1_multi_operator_initialization/relay_ledger_moi_r2_train_20261231_135338.json is not a relay ledger"
+  },
+  {
+   "utc": "2026-12-31T14:05:11Z",
+   "event": "round",
+   "actions": 1,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2026-12-31T14:05:38Z",
+   "event": "unreadable",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "error": "ValueError: /workspace/aad/artifacts/audit/stage1_multi_operator_initialization/relay_ledger_moi_r2_train_20261231_135338.json is not a relay ledger"
+  },
+  {
+   "utc": "2026-12-31T14:05:38Z",
+   "event": "round",
+   "actions": 1,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2026-12-31T17:42:35Z",
+   "event": "grant",
+   "key": "moi_r2_ffn2560_q16",
+   "waiting_since": "2026-12-31T17:42:13Z",
+   "waiting_what": "save point step_002208"
+  },
+  {
+   "utc": "2026-12-31T17:42:35Z",
+   "event": "grow",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 16848513024,
+    "after_bytes": 33838583808,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T17:42:35Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn2560_q16"
+  },
+  {
+   "utc": "2026-12-31T17:47:13Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 33838583808,
+    "after_bytes": 16848513024,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 276.0
+  },
+  {
+   "utc": "2026-12-31T17:47:13Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 16848513024,
+    "after_bytes": 16848513024,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T17:47:13Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2026-12-31T18:09:59Z",
+   "event": "grant",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "waiting_since": "2026-12-31T18:09:35Z",
+   "waiting_what": "save point step_002208"
+  },
+  {
+   "utc": "2026-12-31T18:09:59Z",
+   "event": "grow",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 16863725568,
+    "after_bytes": 33853796352,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T18:09:59Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn3200_q24_u28"
+  },
+  {
+   "utc": "2026-12-31T18:13:32Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 33853796352,
+    "after_bytes": 16863725568,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 207.2
+  },
+  {
+   "utc": "2026-12-31T18:13:32Z",
+   "event": "grant",
+   "key": "moi_r2_ffn1920_q24",
+   "waiting_since": "2026-12-31T18:10:59Z",
+   "waiting_what": "save point step_002208"
+  },
+  {
+   "utc": "2026-12-31T18:13:32Z",
+   "event": "grow",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 16990070784,
+    "after_bytes": 33980141568,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T18:13:32Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 16863725568,
+    "after_bytes": 16863725568,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T18:13:32Z",
+   "event": "round",
+   "actions": 4,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn1920_q24"
+  },
+  {
+   "utc": "2026-12-31T18:18:11Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 33980141568,
+    "after_bytes": 16990070784,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 281.7
+  },
+  {
+   "utc": "2026-12-31T18:18:11Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 16990070784,
+    "after_bytes": 16990070784,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T18:18:11Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2026-12-31T19:30:53Z",
+   "event": "grant",
+   "key": "moi_r2_ffn2560_q16",
+   "waiting_since": "2026-12-31T19:30:47Z",
+   "waiting_what": "save point step_003312"
+  },
+  {
+   "utc": "2026-12-31T19:30:53Z",
+   "event": "grow",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 16848513024,
+    "after_bytes": 33838583808,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T19:30:53Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn2560_q16"
+  },
+  {
+   "utc": "2026-12-31T19:35:31Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 33838583808,
+    "after_bytes": 16848513024,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 276.2
+  },
+  {
+   "utc": "2026-12-31T19:35:31Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 16848513024,
+    "after_bytes": 16848513024,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T19:35:31Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2026-12-31T20:10:47Z",
+   "event": "grant",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "waiting_since": "2026-12-31T20:10:34Z",
+   "waiting_what": "save point step_003312"
+  },
+  {
+   "utc": "2026-12-31T20:10:47Z",
+   "event": "grow",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 16863725568,
+    "after_bytes": 33853796352,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T20:10:47Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn3200_q24_u28"
+  },
+  {
+   "utc": "2026-12-31T20:15:27Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 33853796352,
+    "after_bytes": 16863725568,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 274.7
+  },
+  {
+   "utc": "2026-12-31T20:15:27Z",
+   "event": "grant",
+   "key": "moi_r2_ffn1920_q24",
+   "waiting_since": "2026-12-31T20:14:33Z",
+   "waiting_what": "save point step_003312"
+  },
+  {
+   "utc": "2026-12-31T20:15:27Z",
+   "event": "grow",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 16990070784,
+    "after_bytes": 33980141568,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T20:15:27Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 16863725568,
+    "after_bytes": 16863725568,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T20:15:27Z",
+   "event": "round",
+   "actions": 4,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn1920_q24"
+  },
+  {
+   "utc": "2026-12-31T20:19:04Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 33980141568,
+    "after_bytes": 16990070784,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 214.2
+  },
+  {
+   "utc": "2026-12-31T20:19:04Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 16990070784,
+    "after_bytes": 16990070784,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T20:19:04Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2026-12-31T21:20:27Z",
+   "event": "grant",
+   "key": "moi_r2_ffn2560_q16",
+   "waiting_since": "2026-12-31T21:19:21Z",
+   "waiting_what": "save point step_004416"
+  },
+  {
+   "utc": "2026-12-31T21:20:27Z",
+   "event": "grow",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 16848513024,
+    "after_bytes": 33838583808,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T21:20:27Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn2560_q16"
+  },
+  {
+   "utc": "2026-12-31T21:25:05Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 33838583808,
+    "after_bytes": 16848513024,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 275.5
+  },
+  {
+   "utc": "2026-12-31T21:25:05Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 16848513024,
+    "after_bytes": 16848513024,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T21:25:05Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2026-12-31T22:11:40Z",
+   "event": "grant",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "waiting_since": "2026-12-31T22:11:18Z",
+   "waiting_what": "save point step_004416"
+  },
+  {
+   "utc": "2026-12-31T22:11:40Z",
+   "event": "grow",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 16863725568,
+    "after_bytes": 33853796352,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T22:11:40Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn3200_q24_u28"
+  },
+  {
+   "utc": "2026-12-31T22:17:26Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 33853796352,
+    "after_bytes": 16863725568,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 344.1
+  },
+  {
+   "utc": "2026-12-31T22:17:26Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 16863725568,
+    "after_bytes": 16863725568,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T22:17:26Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2026-12-31T22:18:36Z",
+   "event": "grant",
+   "key": "moi_r2_ffn1920_q24",
+   "waiting_since": "2026-12-31T22:18:07Z",
+   "waiting_what": "save point step_004416"
+  },
+  {
+   "utc": "2026-12-31T22:18:36Z",
+   "event": "grow",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 16990070784,
+    "after_bytes": 33980141568,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T22:18:36Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn1920_q24"
+  },
+  {
+   "utc": "2026-12-31T22:23:14Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 33980141568,
+    "after_bytes": 16990070784,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 274.9
+  },
+  {
+   "utc": "2026-12-31T22:23:14Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 16990070784,
+    "after_bytes": 16990070784,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T22:23:14Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2026-12-31T23:08:40Z",
+   "event": "grant",
+   "key": "moi_r2_ffn2560_q16",
+   "waiting_since": "2026-12-31T23:07:55Z",
+   "waiting_what": "save point step_005520"
+  },
+  {
+   "utc": "2026-12-31T23:08:40Z",
+   "event": "grow",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 16848513024,
+    "after_bytes": 33838583808,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T23:08:40Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn2560_q16"
+  },
+  {
+   "utc": "2026-12-31T23:12:26Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 33838583808,
+    "after_bytes": 16848513024,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 207.0
+  },
+  {
+   "utc": "2026-12-31T23:12:26Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 16848513024,
+    "after_bytes": 16848513024,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2026-12-31T23:12:26Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2027-01-01T00:13:48Z",
+   "event": "grant",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "waiting_since": "2027-01-01T00:12:48Z",
+   "waiting_what": "save point step_005520"
+  },
+  {
+   "utc": "2027-01-01T00:13:48Z",
+   "event": "grow",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 16863725568,
+    "after_bytes": 33853796352,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T00:13:48Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn3200_q24_u28"
+  },
+  {
+   "utc": "2027-01-01T00:17:18Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 33853796352,
+    "after_bytes": 16863725568,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 207.4
+  },
+  {
+   "utc": "2027-01-01T00:17:18Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 16863725568,
+    "after_bytes": 16863725568,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T00:17:18Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2027-01-01T00:21:54Z",
+   "event": "grant",
+   "key": "moi_r2_ffn1920_q24",
+   "waiting_since": "2027-01-01T00:20:42Z",
+   "waiting_what": "save point step_005520"
+  },
+  {
+   "utc": "2027-01-01T00:21:54Z",
+   "event": "grow",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 16990070784,
+    "after_bytes": 33980141568,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T00:21:54Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn1920_q24"
+  },
+  {
+   "utc": "2027-01-01T00:26:32Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 33980141568,
+    "after_bytes": 16990070784,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 275.7
+  },
+  {
+   "utc": "2027-01-01T00:26:32Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 16990070784,
+    "after_bytes": 16990070784,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T00:26:32Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2027-01-01T00:57:14Z",
+   "event": "grant",
+   "key": "moi_r2_ffn2560_q16",
+   "waiting_since": "2027-01-01T00:56:31Z",
+   "waiting_what": "save point step_006624"
+  },
+  {
+   "utc": "2027-01-01T00:57:14Z",
+   "event": "grow",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 16848513024,
+    "after_bytes": 33838583808,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T00:57:14Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn2560_q16"
+  },
+  {
+   "utc": "2027-01-01T01:01:00Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 33838583808,
+    "after_bytes": 16848513024,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 207.6
+  },
+  {
+   "utc": "2027-01-01T01:01:00Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 16848513024,
+    "after_bytes": 16848513024,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T01:01:00Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2027-01-01T02:13:42Z",
+   "event": "grant",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "waiting_since": "2027-01-01T02:13:04Z",
+   "waiting_what": "save point step_006624"
+  },
+  {
+   "utc": "2027-01-01T02:13:42Z",
+   "event": "grow",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 16863725568,
+    "after_bytes": 33853796352,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T02:13:42Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn3200_q24_u28"
+  },
+  {
+   "utc": "2027-01-01T02:17:18Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 33853796352,
+    "after_bytes": 16863725568,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 207.7
+  },
+  {
+   "utc": "2027-01-01T02:17:18Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 16863725568,
+    "after_bytes": 16863725568,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T02:17:18Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2027-01-01T02:25:17Z",
+   "event": "grant",
+   "key": "moi_r2_ffn1920_q24",
+   "waiting_since": "2027-01-01T02:24:16Z",
+   "waiting_what": "save point step_006624"
+  },
+  {
+   "utc": "2027-01-01T02:25:17Z",
+   "event": "grow",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 16990070784,
+    "after_bytes": 33980141568,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T02:25:17Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn1920_q24"
+  },
+  {
+   "utc": "2027-01-01T02:29:55Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 33980141568,
+    "after_bytes": 16990070784,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 275.7
+  },
+  {
+   "utc": "2027-01-01T02:29:55Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 16990070784,
+    "after_bytes": 16990070784,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T02:29:55Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2027-01-01T02:45:52Z",
+   "event": "grant",
+   "key": "moi_r2_ffn2560_q16",
+   "waiting_since": "2027-01-01T02:45:05Z",
+   "waiting_what": "save point step_007728"
+  },
+  {
+   "utc": "2027-01-01T02:45:52Z",
+   "event": "grow",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 16848513024,
+    "after_bytes": 33838583808,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T02:45:52Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn2560_q16"
+  },
+  {
+   "utc": "2027-01-01T02:49:34Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 33838583808,
+    "after_bytes": 16848513024,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 207.7
+  },
+  {
+   "utc": "2027-01-01T02:49:34Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 16848513024,
+    "after_bytes": 16848513024,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T02:49:34Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2027-01-01T04:14:55Z",
+   "event": "grant",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "waiting_since": "2027-01-01T04:14:22Z",
+   "waiting_what": "save point step_007728"
+  },
+  {
+   "utc": "2027-01-01T04:14:55Z",
+   "event": "grow",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 16863725568,
+    "after_bytes": 33853796352,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T04:14:55Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn3200_q24_u28"
+  },
+  {
+   "utc": "2027-01-01T04:18:24Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 33853796352,
+    "after_bytes": 16863725568,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 207.0
+  },
+  {
+   "utc": "2027-01-01T04:18:24Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 16863725568,
+    "after_bytes": 16863725568,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T04:18:24Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2027-01-01T04:28:41Z",
+   "event": "grant",
+   "key": "moi_r2_ffn1920_q24",
+   "waiting_since": "2027-01-01T04:27:51Z",
+   "waiting_what": "save point step_007728"
+  },
+  {
+   "utc": "2027-01-01T04:28:41Z",
+   "event": "grow",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 16990070784,
+    "after_bytes": 33980141568,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T04:28:41Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn1920_q24"
+  },
+  {
+   "utc": "2027-01-01T04:32:22Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 33980141568,
+    "after_bytes": 16990070784,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 207.7
+  },
+  {
+   "utc": "2027-01-01T04:32:22Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 16990070784,
+    "after_bytes": 16990070784,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T04:32:22Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2027-01-01T04:34:42Z",
+   "event": "grant",
+   "key": "moi_r2_ffn2560_q16",
+   "waiting_since": "2027-01-01T04:33:40Z",
+   "waiting_what": "save point step_008832"
+  },
+  {
+   "utc": "2027-01-01T04:34:42Z",
+   "event": "grow",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 16848513024,
+    "after_bytes": 33838583808,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T04:34:42Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn2560_q16"
+  },
+  {
+   "utc": "2027-01-01T04:39:20Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 33838583808,
+    "after_bytes": 16848513024,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 275.8
+  },
+  {
+   "utc": "2027-01-01T04:39:20Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 16848513024,
+    "after_bytes": 16848513024,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T04:39:20Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2027-01-01T06:01:06Z",
+   "event": "grant",
+   "key": "moi_r2_ffn2560_q16",
+   "waiting_since": "2027-01-01T06:00:31Z",
+   "waiting_what": "final (after its own superseded save points were removed)"
+  },
+  {
+   "utc": "2027-01-01T06:01:06Z",
+   "event": "grow",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 16848513024,
+    "after_bytes": 33838583808,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T06:01:06Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn2560_q16"
+  },
+  {
+   "utc": "2027-01-01T06:04:36Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 33838583808,
+    "after_bytes": 16848513024,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 207.5
+  },
+  {
+   "utc": "2027-01-01T06:04:36Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn2560_q16",
+   "result": {
+    "applied": true,
+    "before_bytes": 16848513024,
+    "after_bytes": 16848513024,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T06:04:36Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2027-01-01T06:14:51Z",
+   "event": "grant",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "waiting_since": "2027-01-01T06:14:21Z",
+   "waiting_what": "save point step_008832"
+  },
+  {
+   "utc": "2027-01-01T06:14:51Z",
+   "event": "grow",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 16863725568,
+    "after_bytes": 33853796352,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T06:14:51Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn3200_q24_u28"
+  },
+  {
+   "utc": "2027-01-01T06:18:22Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 33853796352,
+    "after_bytes": 16863725568,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 209.6
+  },
+  {
+   "utc": "2027-01-01T06:18:22Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 16863725568,
+    "after_bytes": 16863725568,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T06:18:22Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2027-01-01T06:30:54Z",
+   "event": "grant",
+   "key": "moi_r2_ffn1920_q24",
+   "waiting_since": "2027-01-01T06:30:25Z",
+   "waiting_what": "save point step_008832"
+  },
+  {
+   "utc": "2027-01-01T06:30:54Z",
+   "event": "grow",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 16990070784,
+    "after_bytes": 33980141568,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T06:30:54Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn1920_q24"
+  },
+  {
+   "utc": "2027-01-01T06:35:32Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 33980141568,
+    "after_bytes": 16990070784,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 275.7
+  },
+  {
+   "utc": "2027-01-01T06:35:32Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 16990070784,
+    "after_bytes": 16990070784,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T06:35:32Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2027-01-01T07:20:47Z",
+   "event": "ended",
+   "key": "moi_r2_ffn2560_q16",
+   "run_id": "moi_r2_train_20261231_135239",
+   "held_bytes": 6652733896,
+   "slot_released": false
+  },
+  {
+   "utc": "2027-01-01T07:51:25Z",
+   "event": "grant",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "waiting_since": "2027-01-01T07:51:17Z",
+   "waiting_what": "final (after its own superseded save points were removed)"
+  },
+  {
+   "utc": "2027-01-01T07:51:25Z",
+   "event": "grow",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 16863725568,
+    "after_bytes": 33853796352,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T07:51:25Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn3200_q24_u28"
+  },
+  {
+   "utc": "2027-01-01T07:54:46Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 33853796352,
+    "after_bytes": 16863725568,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 199.2
+  },
+  {
+   "utc": "2027-01-01T07:54:46Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "result": {
+    "applied": true,
+    "before_bytes": 16863725568,
+    "after_bytes": 16863725568,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T07:54:46Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2027-01-01T08:10:02Z",
+   "event": "grant",
+   "key": "moi_r2_ffn1920_q24",
+   "waiting_since": "2027-01-01T08:09:22Z",
+   "waiting_what": "final (after its own superseded save points were removed)"
+  },
+  {
+   "utc": "2027-01-01T08:10:02Z",
+   "event": "grow",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 16990070784,
+    "after_bytes": 33980141568,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T08:10:02Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": "moi_r2_ffn1920_q24"
+  },
+  {
+   "utc": "2027-01-01T08:13:25Z",
+   "event": "reclaim",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 33980141568,
+    "after_bytes": 16990070784,
+    "ok": true
+   },
+   "slot_used": true,
+   "grant_age_s": 200.9
+  },
+  {
+   "utc": "2027-01-01T08:13:25Z",
+   "event": "shrink",
+   "key": "moi_r2_ffn1920_q24",
+   "result": {
+    "applied": true,
+    "before_bytes": 16990070784,
+    "after_bytes": 16990070784,
+    "ok": true
+   }
+  },
+  {
+   "utc": "2027-01-01T08:13:25Z",
+   "event": "round",
+   "actions": 2,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2027-01-01T09:17:19Z",
+   "event": "ended",
+   "key": "moi_r2_ffn3200_q24_u28",
+   "run_id": "moi_r2_train_20261231_135338",
+   "held_bytes": 6657794656,
+   "slot_released": false
+  },
+  {
+   "utc": "2027-01-01T09:25:54Z",
+   "event": "unreadable",
+   "key": "moi_r2_ffn1920_q24",
+   "error": "rc 255: ssh: connect to host 185.226.156.222 port 14530: Connection refused\n"
+  },
+  {
+   "utc": "2027-01-01T09:25:54Z",
+   "event": "round",
+   "actions": 1,
+   "ended": [],
+   "slot_holder": null
+  },
+  {
+   "utc": "2027-01-01T09:26:07Z",
+   "event": "ended",
+   "key": "moi_r2_ffn1920_q24",
+   "run_id": "moi_r2_train_20261231_135150",
+   "held_bytes": 6699919816,
+   "slot_released": false
+  },
+  {
+   "utc": "2027-01-01T09:26:54Z",
+   "event": "coordinator_stopped",
+   "why": "no member has an active session"
   }
  ],
  "reading": "the cross-pod relay allocator of MOI round 2's three concurrent trainings (shared.pod.relay_allocator; maintainer brief 2026-12-31, third)"

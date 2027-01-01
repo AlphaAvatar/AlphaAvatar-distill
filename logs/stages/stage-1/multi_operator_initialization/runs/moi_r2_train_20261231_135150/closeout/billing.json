@@ -1,0 +1,38 @@
+{
+ "schema": "aadistill.stage1.multi_operator_initialization.billing_reconciliation/v1",
+ "run_id": "moi_r2_train_20261231_135150",
+ "pods": [
+  "r6idhgaoynt2lm"
+ ],
+ "recorded_all_in_usd": 21.6498,
+ "recorded_basis": "closeout/outcome.json :: money (GPU at $1.09/h over the runner's clock plus Container Disk at 150 GB)",
+ "provider_billing_row": {
+  "read_utc": "2027-01-01T09:29:08+00:00",
+  "snapshot": "logs/stages/stage-1/multi_operator_initialization/budget/provider/runpod_billing_v2_2027-01-01T0929Z.json",
+  "usd": 20.5602,
+  "time_billed_minutes": 1110.44,
+  "posted": "partial",
+  "note": "the 2027-01-01 row was still posting when read (1110.44 of 1169.69 min billed); the record stands until the row is complete"
+ },
+ "earlier_attempt_pods": {
+  "xjcgnwr1he0903": {
+   "usd": 0.2794,
+   "time_billed_minutes": 15.09
+  },
+  "kbpkc4k70nddiu": {
+   "usd": 0.1415,
+   "time_billed_minutes": 7.6
+  }
+ },
+ "position_rule": "mixed_governance.position: per pod the larger of the provider's posted rows and the record inside the posting window, once",
+ "provider_balance": {
+  "after_usd": 38.9137115112,
+  "after_utc": "2027-01-01T09:29:08+00:00",
+  "before_usd": 101.9130932614,
+  "before_utc": "2026-12-31T13:11:22+00:00",
+  "before_source": "moi_r2_train_20261231_130651 runtime/session.json :: live_position (before every round-2 training pod)",
+  "other_resources_in_window": "none but the round's own six pods (three per attempt: attempt 1's three, attempt 2's three); no volume"
+ },
+ "status": "PROVISIONAL_UNTIL_POSTED",
+ "reading": "the record is counted until the provider's row completes"
+}

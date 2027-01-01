@@ -849,12 +849,16 @@ def test_the_host_plan_counts_every_saved_init_and_fits_the_registered_disk():
 # ---- 5. the launcher's kinds ---------------------------------------------------------------------------------------
 
 def _command(kind: str, arm: str | None = None, resume: str | None = None) -> str:
+    """The launch command as an issued artifact builds it: a training artifact binds its attempt's terms (its unit
+    deadline), so the command reads no grant -- a closed kind's grant refuses every new issue, never a command."""
     from stages.multi_operator_initialization import launch as L
     spec = L.launch_spec(kind, minutes=30.0, resume_from=resume, arm=arm)
+    sc = ({"attempt_terms": json.dumps({"unit_deadline_hours": 20.0, "driver_minutes": 1400.0})}
+          if kind == L.R2TRAIN else {})
     ctx = SimpleNamespace(args=SimpleNamespace(run_id="moi_r2_prep_20270101_000000", dry_run=True),
                           evidence={"billed_window_deadline_utc": "2027-01-01T06:00:00Z",
                                     "relay_need": {"peak_bytes": 1, "object_allowance_bytes": 0, "allocated": True}},
-                          auth=SimpleNamespace(stage_conditions={}))
+                          auth=SimpleNamespace(stage_conditions=sc))
     return spec.command(ctx, None)
 
 
@@ -1322,7 +1326,8 @@ def test_the_training_command_carries_the_allocated_ledger_and_the_final_s_slot_
     ctx = SimpleNamespace(args=SimpleNamespace(run_id="moi_r2_train_20270101_000000", dry_run=True),
                           evidence={"billed_window_deadline_utc": "2027-01-01T06:00:00Z",
                                     "relay_need": {"peak_bytes": 1, "object_allowance_bytes": 0}},
-                          auth=SimpleNamespace(stage_conditions={}))
+                          auth=SimpleNamespace(stage_conditions={"attempt_terms": json.dumps(
+                              {"unit_deadline_hours": 20.0, "driver_minutes": 1400.0})}))
     with pytest.raises(SE.AuthorizationError, match="allocator"):
         spec.command(ctx, None)                                               #: no ledger, no concurrent session
     from stages.depth_merge import train_driver as DTD
