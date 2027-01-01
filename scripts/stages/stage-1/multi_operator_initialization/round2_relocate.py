@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
-"""MOI round 2's finals moved to the dev box, one candidate at a time, after its training session evaluated it in both
-modes (maintainer brief 2026-12-31 (UTC), section 6): every weight byte kept, only the place changes, so the relay holds
-one candidate's rotation at a time and never the 0.31 GiB margin of three finals beside a rotation. The verified
-relocation tool's own procedure (`scripts/maintenance/consolidation/relocate_dms_option_a.py`: ``plan`` -> ``fetch``
--> ``retire``), the object built from the candidate's sealed final record with THIS round's decision, record,
-tombstone prefix and reason -- never the tool's DMS defaults ($0 GPU).
+"""A numbered MOI round's finals moved to the dev box, one candidate at a time, after its training session evaluated it
+in both modes (round 2: maintainer brief 2026-12-31 (UTC), section 6; a later round: its ``round<n>.json :: storage.
+finals_relocation``): every weight byte kept, only the place changes. The verified relocation tool's own procedure
+(`scripts/maintenance/consolidation/relocate_dms_option_a.py`: ``plan`` -> ``fetch`` -> ``retire``), the object built
+from the candidate's sealed final record with the candidate's OWN round's decision, record, tombstone prefix and
+reason -- never the tool's DMS defaults, never another round's ($0 GPU).
+
+Everything is derived from the candidate's identity (its arm name names its round, `rounds.of_arm`): the training
+kind its session must be, the seed and unit, the local store, the finals record, the relocation record
+(``storage/relocation_round<n>_finals.json``), the tombstone prefix (``relay_moi_r<n>_final_<key>``) and the
+decision; a sealed final whose prefix is not under the round's own relay prefix is refused. Round 2's record,
+decision and tombstones are unchanged.
 
     PYTHONPATH=src:scripts:scripts/stages/stage-1 .venv/bin/python \\
         scripts/stages/stage-1/multi_operator_initialization/round2_relocate.py \\
-        {plan | fetch | retire} --arm <candidate> --run-id <its COMPLETE moi_r2_train run>
+        {plan | fetch | retire} --arm <candidate> --run-id <its COMPLETE moi_r<n>_train run>
 
 * ``plan`` ($0, read-only): the tool's dry run (the sealed manifest, the relay's LFS sha256 of every path, the dev box's
   room against its reserve) and this round's release check (`release_problems`).
@@ -36,6 +42,7 @@ for _p in ("src", "scripts", "scripts/stages/stage-1"):
 
 from stages.multi_operator_initialization import common as C  # noqa: E402
 
+#: round 2's relocation record, decision and reason (kept byte for byte: its finals records and tombstones cite them)
 RECORD = "logs/stages/stage-1/multi_operator_initialization/storage/relocation_round2_finals.json"
 DECISION = ("maintainer brief 2026-12-31 (UTC), section 6: 「后续每个候选完成训练及评测后，优先将正式 final 迁移到开发机，"
             "重新核对完整文件哈希、模型身份及可用性，再删除已核验迁移的 relay 副本。更新存储登记、finals 记录及相关消费者，"
@@ -53,29 +60,61 @@ def tool():
     return mod
 
 
-def unit(arm: str, root: Path = C.REPO) -> str:
+def _round(arm: str):
+    from stages.multi_operator_initialization import rounds as R
+    return R.of_arm(arm)
+
+
+def terms(arm: str, root: Path = C.REPO) -> dict:
+    """The relocation terms of ``arm``'s round: round 2's constants; a later round's registered decision and reason
+    (``round<n>.json :: storage.finals_relocation``, both required) and its own record."""
     from stages.multi_operator_initialization import round2_structure as R2S
-    return f"{arm}-s{int(R2S.round2(root)['training']['seed'])}"
+    rnd = _round(arm)
+    if rnd.n == 2:
+        return {"record": RECORD, "decision": DECISION, "reason": REASON}
+    fr = (R2S.round2(root, rnd).get("storage") or {}).get("finals_relocation") or {}
+    miss = [k for k in ("decision", "reason") if not fr.get(k)]
+    if miss:
+        raise C.MOIError(f"round {rnd.n} registers no finals relocation {miss} (round{rnd.n}.json :: storage."
+                         "finals_relocation): nothing of its finals is moved under another round's decision")
+    return {"record": f"{C.rel(C.LOGS)}/storage/relocation_round{rnd.n}_finals.json", "decision": fr["decision"],
+            "reason": fr["reason"]}
 
 
-def sealed_path(arm: str, run_id: str) -> str:
-    return f"{C.rel(C.LOGS)}/runs/{run_id}/evidence/{unit(arm)}/final.json"
+def unit(arm: str, root: Path = C.REPO) -> str:
+    """The candidate's training unit (``<arm>-s<seed>``), the seed its OWN round registers."""
+    from stages.multi_operator_initialization import round2_structure as R2S
+    return f"{arm}-s{int(R2S.round2(root, _round(arm))['training']['seed'])}"
+
+
+def sealed_path(arm: str, run_id: str, root: Path = C.REPO) -> str:
+    return f"{C.rel(C.LOGS)}/runs/{run_id}/evidence/{unit(arm, root)}/final.json"
+
+
+def prefix_root(arm: str, root: Path = C.REPO) -> str:
+    """Where the candidate's round keeps its units on the relay (``<relay_prefix_root>/<arm>/``)."""
+    from stages.multi_operator_initialization import round2_structure as R2S
+    return f"{R2S.round2(root, _round(arm))['storage']['relay_prefix_root']}/{arm}/"
 
 
 def session_problems(arm: str, run_id: str, root: Path = C.REPO) -> list[str]:
     """The candidate's training session closed out COMPLETE for THIS arm (`depth_merge.session.completion`: its final
     verified at its placement, its sets in both modes complete against it) and its sealed final record committed."""
-    from stages.multi_operator_initialization import round2 as R2
+    kind = _round(arm).kinds["train"]
     p = Path(root) / C.rel(C.LOGS) / "runs" / run_id / "closeout" / "session_completion.json"
     if not p.is_file():
         return [f"{run_id} has no closeout session_completion.json"]
     doc = C.read_json(p)
     bad = []
-    if doc.get("kind") != R2.KINDS["train"] or doc.get("arm") != arm or doc.get("status") != "COMPLETE":
+    if doc.get("kind") != kind or doc.get("arm") != arm or doc.get("status") != "COMPLETE":
         bad.append(f"{run_id} is a {doc.get('kind')!r} session of {doc.get('arm')!r} closed {doc.get('status')!r}, not "
-                   f"a COMPLETE {R2.KINDS['train']} session of {arm} (trained and evaluated in both modes)")
-    if not (Path(root) / sealed_path(arm, run_id)).is_file():
-        bad.append(f"no sealed final record {sealed_path(arm, run_id)}")
+                   f"a COMPLETE {kind} session of {arm} (trained and evaluated in both modes)")
+    sp = Path(root) / sealed_path(arm, run_id, root)
+    if not sp.is_file():
+        bad.append(f"no sealed final record {sealed_path(arm, run_id, root)}")
+    elif not str(C.read_json(sp).get("prefix") or "").startswith(prefix_root(arm, root)):
+        bad.append(f"the sealed final's prefix {C.read_json(sp).get('prefix')!r} is not under its round's "
+                   f"{prefix_root(arm, root)}")
     return bad
 
 
@@ -86,7 +125,7 @@ def release_problems(arm: str, run_id: str, tree: dict | None = None, root: Path
     bad = session_problems(arm, run_id, root)
     if bad:
         return bad
-    prefix = C.read_json(Path(root) / sealed_path(arm, run_id))["prefix"]
+    prefix = C.read_json(Path(root) / sealed_path(arm, run_id, root))["prefix"]
     tree = tree if tree is not None else Q.relay_tree()
     r = Q.release_of(tree, [prefix])
     if r["paths"] == 0:
@@ -102,18 +141,22 @@ def obj(arm: str, run_id: str, root: Path = C.REPO) -> dict:
     """The tool's object for ``arm``'s final (`relocate_dms_option_a`'s fields), from its sealed final record."""
     from stages.multi_operator_initialization import round2 as R2
     from stages.multi_operator_initialization import round2_structure as R2S
-    a = R2.arms(root)[arm]
-    rec = C.read_json(Path(root) / sealed_path(arm, run_id))
+    rnd = _round(arm)
+    a = R2.arm_entry(arm, root)
+    tm = terms(arm, root)
+    rec = C.read_json(Path(root) / sealed_path(arm, run_id, root))
     w = rec["files_sha256"]["model.safetensors"]
-    return {"name": f"MOI round 2 {a['key'].upper()} final ({unit(arm, root)}; fp32)", "sealed": sealed_path(arm, run_id),
+    return {"name": f"MOI round {rnd.n} {a['key'].upper()} final ({unit(arm, root)}; fp32)",
+            "sealed": sealed_path(arm, run_id, root),
             "key": None, "retention": C.rel(R2.finals_path(arm)), "product": f"{unit(arm, root)}/final",
-            "store": R2S.round2(root)["storage"]["local_store"], "weights": "model.safetensors", "config": "config.json",
-            "sha256_prefix": w[:8], "producer_run": run_id, "experiment": "multi_operator_initialization (round 2)",
+            "store": R2S.round2(root, rnd)["storage"]["local_store"], "weights": "model.safetensors",
+            "config": "config.json", "sha256_prefix": w[:8], "producer_run": run_id,
+            "experiment": f"multi_operator_initialization (round {rnd.n})",
             "results": f"{C.rel(C.LOGS)}/runs/{run_id}/closeout/session_completion.json",
-            "decision": DECISION, "record": RECORD, "reason": REASON,
+            "decision": tm["decision"], "record": tm["record"], "reason": tm["reason"],
             "expected": {"n_parameters": int(a["final"]["num_parameters"]), "dtype": "F32",
                          "num_hidden_layers": int(a["geometry"]["num_hidden_layers"])},
-            "tombstone_prefix": f"relay_moi_r2_final_{a['key']}",
+            "tombstone_prefix": f"relay_{rnd.label}_final_{a['key']}",
             "fetch_problems": (lambda: session_problems(arm, run_id, root)),
             "retire_problems": (lambda: release_problems(arm, run_id, root=root))}
 
@@ -181,8 +224,8 @@ def settle_object(o: dict, root: Path = C.REPO, *, t=None, relay_state: dict | N
     rp.write_text(__import__("json").dumps(ret, indent=1) + "\n")
     log_p = Path(root) / o.get("record", RECORD)
     log = C.read_json(log_p) if log_p.is_file() else {"schema": "aadistill.stage1.multi_operator_initialization."
-                                                               "round2_relocation/v1", "decision": DECISION,
-                                                     "objects": {}}
+                                                               "round2_relocation/v1",
+                                                     "decision": o.get("decision", DECISION), "objects": {}}
     log.setdefault("objects", {}).setdefault(arm, {})["settled"] = {"utc": now, "tombstone": tid, "relay": live}
     C.write_json(log_p, log)
     return {"state": "SETTLED", "tombstone": tid}

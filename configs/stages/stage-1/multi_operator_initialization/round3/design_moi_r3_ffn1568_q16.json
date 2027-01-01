@@ -38,7 +38,7 @@
  },
  "round": {
   "path": "configs/stages/stage-1/multi_operator_initialization/round3.json",
-  "sha256": "45888c5bf4be7dd45c9f9c3f8b7d7520fb0e80b39cab92f678999070a44c27c3"
+  "sha256": "299b345b6c5a1299a5e9aad1106906790c791832f1e513c42b21cec7f73fb823"
  },
  "derived_from": {
   "path": "configs/stages/stage-1/multi_operator_initialization/robust_recipe_design.json",
@@ -352,11 +352,11 @@
  },
  "structure": {
   "path": "logs/stages/stage-1/multi_operator_initialization/plans/round3/structure.json",
-  "sha256": "90e5ce1fce2257d13979aaee8be7461b22f126669d2a3f82cb17f2530767bf56"
+  "sha256": "d619823450379ec0c6e305718e4e8ed117c3e43c982be7515d8d08b0c9660993"
  },
  "selection": {
   "path": "configs/stages/stage-1/multi_operator_initialization/round3_selection.json",
-  "sha256": "089fc4245e12b8243813bc5908b2a2fed9e2e6178faaef82eb5a631145a1bebd"
+  "sha256": "852d4e3816903907d25897e2cc1cd6f59a50c3fd3a07428c74052afd7b2e2a4d"
  },
  "analysis": {
   "primary_items": {

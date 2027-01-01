@@ -1,18 +1,75 @@
 {
  "schema": "aadistill.stage1.multi_operator_initialization.round2_parallel_storage/v1",
- "computed_utc": "2027-01-01T12:33:59Z",
+ "computed_utc": "2027-01-01T19:24:38Z",
  "authorizes": "nothing",
  "round": 3,
+ "round_accounting": {
+  "phase": "before_prep",
+  "headroom_bytes": 75614912512,
+  "prep_products": {
+   "arms": {
+    "moi_r3_ffn896_q24": {
+     "listed": false,
+     "listed_bytes": 0,
+     "pending_bytes": 2787900416,
+     "weights_bytes": 2783706112,
+     "mapping_and_config_bound_bytes": 4194304
+    },
+    "moi_r3_ffn1568_q16": {
+     "listed": false,
+     "listed_bytes": 0,
+     "pending_bytes": 2782002176,
+     "weights_bytes": 2777807872,
+     "mapping_and_config_bound_bytes": 4194304
+    },
+    "moi_r3_ffn1920_q24_u28": {
+     "listed": false,
+     "listed_bytes": 0,
+     "pending_bytes": 2782571520,
+     "weights_bytes": 2778377216,
+     "mapping_and_config_bound_bytes": 4194304
+    }
+   },
+   "unowned_init_paths": {}
+  },
+  "bytes": {
+   "pending_prep_products": 8352474112,
+   "prep_session_bundles": 268435456,
+   "prep_session_margin": 1073741824,
+   "prep_phase_peak": 9694651392,
+   "allocator_need": 56585076736,
+   "training_phase_peak": 65205986304,
+   "round_peak": 65205986304,
+   "after_round": 20953035776,
+   "finals_on_relay_after_round": 11124166656
+  },
+  "gib": {
+   "headroom": 70.42,
+   "pending_prep_products": 7.78,
+   "prep_session_bundles": 0.25,
+   "prep_phase_peak": 9.03,
+   "allocator_need": 52.7,
+   "training_phase_peak": 60.73,
+   "round_peak": 60.73,
+   "spare_at_peak": 9.69,
+   "after_round": 19.51,
+   "headroom_after_round": 50.91
+  },
+  "fits": true,
+  "reading": "the live headroom at computed_utc against every object the round has still to add, each once: the prep products are not all listed yet -- the round's peak is their bytes (and the prep attempts' bundles) plus the allocator's need"
+ },
  "finals_placement": {
-  "dev_box": [],
+  "dev_box": [
+   "moi_r3_ffn1568_q16"
+  ],
   "relay": [
    "moi_r3_ffn896_q24",
-   "moi_r3_ffn1568_q16",
    "moi_r3_ffn1920_q24_u28"
   ],
-  "dev_box_bytes": 0,
-  "relay_round_bytes_after": 25019673600,
-  "relay_headroom_after_gib": 47.12,
+  "dev_box_bytes": 5555615744,
+  "relay_round_bytes_after": 20953035776,
+  "counted_besides_finals_bytes": 9828869120,
+  "relay_headroom_after_gib": 50.91,
   "fits": true,
   "finals_gib": {
    "moi_r3_ffn896_q24": 5.185,
@@ -21,11 +78,16 @@
   },
   "rule": "after every pod ended: the dev box takes what its live free space allows (less the reserve, the evidence bounds and one final-sized partial copy); the rest stays on the relay with the inits; nothing of round 2 is retired or moved for it (maintainer 2027-01-01)"
  },
+ "basis": {
+  "phase": "before_prep",
+  "measured_utc": "2027-01-01T19:24:37Z",
+  "rule": "a snapshot of the live relay at measured_utc: the headroom then, against what the round has still to add; an earlier audit is history, never the capacity at a later moment -- the allocator's capacity is the headroom read when it is created (allocator_create), after every prep product is listed"
+ },
  "relay_live": {
   "relay": "AlphaAvatar/aadistill-artifacts",
   "headroom_gib": 70.422,
   "used_gib": 22.639,
-  "utc": "2027-01-01T12:33:59Z"
+  "utc": "2027-01-01T19:24:37Z"
  },
  "relay_holdings_gib": {
   "training_input": 10.903,
@@ -212,13 +274,13 @@
  },
  "dev_box_live": {
   "path": "/home/ecs-user/aad-artifacts/stage1_depth_merge",
-  "free_gib": 14.8,
-  "utc": "2027-01-01T12:33:59Z"
+  "free_gib": 19.84,
+  "utc": "2027-01-01T19:24:37Z"
  },
  "dev_box": {
   "reserve_gib": 3.5,
   "evidence_bounds_gib": 4.5,
-  "can_take_gib": 6.8,
+  "can_take_gib": 11.84,
   "note": "the dev box is shared with another project's work; its free space is read, never promised"
  },
  "needs_gib": {
@@ -255,10 +317,12 @@
    "peak_gib": 78.83,
    "full_recovery": true,
    "needs": "nothing new: each pod-local ledger enforces its own static allowance",
-   "gap_gib_relay_headroom": 8.41,
-   "gap_gib_after_relocating_moi_kept": 2.2,
+   "gap_gib_relay_headroom": 16.44,
+   "gap_gib_after_relocating_moi_kept": 10.23,
    "fits_now": false,
-   "fits_after_relocating_moi_kept": false
+   "fits_after_relocating_moi_kept": false,
+   "prep_still_to_add_gib": 8.03,
+   "peak_with_prep_gib": 86.86
   },
   "serialized_swaps": {
    "peak_gib": 51.95,
@@ -267,16 +331,20 @@
    "gap_gib_relay_headroom": 0.0,
    "gap_gib_after_relocating_moi_kept": 0.0,
    "fits_now": true,
-   "fits_after_relocating_moi_kept": true
+   "fits_after_relocating_moi_kept": true,
+   "prep_still_to_add_gib": 8.03,
+   "peak_with_prep_gib": 59.98
   },
   "allocated": {
-   "peak_gib": 52.23,
+   "peak_gib": 52.7,
    "full_recovery": true,
    "needs": "the cross-pod allocator (shared.pod.relay_allocator): every pod's ledger admits every upload (save point, final, retry) within its limit; one slot for any second object; the peak is the allocator's capacity under any interleaving",
    "gap_gib_relay_headroom": 0.0,
    "gap_gib_after_relocating_moi_kept": 0.0,
    "fits_now": true,
-   "fits_after_relocating_moi_kept": true
+   "fits_after_relocating_moi_kept": true,
+   "prep_still_to_add_gib": 8.03,
+   "peak_with_prep_gib": 60.73
   },
   "first_save_point_only": {
    "peak_gib": 44.48,
@@ -285,7 +353,9 @@
    "gap_gib_relay_headroom": 0.0,
    "gap_gib_after_relocating_moi_kept": 0.0,
    "fits_now": true,
-   "fits_after_relocating_moi_kept": true
+   "fits_after_relocating_moi_kept": true,
+   "prep_still_to_add_gib": 8.03,
+   "peak_with_prep_gib": 52.51
   }
  },
  "reading": "a way stands only if its WORST-CASE peak fits the capacity with full recovery; the existing launch and ledger support only 'independent' (a static allowance per pod)"

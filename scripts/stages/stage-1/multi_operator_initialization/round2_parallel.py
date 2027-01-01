@@ -29,6 +29,16 @@ independent single-L40S pods without paid storage, keeping every candidate's ful
   shared with another project's work: its free space is not ours to promise).
 
 The verdict per way: fits / the gap in GiB. Nothing is moved, deleted, uploaded or bought here.
+
+**The round as one byte count** (`round_accounting`; a round that registers ``round<n>.json :: storage.round_objects``):
+every object the round adds to the relay is counted ONCE against the live headroom at the audit's moment -- the prep
+products the live listing does not hold yet (each candidate's bf16 init, slicing record and config: `prep_products`),
+a code bundle per session attempt (a bundle stays on the relay until it is retired by hand), and the allocator's
+capacity (save points, finals, closeout archives, retries and uncertain uploads at their planned bytes, all admitted
+by the pods' ledgers inside it). An object the listing already holds is in the relay's used bytes and is never
+deducted from the headroom again: before the prep session the round's peak is its inits plus the allocator's need,
+after it the allocator's need alone. The audit is a snapshot of ``computed_utc``; the allocator's capacity is measured
+again when it is created (`allocator_create`, which refuses while a prep product is missing or a pod exists).
 """
 from __future__ import annotations
 
@@ -124,8 +134,10 @@ def needs(root: Path = C.REPO, rnd=None) -> dict:
     return out
 
 
-def ways(n: dict) -> dict:
-    """The worst-case peak of each way (module docstring)."""
+def ways(n: dict, bundles: int | None = None) -> dict:
+    """The worst-case peak of each way (module docstring); ``bundles`` the training sessions' code bundles the
+    allocator reserves (`train_bundles`; round 2's retry bundles by default)."""
+    bundles = RETRY_BUNDLES_BYTES if bundles is None else int(bundles)
     sp = [v["save_point"] for v in n.values()]
     fin = [v["final"] for v in n.values()]
     margin = max(v["margin"] for v in n.values())
@@ -138,7 +150,7 @@ def ways(n: dict) -> dict:
         "serialized_swaps": {"peak_bytes": sum(sp) + max(sp) + margin + archives, "full_recovery": True,
                              "needs": "a NEW cross-pod allocator (the existing ledger is pod-local): at most one "
                                       "candidate's second save point at a time"},
-        "allocated": {"peak_bytes": sum(sp) + max(sp) + margin + archives + RETRY_BUNDLES_BYTES,
+        "allocated": {"peak_bytes": sum(sp) + max(sp) + margin + archives + bundles,
                       "full_recovery": True,
                       "needs": "the cross-pod allocator (shared.pod.relay_allocator): every pod's ledger admits every "
                                "upload (save point, final, retry) within its limit; one slot for any second object; "
@@ -150,37 +162,153 @@ def ways(n: dict) -> dict:
 
 
 #: what the allocator keeps out of its capacity beside the members' limits: one margin, each candidate's closeout
-#: archive bound (a resume archive the dev box stages) and its retry bundles (a code bundle per later attempt)
+#: archive bound (a resume archive the dev box stages) and its retry bundles (a code bundle per later attempt; round 2's
+#: terms -- a later round counts every training session's bundle from its ``storage.round_objects``: `train_bundles`)
 MARGIN_BYTES = GIB
 RETRY_BUNDLES_BYTES = 3 * 100 * 10 ** 6
 
 
+def round_objects(root: Path = C.REPO, rnd=None) -> dict | None:
+    """The round's registered object bounds (``round<n>.json :: storage.round_objects``), None for round 2 (its
+    constants: `RETRY_BUNDLES_BYTES`, `launch.r2_init_relay_bytes`)."""
+    from stages.multi_operator_initialization import round2_structure as R2S
+    return (R2S.round2(root, _r(rnd)).get("storage") or {}).get("round_objects")
+
+
+def train_bundles(root: Path = C.REPO, rnd=None) -> int:
+    """The code bundles the round's training sessions add to the relay (each attempt its own session commit and
+    bundle, kept until retired by hand): per candidate its registered sessions at the bundle bound; round 2's retry
+    bundles."""
+    ro = round_objects(root, rnd)
+    if ro is None:
+        return RETRY_BUNDLES_BYTES
+    from stages.multi_operator_initialization import round2 as R2
+    n = len(R2.arm_names(root, _r(rnd)))
+    return n * int(ro["sessions_bound"]["train_per_candidate"]) * int(ro["session_bundle_bound_bytes"])
+
+
 def allocator_terms(root: Path = C.REPO, rnd=None) -> dict:
     """The allocator's members and slot from the candidates' sizes (`needs`): each base one save point at its
-    admission size, the slot the largest; the static reserve the archives and retry bundles."""
+    admission size, the slot the largest; the static reserve the archives and the training sessions' bundles."""
     n = needs(root, rnd)
     bases = {a: v["save_point"] for a, v in n.items()}
+    bundles = train_bundles(root, rnd)
     return {"bases": bases, "slot_bytes": max(bases.values()),
-            "static_reserved_bytes": sum(v["archive"] for v in n.values()) + RETRY_BUNDLES_BYTES,
-            "margin_bytes": MARGIN_BYTES,
+            "static_reserved_bytes": sum(v["archive"] for v in n.values()) + bundles,
+            "margin_bytes": MARGIN_BYTES, "bundles_bytes": bundles,
             "need_bytes": sum(bases.values()) + max(bases.values()) + sum(v["archive"] for v in n.values())
-            + RETRY_BUNDLES_BYTES + MARGIN_BYTES}
+            + bundles + MARGIN_BYTES}
 
 
-def allocator_create(root: Path = C.REPO, *, relay_live: dict | None = None, rnd=None) -> dict:
+def prep_products(root: Path = C.REPO, rnd=None, tree: dict | None = None) -> dict:
+    """Per candidate, the prep session's products against the relay listing ``tree``: its bf16 weights, and its
+    slicing record and config (at the registered bound), each ``listed`` (a path under the candidate's init prefix
+    holds it: its bytes are in the relay's used bytes) or ``pending`` (the bytes it will add). ``unowned`` lists any
+    other path under the round's prefix root: an object no candidate's init names -- a partial upload or a session's
+    leftover -- in the used bytes already, reported."""
+    from stages.multi_operator_initialization import round2 as R2
+    from stages.multi_operator_initialization import round2_structure as R2S
+    rnd = _r(rnd)
+    ro = round_objects(root, rnd) or {}
+    side = int(ro.get("mapping_and_config_bound_bytes", 4 * (1 << 20)))
+    base = R2S.round2(root, rnd)["storage"]["relay_prefix_root"]
+    tree = tree or {}
+    out, owned = {}, set()
+    for arm in R2.arm_names(root, rnd):
+        pre = f"{base}/{arm}/init/"
+        listed = {p: int(v["size"]) for p, v in tree.items() if p.startswith(pre)}
+        owned |= set(listed)
+        w = [p for p in listed if p.endswith("/init/model.safetensors")]
+        m = [p for p in listed if p.endswith("/mapping/slicing.json")]
+        c = [p for p in listed if p.endswith("/init/config.json")]
+        weights = int(R2.arm_entry(arm, root)["final"]["checkpoint_bytes"]["init_bf16"])
+        pending = (0 if w else weights) + (0 if (m and c) else side)
+        out[arm] = {"listed": bool(w and m and c), "listed_bytes": sum(listed.values()), "pending_bytes": pending,
+                    "weights_bytes": weights, "mapping_and_config_bound_bytes": side}
+    unowned = {p: int(v["size"]) for p, v in tree.items() if p.startswith(base + "/") and p not in owned
+               and "/init/" in p}
+    return {"arms": out, "unowned_init_paths": unowned}
+
+
+def prep_relay_need(root: Path = C.REPO, rnd=None) -> int:
+    """What ONE prep session adds to the relay (the runner's room check): every candidate's init, slicing record and
+    config at their bounds, its code bundle, and one margin. Round 2's own terms when the round registers no
+    ``round_objects``."""
+    from stages.multi_operator_initialization import round2 as R2
+    ro = round_objects(root, rnd)
+    rnd = _r(rnd)
+    inits = sum(int(R2.arm_entry(a, root)["final"]["checkpoint_bytes"]["init_bf16"]) for a in R2.arm_names(root, rnd))
+    if ro is None:
+        return inits + 4 * (1 << 20) + GIB
+    n = len(R2.arm_names(root, rnd))
+    return inits + n * int(ro["mapping_and_config_bound_bytes"]) + int(ro["session_bundle_bound_bytes"]) + MARGIN_BYTES
+
+
+def round_accounting(root: Path = C.REPO, rnd=None, *, tree: dict, headroom: int, finals_on_relay: int) -> dict:
+    """The round's relay peak from the live state, every object counted once (module docstring): the pending prep
+    products and the prep attempts' bundles (none once every product is listed: the prep session is done), the prep
+    session's own margin while it runs, then the allocator's need (`allocator_terms`) while the three train; after the
+    round the pending products, every bundle and archive bound, and the finals kept on the relay."""
+    rnd = _r(rnd)
+    ro = round_objects(root, rnd)
+    pp = prep_products(root, rnd, tree)
+    pending = sum(a["pending_bytes"] for a in pp["arms"].values())
+    bound = int(ro["session_bundle_bound_bytes"]) if ro else 100 * 10 ** 6
+    prep_bundles = int(ro["sessions_bound"]["prep"]) * bound if (ro and pending) else (bound if pending else 0)
+    t = allocator_terms(root, rnd)
+    prep_peak = pending + prep_bundles + (MARGIN_BYTES if pending else 0)
+    train_peak = pending + prep_bundles + t["need_bytes"]
+    archives = t["static_reserved_bytes"] - t["bundles_bytes"]
+    after = pending + prep_bundles + t["bundles_bytes"] + archives + int(finals_on_relay)
+    peak = max(prep_peak, train_peak)
+    phase = "after_prep" if pending == 0 else "before_prep"
+    return {"phase": phase, "headroom_bytes": int(headroom),
+            "prep_products": pp,
+            "bytes": {"pending_prep_products": pending, "prep_session_bundles": prep_bundles,
+                      "prep_session_margin": MARGIN_BYTES if pending else 0, "prep_phase_peak": prep_peak,
+                      "allocator_need": t["need_bytes"], "training_phase_peak": train_peak, "round_peak": peak,
+                      "after_round": after, "finals_on_relay_after_round": int(finals_on_relay)},
+            "gib": {"headroom": round(headroom / GIB, 2), "pending_prep_products": round(pending / GIB, 2),
+                    "prep_session_bundles": round(prep_bundles / GIB, 3), "prep_phase_peak": round(prep_peak / GIB, 2),
+                    "allocator_need": round(t["need_bytes"] / GIB, 2),
+                    "training_phase_peak": round(train_peak / GIB, 2), "round_peak": round(peak / GIB, 2),
+                    "spare_at_peak": round((headroom - peak) / GIB, 2),
+                    "after_round": round(after / GIB, 2), "headroom_after_round": round((headroom - after) / GIB, 2)},
+            "fits": peak <= headroom,
+            "reading": ("the live headroom at computed_utc against every object the round has still to add, each "
+                        "once: " + ("the prep products are not all listed yet -- the round's peak is their bytes "
+                                    "(and the prep attempts' bundles) plus the allocator's need" if pending else
+                                    "every prep product is listed (in the used bytes, never deducted again) -- the "
+                                    "round's peak is the allocator's need"))}
+
+
+def allocator_create(root: Path = C.REPO, *, relay_live: dict | None = None, rnd=None, tree: dict | None = None) -> dict:
     """The round's allocator (`depth_merge.concurrent_sessions.create_allocator` on the round's concurrent kind, its
-    terms `allocator_terms`)."""
+    terms `allocator_terms`): its capacity the LIVE headroom read now, less one margin; refused while a pod exists or,
+    for a round that registers its objects, while a candidate's prep product is not listed on the relay."""
     from shared import study_engineering as SE
     from stages.depth_merge import concurrent_sessions as CC
     from stages.depth_merge import storage as STO
     from stages.multi_operator_initialization import launch as L
     rnd = _r(rnd)
+    if round_objects(root, rnd) is not None:
+        #: the capacity is the headroom measured NOW: every prep product must already be in the relay's used bytes
+        from stages.multi_operator_initialization import quote as Q
+        pp = prep_products(root, rnd, tree if tree is not None else Q.relay_tree())
+        missing = [a for a, v in pp["arms"].items() if not v["listed"]]
+        if missing:
+            from shared.pod import relay_allocator as RA
+            raise RA.AllocatorError(f"the round's prep products are not all on the relay ({missing}): the allocator's "
+                                    "capacity is measured after the inits are durable, never before")
     pos = SE.live_position(Path(root))
     t = allocator_terms(root, rnd)
+    relay_live = relay_live or STO.live()
     doc = CC.create_allocator(L.VARIANT.concurrent[rnd.kinds["train"]], bases=t["bases"], slot_bytes=t["slot_bytes"],
                               static_reserved_bytes=t["static_reserved_bytes"], margin_bytes=t["margin_bytes"],
-                              relay_live=relay_live or STO.live(), account_pods=pos.get("account_pods"),
-                              basis={"need_bytes": t["need_bytes"]})
+                              relay_live=relay_live, account_pods=pos.get("account_pods"),
+                              basis={"need_bytes": t["need_bytes"], "bundles_bytes": t["bundles_bytes"],
+                                     "headroom_read_at_creation": {k: relay_live.get(k) for k in
+                                                                   ("headroom_bytes", "used_gib", "utc")}})
     allocator_record(root, rnd)
     return doc
 
@@ -219,12 +347,15 @@ def coordinate(root: Path = C.REPO, *, every_s: float = 60.0, rounds: int | None
                   on_stop=lambda: allocator_record(root, rnd))
 
 
-def finals_placement(n: dict, can_take: int, headroom: int, root: Path = C.REPO, rnd=None) -> dict:
+def finals_placement(n: dict, can_take: int, headroom: int, root: Path = C.REPO, rnd=None,
+                     besides: int | None = None) -> dict:
     """Where the round's finished finals go after every pod has ended: the dev box first while it can take them (its
     live free space less the relocation tool's reserve and the sessions' evidence bounds, each relocation also
     holding one final-sized partial copy until its rename), smallest first; every other final stays on the relay,
     which must still hold the round's inits and those finals inside its live headroom (the allocator's capacity was
-    measured against the same headroom; a final is smaller than the save point it replaces)."""
+    measured against the same headroom; a final is smaller than the save point it replaces). ``besides``: what else
+    the round leaves on the relay that the live headroom does not already hold (`round_accounting`: the pending prep
+    products, the bundles, the archives); every init by default (round 2's audit, made before its prep session)."""
     from stages.multi_operator_initialization import round2 as R2
     fin = {a: int(R2.arm_entry(a, root)["final"]["checkpoint_bytes"]["final_fp32"]) for a in n}
     inits = sum(int(R2.arm_entry(a, root)["final"]["checkpoint_bytes"]["init_bf16"]) for a in n)
@@ -235,8 +366,9 @@ def finals_placement(n: dict, can_take: int, headroom: int, root: Path = C.REPO,
             dev.append(a)
             used += b
     relay = [a for a in fin if a not in dev]
-    on_relay = inits + sum(fin[a] for a in relay)
+    on_relay = (inits if besides is None else int(besides)) + sum(fin[a] for a in relay)
     return {"dev_box": dev, "relay": relay, "dev_box_bytes": used, "relay_round_bytes_after": on_relay,
+            "counted_besides_finals_bytes": inits if besides is None else int(besides),
             "relay_headroom_after_gib": round((headroom - on_relay) / GIB, 2),
             "fits": on_relay <= headroom,
             "finals_gib": {a: round(b / GIB, 3) for a, b in fin.items()},
@@ -260,7 +392,7 @@ def audit(live: bool = True, root: Path = C.REPO, *, tree: dict | None = None, r
             transport = {"repo": TRANSPORT, "lfs_bytes": int(sum(f.size for f in files)), "objects": len(files)}
     hold = relay_holdings(tree or {}, rnd, root)
     n = needs(root, rnd)
-    w = ways(n)
+    w = ways(n, train_bundles(root, rnd))
     head = int(relay_live["headroom_bytes"])
     reserve = int(RL.tool().reserve_bytes())
     evidence = int(1.5 * GIB) * len(n)
@@ -269,16 +401,39 @@ def audit(live: bool = True, root: Path = C.REPO, *, tree: dict | None = None, r
     can_take = max(0, dev_free - reserve - evidence)
     moved = min(movable, can_take)
     caps = {"relay_headroom": head, "after_relocating_moi_kept": head + moved}
+    #: a round that registers its objects: what its prep session still adds (the pending products and the prep
+    #: attempts' bundles) comes out of the same headroom before any way's training peak
+    pre = 0
+    if round_objects(root, rnd) is not None:
+        b = round_accounting(root, rnd, tree=tree or {}, headroom=head, finals_on_relay=0)["bytes"]
+        pre = b["pending_prep_products"] + b["prep_session_bundles"]
     verdict = {}
     for k, v in w.items():
         verdict[k] = {"peak_gib": round(v["peak_bytes"] / GIB, 2), "full_recovery": v["full_recovery"],
                       "needs": v["needs"],
-                      **{f"gap_gib_{c}": round(max(0, v["peak_bytes"] - cap) / GIB, 2) for c, cap in caps.items()},
-                      "fits_now": v["peak_bytes"] <= head,
-                      "fits_after_relocating_moi_kept": v["peak_bytes"] <= head + moved}
-    place = finals_placement(n, can_take, head, root, rnd)
-    return {"schema": SCHEMA, "computed_utc": C.utc(), "authorizes": "nothing",
-            **({} if _r(rnd).n == 2 else {"round": _r(rnd).n, "finals_placement": place}),
+                      **{f"gap_gib_{c}": round(max(0, v["peak_bytes"] + pre - cap) / GIB, 2) for c, cap in caps.items()},
+                      "fits_now": v["peak_bytes"] + pre <= head,
+                      "fits_after_relocating_moi_kept": v["peak_bytes"] + pre <= head + moved}
+        if round_objects(root, rnd) is not None:
+            verdict[k].update(prep_still_to_add_gib=round(pre / GIB, 2),
+                              peak_with_prep_gib=round((v["peak_bytes"] + pre) / GIB, 2))
+    extra = {}
+    if round_objects(root, rnd) is not None:
+        from stages.multi_operator_initialization import round2 as R2
+        acc0 = round_accounting(root, rnd, tree=tree or {}, headroom=head, finals_on_relay=0)
+        place = finals_placement(n, can_take, head, root, rnd, besides=acc0["bytes"]["after_round"])
+        fin = {a: int(R2.arm_entry(a, root)["final"]["checkpoint_bytes"]["final_fp32"]) for a in n}
+        acc = round_accounting(root, rnd, tree=tree or {}, headroom=head,
+                               finals_on_relay=sum(fin[a] for a in place["relay"]))
+        extra = {"round": _r(rnd).n, "round_accounting": acc, "finals_placement": place,
+                 "basis": {"phase": acc["phase"], "measured_utc": relay_live.get("utc"),
+                           "rule": ("a snapshot of the live relay at measured_utc: the headroom then, against what the "
+                                    "round has still to add; an earlier audit is history, never the capacity at a "
+                                    "later moment -- the allocator's capacity is the headroom read when it is created "
+                                    "(allocator_create), after every prep product is listed")}}
+    elif _r(rnd).n != 2:
+        extra = {"round": _r(rnd).n, "finals_placement": finals_placement(n, can_take, head, root, rnd)}
+    return {"schema": SCHEMA, "computed_utc": C.utc(), "authorizes": "nothing", **extra,
             "relay_live": {k: relay_live.get(k) for k in ("relay", "headroom_gib", "used_gib", "utc")},
             "relay_holdings_gib": {c: round(b / GIB, 3) for c, b in hold["bytes_by_class"].items()},
             "relay_prefixes_gib": {c: {k: round(b / GIB, 3) for k, b in d.items()}
@@ -321,8 +476,13 @@ def main(argv=None) -> int:
     doc = audit(live=True, rnd=rnd)
     if a.write:
         C.write_json(out_path(rnd), doc)
-    print(json.dumps({k: doc[k] for k in ("relay_live", "relay_holdings_gib", "quota_shared_with", "dev_box_live",
-                                          "dev_box", "capacity_gib", "relocatable_moi_kept_gib", "ways")}, indent=1))
+    keys = ("relay_live", "relay_holdings_gib", "quota_shared_with", "dev_box_live", "dev_box", "capacity_gib",
+            "relocatable_moi_kept_gib", "ways")
+    print(json.dumps({k: doc[k] for k in keys}, indent=1))
+    if "round_accounting" in doc:
+        print(json.dumps({"round_accounting": {k: doc["round_accounting"][k] for k in ("phase", "gib", "fits")},
+                          "finals_placement": {k: doc["finals_placement"][k] for k in ("dev_box", "relay", "fits")}},
+                         indent=1))
     return 0
 
 

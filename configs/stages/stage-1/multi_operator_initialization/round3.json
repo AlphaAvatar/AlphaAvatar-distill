@@ -328,6 +328,21 @@
     "durable/stage1_multi_operator_initialization_r2/"
    ],
    "rule": "training_input: what a round-3 pod reads (the start -- round 2's W24 init, read by the prep session -- the round's own inits, the setup wheelhouses, the A-MIX pack, the session bundles); moi_kept: round 2's other inits, KEPT by the maintainer (2027-01-01: not retired); relocation would be the existing place-only procedure, never a deletion, and is not needed (round3_parallel_storage: the allocated way fits)"
+  },
+  "round_objects": {
+   "mapping_and_config_bound_bytes": 4194304,
+   "mapping_and_config_measured": "round 2's slicing records 2,201,281 / 2,607,553 / 3,022,851 B and configs 1,412-1,588 B (their init records :: relay); bounded per candidate at 4 MiB",
+   "session_bundle_bound_bytes": 134217728,
+   "session_bundle_measured": "a full-history bundle of this branch 83,559,841 B (2027-01-01 UTC); a session's bundle stays on the relay until it is retired by hand (round 2's five: logs/maintenance/inventories/relay_bundle_tombstones_20270101.json); bounded at 128 MiB each",
+   "sessions_bound": {
+    "prep": 2,
+    "train_per_candidate": 2
+   },
+   "rule": "every object the round adds to the relay is counted once against the live headroom (round2_parallel.round_accounting): the prep products the listing does not hold yet (each candidate's bf16 init, slicing record and config), a code bundle per session attempt (the prep's first attempt and one retry; each training candidate's first attempt and one retry, inside the allocator's static reserve), and the allocator's capacity (save points, finals, closeout archives, retries and uncertain uploads at their planned bytes, admitted by the pods' ledgers). An object the listing already holds is in the used bytes and never deducted again. The allocator's capacity is the headroom read at its creation, after every prep product is listed (maintainer review of round 3's preparation, 2027-01-01 UTC, section 2.2)"
+  },
+  "finals_relocation": {
+   "decision": "maintainer review of round 3's preparation, 2027-01-01 (UTC), section 8: 「重新读取准备完成后的实际 relay headroom，验证全局分配器的最坏容量需求。开发机空间不足时，允许第三轮 final 保留在 relay。」; round 3's storage rule (2027-01-01): the dev box first when it holds the bytes, else a completed final stays on the relay",
+   "reason": "relocation to the dev box (MOI round 3): the candidate's final, trained and evaluated in both modes, is kept on the dev box, verified file by file and structurally, and registered; the relay copy is redundant once the dev box holds a verified copy"
   }
  },
  "authorizes": "nothing",

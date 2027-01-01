@@ -470,7 +470,8 @@ def storage(root: Path = C.REPO, relay_live: dict | None = None, dev: dict | Non
     init = sum(int(arms[a]["final"]["checkpoint_bytes"]["init_bf16"]) for a in names)
     need = {a: int(arm_relay_need(a, root)["need_bytes"]) for a in names}
     fin = {a: int(arms[a]["final"]["checkpoint_bytes"]["final_fp32"]) for a in names}
-    prep_need = init + 4 * (1 << 20) + GIB
+    from stages.multi_operator_initialization import round2_parallel as P
+    prep_need = int(P.prep_relay_need(root, rnd))                     #: round 2: init + 4 MiB + 1 GiB, as registered
     relocated = {a: init + need[a] for a in names}                    #: each session with the earlier finals moved
     seq = max(relocated.values())
     kept_on_relay = init + sum(fin.values())
@@ -636,6 +637,45 @@ def prep_done(root: Path = C.REPO, rnd=None) -> dict | None:
                                                      "the live position's committed figure; nothing more is owed"}
 
 
+def prep_memory_basis(rp: dict, root: Path = C.REPO, rnd=None) -> dict | None:
+    """The prep admission beside the reference prep session's MEASURED container memory (a later round's
+    ``quote_sources.prep_run``: its driver's memory trace, cgroup v1 ``memory.stat`` at every marker), each reading split
+    into what reclaim cannot free -- ``rss`` (anonymous) + ``shmem`` (tmpfs and the pinned host buffers) +
+    ``unevictable`` -- and the file page cache (``active_file`` + ``inactive_file``) the kernel reclaims under the limit.
+    The derived admission (`r2_prep_driver.resource_plan`: setup's usage and the stages' page cache counted as USED)
+    must hold the largest non-reclaimable reading with the plan's margin to spare; page cache is never read as
+    non-reclaimable memory, nor the reverse. None for round 2 or when the reference's secured report is not on this
+    machine."""
+    src = sources(rnd, root)
+    if src is None:
+        return None
+    rd = Path(root) / RUNS / src["prep_run"]
+    try:
+        scr = Path(C.read_json(rd / "closeout/session_completion.json")["scr"])
+        rows = C.read_json(scr / "store/out/report.json")["memory_trace"]
+    except (OSError, KeyError, ValueError):
+        return None
+    nonrec = lambda r: int(r["stat"]["rss"]) + int(r["stat"]["shmem"]) + int(r["stat"].get("unevictable", 0))  # noqa: E731
+    files = lambda r: int(r["stat"]["active_file"]) + int(r["stat"]["inactive_file"])  # noqa: E731
+    top = max(rows, key=nonrec)
+    big = max(rows, key=lambda r: int(r["peak_bytes"]))
+    margin = int(rp["inputs"]["margin_bytes"]["value"])
+    need = nonrec(top) + margin
+    return {"reference_run": src["prep_run"], "source": f"{C.rel(rd)} :: closeout scr store/out/report.json :: "
+                                                        "memory_trace (cgroup v1 memory.stat per marker)",
+            "container_limit_gb": round(int(top["limit_bytes"]) / 1e9, 2),
+            "non_reclaimable_peak_gb": round(nonrec(top) / 1e9, 2), "non_reclaimable_peak_at": top["label"],
+            "non_reclaimable_parts_gb": {k: round(int(top["stat"][k]) / 1e9, 2) for k in ("rss", "shmem")},
+            "usage_peak_gb": round(int(big["peak_bytes"]) / 1e9, 2), "usage_peak_at": big["label"],
+            "file_cache_at_usage_peak_gb": round(files(big) / 1e9, 2),
+            "admission_container_min_gb": round(int(rp["container_min_bytes"]) / 1e9, 2),
+            "admission_holds_the_measured_non_reclaimable_peak": int(rp["container_min_bytes"]) >= need,
+            "room_for_page_cache_at_admission_gb": round((int(rp["container_min_bytes"]) - nonrec(top)) / 1e9, 2),
+            "reading": ("the reference session's candidates are larger than this round's (the same teacher, pack and "
+                        "pinned buffers): its non-reclaimable peak bounds this round's; the usage peak beyond it was "
+                        "file page cache the kernel reclaims at the limit, not memory the driver holds")}
+
+
 def quote(live: bool = False, root: Path = C.REPO, rnd=None) -> dict:
     from stages.multi_operator_initialization import r2_prep_driver as D
     from stages.multi_operator_initialization import round2 as R2
@@ -648,6 +688,9 @@ def quote(live: bool = False, root: Path = C.REPO, rnd=None) -> dict:
                          "disk_quota_need_gb": round(rp["disk"]["quota_need_bytes"] / 1e9, 2),
                          "source": "r2_prep_driver.resource_plan (DERIVED from round 1's measured setup footprint and "
                                    f"MOS's registered host terms, with round {rnd.n}'s sizes)"}
+    basis = prep_memory_basis(rp, root, rnd)
+    if basis is not None:
+        prep["resources"]["measured_basis"] = basis
     train = {a: train_terms(a, p, root) for a in R2.arm_names(root, rnd)}
     done = prep_done(root, rnd)
     if done is not None:

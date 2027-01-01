@@ -689,10 +689,11 @@ def r2_train_ready(arm: str | None, request: dict | None = None, root: Path = RE
 
 
 def r2_init_relay_bytes(rnd=None) -> int:
-    """What the round's prep session adds to the relay: every candidate's bf16 init, its slicing record, and 1 GiB."""
+    """What ONE prep session of the round adds to the relay (`round2_parallel.prep_relay_need`: every candidate's bf16
+    init, its slicing record and config, the session's code bundle, and 1 GiB; round 2's own terms)."""
+    from stages.multi_operator_initialization import round2_parallel as P
     try:
-        return int(sum(a["final"]["checkpoint_bytes"]["init_bf16"] for a in _r2().arms(REPO, _rnd(rnd)).values())) + \
-            4 * (1 << 20) + GIB
+        return int(P.prep_relay_need(REPO, _rnd(rnd)))
     except (OSError, KeyError, ValueError):
         return GIB
 

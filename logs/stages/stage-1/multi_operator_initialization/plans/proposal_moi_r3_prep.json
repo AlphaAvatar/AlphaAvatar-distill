@@ -3,7 +3,7 @@
  "study": "MOI",
  "round": 3,
  "status": "proposed",
- "recorded_utc": "2027-01-01T12:30:45Z",
+ "recorded_utc": "2027-01-01T19:23:50Z",
  "decision": "PENDING",
  "granted_by": "nobody",
  "teardown_reserve_usd": 1.0,
@@ -102,7 +102,25 @@
    "host_need_gb": 38.47,
    "host_peak_stage": "calibration_passes",
    "disk_quota_need_gb": 76.32,
-   "source": "r2_prep_driver.resource_plan (DERIVED from round 1's measured setup footprint and MOS's registered host terms, with round 3's sizes)"
+   "source": "r2_prep_driver.resource_plan (DERIVED from round 1's measured setup footprint and MOS's registered host terms, with round 3's sizes)",
+   "measured_basis": {
+    "reference_run": "moi_r2_prep_20261231_081716",
+    "source": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_prep_20261231_081716 :: closeout scr store/out/report.json :: memory_trace (cgroup v1 memory.stat per marker)",
+    "container_limit_gb": 125.0,
+    "non_reclaimable_peak_gb": 43.18,
+    "non_reclaimable_peak_at": "ENGINEERING_DONE:moi_r2_ffn3200_q24_u28",
+    "non_reclaimable_parts_gb": {
+     "rss": 30.28,
+     "shmem": 12.9
+    },
+    "usage_peak_gb": 106.81,
+    "usage_peak_at": "ENGINEERING_DONE:moi_r2_ffn3200_q24_u28",
+    "file_cache_at_usage_peak_gb": 57.6,
+    "admission_container_min_gb": 86.07,
+    "admission_holds_the_measured_non_reclaimable_peak": true,
+    "room_for_page_cache_at_admission_gb": 42.88,
+    "reading": "the reference session's candidates are larger than this round's (the same teacher, pack and pinned buffers): its non-reclaimable peak bounds this round's; the usage peak beyond it was file page cache the kernel reclaims at the limit, not memory the driver holds"
+   }
   },
   "source": {
    "prep": "logs/stages/stage-1/multi_operator_initialization/runs/moi_r2_prep_20261231_081716 (runtime/session.json :: start) and its secured driver.status (the closeout's scr)",
